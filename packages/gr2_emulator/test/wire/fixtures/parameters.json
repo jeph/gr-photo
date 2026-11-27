@@ -1,0 +1,1394 @@
+[
+  {
+    "name": "t2-camera/0",
+    "route": 44,
+    "params": "av=4.0&tv=1.250&sv=400&xv=+0.3&flashxv=-1.0&WBMode=daylight&meteringMode=spot&effect=efc_retro&stillSize=DJ_43&movieSize=HD60p",
+    "accepted": true,
+    "flags": 1023,
+    "numbers": {
+      "av": 192,
+      "tv": 384,
+      "xv": 16,
+      "sv": 336,
+      "flashxv": -48,
+      "WBMode": 2,
+      "meteringMode": 2,
+      "effect": 11
+    }
+  },
+  {
+    "name": "t2-camera/1",
+    "route": 44,
+    "params": "av=4.0",
+    "accepted": true,
+    "flags": 1,
+    "numbers": {
+      "av": 192,
+      "tv": 0,
+      "xv": 0,
+      "sv": 0,
+      "flashxv": 0,
+      "WBMode": 0,
+      "meteringMode": 0,
+      "effect": 0
+    }
+  },
+  {
+    "name": "t2-camera/2",
+    "route": 44,
+    "params": "AV=4.0",
+    "accepted": true,
+    "flags": 1,
+    "numbers": {
+      "av": 192,
+      "tv": 0,
+      "xv": 0,
+      "sv": 0,
+      "flashxv": 0,
+      "WBMode": 0,
+      "meteringMode": 0,
+      "effect": 0
+    }
+  },
+  {
+    "name": "t2-camera/3",
+    "route": 44,
+    "params": "wbmode=daylight",
+    "accepted": true,
+    "flags": 16,
+    "numbers": {
+      "av": 0,
+      "tv": 0,
+      "xv": 0,
+      "sv": 0,
+      "flashxv": 0,
+      "WBMode": 2,
+      "meteringMode": 0,
+      "effect": 0
+    }
+  },
+  {
+    "name": "t2-camera/4",
+    "route": 44,
+    "params": "av=4.0&tv=bogus",
+    "accepted": false,
+    "flags": 1,
+    "numbers": {
+      "av": 192,
+      "tv": 0,
+      "xv": 0,
+      "sv": 0,
+      "flashxv": 0,
+      "WBMode": 0,
+      "meteringMode": 0,
+      "effect": 0
+    }
+  },
+  {
+    "name": "t2-camera/5",
+    "route": 44,
+    "params": "tv=bogus&av=4.0",
+    "accepted": false,
+    "flags": 1,
+    "numbers": {
+      "av": 192,
+      "tv": 0,
+      "xv": 0,
+      "sv": 0,
+      "flashxv": 0,
+      "WBMode": 0,
+      "meteringMode": 0,
+      "effect": 0
+    }
+  },
+  {
+    "name": "t2-camera/6",
+    "route": 44,
+    "params": "xv=%2B0.3",
+    "accepted": false,
+    "flags": 0,
+    "numbers": {
+      "av": 0,
+      "tv": 0,
+      "xv": 0,
+      "sv": 0,
+      "flashxv": 0,
+      "WBMode": 0,
+      "meteringMode": 0,
+      "effect": 0
+    }
+  },
+  {
+    "name": "t2-camera/7",
+    "route": 44,
+    "params": "xv= 0.3",
+    "accepted": false,
+    "flags": 0,
+    "numbers": {
+      "av": 0,
+      "tv": 0,
+      "xv": 0,
+      "sv": 0,
+      "flashxv": 0,
+      "WBMode": 0,
+      "meteringMode": 0,
+      "effect": 0
+    }
+  },
+  {
+    "name": "t2-camera/8",
+    "route": 44,
+    "params": "xv=+0.3",
+    "accepted": true,
+    "flags": 4,
+    "numbers": {
+      "av": 0,
+      "tv": 0,
+      "xv": 16,
+      "sv": 0,
+      "flashxv": 0,
+      "WBMode": 0,
+      "meteringMode": 0,
+      "effect": 0
+    }
+  },
+  {
+    "name": "t2-camera/9",
+    "route": 44,
+    "params": "flashxv=+1.0",
+    "accepted": true,
+    "flags": 512,
+    "numbers": {
+      "av": 0,
+      "tv": 0,
+      "xv": 0,
+      "sv": 0,
+      "flashxv": 48,
+      "WBMode": 0,
+      "meteringMode": 0,
+      "effect": 0
+    }
+  },
+  {
+    "name": "t2-camera/10",
+    "route": 44,
+    "params": "flashxv=+3.0",
+    "accepted": true,
+    "flags": 512,
+    "numbers": {
+      "av": 0,
+      "tv": 0,
+      "xv": 0,
+      "sv": 0,
+      "flashxv": 144,
+      "WBMode": 0,
+      "meteringMode": 0,
+      "effect": 0
+    }
+  },
+  {
+    "name": "t2-camera/11",
+    "route": 44,
+    "params": "xflashxv=+1.0",
+    "accepted": true,
+    "flags": 0,
+    "numbers": {
+      "av": 0,
+      "tv": 0,
+      "xv": 0,
+      "sv": 0,
+      "flashxv": 0,
+      "WBMode": 0,
+      "meteringMode": 0,
+      "effect": 0
+    }
+  },
+  {
+    "name": "t2-camera/12",
+    "route": 44,
+    "params": "a=1&flashxv=+1.0&xv=-1.0",
+    "accepted": true,
+    "flags": 516,
+    "numbers": {
+      "av": 0,
+      "tv": 0,
+      "xv": -48,
+      "sv": 0,
+      "flashxv": 48,
+      "WBMode": 0,
+      "meteringMode": 0,
+      "effect": 0
+    }
+  },
+  {
+    "name": "t2-camera/13",
+    "route": 44,
+    "params": "",
+    "accepted": true,
+    "flags": 0,
+    "numbers": {
+      "av": 0,
+      "tv": 0,
+      "xv": 0,
+      "sv": 0,
+      "flashxv": 0,
+      "WBMode": 0,
+      "meteringMode": 0,
+      "effect": 0
+    }
+  },
+  {
+    "name": "t2-camera/14",
+    "route": 44,
+    "params": null,
+    "accepted": true,
+    "flags": 0,
+    "numbers": {
+      "av": 0,
+      "tv": 0,
+      "xv": 0,
+      "sv": 0,
+      "flashxv": 0,
+      "WBMode": 0,
+      "meteringMode": 0,
+      "effect": 0
+    }
+  },
+  {
+    "name": "t2-camera/15",
+    "route": 44,
+    "params": "shootMode=continuous",
+    "accepted": true,
+    "flags": 0,
+    "numbers": {
+      "av": 0,
+      "tv": 0,
+      "xv": 0,
+      "sv": 0,
+      "flashxv": 0,
+      "WBMode": 0,
+      "meteringMode": 0,
+      "effect": 0
+    }
+  },
+  {
+    "name": "t2-camera/16",
+    "route": 44,
+    "params": "exposureMode=M",
+    "accepted": true,
+    "flags": 0,
+    "numbers": {
+      "av": 0,
+      "tv": 0,
+      "xv": 0,
+      "sv": 0,
+      "flashxv": 0,
+      "WBMode": 0,
+      "meteringMode": 0,
+      "effect": 0
+    }
+  },
+  {
+    "name": "t2-camera/17",
+    "route": 44,
+    "params": "focusMode=MF",
+    "accepted": true,
+    "flags": 0,
+    "numbers": {
+      "av": 0,
+      "tv": 0,
+      "xv": 0,
+      "sv": 0,
+      "flashxv": 0,
+      "WBMode": 0,
+      "meteringMode": 0,
+      "effect": 0
+    }
+  },
+  {
+    "name": "t2-camera/18",
+    "route": 44,
+    "params": "av=4.0&av=5.6",
+    "accepted": true,
+    "flags": 1,
+    "numbers": {
+      "av": 192,
+      "tv": 0,
+      "xv": 0,
+      "sv": 0,
+      "flashxv": 0,
+      "WBMode": 0,
+      "meteringMode": 0,
+      "effect": 0
+    }
+  },
+  {
+    "name": "t2-camera/19",
+    "route": 44,
+    "params": "av=",
+    "accepted": false,
+    "flags": 0,
+    "numbers": {
+      "av": 0,
+      "tv": 0,
+      "xv": 0,
+      "sv": 0,
+      "flashxv": 0,
+      "WBMode": 0,
+      "meteringMode": 0,
+      "effect": 0
+    }
+  },
+  {
+    "name": "t2-camera/20",
+    "route": 44,
+    "params": "av",
+    "accepted": true,
+    "flags": 0,
+    "numbers": {
+      "av": 0,
+      "tv": 0,
+      "xv": 0,
+      "sv": 0,
+      "flashxv": 0,
+      "WBMode": 0,
+      "meteringMode": 0,
+      "effect": 0
+    }
+  },
+  {
+    "name": "t2-changes/0",
+    "route": 33,
+    "params": null,
+    "accepted": true,
+    "flags": 0,
+    "numbers": {
+      "heartbeat": 0
+    }
+  },
+  {
+    "name": "t2-changes/1",
+    "route": 33,
+    "params": "heartbeat=on",
+    "accepted": true,
+    "flags": 0,
+    "numbers": {
+      "heartbeat": 1
+    }
+  },
+  {
+    "name": "t2-changes/2",
+    "route": 33,
+    "params": "heartbeat=off",
+    "accepted": true,
+    "flags": 0,
+    "numbers": {
+      "heartbeat": 0
+    }
+  },
+  {
+    "name": "t2-changes/3",
+    "route": 33,
+    "params": "heartbeat=yes",
+    "accepted": false,
+    "flags": 0,
+    "numbers": {
+      "heartbeat": 0
+    }
+  },
+  {
+    "name": "t2-device/0",
+    "route": 45,
+    "params": "channel=6&ssid=RICOH_005301&key=5E005301",
+    "accepted": true,
+    "flags": 1879048193,
+    "numbers": {
+      "channel": 6
+    }
+  },
+  {
+    "name": "t2-device/1",
+    "route": 45,
+    "params": "CHANNEL=6&SSID=RICOH_005301&KEY=5E005301",
+    "accepted": true,
+    "flags": 1879048193,
+    "numbers": {
+      "channel": 6
+    }
+  },
+  {
+    "name": "t2-device/2",
+    "route": 45,
+    "params": "channel=6",
+    "accepted": false,
+    "flags": 1073741824,
+    "numbers": {
+      "channel": 6
+    }
+  },
+  {
+    "name": "t2-device/3",
+    "route": 45,
+    "params": "xchannel=6",
+    "accepted": false,
+    "flags": 0,
+    "numbers": {
+      "channel": 1
+    }
+  },
+  {
+    "name": "t2-device/4",
+    "route": 45,
+    "params": "a=1&xchannel=6",
+    "accepted": false,
+    "flags": 0,
+    "numbers": {
+      "channel": 1
+    }
+  },
+  {
+    "name": "t2-device/5",
+    "route": 45,
+    "params": "channel=1&channel=2",
+    "accepted": false,
+    "flags": 1073741824,
+    "numbers": {
+      "channel": 1
+    }
+  },
+  {
+    "name": "t2-device/6",
+    "route": 45,
+    "params": "channel",
+    "accepted": false,
+    "flags": 0,
+    "numbers": {
+      "channel": 1
+    }
+  },
+  {
+    "name": "t2-device/7",
+    "route": 45,
+    "params": "channel=",
+    "accepted": false,
+    "flags": 1073741824,
+    "numbers": {
+      "channel": 0
+    }
+  },
+  {
+    "name": "t2-device/8",
+    "route": 45,
+    "params": "&channel=6",
+    "accepted": false,
+    "flags": 1073741824,
+    "numbers": {
+      "channel": 6
+    }
+  },
+  {
+    "name": "t2-device/9",
+    "route": 45,
+    "params": "channel=6&",
+    "accepted": false,
+    "flags": 1073741824,
+    "numbers": {
+      "channel": 6
+    }
+  },
+  {
+    "name": "t2-device/10",
+    "route": 45,
+    "params": "a=b&&channel=6",
+    "accepted": false,
+    "flags": 1073741824,
+    "numbers": {
+      "channel": 6
+    }
+  },
+  {
+    "name": "t2-device/11",
+    "route": 45,
+    "params": "?channel=6",
+    "accepted": false,
+    "flags": 0,
+    "numbers": {
+      "channel": 1
+    }
+  },
+  {
+    "name": "t2-device/12",
+    "route": 45,
+    "params": "channel =6",
+    "accepted": false,
+    "flags": 0,
+    "numbers": {
+      "channel": 1
+    }
+  },
+  {
+    "name": "t2-device/13",
+    "route": 45,
+    "params": "channel=6;ssid=RICOH_005301",
+    "accepted": false,
+    "flags": 1073741824,
+    "numbers": {
+      "channel": 6
+    }
+  },
+  {
+    "name": "t2-device/14",
+    "route": 45,
+    "params": "storage=sd1",
+    "accepted": false,
+    "flags": 0,
+    "numbers": {
+      "channel": 1
+    }
+  },
+  {
+    "name": "t2-device/15",
+    "route": 45,
+    "params": "",
+    "accepted": false,
+    "flags": 0,
+    "numbers": {
+      "channel": 1
+    }
+  },
+  {
+    "name": "t2-device/16",
+    "route": 45,
+    "params": null,
+    "accepted": false,
+    "flags": 0,
+    "numbers": {
+      "channel": 1
+    }
+  },
+  {
+    "name": "t2-device/17",
+    "route": 45,
+    "params": "ssid=RICOH_005301&key=5E005301",
+    "accepted": false,
+    "flags": 805306368,
+    "numbers": {
+      "channel": 1
+    }
+  },
+  {
+    "name": "t2-device/18",
+    "route": 45,
+    "params": "channel=6&ssid=RICOH_005301&key=short",
+    "accepted": false,
+    "flags": 1342177280,
+    "numbers": {
+      "channel": 6
+    }
+  },
+  {
+    "name": "t2-device/19",
+    "route": 45,
+    "params": "channel=12&ssid=RICOH_005301&key=5E005301",
+    "accepted": false,
+    "flags": 0,
+    "numbers": {
+      "channel": 1
+    }
+  },
+  {
+    "name": "t2-device/20",
+    "route": 45,
+    "params": "datetime=2026-01-02T03:04:05",
+    "accepted": true,
+    "flags": 8,
+    "numbers": {
+      "channel": 1
+    }
+  },
+  {
+    "name": "t2-device/21",
+    "route": 45,
+    "params": "comment=hello world",
+    "accepted": true,
+    "flags": 4,
+    "numbers": {
+      "channel": 1
+    }
+  },
+  {
+    "name": "t2-device/22",
+    "route": 45,
+    "params": "comment=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    "accepted": true,
+    "flags": 4,
+    "numbers": {
+      "channel": 1
+    }
+  },
+  {
+    "name": "t2-device/23",
+    "route": 45,
+    "params": "comment=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    "accepted": false,
+    "flags": 0,
+    "numbers": {
+      "channel": 1
+    }
+  },
+  {
+    "name": "t2-device/24",
+    "route": 45,
+    "params": "comment=a%20b",
+    "accepted": true,
+    "flags": 4,
+    "numbers": {
+      "channel": 1
+    }
+  },
+  {
+    "name": "t2-device/25",
+    "route": 45,
+    "params": "comment=a+b",
+    "accepted": true,
+    "flags": 4,
+    "numbers": {
+      "channel": 1
+    }
+  },
+  {
+    "name": "t2-device/26",
+    "route": 45,
+    "params": "comment=a=b",
+    "accepted": true,
+    "flags": 4,
+    "numbers": {
+      "channel": 1
+    }
+  },
+  {
+    "name": "t2-device/27",
+    "route": 45,
+    "params": "latlng=35.123456,139.12345",
+    "accepted": true,
+    "flags": 67108866,
+    "numbers": {
+      "channel": 1
+    }
+  },
+  {
+    "name": "t2-device/28",
+    "route": 45,
+    "params": "latlng=35.123456%2C139.12345",
+    "accepted": false,
+    "flags": 0,
+    "numbers": {
+      "channel": 1
+    }
+  },
+  {
+    "name": "t2-device/29",
+    "route": 45,
+    "params": "gpgga=$GPGGA,123519,4807.038,N,01131.000,E,1,08,0.9,545.4,M,46.9,M,,*47",
+    "accepted": false,
+    "flags": 16777216,
+    "numbers": {
+      "channel": 1
+    }
+  },
+  {
+    "name": "t2-device/30",
+    "route": 45,
+    "params": "gprmc=$GPRMC,123519,A,4807.038,N,01131.000,E,022.4,084.4,230394,003.1,W,A*6A",
+    "accepted": false,
+    "flags": 33554432,
+    "numbers": {
+      "channel": 1
+    }
+  },
+  {
+    "name": "t2-device/31",
+    "route": 45,
+    "params": "gpgga=$GPGGA,123519,4807.038,N,01131.000,E,1,08,0.9,545.4,M,46.9,M,,*47&gprmc=$GPRMC,123519,A,4807.038,N,01131.000,E,022.4,084.4,230394,003.1,W,A*6A",
+    "accepted": true,
+    "flags": 50331650,
+    "numbers": {
+      "channel": 1
+    }
+  },
+  {
+    "name": "t2-device/32",
+    "route": 45,
+    "params": "latlng=35.123456,139.12345&gpgga=$GPGGA,123519,4807.038,N,01131.000,E,1,08,0.9,545.4,M,46.9,M,,*47&gprmc=$GPRMC,123519,A,4807.038,N,01131.000,E,022.4,084.4,230394,003.1,W,A*6A",
+    "accepted": false,
+    "flags": 117440512,
+    "numbers": {
+      "channel": 1
+    }
+  },
+  {
+    "name": "t2-device/33",
+    "route": 45,
+    "params": "latlng=35.123456,139.12345&gpgga=$GPGGA,123519,4807.038,N,01131.000,E,1,08,0.9,545.4,M,46.9,M,,*47",
+    "accepted": true,
+    "flags": 83886082,
+    "numbers": {
+      "channel": 1
+    }
+  },
+  {
+    "name": "t2-device/34",
+    "route": 45,
+    "params": "channel=6&ssid=RICOH_005301&key=5E005301&datetime=2026-01-02T03:04:05&comment=x&latlng=1.000000,2.00000",
+    "accepted": true,
+    "flags": 1946157071,
+    "numbers": {
+      "channel": 6
+    }
+  },
+  {
+    "name": "t2-dirs/0",
+    "route": 0,
+    "params": null,
+    "accepted": true,
+    "flags": 0,
+    "numbers": {
+      "order": 0
+    }
+  },
+  {
+    "name": "t2-dirs/1",
+    "route": 0,
+    "params": "order=desc",
+    "accepted": true,
+    "flags": 0,
+    "numbers": {
+      "order": 1
+    }
+  },
+  {
+    "name": "t2-dirs/2",
+    "route": 0,
+    "params": "limit=5",
+    "accepted": true,
+    "flags": 0,
+    "numbers": {
+      "order": 0
+    }
+  },
+  {
+    "name": "t2-display/0",
+    "route": 32,
+    "params": null,
+    "accepted": true,
+    "flags": 0,
+    "numbers": {
+      "maxfps": 30
+    }
+  },
+  {
+    "name": "t2-display/1",
+    "route": 32,
+    "params": "maxfps=5",
+    "accepted": true,
+    "flags": 0,
+    "numbers": {
+      "maxfps": 5
+    }
+  },
+  {
+    "name": "t2-focus-lock/0",
+    "route": 39,
+    "params": null,
+    "accepted": true,
+    "flags": 0,
+    "numbers": {
+      "pos": 655304463
+    }
+  },
+  {
+    "name": "t2-focus-lock/1",
+    "route": 39,
+    "params": "pos=10,90",
+    "accepted": true,
+    "flags": 1,
+    "numbers": {
+      "pos": 5898250
+    }
+  },
+  {
+    "name": "t2-focus-lock/2",
+    "route": 39,
+    "params": "pos=x",
+    "accepted": false,
+    "flags": 0,
+    "numbers": {
+      "pos": 655304463
+    }
+  },
+  {
+    "name": "t2-liveview/0",
+    "route": 31,
+    "params": null,
+    "accepted": true,
+    "flags": 0,
+    "numbers": {
+      "maxfps": 30
+    }
+  },
+  {
+    "name": "t2-liveview/1",
+    "route": 31,
+    "params": "maxfps=5",
+    "accepted": true,
+    "flags": 0,
+    "numbers": {
+      "maxfps": 5
+    }
+  },
+  {
+    "name": "t2-liveview/2",
+    "route": 31,
+    "params": "maxfps=0",
+    "accepted": true,
+    "flags": 0,
+    "numbers": {
+      "maxfps": 0
+    }
+  },
+  {
+    "name": "t2-liveview/3",
+    "route": 31,
+    "params": "maxfps=241",
+    "accepted": false,
+    "flags": 0,
+    "numbers": {
+      "maxfps": 30
+    }
+  },
+  {
+    "name": "t2-liveview/4",
+    "route": 31,
+    "params": "maxfps=",
+    "accepted": true,
+    "flags": 0,
+    "numbers": {
+      "maxfps": 0
+    }
+  },
+  {
+    "name": "t2-photo/0",
+    "route": 4,
+    "params": null,
+    "accepted": true,
+    "flags": 0,
+    "numbers": {
+      "size": 0
+    }
+  },
+  {
+    "name": "t2-photo/1",
+    "route": 4,
+    "params": "size=view",
+    "accepted": true,
+    "flags": 0,
+    "numbers": {
+      "size": 1
+    }
+  },
+  {
+    "name": "t2-photo/2",
+    "route": 4,
+    "params": "size=thumb",
+    "accepted": true,
+    "flags": 0,
+    "numbers": {
+      "size": 2
+    }
+  },
+  {
+    "name": "t2-photo/3",
+    "route": 4,
+    "params": "size=_xs",
+    "accepted": true,
+    "flags": 0,
+    "numbers": {
+      "size": 3
+    }
+  },
+  {
+    "name": "t2-photo/4",
+    "route": 4,
+    "params": "size=big",
+    "accepted": false,
+    "flags": 0,
+    "numbers": {
+      "size": 0
+    }
+  },
+  {
+    "name": "t2-photo/5",
+    "route": 4,
+    "params": "storage=in",
+    "accepted": true,
+    "flags": 0,
+    "numbers": {
+      "size": 0
+    }
+  },
+  {
+    "name": "t2-photos-dir/0",
+    "route": 2,
+    "params": null,
+    "accepted": true,
+    "flags": 0,
+    "numbers": {
+      "order": 0,
+      "limit": 3000
+    }
+  },
+  {
+    "name": "t2-photos-dir/1",
+    "route": 2,
+    "params": "order=desc&limit=5",
+    "accepted": true,
+    "flags": 0,
+    "numbers": {
+      "order": 1,
+      "limit": 5
+    }
+  },
+  {
+    "name": "t2-photos-dir/2",
+    "route": 2,
+    "params": "after=100RICOH/R0010005.JPG",
+    "accepted": true,
+    "flags": 0,
+    "numbers": {
+      "order": 0,
+      "limit": 3000
+    }
+  },
+  {
+    "name": "t2-photos/0",
+    "route": 1,
+    "params": null,
+    "accepted": true,
+    "flags": 0,
+    "numbers": {
+      "order": 0,
+      "after": 6553600,
+      "limit": 3000
+    }
+  },
+  {
+    "name": "t2-photos/1",
+    "route": 1,
+    "params": "",
+    "accepted": true,
+    "flags": 0,
+    "numbers": {
+      "order": 0,
+      "after": 6553600,
+      "limit": 3000
+    }
+  },
+  {
+    "name": "t2-photos/2",
+    "route": 1,
+    "params": "order=desc&after=100RICOH/R0010005.JPG&limit=10",
+    "accepted": true,
+    "flags": 0,
+    "numbers": {
+      "order": 1,
+      "after": 6553605,
+      "limit": 10
+    }
+  },
+  {
+    "name": "t2-photos/3",
+    "route": 1,
+    "params": "limit=10",
+    "accepted": true,
+    "flags": 0,
+    "numbers": {
+      "order": 0,
+      "after": 6553600,
+      "limit": 10
+    }
+  },
+  {
+    "name": "t2-photos/4",
+    "route": 1,
+    "params": "limit=0",
+    "accepted": false,
+    "flags": 0,
+    "numbers": {
+      "order": 0,
+      "after": 6553600,
+      "limit": 3000
+    }
+  },
+  {
+    "name": "t2-photos/5",
+    "route": 1,
+    "params": "limit=3001",
+    "accepted": false,
+    "flags": 0,
+    "numbers": {
+      "order": 0,
+      "after": 6553600,
+      "limit": 3000
+    }
+  },
+  {
+    "name": "t2-photos/6",
+    "route": 1,
+    "params": "order=up",
+    "accepted": false,
+    "flags": 0,
+    "numbers": {
+      "order": 0,
+      "after": 0,
+      "limit": 0
+    }
+  },
+  {
+    "name": "t2-photos/7",
+    "route": 1,
+    "params": "after=100RICOH/R0010005.JPG",
+    "accepted": true,
+    "flags": 0,
+    "numbers": {
+      "order": 0,
+      "after": 6553605,
+      "limit": 3000
+    }
+  },
+  {
+    "name": "t2-photos/8",
+    "route": 1,
+    "params": "after=100RICOH%2FR0010005.JPG",
+    "accepted": false,
+    "flags": 0,
+    "numbers": {
+      "order": 0,
+      "after": 6553600,
+      "limit": 0
+    }
+  },
+  {
+    "name": "t2-photos/9",
+    "route": 1,
+    "params": "storage=sd1",
+    "accepted": true,
+    "flags": 0,
+    "numbers": {
+      "order": 0,
+      "after": 6553600,
+      "limit": 3000
+    }
+  },
+  {
+    "name": "t2-photos/10",
+    "route": 1,
+    "params": "LIMIT=10&ORDER=DESC",
+    "accepted": true,
+    "flags": 0,
+    "numbers": {
+      "order": 1,
+      "after": 6553600,
+      "limit": 10
+    }
+  },
+  {
+    "name": "t2-ping-post/0",
+    "route": 43,
+    "params": null,
+    "accepted": true,
+    "flags": 0,
+    "numbers": {}
+  },
+  {
+    "name": "t2-ping-post/1",
+    "route": 43,
+    "params": "",
+    "accepted": true,
+    "flags": 0,
+    "numbers": {}
+  },
+  {
+    "name": "t2-ping-post/2",
+    "route": 43,
+    "params": "echo=hello",
+    "accepted": true,
+    "flags": 0,
+    "numbers": {}
+  },
+  {
+    "name": "t2-ping-post/3",
+    "route": 43,
+    "params": "echo=a b",
+    "accepted": false,
+    "flags": 0,
+    "numbers": {}
+  },
+  {
+    "name": "t2-ping-post/4",
+    "route": 43,
+    "params": "echo=a=b",
+    "accepted": false,
+    "flags": 0,
+    "numbers": {}
+  },
+  {
+    "name": "t2-ping-post/5",
+    "route": 43,
+    "params": "echo=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    "accepted": false,
+    "flags": 0,
+    "numbers": {}
+  },
+  {
+    "name": "t2-ping/0",
+    "route": 34,
+    "params": null,
+    "accepted": true,
+    "flags": 0,
+    "numbers": {
+      "info": 0
+    }
+  },
+  {
+    "name": "t2-ping/1",
+    "route": 34,
+    "params": "info=1",
+    "accepted": true,
+    "flags": 0,
+    "numbers": {
+      "info": 1
+    }
+  },
+  {
+    "name": "t2-ping/2",
+    "route": 34,
+    "params": "info=2",
+    "accepted": true,
+    "flags": 0,
+    "numbers": {
+      "info": 2
+    }
+  },
+  {
+    "name": "t2-ping/3",
+    "route": 34,
+    "params": "info=3",
+    "accepted": false,
+    "flags": 0,
+    "numbers": {
+      "info": 0
+    }
+  },
+  {
+    "name": "t2-shoot-start/0",
+    "route": 37,
+    "params": null,
+    "accepted": true,
+    "flags": 0,
+    "numbers": {
+      "pos": 655304463,
+      "af": 1,
+      "ms": 0
+    }
+  },
+  {
+    "name": "t2-shoot-start/1",
+    "route": 37,
+    "params": "ms=100",
+    "accepted": true,
+    "flags": 6,
+    "numbers": {
+      "pos": 655304463,
+      "af": 1,
+      "ms": 100
+    }
+  },
+  {
+    "name": "t2-shoot-start/2",
+    "route": 37,
+    "params": "ms=10001",
+    "accepted": false,
+    "flags": 0,
+    "numbers": {
+      "pos": 655304463,
+      "af": 1,
+      "ms": 0
+    }
+  },
+  {
+    "name": "t2-shoot-start/3",
+    "route": 37,
+    "params": "pos=1,2&af=on&ms=5",
+    "accepted": true,
+    "flags": 7,
+    "numbers": {
+      "pos": 131073,
+      "af": 1,
+      "ms": 5
+    }
+  },
+  {
+    "name": "t2-shoot/0",
+    "route": 36,
+    "params": null,
+    "accepted": true,
+    "flags": 2,
+    "numbers": {
+      "pos": 655304463,
+      "af": 1
+    }
+  },
+  {
+    "name": "t2-shoot/1",
+    "route": 36,
+    "params": "",
+    "accepted": true,
+    "flags": 2,
+    "numbers": {
+      "pos": 655304463,
+      "af": 1
+    }
+  },
+  {
+    "name": "t2-shoot/2",
+    "route": 36,
+    "params": "af=camera",
+    "accepted": true,
+    "flags": 2,
+    "numbers": {
+      "pos": 655304463,
+      "af": 0
+    }
+  },
+  {
+    "name": "t2-shoot/3",
+    "route": 36,
+    "params": "pos=50,50",
+    "accepted": true,
+    "flags": 3,
+    "numbers": {
+      "pos": 3276850,
+      "af": 1
+    }
+  },
+  {
+    "name": "t2-shoot/4",
+    "route": 36,
+    "params": "pos=50,50&af=camera",
+    "accepted": true,
+    "flags": 3,
+    "numbers": {
+      "pos": 3276850,
+      "af": 0
+    }
+  },
+  {
+    "name": "t2-shoot/5",
+    "route": 36,
+    "params": "af=off",
+    "accepted": false,
+    "flags": 2,
+    "numbers": {
+      "pos": 655304463,
+      "af": 1
+    }
+  },
+  {
+    "name": "t2-shoot/6",
+    "route": 36,
+    "params": "pos=50%2C50",
+    "accepted": false,
+    "flags": 2,
+    "numbers": {
+      "pos": 655304463,
+      "af": 0
+    }
+  },
+  {
+    "name": "t2-shoot/7",
+    "route": 36,
+    "params": "pos=200,1",
+    "accepted": false,
+    "flags": 2,
+    "numbers": {
+      "pos": 655304463,
+      "af": 0
+    }
+  },
+  {
+    "name": "t2-shoot/8",
+    "route": 36,
+    "params": "ms=100",
+    "accepted": true,
+    "flags": 2,
+    "numbers": {
+      "pos": 655304463,
+      "af": 1
+    }
+  },
+  {
+    "name": "t2-zoom/0",
+    "route": 41,
+    "params": null,
+    "accepted": true,
+    "flags": 0,
+    "numbers": {
+      "pos": 3276850,
+      "mag": 1
+    }
+  },
+  {
+    "name": "t2-zoom/1",
+    "route": 41,
+    "params": "",
+    "accepted": true,
+    "flags": 0,
+    "numbers": {
+      "pos": 3276850,
+      "mag": 1
+    }
+  },
+  {
+    "name": "t2-zoom/2",
+    "route": 41,
+    "params": "mag=2",
+    "accepted": true,
+    "flags": 0,
+    "numbers": {
+      "pos": 3276850,
+      "mag": 2
+    }
+  },
+  {
+    "name": "t2-zoom/3",
+    "route": 41,
+    "params": "pos=10,90&mag=8",
+    "accepted": true,
+    "flags": 0,
+    "numbers": {
+      "pos": 5898250,
+      "mag": 8
+    }
+  },
+  {
+    "name": "t2-zoom/4",
+    "route": 41,
+    "params": "mag=3",
+    "accepted": false,
+    "flags": 0,
+    "numbers": {
+      "pos": 3276850,
+      "mag": 1
+    }
+  }
+]

@@ -1,0 +1,2314 @@
+[
+  {
+    "name": "t1-latlng/0",
+    "kind": "latlng",
+    "text": "35.12345,139.12345",
+    "accepted": true,
+    "record": {
+      "lat_degrees": 35,
+      "lat_fraction_x100": 12.34,
+      "lng_degrees": 139,
+      "lng_fraction_x100": 12.345,
+      "heading_present": 0,
+      "heading": 0.0,
+      "altitude_present": 0,
+      "altitude": 0.0,
+      "speed_present": 0,
+      "speed": 0.0
+    },
+    "properties": {
+      "WEB_GPS": 1,
+      "WEB_GPS_LATITUDE": {
+        "word": "0x118ec2af",
+        "negative": false,
+        "degrees": 35,
+        "minutes": 7,
+        "seconds": 24,
+        "low_ten_bits": 687,
+        "decoded_as_info_does": 35.12352416666667
+      },
+      "WEB_GPS_LONGITUDE": {
+        "word": "0x458ec364",
+        "negative": false,
+        "degrees": 139,
+        "minutes": 7,
+        "seconds": 24,
+        "low_ten_bits": 868,
+        "decoded_as_info_does": 139.12357444444444
+      },
+      "WEB_GPS_ALTITUDE": 0,
+      "WEB_GPS_SPEED": 0,
+      "WEB_GPS_HEADING": 0
+    }
+  },
+  {
+    "name": "t1-latlng/1",
+    "kind": "latlng",
+    "text": "35.123456,139.12345",
+    "accepted": true,
+    "record": {
+      "lat_degrees": 35,
+      "lat_fraction_x100": 12.345,
+      "lng_degrees": 139,
+      "lng_fraction_x100": 12.345,
+      "heading_present": 0,
+      "heading": 0.0,
+      "altitude_present": 0,
+      "altitude": 0.0,
+      "speed_present": 0,
+      "speed": 0.0
+    },
+    "properties": {
+      "WEB_GPS": 1,
+      "WEB_GPS_LATITUDE": {
+        "word": "0x118ec364",
+        "negative": false,
+        "degrees": 35,
+        "minutes": 7,
+        "seconds": 24,
+        "low_ten_bits": 868,
+        "decoded_as_info_does": 35.12357444444444
+      },
+      "WEB_GPS_LONGITUDE": {
+        "word": "0x458ec364",
+        "negative": false,
+        "degrees": 139,
+        "minutes": 7,
+        "seconds": 24,
+        "low_ten_bits": 868,
+        "decoded_as_info_does": 139.12357444444444
+      },
+      "WEB_GPS_ALTITUDE": 0,
+      "WEB_GPS_SPEED": 0,
+      "WEB_GPS_HEADING": 0
+    }
+  },
+  {
+    "name": "t1-latlng/2",
+    "kind": "latlng",
+    "text": "35.6586,139.7454",
+    "accepted": true,
+    "record": {
+      "lat_degrees": 35,
+      "lat_fraction_x100": 65.8,
+      "lng_degrees": 139,
+      "lng_fraction_x100": 7.454,
+      "heading_present": 0,
+      "heading": 0.0,
+      "altitude_present": 0,
+      "altitude": 0.0,
+      "speed_present": 0,
+      "speed": 0.0
+    },
+    "properties": {
+      "WEB_GPS": 1,
+      "WEB_GPS_LATITUDE": {
+        "word": "0x11cee07f",
+        "negative": false,
+        "degrees": 35,
+        "minutes": 39,
+        "seconds": 28,
+        "low_ten_bits": 127,
+        "decoded_as_info_does": 35.65781305555556
+      },
+      "WEB_GPS_LONGITUDE": {
+        "word": "0x4588e2b8",
+        "negative": false,
+        "degrees": 139,
+        "minutes": 4,
+        "seconds": 28,
+        "low_ten_bits": 696,
+        "decoded_as_info_does": 139.07463777777778
+      },
+      "WEB_GPS_ALTITUDE": 0,
+      "WEB_GPS_SPEED": 0,
+      "WEB_GPS_HEADING": 0
+    }
+  },
+  {
+    "name": "t1-latlng/3",
+    "kind": "latlng",
+    "text": "35.65860,139.74540",
+    "accepted": true,
+    "record": {
+      "lat_degrees": 35,
+      "lat_fraction_x100": 65.86,
+      "lng_degrees": 139,
+      "lng_fraction_x100": 74.54,
+      "heading_present": 0,
+      "heading": 0.0,
+      "altitude_present": 0,
+      "altitude": 0.0,
+      "speed_present": 0,
+      "speed": 0.0
+    },
+    "properties": {
+      "WEB_GPS": 1,
+      "WEB_GPS_LATITUDE": {
+        "word": "0x11cef0ef",
+        "negative": false,
+        "degrees": 35,
+        "minutes": 39,
+        "seconds": 30,
+        "low_ten_bits": 239,
+        "decoded_as_info_does": 35.65839972222222
+      },
+      "WEB_GPS_LONGITUDE": {
+        "word": "0x45d959b0",
+        "negative": false,
+        "degrees": 139,
+        "minutes": 44,
+        "seconds": 43,
+        "low_ten_bits": 432,
+        "decoded_as_info_does": 139.74539777777775
+      },
+      "WEB_GPS_ALTITUDE": 0,
+      "WEB_GPS_SPEED": 0,
+      "WEB_GPS_HEADING": 0
+    }
+  },
+  {
+    "name": "t1-latlng/4",
+    "kind": "latlng",
+    "text": "35.658600,139.74540",
+    "accepted": true,
+    "record": {
+      "lat_degrees": 35,
+      "lat_fraction_x100": 65.86,
+      "lng_degrees": 139,
+      "lng_fraction_x100": 74.54,
+      "heading_present": 0,
+      "heading": 0.0,
+      "altitude_present": 0,
+      "altitude": 0.0,
+      "speed_present": 0,
+      "speed": 0.0
+    },
+    "properties": {
+      "WEB_GPS": 1,
+      "WEB_GPS_LATITUDE": {
+        "word": "0x11cef0ef",
+        "negative": false,
+        "degrees": 35,
+        "minutes": 39,
+        "seconds": 30,
+        "low_ten_bits": 239,
+        "decoded_as_info_does": 35.65839972222222
+      },
+      "WEB_GPS_LONGITUDE": {
+        "word": "0x45d959b0",
+        "negative": false,
+        "degrees": 139,
+        "minutes": 44,
+        "seconds": 43,
+        "low_ten_bits": 432,
+        "decoded_as_info_does": 139.74539777777775
+      },
+      "WEB_GPS_ALTITUDE": 0,
+      "WEB_GPS_SPEED": 0,
+      "WEB_GPS_HEADING": 0
+    }
+  },
+  {
+    "name": "t1-latlng/5",
+    "kind": "latlng",
+    "text": "35,139",
+    "accepted": true,
+    "record": {
+      "lat_degrees": 3,
+      "lat_fraction_x100": 0.0,
+      "lng_degrees": 139,
+      "lng_fraction_x100": 0.0,
+      "heading_present": 0,
+      "heading": 0.0,
+      "altitude_present": 0,
+      "altitude": 0.0,
+      "speed_present": 0,
+      "speed": 0.0
+    },
+    "properties": {
+      "WEB_GPS": 1,
+      "WEB_GPS_LATITUDE": {
+        "word": "0x01800000",
+        "negative": false,
+        "degrees": 3,
+        "minutes": 0,
+        "seconds": 0,
+        "low_ten_bits": 0,
+        "decoded_as_info_does": 3.0
+      },
+      "WEB_GPS_LONGITUDE": {
+        "word": "0x45800000",
+        "negative": false,
+        "degrees": 139,
+        "minutes": 0,
+        "seconds": 0,
+        "low_ten_bits": 0,
+        "decoded_as_info_does": 139.0
+      },
+      "WEB_GPS_ALTITUDE": 0,
+      "WEB_GPS_SPEED": 0,
+      "WEB_GPS_HEADING": 0
+    }
+  },
+  {
+    "name": "t1-latlng/6",
+    "kind": "latlng",
+    "text": "35.,139.",
+    "accepted": true,
+    "record": {
+      "lat_degrees": 35,
+      "lat_fraction_x100": 0.0,
+      "lng_degrees": 139,
+      "lng_fraction_x100": 0.0,
+      "heading_present": 0,
+      "heading": 0.0,
+      "altitude_present": 0,
+      "altitude": 0.0,
+      "speed_present": 0,
+      "speed": 0.0
+    },
+    "properties": {
+      "WEB_GPS": 1,
+      "WEB_GPS_LATITUDE": {
+        "word": "0x11800000",
+        "negative": false,
+        "degrees": 35,
+        "minutes": 0,
+        "seconds": 0,
+        "low_ten_bits": 0,
+        "decoded_as_info_does": 35.0
+      },
+      "WEB_GPS_LONGITUDE": {
+        "word": "0x45800000",
+        "negative": false,
+        "degrees": 139,
+        "minutes": 0,
+        "seconds": 0,
+        "low_ten_bits": 0,
+        "decoded_as_info_does": 139.0
+      },
+      "WEB_GPS_ALTITUDE": 0,
+      "WEB_GPS_SPEED": 0,
+      "WEB_GPS_HEADING": 0
+    }
+  },
+  {
+    "name": "t1-latlng/7",
+    "kind": "latlng",
+    "text": "35.5,139.5",
+    "accepted": true,
+    "record": {
+      "lat_degrees": 35,
+      "lat_fraction_x100": 0.0,
+      "lng_degrees": 139,
+      "lng_fraction_x100": 5.0,
+      "heading_present": 0,
+      "heading": 0.0,
+      "altitude_present": 0,
+      "altitude": 0.0,
+      "speed_present": 0,
+      "speed": 0.0
+    },
+    "properties": {
+      "WEB_GPS": 1,
+      "WEB_GPS_LATITUDE": {
+        "word": "0x11800000",
+        "negative": false,
+        "degrees": 35,
+        "minutes": 0,
+        "seconds": 0,
+        "low_ten_bits": 0,
+        "decoded_as_info_does": 35.0
+      },
+      "WEB_GPS_LONGITUDE": {
+        "word": "0x45860000",
+        "negative": false,
+        "degrees": 139,
+        "minutes": 3,
+        "seconds": 0,
+        "low_ten_bits": 0,
+        "decoded_as_info_does": 139.05
+      },
+      "WEB_GPS_ALTITUDE": 0,
+      "WEB_GPS_SPEED": 0,
+      "WEB_GPS_HEADING": 0
+    }
+  },
+  {
+    "name": "t1-latlng/8",
+    "kind": "latlng",
+    "text": "35.50000,139.50000",
+    "accepted": true,
+    "record": {
+      "lat_degrees": 35,
+      "lat_fraction_x100": 50.0,
+      "lng_degrees": 139,
+      "lng_fraction_x100": 50.0,
+      "heading_present": 0,
+      "heading": 0.0,
+      "altitude_present": 0,
+      "altitude": 0.0,
+      "speed_present": 0,
+      "speed": 0.0
+    },
+    "properties": {
+      "WEB_GPS": 1,
+      "WEB_GPS_LATITUDE": {
+        "word": "0x11bc0000",
+        "negative": false,
+        "degrees": 35,
+        "minutes": 30,
+        "seconds": 0,
+        "low_ten_bits": 0,
+        "decoded_as_info_does": 35.5
+      },
+      "WEB_GPS_LONGITUDE": {
+        "word": "0x45bc0000",
+        "negative": false,
+        "degrees": 139,
+        "minutes": 30,
+        "seconds": 0,
+        "low_ten_bits": 0,
+        "decoded_as_info_does": 139.5
+      },
+      "WEB_GPS_ALTITUDE": 0,
+      "WEB_GPS_SPEED": 0,
+      "WEB_GPS_HEADING": 0
+    }
+  },
+  {
+    "name": "t1-latlng/9",
+    "kind": "latlng",
+    "text": "35.500000,139.50000",
+    "accepted": true,
+    "record": {
+      "lat_degrees": 35,
+      "lat_fraction_x100": 50.0,
+      "lng_degrees": 139,
+      "lng_fraction_x100": 50.0,
+      "heading_present": 0,
+      "heading": 0.0,
+      "altitude_present": 0,
+      "altitude": 0.0,
+      "speed_present": 0,
+      "speed": 0.0
+    },
+    "properties": {
+      "WEB_GPS": 1,
+      "WEB_GPS_LATITUDE": {
+        "word": "0x11bc0000",
+        "negative": false,
+        "degrees": 35,
+        "minutes": 30,
+        "seconds": 0,
+        "low_ten_bits": 0,
+        "decoded_as_info_does": 35.5
+      },
+      "WEB_GPS_LONGITUDE": {
+        "word": "0x45bc0000",
+        "negative": false,
+        "degrees": 139,
+        "minutes": 30,
+        "seconds": 0,
+        "low_ten_bits": 0,
+        "decoded_as_info_does": 139.5
+      },
+      "WEB_GPS_ALTITUDE": 0,
+      "WEB_GPS_SPEED": 0,
+      "WEB_GPS_HEADING": 0
+    }
+  },
+  {
+    "name": "t1-latlng/10",
+    "kind": "latlng",
+    "text": "-35.123456,-139.12345",
+    "accepted": true,
+    "record": {
+      "lat_degrees": -35,
+      "lat_fraction_x100": 12.345,
+      "lng_degrees": -139,
+      "lng_fraction_x100": 12.345,
+      "heading_present": 0,
+      "heading": 0.0,
+      "altitude_present": 0,
+      "altitude": 0.0,
+      "speed_present": 0,
+      "speed": 0.0
+    },
+    "properties": {
+      "WEB_GPS": 1,
+      "WEB_GPS_LATITUDE": {
+        "word": "0x918ec364",
+        "negative": true,
+        "degrees": 35,
+        "minutes": 7,
+        "seconds": 24,
+        "low_ten_bits": 868,
+        "decoded_as_info_does": -35.12357444444444
+      },
+      "WEB_GPS_LONGITUDE": {
+        "word": "0xc58ec364",
+        "negative": true,
+        "degrees": 139,
+        "minutes": 7,
+        "seconds": 24,
+        "low_ten_bits": 868,
+        "decoded_as_info_does": -139.12357444444444
+      },
+      "WEB_GPS_ALTITUDE": 0,
+      "WEB_GPS_SPEED": 0,
+      "WEB_GPS_HEADING": 0
+    }
+  },
+  {
+    "name": "t1-latlng/11",
+    "kind": "latlng",
+    "text": "-0.500000,-0.50000",
+    "accepted": true,
+    "record": {
+      "lat_degrees": 0,
+      "lat_fraction_x100": 50.0,
+      "lng_degrees": 0,
+      "lng_fraction_x100": 50.0,
+      "heading_present": 0,
+      "heading": 0.0,
+      "altitude_present": 0,
+      "altitude": 0.0,
+      "speed_present": 0,
+      "speed": 0.0
+    },
+    "properties": {
+      "WEB_GPS": 1,
+      "WEB_GPS_LATITUDE": {
+        "word": "0x003c0000",
+        "negative": false,
+        "degrees": 0,
+        "minutes": 30,
+        "seconds": 0,
+        "low_ten_bits": 0,
+        "decoded_as_info_does": 0.5
+      },
+      "WEB_GPS_LONGITUDE": {
+        "word": "0x003c0000",
+        "negative": false,
+        "degrees": 0,
+        "minutes": 30,
+        "seconds": 0,
+        "low_ten_bits": 0,
+        "decoded_as_info_does": 0.5
+      },
+      "WEB_GPS_ALTITUDE": 0,
+      "WEB_GPS_SPEED": 0,
+      "WEB_GPS_HEADING": 0
+    }
+  },
+  {
+    "name": "t1-latlng/12",
+    "kind": "latlng",
+    "text": "0,0",
+    "accepted": true,
+    "record": {
+      "lat_degrees": 0,
+      "lat_fraction_x100": 0.0,
+      "lng_degrees": 0,
+      "lng_fraction_x100": 0.0,
+      "heading_present": 0,
+      "heading": 0.0,
+      "altitude_present": 0,
+      "altitude": 0.0,
+      "speed_present": 0,
+      "speed": 0.0
+    },
+    "properties": {
+      "WEB_GPS": 1,
+      "WEB_GPS_LATITUDE": {
+        "word": "0x00000000",
+        "negative": false,
+        "degrees": 0,
+        "minutes": 0,
+        "seconds": 0,
+        "low_ten_bits": 0,
+        "decoded_as_info_does": 0.0
+      },
+      "WEB_GPS_LONGITUDE": {
+        "word": "0x00000000",
+        "negative": false,
+        "degrees": 0,
+        "minutes": 0,
+        "seconds": 0,
+        "low_ten_bits": 0,
+        "decoded_as_info_does": 0.0
+      },
+      "WEB_GPS_ALTITUDE": 0,
+      "WEB_GPS_SPEED": 0,
+      "WEB_GPS_HEADING": 0
+    }
+  },
+  {
+    "name": "t1-latlng/13",
+    "kind": "latlng",
+    "text": "0.000000,0.00000",
+    "accepted": true,
+    "record": {
+      "lat_degrees": 0,
+      "lat_fraction_x100": 0.0,
+      "lng_degrees": 0,
+      "lng_fraction_x100": 0.0,
+      "heading_present": 0,
+      "heading": 0.0,
+      "altitude_present": 0,
+      "altitude": 0.0,
+      "speed_present": 0,
+      "speed": 0.0
+    },
+    "properties": {
+      "WEB_GPS": 1,
+      "WEB_GPS_LATITUDE": {
+        "word": "0x00000000",
+        "negative": false,
+        "degrees": 0,
+        "minutes": 0,
+        "seconds": 0,
+        "low_ten_bits": 0,
+        "decoded_as_info_does": 0.0
+      },
+      "WEB_GPS_LONGITUDE": {
+        "word": "0x00000000",
+        "negative": false,
+        "degrees": 0,
+        "minutes": 0,
+        "seconds": 0,
+        "low_ten_bits": 0,
+        "decoded_as_info_does": 0.0
+      },
+      "WEB_GPS_ALTITUDE": 0,
+      "WEB_GPS_SPEED": 0,
+      "WEB_GPS_HEADING": 0
+    }
+  },
+  {
+    "name": "t1-latlng/14",
+    "kind": "latlng",
+    "text": "90.000000,180.00000",
+    "accepted": true,
+    "record": {
+      "lat_degrees": 90,
+      "lat_fraction_x100": 0.0,
+      "lng_degrees": 180,
+      "lng_fraction_x100": 0.0,
+      "heading_present": 0,
+      "heading": 0.0,
+      "altitude_present": 0,
+      "altitude": 0.0,
+      "speed_present": 0,
+      "speed": 0.0
+    },
+    "properties": {
+      "WEB_GPS": 1,
+      "WEB_GPS_LATITUDE": {
+        "word": "0x2d000000",
+        "negative": false,
+        "degrees": 90,
+        "minutes": 0,
+        "seconds": 0,
+        "low_ten_bits": 0,
+        "decoded_as_info_does": 90.0
+      },
+      "WEB_GPS_LONGITUDE": {
+        "word": "0x5a000000",
+        "negative": false,
+        "degrees": 180,
+        "minutes": 0,
+        "seconds": 0,
+        "low_ten_bits": 0,
+        "decoded_as_info_does": 180.0
+      },
+      "WEB_GPS_ALTITUDE": 0,
+      "WEB_GPS_SPEED": 0,
+      "WEB_GPS_HEADING": 0
+    }
+  },
+  {
+    "name": "t1-latlng/15",
+    "kind": "latlng",
+    "text": "91.000000,181.00000",
+    "accepted": true,
+    "record": {
+      "lat_degrees": 91,
+      "lat_fraction_x100": 0.0,
+      "lng_degrees": 181,
+      "lng_fraction_x100": 0.0,
+      "heading_present": 0,
+      "heading": 0.0,
+      "altitude_present": 0,
+      "altitude": 0.0,
+      "speed_present": 0,
+      "speed": 0.0
+    },
+    "properties": {
+      "WEB_GPS": 1,
+      "WEB_GPS_LATITUDE": {
+        "word": "0x2d800000",
+        "negative": false,
+        "degrees": 91,
+        "minutes": 0,
+        "seconds": 0,
+        "low_ten_bits": 0,
+        "decoded_as_info_does": 91.0
+      },
+      "WEB_GPS_LONGITUDE": {
+        "word": "0x5a800000",
+        "negative": false,
+        "degrees": 181,
+        "minutes": 0,
+        "seconds": 0,
+        "low_ten_bits": 0,
+        "decoded_as_info_does": 181.0
+      },
+      "WEB_GPS_ALTITUDE": 0,
+      "WEB_GPS_SPEED": 0,
+      "WEB_GPS_HEADING": 0
+    }
+  },
+  {
+    "name": "t1-latlng/16",
+    "kind": "latlng",
+    "text": "95.123456,200.12345",
+    "accepted": true,
+    "record": {
+      "lat_degrees": 95,
+      "lat_fraction_x100": 12.345,
+      "lng_degrees": 200,
+      "lng_fraction_x100": 12.345,
+      "heading_present": 0,
+      "heading": 0.0,
+      "altitude_present": 0,
+      "altitude": 0.0,
+      "speed_present": 0,
+      "speed": 0.0
+    },
+    "properties": {
+      "WEB_GPS": 1,
+      "WEB_GPS_LATITUDE": {
+        "word": "0x2f8ec364",
+        "negative": false,
+        "degrees": 95,
+        "minutes": 7,
+        "seconds": 24,
+        "low_ten_bits": 868,
+        "decoded_as_info_does": 95.12357444444444
+      },
+      "WEB_GPS_LONGITUDE": {
+        "word": "0x640ec364",
+        "negative": false,
+        "degrees": 200,
+        "minutes": 7,
+        "seconds": 24,
+        "low_ten_bits": 868,
+        "decoded_as_info_does": 200.12357444444444
+      },
+      "WEB_GPS_ALTITUDE": 0,
+      "WEB_GPS_SPEED": 0,
+      "WEB_GPS_HEADING": 0
+    }
+  },
+  {
+    "name": "t1-latlng/17",
+    "kind": "latlng",
+    "text": "35.1234567,139.1234567",
+    "accepted": true,
+    "record": {
+      "lat_degrees": 35,
+      "lat_fraction_x100": 12.345,
+      "lng_degrees": 139,
+      "lng_fraction_x100": 12.345,
+      "heading_present": 0,
+      "heading": 0.0,
+      "altitude_present": 0,
+      "altitude": 0.0,
+      "speed_present": 0,
+      "speed": 0.0
+    },
+    "properties": {
+      "WEB_GPS": 1,
+      "WEB_GPS_LATITUDE": {
+        "word": "0x118ec364",
+        "negative": false,
+        "degrees": 35,
+        "minutes": 7,
+        "seconds": 24,
+        "low_ten_bits": 868,
+        "decoded_as_info_does": 35.12357444444444
+      },
+      "WEB_GPS_LONGITUDE": {
+        "word": "0x458ec364",
+        "negative": false,
+        "degrees": 139,
+        "minutes": 7,
+        "seconds": 24,
+        "low_ten_bits": 868,
+        "decoded_as_info_does": 139.12357444444444
+      },
+      "WEB_GPS_ALTITUDE": 0,
+      "WEB_GPS_SPEED": 0,
+      "WEB_GPS_HEADING": 0
+    }
+  },
+  {
+    "name": "t1-latlng/18",
+    "kind": "latlng",
+    "text": "35.12345,-139.5 ",
+    "accepted": true,
+    "record": {
+      "lat_degrees": 35,
+      "lat_fraction_x100": 12.34,
+      "lng_degrees": -139,
+      "lng_fraction_x100": 0.005,
+      "heading_present": 0,
+      "heading": 0.0,
+      "altitude_present": 0,
+      "altitude": 0.0,
+      "speed_present": 0,
+      "speed": 0.0
+    },
+    "properties": {
+      "WEB_GPS": 1,
+      "WEB_GPS_LATITUDE": {
+        "word": "0x118ec2af",
+        "negative": false,
+        "degrees": 35,
+        "minutes": 7,
+        "seconds": 24,
+        "low_ten_bits": 687,
+        "decoded_as_info_does": 35.12352416666667
+      },
+      "WEB_GPS_LONGITUDE": {
+        "word": "0xc58000b4",
+        "negative": true,
+        "degrees": 139,
+        "minutes": 0,
+        "seconds": 0,
+        "low_ten_bits": 180,
+        "decoded_as_info_does": -139.00005
+      },
+      "WEB_GPS_ALTITUDE": 0,
+      "WEB_GPS_SPEED": 0,
+      "WEB_GPS_HEADING": 0
+    }
+  },
+  {
+    "name": "t1-latlng/19",
+    "kind": "latlng",
+    "text": " 35.12345,139.12345",
+    "accepted": true,
+    "record": {
+      "lat_degrees": 35,
+      "lat_fraction_x100": 12.34,
+      "lng_degrees": 139,
+      "lng_fraction_x100": 12.345,
+      "heading_present": 0,
+      "heading": 0.0,
+      "altitude_present": 0,
+      "altitude": 0.0,
+      "speed_present": 0,
+      "speed": 0.0
+    },
+    "properties": {
+      "WEB_GPS": 1,
+      "WEB_GPS_LATITUDE": {
+        "word": "0x118ec2af",
+        "negative": false,
+        "degrees": 35,
+        "minutes": 7,
+        "seconds": 24,
+        "low_ten_bits": 687,
+        "decoded_as_info_does": 35.12352416666667
+      },
+      "WEB_GPS_LONGITUDE": {
+        "word": "0x458ec364",
+        "negative": false,
+        "degrees": 139,
+        "minutes": 7,
+        "seconds": 24,
+        "low_ten_bits": 868,
+        "decoded_as_info_does": 139.12357444444444
+      },
+      "WEB_GPS_ALTITUDE": 0,
+      "WEB_GPS_SPEED": 0,
+      "WEB_GPS_HEADING": 0
+    }
+  },
+  {
+    "name": "t1-latlng/20",
+    "kind": "latlng",
+    "text": "35.12345, 139.12345",
+    "accepted": true,
+    "record": {
+      "lat_degrees": 35,
+      "lat_fraction_x100": 12.34,
+      "lng_degrees": 139,
+      "lng_fraction_x100": 12.345,
+      "heading_present": 0,
+      "heading": 0.0,
+      "altitude_present": 0,
+      "altitude": 0.0,
+      "speed_present": 0,
+      "speed": 0.0
+    },
+    "properties": {
+      "WEB_GPS": 1,
+      "WEB_GPS_LATITUDE": {
+        "word": "0x118ec2af",
+        "negative": false,
+        "degrees": 35,
+        "minutes": 7,
+        "seconds": 24,
+        "low_ten_bits": 687,
+        "decoded_as_info_does": 35.12352416666667
+      },
+      "WEB_GPS_LONGITUDE": {
+        "word": "0x458ec364",
+        "negative": false,
+        "degrees": 139,
+        "minutes": 7,
+        "seconds": 24,
+        "low_ten_bits": 868,
+        "decoded_as_info_does": 139.12357444444444
+      },
+      "WEB_GPS_ALTITUDE": 0,
+      "WEB_GPS_SPEED": 0,
+      "WEB_GPS_HEADING": 0
+    }
+  },
+  {
+    "name": "t1-latlng/21",
+    "kind": "latlng",
+    "text": "+35.123456,+139.12345",
+    "accepted": true,
+    "record": {
+      "lat_degrees": 35,
+      "lat_fraction_x100": 12.345,
+      "lng_degrees": 139,
+      "lng_fraction_x100": 12.345,
+      "heading_present": 0,
+      "heading": 0.0,
+      "altitude_present": 0,
+      "altitude": 0.0,
+      "speed_present": 0,
+      "speed": 0.0
+    },
+    "properties": {
+      "WEB_GPS": 1,
+      "WEB_GPS_LATITUDE": {
+        "word": "0x118ec364",
+        "negative": false,
+        "degrees": 35,
+        "minutes": 7,
+        "seconds": 24,
+        "low_ten_bits": 868,
+        "decoded_as_info_does": 35.12357444444444
+      },
+      "WEB_GPS_LONGITUDE": {
+        "word": "0x458ec364",
+        "negative": false,
+        "degrees": 139,
+        "minutes": 7,
+        "seconds": 24,
+        "low_ten_bits": 868,
+        "decoded_as_info_does": 139.12357444444444
+      },
+      "WEB_GPS_ALTITUDE": 0,
+      "WEB_GPS_SPEED": 0,
+      "WEB_GPS_HEADING": 0
+    }
+  },
+  {
+    "name": "t1-latlng/22",
+    "kind": "latlng",
+    "text": "35.1a2345,139.12345",
+    "accepted": true,
+    "record": {
+      "lat_degrees": 35,
+      "lat_fraction_x100": 0.001,
+      "lng_degrees": 139,
+      "lng_fraction_x100": 12.345,
+      "heading_present": 0,
+      "heading": 0.0,
+      "altitude_present": 0,
+      "altitude": 0.0,
+      "speed_present": 0,
+      "speed": 0.0
+    },
+    "properties": {
+      "WEB_GPS": 1,
+      "WEB_GPS_LATITUDE": {
+        "word": "0x11800024",
+        "negative": false,
+        "degrees": 35,
+        "minutes": 0,
+        "seconds": 0,
+        "low_ten_bits": 36,
+        "decoded_as_info_does": 35.00001
+      },
+      "WEB_GPS_LONGITUDE": {
+        "word": "0x458ec364",
+        "negative": false,
+        "degrees": 139,
+        "minutes": 7,
+        "seconds": 24,
+        "low_ten_bits": 868,
+        "decoded_as_info_does": 139.12357444444444
+      },
+      "WEB_GPS_ALTITUDE": 0,
+      "WEB_GPS_SPEED": 0,
+      "WEB_GPS_HEADING": 0
+    }
+  },
+  {
+    "name": "t1-latlng/23",
+    "kind": "latlng",
+    "text": "1.1.1,2",
+    "accepted": true,
+    "record": {
+      "lat_degrees": 1,
+      "lat_fraction_x100": 0.0,
+      "lng_degrees": 2,
+      "lng_fraction_x100": 0.0,
+      "heading_present": 0,
+      "heading": 0.0,
+      "altitude_present": 0,
+      "altitude": 0.0,
+      "speed_present": 0,
+      "speed": 0.0
+    },
+    "properties": {
+      "WEB_GPS": 1,
+      "WEB_GPS_LATITUDE": {
+        "word": "0x00800000",
+        "negative": false,
+        "degrees": 1,
+        "minutes": 0,
+        "seconds": 0,
+        "low_ten_bits": 0,
+        "decoded_as_info_does": 1.0
+      },
+      "WEB_GPS_LONGITUDE": {
+        "word": "0x01000000",
+        "negative": false,
+        "degrees": 2,
+        "minutes": 0,
+        "seconds": 0,
+        "low_ten_bits": 0,
+        "decoded_as_info_does": 2.0
+      },
+      "WEB_GPS_ALTITUDE": 0,
+      "WEB_GPS_SPEED": 0,
+      "WEB_GPS_HEADING": 0
+    }
+  },
+  {
+    "name": "t1-latlng/24",
+    "kind": "latlng",
+    "text": "35.1,139.1,5",
+    "accepted": true,
+    "record": {
+      "lat_degrees": 35,
+      "lat_fraction_x100": 0.0,
+      "lng_degrees": 139,
+      "lng_fraction_x100": 0.001,
+      "heading_present": 0,
+      "heading": 0.0,
+      "altitude_present": 0,
+      "altitude": 0.0,
+      "speed_present": 0,
+      "speed": 0.0
+    },
+    "properties": {
+      "WEB_GPS": 1,
+      "WEB_GPS_LATITUDE": {
+        "word": "0x11800000",
+        "negative": false,
+        "degrees": 35,
+        "minutes": 0,
+        "seconds": 0,
+        "low_ten_bits": 0,
+        "decoded_as_info_does": 35.0
+      },
+      "WEB_GPS_LONGITUDE": {
+        "word": "0x45800024",
+        "negative": false,
+        "degrees": 139,
+        "minutes": 0,
+        "seconds": 0,
+        "low_ten_bits": 36,
+        "decoded_as_info_does": 139.00001
+      },
+      "WEB_GPS_ALTITUDE": 0,
+      "WEB_GPS_SPEED": 0,
+      "WEB_GPS_HEADING": 0
+    }
+  },
+  {
+    "name": "t1-latlng/25",
+    "kind": "latlng",
+    "text": "35.12345",
+    "accepted": false,
+    "record": {
+      "lat_degrees": 0,
+      "lat_fraction_x100": 0.0,
+      "lng_degrees": 0,
+      "lng_fraction_x100": 0.0,
+      "heading_present": 0,
+      "heading": 0.0,
+      "altitude_present": 0,
+      "altitude": 0.0,
+      "speed_present": 0,
+      "speed": 0.0
+    },
+    "properties": null
+  },
+  {
+    "name": "t1-latlng/26",
+    "kind": "latlng",
+    "text": "35.12345;139.12345",
+    "accepted": false,
+    "record": {
+      "lat_degrees": 0,
+      "lat_fraction_x100": 0.0,
+      "lng_degrees": 0,
+      "lng_fraction_x100": 0.0,
+      "heading_present": 0,
+      "heading": 0.0,
+      "altitude_present": 0,
+      "altitude": 0.0,
+      "speed_present": 0,
+      "speed": 0.0
+    },
+    "properties": null
+  },
+  {
+    "name": "t1-latlng/27",
+    "kind": "latlng",
+    "text": "abc",
+    "accepted": false,
+    "record": {
+      "lat_degrees": 0,
+      "lat_fraction_x100": 0.0,
+      "lng_degrees": 0,
+      "lng_fraction_x100": 0.0,
+      "heading_present": 0,
+      "heading": 0.0,
+      "altitude_present": 0,
+      "altitude": 0.0,
+      "speed_present": 0,
+      "speed": 0.0
+    },
+    "properties": null
+  },
+  {
+    "name": "t1-latlng/28",
+    "kind": "latlng",
+    "text": "",
+    "accepted": false,
+    "record": {
+      "lat_degrees": 0,
+      "lat_fraction_x100": 0.0,
+      "lng_degrees": 0,
+      "lng_fraction_x100": 0.0,
+      "heading_present": 0,
+      "heading": 0.0,
+      "altitude_present": 0,
+      "altitude": 0.0,
+      "speed_present": 0,
+      "speed": 0.0
+    },
+    "properties": null
+  },
+  {
+    "name": "t1-latlng/29",
+    "kind": "latlng",
+    "text": ",",
+    "accepted": true,
+    "record": {
+      "lat_degrees": 0,
+      "lat_fraction_x100": 0.0,
+      "lng_degrees": 0,
+      "lng_fraction_x100": 0.0,
+      "heading_present": 0,
+      "heading": 0.0,
+      "altitude_present": 0,
+      "altitude": 0.0,
+      "speed_present": 0,
+      "speed": 0.0
+    },
+    "properties": {
+      "WEB_GPS": 1,
+      "WEB_GPS_LATITUDE": {
+        "word": "0x00000000",
+        "negative": false,
+        "degrees": 0,
+        "minutes": 0,
+        "seconds": 0,
+        "low_ten_bits": 0,
+        "decoded_as_info_does": 0.0
+      },
+      "WEB_GPS_LONGITUDE": {
+        "word": "0x00000000",
+        "negative": false,
+        "degrees": 0,
+        "minutes": 0,
+        "seconds": 0,
+        "low_ten_bits": 0,
+        "decoded_as_info_does": 0.0
+      },
+      "WEB_GPS_ALTITUDE": 0,
+      "WEB_GPS_SPEED": 0,
+      "WEB_GPS_HEADING": 0
+    }
+  },
+  {
+    "name": "t1-latlng/30",
+    "kind": "latlng",
+    "text": "1234567890.1,2",
+    "accepted": false,
+    "record": {
+      "lat_degrees": 0,
+      "lat_fraction_x100": 0.0,
+      "lng_degrees": 0,
+      "lng_fraction_x100": 0.0,
+      "heading_present": 0,
+      "heading": 0.0,
+      "altitude_present": 0,
+      "altitude": 0.0,
+      "speed_present": 0,
+      "speed": 0.0
+    },
+    "properties": null
+  },
+  {
+    "name": "t1-latlng/31",
+    "kind": "latlng",
+    "text": "1.1,1234567890.1",
+    "accepted": false,
+    "record": {
+      "lat_degrees": 1,
+      "lat_fraction_x100": 0.0,
+      "lng_degrees": 0,
+      "lng_fraction_x100": 0.0,
+      "heading_present": 0,
+      "heading": 0.0,
+      "altitude_present": 0,
+      "altitude": 0.0,
+      "speed_present": 0,
+      "speed": 0.0
+    },
+    "properties": null
+  },
+  {
+    "name": "t1-latlng/32",
+    "kind": "latlng",
+    "text": ".500000,.50000",
+    "accepted": true,
+    "record": {
+      "lat_degrees": 0,
+      "lat_fraction_x100": 50.0,
+      "lng_degrees": 0,
+      "lng_fraction_x100": 50.0,
+      "heading_present": 0,
+      "heading": 0.0,
+      "altitude_present": 0,
+      "altitude": 0.0,
+      "speed_present": 0,
+      "speed": 0.0
+    },
+    "properties": {
+      "WEB_GPS": 1,
+      "WEB_GPS_LATITUDE": {
+        "word": "0x003c0000",
+        "negative": false,
+        "degrees": 0,
+        "minutes": 30,
+        "seconds": 0,
+        "low_ten_bits": 0,
+        "decoded_as_info_does": 0.5
+      },
+      "WEB_GPS_LONGITUDE": {
+        "word": "0x003c0000",
+        "negative": false,
+        "degrees": 0,
+        "minutes": 30,
+        "seconds": 0,
+        "low_ten_bits": 0,
+        "decoded_as_info_does": 0.5
+      },
+      "WEB_GPS_ALTITUDE": 0,
+      "WEB_GPS_SPEED": 0,
+      "WEB_GPS_HEADING": 0
+    }
+  },
+  {
+    "name": "t1-gpgga/0",
+    "kind": "gpgga",
+    "text": "$GPGGA,123519,4807.038,N,01131.000,E,1,08,0.9,545.4,M,46.9,M,,*47",
+    "accepted": true,
+    "record": {
+      "lat_degrees": 48,
+      "lat_fraction_x100": 11.729999999999999,
+      "lng_degrees": 11,
+      "lng_fraction_x100": 51.666666666666664,
+      "heading_present": 0,
+      "heading": 0.0,
+      "altitude_present": 1,
+      "altitude": 545.4,
+      "speed_present": 0,
+      "speed": 0.0
+    },
+    "properties": {
+      "WEB_GPS": 3,
+      "WEB_GPS_LATITUDE": {
+        "word": "0x180e10e7",
+        "negative": false,
+        "degrees": 48,
+        "minutes": 7,
+        "seconds": 2,
+        "low_ten_bits": 231,
+        "decoded_as_info_does": 48.11728638888889
+      },
+      "WEB_GPS_LONGITUDE": {
+        "word": "0x05be0000",
+        "negative": false,
+        "degrees": 11,
+        "minutes": 31,
+        "seconds": 0,
+        "low_ten_bits": 0,
+        "decoded_as_info_does": 11.516666666666667
+      },
+      "WEB_GPS_ALTITUDE": 545400,
+      "WEB_GPS_SPEED": 0,
+      "WEB_GPS_HEADING": 0
+    }
+  },
+  {
+    "name": "t1-gpgga/1",
+    "kind": "gpgga",
+    "text": "$GPGGA,123519,4807.038,S,01131.000,W,1,08,0.9,545.4,M,46.9,M,,*47",
+    "accepted": true,
+    "record": {
+      "lat_degrees": -48,
+      "lat_fraction_x100": 11.729999999999999,
+      "lng_degrees": -11,
+      "lng_fraction_x100": 51.666666666666664,
+      "heading_present": 0,
+      "heading": 0.0,
+      "altitude_present": 1,
+      "altitude": 545.4,
+      "speed_present": 0,
+      "speed": 0.0
+    },
+    "properties": {
+      "WEB_GPS": 3,
+      "WEB_GPS_LATITUDE": {
+        "word": "0x980e10e7",
+        "negative": true,
+        "degrees": 48,
+        "minutes": 7,
+        "seconds": 2,
+        "low_ten_bits": 231,
+        "decoded_as_info_does": -48.11728638888889
+      },
+      "WEB_GPS_LONGITUDE": {
+        "word": "0x85be0000",
+        "negative": true,
+        "degrees": 11,
+        "minutes": 31,
+        "seconds": 0,
+        "low_ten_bits": 0,
+        "decoded_as_info_does": -11.516666666666667
+      },
+      "WEB_GPS_ALTITUDE": 545400,
+      "WEB_GPS_SPEED": 0,
+      "WEB_GPS_HEADING": 0
+    }
+  },
+  {
+    "name": "t1-gpgga/2",
+    "kind": "gpgga",
+    "text": "$GPGGA,123519,4807.038,N,01131.000,E,1,08,0.9,,M,46.9,M,,*47",
+    "accepted": true,
+    "record": {
+      "lat_degrees": 48,
+      "lat_fraction_x100": 11.729999999999999,
+      "lng_degrees": 11,
+      "lng_fraction_x100": 51.666666666666664,
+      "heading_present": 0,
+      "heading": 0.0,
+      "altitude_present": 0,
+      "altitude": 0.0,
+      "speed_present": 0,
+      "speed": 0.0
+    },
+    "properties": {
+      "WEB_GPS": 1,
+      "WEB_GPS_LATITUDE": {
+        "word": "0x180e10e7",
+        "negative": false,
+        "degrees": 48,
+        "minutes": 7,
+        "seconds": 2,
+        "low_ten_bits": 231,
+        "decoded_as_info_does": 48.11728638888889
+      },
+      "WEB_GPS_LONGITUDE": {
+        "word": "0x05be0000",
+        "negative": false,
+        "degrees": 11,
+        "minutes": 31,
+        "seconds": 0,
+        "low_ten_bits": 0,
+        "decoded_as_info_does": 11.516666666666667
+      },
+      "WEB_GPS_ALTITUDE": 0,
+      "WEB_GPS_SPEED": 0,
+      "WEB_GPS_HEADING": 0
+    }
+  },
+  {
+    "name": "t1-gpgga/3",
+    "kind": "gpgga",
+    "text": "$GPGGA,123519,4807.038,N,01131.000,E,1,08,0.9,-12.3,M,46.9,M,,*47",
+    "accepted": true,
+    "record": {
+      "lat_degrees": 48,
+      "lat_fraction_x100": 11.729999999999999,
+      "lng_degrees": 11,
+      "lng_fraction_x100": 51.666666666666664,
+      "heading_present": 0,
+      "heading": 0.0,
+      "altitude_present": 1,
+      "altitude": -11.7,
+      "speed_present": 0,
+      "speed": 0.0
+    },
+    "properties": {
+      "WEB_GPS": 3,
+      "WEB_GPS_LATITUDE": {
+        "word": "0x180e10e7",
+        "negative": false,
+        "degrees": 48,
+        "minutes": 7,
+        "seconds": 2,
+        "low_ten_bits": 231,
+        "decoded_as_info_does": 48.11728638888889
+      },
+      "WEB_GPS_LONGITUDE": {
+        "word": "0x05be0000",
+        "negative": false,
+        "degrees": 11,
+        "minutes": 31,
+        "seconds": 0,
+        "low_ten_bits": 0,
+        "decoded_as_info_does": 11.516666666666667
+      },
+      "WEB_GPS_ALTITUDE": -11700,
+      "WEB_GPS_SPEED": 0,
+      "WEB_GPS_HEADING": 0
+    }
+  },
+  {
+    "name": "t1-gpgga/4",
+    "kind": "gpgga",
+    "text": "$GPGGA,123519,4807.038,N,01131.000,E,1,08,0.9,545,M,46.9,M,,*47",
+    "accepted": true,
+    "record": {
+      "lat_degrees": 48,
+      "lat_fraction_x100": 11.729999999999999,
+      "lng_degrees": 11,
+      "lng_fraction_x100": 51.666666666666664,
+      "heading_present": 0,
+      "heading": 0.0,
+      "altitude_present": 1,
+      "altitude": 545.0,
+      "speed_present": 0,
+      "speed": 0.0
+    },
+    "properties": {
+      "WEB_GPS": 3,
+      "WEB_GPS_LATITUDE": {
+        "word": "0x180e10e7",
+        "negative": false,
+        "degrees": 48,
+        "minutes": 7,
+        "seconds": 2,
+        "low_ten_bits": 231,
+        "decoded_as_info_does": 48.11728638888889
+      },
+      "WEB_GPS_LONGITUDE": {
+        "word": "0x05be0000",
+        "negative": false,
+        "degrees": 11,
+        "minutes": 31,
+        "seconds": 0,
+        "low_ten_bits": 0,
+        "decoded_as_info_does": 11.516666666666667
+      },
+      "WEB_GPS_ALTITUDE": 545000,
+      "WEB_GPS_SPEED": 0,
+      "WEB_GPS_HEADING": 0
+    }
+  },
+  {
+    "name": "t1-gpgga/5",
+    "kind": "gpgga",
+    "text": "$GPGGA,123519,4807.038,N,01131.000,E,1,08,0.9,545.49,M,46.9,M,,*47",
+    "accepted": true,
+    "record": {
+      "lat_degrees": 48,
+      "lat_fraction_x100": 11.729999999999999,
+      "lng_degrees": 11,
+      "lng_fraction_x100": 51.666666666666664,
+      "heading_present": 0,
+      "heading": 0.0,
+      "altitude_present": 1,
+      "altitude": 545.4,
+      "speed_present": 0,
+      "speed": 0.0
+    },
+    "properties": {
+      "WEB_GPS": 3,
+      "WEB_GPS_LATITUDE": {
+        "word": "0x180e10e7",
+        "negative": false,
+        "degrees": 48,
+        "minutes": 7,
+        "seconds": 2,
+        "low_ten_bits": 231,
+        "decoded_as_info_does": 48.11728638888889
+      },
+      "WEB_GPS_LONGITUDE": {
+        "word": "0x05be0000",
+        "negative": false,
+        "degrees": 11,
+        "minutes": 31,
+        "seconds": 0,
+        "low_ten_bits": 0,
+        "decoded_as_info_does": 11.516666666666667
+      },
+      "WEB_GPS_ALTITUDE": 545400,
+      "WEB_GPS_SPEED": 0,
+      "WEB_GPS_HEADING": 0
+    }
+  },
+  {
+    "name": "t1-gpgga/6",
+    "kind": "gpgga",
+    "text": "$GPGGA,123519,4807.038,X,01131.000,E,1,08,0.9,545.4,M,46.9,M,,*47",
+    "accepted": false,
+    "record": {
+      "lat_degrees": 48,
+      "lat_fraction_x100": 11.729999999999999,
+      "lng_degrees": 0,
+      "lng_fraction_x100": 0.0,
+      "heading_present": 0,
+      "heading": 0.0,
+      "altitude_present": 0,
+      "altitude": 0.0,
+      "speed_present": 0,
+      "speed": 0.0
+    },
+    "properties": null
+  },
+  {
+    "name": "t1-gpgga/7",
+    "kind": "gpgga",
+    "text": "$GPGGA,123519,4807.038,N,01131.000,e,1,08,0.9,545.4,M,46.9,M,,*47",
+    "accepted": false,
+    "record": {
+      "lat_degrees": 48,
+      "lat_fraction_x100": 11.729999999999999,
+      "lng_degrees": 11,
+      "lng_fraction_x100": 51.666666666666664,
+      "heading_present": 0,
+      "heading": 0.0,
+      "altitude_present": 0,
+      "altitude": 0.0,
+      "speed_present": 0,
+      "speed": 0.0
+    },
+    "properties": null
+  },
+  {
+    "name": "t1-gpgga/8",
+    "kind": "gpgga",
+    "text": "$GPGGA,123519,4807.038,N,01131.000,E,1,08,0.9,545.4,M,46.9,M,*47",
+    "accepted": false,
+    "record": {
+      "lat_degrees": 0,
+      "lat_fraction_x100": 0.0,
+      "lng_degrees": 0,
+      "lng_fraction_x100": 0.0,
+      "heading_present": 0,
+      "heading": 0.0,
+      "altitude_present": 0,
+      "altitude": 0.0,
+      "speed_present": 0,
+      "speed": 0.0
+    },
+    "properties": null
+  },
+  {
+    "name": "t1-gpgga/9",
+    "kind": "gpgga",
+    "text": "$GPGGA,123519,4807.038,N,01131.000,E,1,08,0.9,545.4,M,46.9,M,,*47,",
+    "accepted": false,
+    "record": {
+      "lat_degrees": 0,
+      "lat_fraction_x100": 0.0,
+      "lng_degrees": 0,
+      "lng_fraction_x100": 0.0,
+      "heading_present": 0,
+      "heading": 0.0,
+      "altitude_present": 0,
+      "altitude": 0.0,
+      "speed_present": 0,
+      "speed": 0.0
+    },
+    "properties": null
+  },
+  {
+    "name": "t1-gpgga/10",
+    "kind": "gpgga",
+    "text": "$gpgga,123519,4807.038,n,01131.000,e,1,08,0.9,545.4,m,46.9,m,,*47",
+    "accepted": false,
+    "record": {
+      "lat_degrees": 0,
+      "lat_fraction_x100": 0.0,
+      "lng_degrees": 0,
+      "lng_fraction_x100": 0.0,
+      "heading_present": 0,
+      "heading": 0.0,
+      "altitude_present": 0,
+      "altitude": 0.0,
+      "speed_present": 0,
+      "speed": 0.0
+    },
+    "properties": null
+  },
+  {
+    "name": "t1-gpgga/11",
+    "kind": "gpgga",
+    "text": "$GNGGA,123519,4807.038,N,01131.000,E,1,08,0.9,545.4,M,46.9,M,,*47",
+    "accepted": false,
+    "record": {
+      "lat_degrees": 0,
+      "lat_fraction_x100": 0.0,
+      "lng_degrees": 0,
+      "lng_fraction_x100": 0.0,
+      "heading_present": 0,
+      "heading": 0.0,
+      "altitude_present": 0,
+      "altitude": 0.0,
+      "speed_present": 0,
+      "speed": 0.0
+    },
+    "properties": null
+  },
+  {
+    "name": "t1-gpgga/12",
+    "kind": "gpgga",
+    "text": " $GPGGA,123519,4807.038,N,01131.000,E,1,08,0.9,545.4,M,46.9,M,,*47",
+    "accepted": false,
+    "record": {
+      "lat_degrees": 0,
+      "lat_fraction_x100": 0.0,
+      "lng_degrees": 0,
+      "lng_fraction_x100": 0.0,
+      "heading_present": 0,
+      "heading": 0.0,
+      "altitude_present": 0,
+      "altitude": 0.0,
+      "speed_present": 0,
+      "speed": 0.0
+    },
+    "properties": null
+  },
+  {
+    "name": "t1-gpgga/13",
+    "kind": "gpgga",
+    "text": "$GPGGA,123519,3539.51600,N,13944.72400,E,1,08,0.9,545.4,M,46.9,M,,*47",
+    "accepted": true,
+    "record": {
+      "lat_degrees": 35,
+      "lat_fraction_x100": 65.86,
+      "lng_degrees": 139,
+      "lng_fraction_x100": 74.53999999999999,
+      "heading_present": 0,
+      "heading": 0.0,
+      "altitude_present": 1,
+      "altitude": 545.4,
+      "speed_present": 0,
+      "speed": 0.0
+    },
+    "properties": {
+      "WEB_GPS": 3,
+      "WEB_GPS_LATITUDE": {
+        "word": "0x11cef0ef",
+        "negative": false,
+        "degrees": 35,
+        "minutes": 39,
+        "seconds": 30,
+        "low_ten_bits": 239,
+        "decoded_as_info_does": 35.65839972222222
+      },
+      "WEB_GPS_LONGITUDE": {
+        "word": "0x45d959af",
+        "negative": false,
+        "degrees": 139,
+        "minutes": 44,
+        "seconds": 43,
+        "low_ten_bits": 431,
+        "decoded_as_info_does": 139.7453975
+      },
+      "WEB_GPS_ALTITUDE": 545400,
+      "WEB_GPS_SPEED": 0,
+      "WEB_GPS_HEADING": 0
+    }
+  },
+  {
+    "name": "t1-gpgga/14",
+    "kind": "gpgga",
+    "text": "$GPGGA,123519,4807,N,1131,E,1,08,0.9,545.4,M,46.9,M,,*47",
+    "accepted": true,
+    "record": {
+      "lat_degrees": 48,
+      "lat_fraction_x100": 11.666666666666666,
+      "lng_degrees": 11,
+      "lng_fraction_x100": 51.666666666666664,
+      "heading_present": 0,
+      "heading": 0.0,
+      "altitude_present": 1,
+      "altitude": 545.4,
+      "speed_present": 0,
+      "speed": 0.0
+    },
+    "properties": {
+      "WEB_GPS": 3,
+      "WEB_GPS_LATITUDE": {
+        "word": "0x180e0000",
+        "negative": false,
+        "degrees": 48,
+        "minutes": 7,
+        "seconds": 0,
+        "low_ten_bits": 0,
+        "decoded_as_info_does": 48.11666666666667
+      },
+      "WEB_GPS_LONGITUDE": {
+        "word": "0x05be0000",
+        "negative": false,
+        "degrees": 11,
+        "minutes": 31,
+        "seconds": 0,
+        "low_ten_bits": 0,
+        "decoded_as_info_does": 11.516666666666667
+      },
+      "WEB_GPS_ALTITUDE": 545400,
+      "WEB_GPS_SPEED": 0,
+      "WEB_GPS_HEADING": 0
+    }
+  },
+  {
+    "name": "t1-gpgga/15",
+    "kind": "gpgga",
+    "text": "$GPGGA,123519,4807.0384567,N,01131.000,E,1,08,0.9,545.4,M,46.9,M,,*47",
+    "accepted": true,
+    "record": {
+      "lat_degrees": 48,
+      "lat_fraction_x100": 11.73075,
+      "lng_degrees": 11,
+      "lng_fraction_x100": 51.666666666666664,
+      "heading_present": 0,
+      "heading": 0.0,
+      "altitude_present": 1,
+      "altitude": 545.4,
+      "speed_present": 0,
+      "speed": 0.0
+    },
+    "properties": {
+      "WEB_GPS": 3,
+      "WEB_GPS_LATITUDE": {
+        "word": "0x180e1103",
+        "negative": false,
+        "degrees": 48,
+        "minutes": 7,
+        "seconds": 2,
+        "low_ten_bits": 259,
+        "decoded_as_info_does": 48.11729416666667
+      },
+      "WEB_GPS_LONGITUDE": {
+        "word": "0x05be0000",
+        "negative": false,
+        "degrees": 11,
+        "minutes": 31,
+        "seconds": 0,
+        "low_ten_bits": 0,
+        "decoded_as_info_does": 11.516666666666667
+      },
+      "WEB_GPS_ALTITUDE": 545400,
+      "WEB_GPS_SPEED": 0,
+      "WEB_GPS_HEADING": 0
+    }
+  },
+  {
+    "name": "t1-gpgga/16",
+    "kind": "gpgga",
+    "text": "$GPGGA,123519,,N,,E,1,08,0.9,545.4,M,46.9,M,,*47",
+    "accepted": true,
+    "record": {
+      "lat_degrees": 0,
+      "lat_fraction_x100": 0.0,
+      "lng_degrees": 0,
+      "lng_fraction_x100": 0.0,
+      "heading_present": 0,
+      "heading": 0.0,
+      "altitude_present": 1,
+      "altitude": 545.4,
+      "speed_present": 0,
+      "speed": 0.0
+    },
+    "properties": {
+      "WEB_GPS": 3,
+      "WEB_GPS_LATITUDE": {
+        "word": "0x00000000",
+        "negative": false,
+        "degrees": 0,
+        "minutes": 0,
+        "seconds": 0,
+        "low_ten_bits": 0,
+        "decoded_as_info_does": 0.0
+      },
+      "WEB_GPS_LONGITUDE": {
+        "word": "0x00000000",
+        "negative": false,
+        "degrees": 0,
+        "minutes": 0,
+        "seconds": 0,
+        "low_ten_bits": 0,
+        "decoded_as_info_does": 0.0
+      },
+      "WEB_GPS_ALTITUDE": 545400,
+      "WEB_GPS_SPEED": 0,
+      "WEB_GPS_HEADING": 0
+    }
+  },
+  {
+    "name": "t1-gpgga/17",
+    "kind": "gpgga",
+    "text": "$GPGGA,,,,,,,,,,,,,,",
+    "accepted": false,
+    "record": {
+      "lat_degrees": 0,
+      "lat_fraction_x100": 0.0,
+      "lng_degrees": 0,
+      "lng_fraction_x100": 0.0,
+      "heading_present": 0,
+      "heading": 0.0,
+      "altitude_present": 0,
+      "altitude": 0.0,
+      "speed_present": 0,
+      "speed": 0.0
+    },
+    "properties": null
+  },
+  {
+    "name": "t1-gpgga/18",
+    "kind": "gpgga",
+    "text": "$GPGGA",
+    "accepted": false,
+    "record": {
+      "lat_degrees": 0,
+      "lat_fraction_x100": 0.0,
+      "lng_degrees": 0,
+      "lng_fraction_x100": 0.0,
+      "heading_present": 0,
+      "heading": 0.0,
+      "altitude_present": 0,
+      "altitude": 0.0,
+      "speed_present": 0,
+      "speed": 0.0
+    },
+    "properties": null
+  },
+  {
+    "name": "t1-gpgga/19",
+    "kind": "gpgga",
+    "text": "",
+    "accepted": false,
+    "record": {
+      "lat_degrees": 0,
+      "lat_fraction_x100": 0.0,
+      "lng_degrees": 0,
+      "lng_fraction_x100": 0.0,
+      "heading_present": 0,
+      "heading": 0.0,
+      "altitude_present": 0,
+      "altitude": 0.0,
+      "speed_present": 0,
+      "speed": 0.0
+    },
+    "properties": null
+  },
+  {
+    "name": "t1-gprmc/0",
+    "kind": "gprmc",
+    "text": "$GPRMC,123519,A,4807.038,N,01131.000,E,022.4,084.4,230394,003.1,W,A*6A",
+    "accepted": true,
+    "record": {
+      "lat_degrees": 0,
+      "lat_fraction_x100": 0.0,
+      "lng_degrees": 0,
+      "lng_fraction_x100": 0.0,
+      "heading_present": 0,
+      "heading": 84.4,
+      "altitude_present": 0,
+      "altitude": 0.0,
+      "speed_present": 1,
+      "speed": 22.4
+    },
+    "properties": {
+      "WEB_GPS": 9,
+      "WEB_GPS_LATITUDE": {
+        "word": "0x00000000",
+        "negative": false,
+        "degrees": 0,
+        "minutes": 0,
+        "seconds": 0,
+        "low_ten_bits": 0,
+        "decoded_as_info_does": 0.0
+      },
+      "WEB_GPS_LONGITUDE": {
+        "word": "0x00000000",
+        "negative": false,
+        "degrees": 0,
+        "minutes": 0,
+        "seconds": 0,
+        "low_ten_bits": 0,
+        "decoded_as_info_does": 0.0
+      },
+      "WEB_GPS_ALTITUDE": 0,
+      "WEB_GPS_SPEED": 22400,
+      "WEB_GPS_HEADING": 84400
+    }
+  },
+  {
+    "name": "t1-gprmc/1",
+    "kind": "gprmc",
+    "text": "$GPRMC,123519,A,4807.038,N,01131.000,E,,,230394,003.1,W,A*6A",
+    "accepted": true,
+    "record": {
+      "lat_degrees": 0,
+      "lat_fraction_x100": 0.0,
+      "lng_degrees": 0,
+      "lng_fraction_x100": 0.0,
+      "heading_present": 0,
+      "heading": 0.0,
+      "altitude_present": 0,
+      "altitude": 0.0,
+      "speed_present": 0,
+      "speed": 0.0
+    },
+    "properties": {
+      "WEB_GPS": 1,
+      "WEB_GPS_LATITUDE": {
+        "word": "0x00000000",
+        "negative": false,
+        "degrees": 0,
+        "minutes": 0,
+        "seconds": 0,
+        "low_ten_bits": 0,
+        "decoded_as_info_does": 0.0
+      },
+      "WEB_GPS_LONGITUDE": {
+        "word": "0x00000000",
+        "negative": false,
+        "degrees": 0,
+        "minutes": 0,
+        "seconds": 0,
+        "low_ten_bits": 0,
+        "decoded_as_info_does": 0.0
+      },
+      "WEB_GPS_ALTITUDE": 0,
+      "WEB_GPS_SPEED": 0,
+      "WEB_GPS_HEADING": 0
+    }
+  },
+  {
+    "name": "t1-gprmc/2",
+    "kind": "gprmc",
+    "text": "$GPRMC,123519,A,4807.038,N,01131.000,E,,084.4,230394,003.1,W,A*6A",
+    "accepted": true,
+    "record": {
+      "lat_degrees": 0,
+      "lat_fraction_x100": 0.0,
+      "lng_degrees": 0,
+      "lng_fraction_x100": 0.0,
+      "heading_present": 0,
+      "heading": 84.4,
+      "altitude_present": 0,
+      "altitude": 0.0,
+      "speed_present": 0,
+      "speed": 0.0
+    },
+    "properties": {
+      "WEB_GPS": 1,
+      "WEB_GPS_LATITUDE": {
+        "word": "0x00000000",
+        "negative": false,
+        "degrees": 0,
+        "minutes": 0,
+        "seconds": 0,
+        "low_ten_bits": 0,
+        "decoded_as_info_does": 0.0
+      },
+      "WEB_GPS_LONGITUDE": {
+        "word": "0x00000000",
+        "negative": false,
+        "degrees": 0,
+        "minutes": 0,
+        "seconds": 0,
+        "low_ten_bits": 0,
+        "decoded_as_info_does": 0.0
+      },
+      "WEB_GPS_ALTITUDE": 0,
+      "WEB_GPS_SPEED": 0,
+      "WEB_GPS_HEADING": 84400
+    }
+  },
+  {
+    "name": "t1-gprmc/3",
+    "kind": "gprmc",
+    "text": "$GPRMC,123519,A,4807.038,N,01131.000,E,022.4,,230394,003.1,W,A*6A",
+    "accepted": true,
+    "record": {
+      "lat_degrees": 0,
+      "lat_fraction_x100": 0.0,
+      "lng_degrees": 0,
+      "lng_fraction_x100": 0.0,
+      "heading_present": 0,
+      "heading": 0.0,
+      "altitude_present": 0,
+      "altitude": 0.0,
+      "speed_present": 1,
+      "speed": 22.4
+    },
+    "properties": {
+      "WEB_GPS": 9,
+      "WEB_GPS_LATITUDE": {
+        "word": "0x00000000",
+        "negative": false,
+        "degrees": 0,
+        "minutes": 0,
+        "seconds": 0,
+        "low_ten_bits": 0,
+        "decoded_as_info_does": 0.0
+      },
+      "WEB_GPS_LONGITUDE": {
+        "word": "0x00000000",
+        "negative": false,
+        "degrees": 0,
+        "minutes": 0,
+        "seconds": 0,
+        "low_ten_bits": 0,
+        "decoded_as_info_does": 0.0
+      },
+      "WEB_GPS_ALTITUDE": 0,
+      "WEB_GPS_SPEED": 22400,
+      "WEB_GPS_HEADING": 0
+    }
+  },
+  {
+    "name": "t1-gprmc/4",
+    "kind": "gprmc",
+    "text": "$GPRMC,123519,A,4807.038,N,01131.000,E,022.4,084.4,230394,003.1,W*6A",
+    "accepted": false,
+    "record": {
+      "lat_degrees": 0,
+      "lat_fraction_x100": 0.0,
+      "lng_degrees": 0,
+      "lng_fraction_x100": 0.0,
+      "heading_present": 0,
+      "heading": 0.0,
+      "altitude_present": 0,
+      "altitude": 0.0,
+      "speed_present": 0,
+      "speed": 0.0
+    },
+    "properties": null
+  },
+  {
+    "name": "t1-gprmc/5",
+    "kind": "gprmc",
+    "text": "$GPRMC,123519,A,4807.038,N,01131.000,E,022.4,084.4,230394,003.1,W,A*6A,",
+    "accepted": false,
+    "record": {
+      "lat_degrees": 0,
+      "lat_fraction_x100": 0.0,
+      "lng_degrees": 0,
+      "lng_fraction_x100": 0.0,
+      "heading_present": 0,
+      "heading": 0.0,
+      "altitude_present": 0,
+      "altitude": 0.0,
+      "speed_present": 0,
+      "speed": 0.0
+    },
+    "properties": null
+  },
+  {
+    "name": "t1-gprmc/6",
+    "kind": "gprmc",
+    "text": "$GPRMC,123519,A,4807.038,N,01131.000,E,700.0,084.4,230394,003.1,W,A*6A",
+    "accepted": true,
+    "record": {
+      "lat_degrees": 0,
+      "lat_fraction_x100": 0.0,
+      "lng_degrees": 0,
+      "lng_fraction_x100": 0.0,
+      "heading_present": 0,
+      "heading": 84.4,
+      "altitude_present": 0,
+      "altitude": 0.0,
+      "speed_present": 1,
+      "speed": 700.0
+    },
+    "properties": {
+      "WEB_GPS": 9,
+      "WEB_GPS_LATITUDE": {
+        "word": "0x00000000",
+        "negative": false,
+        "degrees": 0,
+        "minutes": 0,
+        "seconds": 0,
+        "low_ten_bits": 0,
+        "decoded_as_info_does": 0.0
+      },
+      "WEB_GPS_LONGITUDE": {
+        "word": "0x00000000",
+        "negative": false,
+        "degrees": 0,
+        "minutes": 0,
+        "seconds": 0,
+        "low_ten_bits": 0,
+        "decoded_as_info_does": 0.0
+      },
+      "WEB_GPS_ALTITUDE": 0,
+      "WEB_GPS_SPEED": 700000,
+      "WEB_GPS_HEADING": 84400
+    }
+  },
+  {
+    "name": "t1-gprmc/7",
+    "kind": "gprmc",
+    "text": "$GPRMC,123519,A,4807.038,N,01131.000,E,022.4,360.0,230394,003.1,W,A*6A",
+    "accepted": true,
+    "record": {
+      "lat_degrees": 0,
+      "lat_fraction_x100": 0.0,
+      "lng_degrees": 0,
+      "lng_fraction_x100": 0.0,
+      "heading_present": 0,
+      "heading": 360.0,
+      "altitude_present": 0,
+      "altitude": 0.0,
+      "speed_present": 1,
+      "speed": 22.4
+    },
+    "properties": {
+      "WEB_GPS": 9,
+      "WEB_GPS_LATITUDE": {
+        "word": "0x00000000",
+        "negative": false,
+        "degrees": 0,
+        "minutes": 0,
+        "seconds": 0,
+        "low_ten_bits": 0,
+        "decoded_as_info_does": 0.0
+      },
+      "WEB_GPS_LONGITUDE": {
+        "word": "0x00000000",
+        "negative": false,
+        "degrees": 0,
+        "minutes": 0,
+        "seconds": 0,
+        "low_ten_bits": 0,
+        "decoded_as_info_does": 0.0
+      },
+      "WEB_GPS_ALTITUDE": 0,
+      "WEB_GPS_SPEED": 22400,
+      "WEB_GPS_HEADING": 360000
+    }
+  },
+  {
+    "name": "t1-gprmc/8",
+    "kind": "gprmc",
+    "text": "$GPRMC,123519,A,4807.038,N,01131.000,E,22,84,230394,003.1,W,A*6A",
+    "accepted": true,
+    "record": {
+      "lat_degrees": 0,
+      "lat_fraction_x100": 0.0,
+      "lng_degrees": 0,
+      "lng_fraction_x100": 0.0,
+      "heading_present": 0,
+      "heading": 84.0,
+      "altitude_present": 0,
+      "altitude": 0.0,
+      "speed_present": 1,
+      "speed": 22.0
+    },
+    "properties": {
+      "WEB_GPS": 9,
+      "WEB_GPS_LATITUDE": {
+        "word": "0x00000000",
+        "negative": false,
+        "degrees": 0,
+        "minutes": 0,
+        "seconds": 0,
+        "low_ten_bits": 0,
+        "decoded_as_info_does": 0.0
+      },
+      "WEB_GPS_LONGITUDE": {
+        "word": "0x00000000",
+        "negative": false,
+        "degrees": 0,
+        "minutes": 0,
+        "seconds": 0,
+        "low_ten_bits": 0,
+        "decoded_as_info_does": 0.0
+      },
+      "WEB_GPS_ALTITUDE": 0,
+      "WEB_GPS_SPEED": 22000,
+      "WEB_GPS_HEADING": 84000
+    }
+  },
+  {
+    "name": "t1-gprmc/9",
+    "kind": "gprmc",
+    "text": "$GPRMC,123519,A,4807.038,N,01131.000,E,1.94384,359.99,230394,003.1,W,A*6A",
+    "accepted": true,
+    "record": {
+      "lat_degrees": 0,
+      "lat_fraction_x100": 0.0,
+      "lng_degrees": 0,
+      "lng_fraction_x100": 0.0,
+      "heading_present": 0,
+      "heading": 359.9,
+      "altitude_present": 0,
+      "altitude": 0.0,
+      "speed_present": 1,
+      "speed": 1.9
+    },
+    "properties": {
+      "WEB_GPS": 9,
+      "WEB_GPS_LATITUDE": {
+        "word": "0x00000000",
+        "negative": false,
+        "degrees": 0,
+        "minutes": 0,
+        "seconds": 0,
+        "low_ten_bits": 0,
+        "decoded_as_info_does": 0.0
+      },
+      "WEB_GPS_LONGITUDE": {
+        "word": "0x00000000",
+        "negative": false,
+        "degrees": 0,
+        "minutes": 0,
+        "seconds": 0,
+        "low_ten_bits": 0,
+        "decoded_as_info_does": 0.0
+      },
+      "WEB_GPS_ALTITUDE": 0,
+      "WEB_GPS_SPEED": 1900,
+      "WEB_GPS_HEADING": 359900
+    }
+  },
+  {
+    "name": "t1-gprmc/10",
+    "kind": "gprmc",
+    "text": "$gprmc,123519,a,4807.038,n,01131.000,e,022.4,084.4,230394,003.1,w,a*6a",
+    "accepted": false,
+    "record": {
+      "lat_degrees": 0,
+      "lat_fraction_x100": 0.0,
+      "lng_degrees": 0,
+      "lng_fraction_x100": 0.0,
+      "heading_present": 0,
+      "heading": 0.0,
+      "altitude_present": 0,
+      "altitude": 0.0,
+      "speed_present": 0,
+      "speed": 0.0
+    },
+    "properties": null
+  },
+  {
+    "name": "t1-gprmc/11",
+    "kind": "gprmc",
+    "text": "$GPRMC,,,,,,,,,,,,",
+    "accepted": true,
+    "record": {
+      "lat_degrees": 0,
+      "lat_fraction_x100": 0.0,
+      "lng_degrees": 0,
+      "lng_fraction_x100": 0.0,
+      "heading_present": 0,
+      "heading": 0.0,
+      "altitude_present": 0,
+      "altitude": 0.0,
+      "speed_present": 0,
+      "speed": 0.0
+    },
+    "properties": {
+      "WEB_GPS": 1,
+      "WEB_GPS_LATITUDE": {
+        "word": "0x00000000",
+        "negative": false,
+        "degrees": 0,
+        "minutes": 0,
+        "seconds": 0,
+        "low_ten_bits": 0,
+        "decoded_as_info_does": 0.0
+      },
+      "WEB_GPS_LONGITUDE": {
+        "word": "0x00000000",
+        "negative": false,
+        "degrees": 0,
+        "minutes": 0,
+        "seconds": 0,
+        "low_ten_bits": 0,
+        "decoded_as_info_does": 0.0
+      },
+      "WEB_GPS_ALTITUDE": 0,
+      "WEB_GPS_SPEED": 0,
+      "WEB_GPS_HEADING": 0
+    }
+  },
+  {
+    "name": "t1-gprmc/12",
+    "kind": "gprmc",
+    "text": "",
+    "accepted": false,
+    "record": {
+      "lat_degrees": 0,
+      "lat_fraction_x100": 0.0,
+      "lng_degrees": 0,
+      "lng_fraction_x100": 0.0,
+      "heading_present": 0,
+      "heading": 0.0,
+      "altitude_present": 0,
+      "altitude": 0.0,
+      "speed_present": 0,
+      "speed": 0.0
+    },
+    "properties": null
+  }
+]

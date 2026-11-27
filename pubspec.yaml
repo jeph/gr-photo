@@ -8,4 +8,5 @@ workspace:
   - packages/gr_protocol
   - packages/gr_camera
   - packages/gr_fake_camera
+  - packages/gr2_emulator
   - app

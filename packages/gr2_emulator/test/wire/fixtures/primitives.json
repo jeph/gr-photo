@@ -1,0 +1,4236 @@
+{
+  "t3-format-av": {
+    "input": {
+      "each": {
+        "value": [
+          144,
+          160,
+          176,
+          192,
+          208,
+          224,
+          240,
+          256,
+          272,
+          288,
+          304,
+          320,
+          336,
+          352,
+          368,
+          384,
+          0,
+          16,
+          128,
+          136,
+          150,
+          152,
+          400,
+          480,
+          -16
+        ]
+      },
+      "kind": "av"
+    },
+    "output": {
+      "results": [
+        {
+          "value": 144,
+          "output": {
+            "text": "2.8",
+            "hex": "322e38",
+            "length": 3
+          }
+        },
+        {
+          "value": 160,
+          "output": {
+            "text": "3.2",
+            "hex": "332e32",
+            "length": 3
+          }
+        },
+        {
+          "value": 176,
+          "output": {
+            "text": "3.5",
+            "hex": "332e35",
+            "length": 3
+          }
+        },
+        {
+          "value": 192,
+          "output": {
+            "text": "4.0",
+            "hex": "342e30",
+            "length": 3
+          }
+        },
+        {
+          "value": 208,
+          "output": {
+            "text": "4.5",
+            "hex": "342e35",
+            "length": 3
+          }
+        },
+        {
+          "value": 224,
+          "output": {
+            "text": "5.0",
+            "hex": "352e30",
+            "length": 3
+          }
+        },
+        {
+          "value": 240,
+          "output": {
+            "text": "5.6",
+            "hex": "352e36",
+            "length": 3
+          }
+        },
+        {
+          "value": 256,
+          "output": {
+            "text": "6.3",
+            "hex": "362e33",
+            "length": 3
+          }
+        },
+        {
+          "value": 272,
+          "output": {
+            "text": "7.1",
+            "hex": "372e31",
+            "length": 3
+          }
+        },
+        {
+          "value": 288,
+          "output": {
+            "text": "8.0",
+            "hex": "382e30",
+            "length": 3
+          }
+        },
+        {
+          "value": 304,
+          "output": {
+            "text": "9.0",
+            "hex": "392e30",
+            "length": 3
+          }
+        },
+        {
+          "value": 320,
+          "output": {
+            "text": "10",
+            "hex": "3130",
+            "length": 2
+          }
+        },
+        {
+          "value": 336,
+          "output": {
+            "text": "11",
+            "hex": "3131",
+            "length": 2
+          }
+        },
+        {
+          "value": 352,
+          "output": {
+            "text": "13",
+            "hex": "3133",
+            "length": 2
+          }
+        },
+        {
+          "value": 368,
+          "output": {
+            "text": "14",
+            "hex": "3134",
+            "length": 2
+          }
+        },
+        {
+          "value": 384,
+          "output": {
+            "text": "16",
+            "hex": "3136",
+            "length": 2
+          }
+        },
+        {
+          "value": 0,
+          "output": {
+            "text": "1.0",
+            "hex": "312e30",
+            "length": 3
+          }
+        },
+        {
+          "value": 16,
+          "output": {
+            "text": "1.1",
+            "hex": "312e31",
+            "length": 3
+          }
+        },
+        {
+          "value": 128,
+          "output": {
+            "text": "2.5",
+            "hex": "322e35",
+            "length": 3
+          }
+        },
+        {
+          "value": 136,
+          "output": {
+            "text": "2.8",
+            "hex": "322e38",
+            "length": 3
+          }
+        },
+        {
+          "value": 150,
+          "output": {
+            "text": "2.8",
+            "hex": "322e38",
+            "length": 3
+          }
+        },
+        {
+          "value": 152,
+          "output": {
+            "text": "2.8",
+            "hex": "322e38",
+            "length": 3
+          }
+        },
+        {
+          "value": 400,
+          "output": {
+            "text": "18",
+            "hex": "3138",
+            "length": 2
+          }
+        },
+        {
+          "value": 480,
+          "output": {
+            "text": "32",
+            "hex": "3332",
+            "length": 2
+          }
+        },
+        {
+          "value": -16,
+          "output": {
+            "text": "1.0",
+            "hex": "312e30",
+            "length": 3
+          }
+        }
+      ]
+    }
+  },
+  "t3-format-sv": {
+    "input": {
+      "each": {
+        "value": [
+          240,
+          256,
+          272,
+          288,
+          304,
+          320,
+          336,
+          352,
+          368,
+          384,
+          400,
+          416,
+          432,
+          448,
+          464,
+          480,
+          496,
+          512,
+          528,
+          544,
+          560,
+          576,
+          592,
+          608,
+          624,
+          0,
+          192,
+          224,
+          248,
+          640,
+          720
+        ]
+      },
+      "kind": "sv"
+    },
+    "output": {
+      "results": [
+        {
+          "value": 240,
+          "output": {
+            "text": "100",
+            "hex": "313030",
+            "length": 3
+          }
+        },
+        {
+          "value": 256,
+          "output": {
+            "text": "125",
+            "hex": "313235",
+            "length": 3
+          }
+        },
+        {
+          "value": 272,
+          "output": {
+            "text": "160",
+            "hex": "313630",
+            "length": 3
+          }
+        },
+        {
+          "value": 288,
+          "output": {
+            "text": "200",
+            "hex": "323030",
+            "length": 3
+          }
+        },
+        {
+          "value": 304,
+          "output": {
+            "text": "250",
+            "hex": "323530",
+            "length": 3
+          }
+        },
+        {
+          "value": 320,
+          "output": {
+            "text": "320",
+            "hex": "333230",
+            "length": 3
+          }
+        },
+        {
+          "value": 336,
+          "output": {
+            "text": "400",
+            "hex": "343030",
+            "length": 3
+          }
+        },
+        {
+          "value": 352,
+          "output": {
+            "text": "500",
+            "hex": "353030",
+            "length": 3
+          }
+        },
+        {
+          "value": 368,
+          "output": {
+            "text": "640",
+            "hex": "363430",
+            "length": 3
+          }
+        },
+        {
+          "value": 384,
+          "output": {
+            "text": "800",
+            "hex": "383030",
+            "length": 3
+          }
+        },
+        {
+          "value": 400,
+          "output": {
+            "text": "1000",
+            "hex": "31303030",
+            "length": 4
+          }
+        },
+        {
+          "value": 416,
+          "output": {
+            "text": "1250",
+            "hex": "31323530",
+            "length": 4
+          }
+        },
+        {
+          "value": 432,
+          "output": {
+            "text": "1600",
+            "hex": "31363030",
+            "length": 4
+          }
+        },
+        {
+          "value": 448,
+          "output": {
+            "text": "2000",
+            "hex": "32303030",
+            "length": 4
+          }
+        },
+        {
+          "value": 464,
+          "output": {
+            "text": "2500",
+            "hex": "32353030",
+            "length": 4
+          }
+        },
+        {
+          "value": 480,
+          "output": {
+            "text": "3200",
+            "hex": "33323030",
+            "length": 4
+          }
+        },
+        {
+          "value": 496,
+          "output": {
+            "text": "4000",
+            "hex": "34303030",
+            "length": 4
+          }
+        },
+        {
+          "value": 512,
+          "output": {
+            "text": "5000",
+            "hex": "35303030",
+            "length": 4
+          }
+        },
+        {
+          "value": 528,
+          "output": {
+            "text": "6400",
+            "hex": "36343030",
+            "length": 4
+          }
+        },
+        {
+          "value": 544,
+          "output": {
+            "text": "8000",
+            "hex": "38303030",
+            "length": 4
+          }
+        },
+        {
+          "value": 560,
+          "output": {
+            "text": "10000",
+            "hex": "3130303030",
+            "length": 5
+          }
+        },
+        {
+          "value": 576,
+          "output": {
+            "text": "12800",
+            "hex": "3132383030",
+            "length": 5
+          }
+        },
+        {
+          "value": 592,
+          "output": {
+            "text": "16000",
+            "hex": "3136303030",
+            "length": 5
+          }
+        },
+        {
+          "value": 608,
+          "output": {
+            "text": "20000",
+            "hex": "3230303030",
+            "length": 5
+          }
+        },
+        {
+          "value": 624,
+          "output": {
+            "text": "25600",
+            "hex": "3235363030",
+            "length": 5
+          }
+        },
+        {
+          "value": 0,
+          "output": {
+            "text": "50",
+            "hex": "3530",
+            "length": 2
+          }
+        },
+        {
+          "value": 192,
+          "output": {
+            "text": "50",
+            "hex": "3530",
+            "length": 2
+          }
+        },
+        {
+          "value": 224,
+          "output": {
+            "text": "80",
+            "hex": "3830",
+            "length": 2
+          }
+        },
+        {
+          "value": 248,
+          "output": {
+            "text": "100",
+            "hex": "313030",
+            "length": 3
+          }
+        },
+        {
+          "value": 640,
+          "output": {
+            "text": "32000",
+            "hex": "3332303030",
+            "length": 5
+          }
+        },
+        {
+          "value": 720,
+          "output": {
+            "text": "51200",
+            "hex": "3531323030",
+            "length": 5
+          }
+        }
+      ]
+    }
+  },
+  "t3-format-tv": {
+    "input": {
+      "each": {
+        "value": [
+          576,
+          560,
+          544,
+          528,
+          512,
+          496,
+          480,
+          464,
+          448,
+          432,
+          416,
+          400,
+          384,
+          368,
+          352,
+          336,
+          320,
+          304,
+          288,
+          272,
+          256,
+          240,
+          224,
+          208,
+          192,
+          176,
+          160,
+          144,
+          128,
+          112,
+          96,
+          80,
+          64,
+          48,
+          32,
+          16,
+          0,
+          -16,
+          -32,
+          -48,
+          -64,
+          -80,
+          -96,
+          -112,
+          -128,
+          -144,
+          -160,
+          -176,
+          -192,
+          -208,
+          -224,
+          -240,
+          -288,
+          -336,
+          -384,
+          -400,
+          592,
+          8,
+          24,
+          -8,
+          -24,
+          -256,
+          -416,
+          10000001,
+          10000003,
+          10000005
+        ]
+      },
+      "kind": "tv"
+    },
+    "output": {
+      "results": [
+        {
+          "value": 576,
+          "output": {
+            "text": "1.4000",
+            "hex": "312e34303030",
+            "length": 6
+          }
+        },
+        {
+          "value": 560,
+          "output": {
+            "text": "1.3200",
+            "hex": "312e33323030",
+            "length": 6
+          }
+        },
+        {
+          "value": 544,
+          "output": {
+            "text": "1.2500",
+            "hex": "312e32353030",
+            "length": 6
+          }
+        },
+        {
+          "value": 528,
+          "output": {
+            "text": "1.2000",
+            "hex": "312e32303030",
+            "length": 6
+          }
+        },
+        {
+          "value": 512,
+          "output": {
+            "text": "1.1600",
+            "hex": "312e31363030",
+            "length": 6
+          }
+        },
+        {
+          "value": 496,
+          "output": {
+            "text": "1.1250",
+            "hex": "312e31323530",
+            "length": 6
+          }
+        },
+        {
+          "value": 480,
+          "output": {
+            "text": "1.1000",
+            "hex": "312e31303030",
+            "length": 6
+          }
+        },
+        {
+          "value": 464,
+          "output": {
+            "text": "1.800",
+            "hex": "312e383030",
+            "length": 5
+          }
+        },
+        {
+          "value": 448,
+          "output": {
+            "text": "1.640",
+            "hex": "312e363430",
+            "length": 5
+          }
+        },
+        {
+          "value": 432,
+          "output": {
+            "text": "1.500",
+            "hex": "312e353030",
+            "length": 5
+          }
+        },
+        {
+          "value": 416,
+          "output": {
+            "text": "1.400",
+            "hex": "312e343030",
+            "length": 5
+          }
+        },
+        {
+          "value": 400,
+          "output": {
+            "text": "1.320",
+            "hex": "312e333230",
+            "length": 5
+          }
+        },
+        {
+          "value": 384,
+          "output": {
+            "text": "1.250",
+            "hex": "312e323530",
+            "length": 5
+          }
+        },
+        {
+          "value": 368,
+          "output": {
+            "text": "1.200",
+            "hex": "312e323030",
+            "length": 5
+          }
+        },
+        {
+          "value": 352,
+          "output": {
+            "text": "1.160",
+            "hex": "312e313630",
+            "length": 5
+          }
+        },
+        {
+          "value": 336,
+          "output": {
+            "text": "1.125",
+            "hex": "312e313235",
+            "length": 5
+          }
+        },
+        {
+          "value": 320,
+          "output": {
+            "text": "1.100",
+            "hex": "312e313030",
+            "length": 5
+          }
+        },
+        {
+          "value": 304,
+          "output": {
+            "text": "1.80",
+            "hex": "312e3830",
+            "length": 4
+          }
+        },
+        {
+          "value": 288,
+          "output": {
+            "text": "1.60",
+            "hex": "312e3630",
+            "length": 4
+          }
+        },
+        {
+          "value": 272,
+          "output": {
+            "text": "1.50",
+            "hex": "312e3530",
+            "length": 4
+          }
+        },
+        {
+          "value": 256,
+          "output": {
+            "text": "1.40",
+            "hex": "312e3430",
+            "length": 4
+          }
+        },
+        {
+          "value": 240,
+          "output": {
+            "text": "1.30",
+            "hex": "312e3330",
+            "length": 4
+          }
+        },
+        {
+          "value": 224,
+          "output": {
+            "text": "1.25",
+            "hex": "312e3235",
+            "length": 4
+          }
+        },
+        {
+          "value": 208,
+          "output": {
+            "text": "1.20",
+            "hex": "312e3230",
+            "length": 4
+          }
+        },
+        {
+          "value": 192,
+          "output": {
+            "text": "1.15",
+            "hex": "312e3135",
+            "length": 4
+          }
+        },
+        {
+          "value": 176,
+          "output": {
+            "text": "1.13",
+            "hex": "312e3133",
+            "length": 4
+          }
+        },
+        {
+          "value": 160,
+          "output": {
+            "text": "1.10",
+            "hex": "312e3130",
+            "length": 4
+          }
+        },
+        {
+          "value": 144,
+          "output": {
+            "text": "1.8",
+            "hex": "312e38",
+            "length": 3
+          }
+        },
+        {
+          "value": 128,
+          "output": {
+            "text": "1.6",
+            "hex": "312e36",
+            "length": 3
+          }
+        },
+        {
+          "value": 112,
+          "output": {
+            "text": "1.5",
+            "hex": "312e35",
+            "length": 3
+          }
+        },
+        {
+          "value": 96,
+          "output": {
+            "text": "1.4",
+            "hex": "312e34",
+            "length": 3
+          }
+        },
+        {
+          "value": 80,
+          "output": {
+            "text": "1.3",
+            "hex": "312e33",
+            "length": 3
+          }
+        },
+        {
+          "value": 64,
+          "output": {
+            "text": "10.25",
+            "hex": "31302e3235",
+            "length": 5
+          }
+        },
+        {
+          "value": 48,
+          "output": {
+            "text": "1.2",
+            "hex": "312e32",
+            "length": 3
+          }
+        },
+        {
+          "value": 32,
+          "output": {
+            "text": "10.16",
+            "hex": "31302e3136",
+            "length": 5
+          }
+        },
+        {
+          "value": 16,
+          "output": {
+            "text": "10.13",
+            "hex": "31302e3133",
+            "length": 5
+          }
+        },
+        {
+          "value": 0,
+          "output": {
+            "text": "1.1",
+            "hex": "312e31",
+            "length": 3
+          }
+        },
+        {
+          "value": -16,
+          "output": {
+            "text": "13.10",
+            "hex": "31332e3130",
+            "length": 5
+          }
+        },
+        {
+          "value": -32,
+          "output": {
+            "text": "16.10",
+            "hex": "31362e3130",
+            "length": 5
+          }
+        },
+        {
+          "value": -48,
+          "output": {
+            "text": "2.1",
+            "hex": "322e31",
+            "length": 3
+          }
+        },
+        {
+          "value": -64,
+          "output": {
+            "text": "25.10",
+            "hex": "32352e3130",
+            "length": 5
+          }
+        },
+        {
+          "value": -80,
+          "output": {
+            "text": "32.10",
+            "hex": "33322e3130",
+            "length": 5
+          }
+        },
+        {
+          "value": -96,
+          "output": {
+            "text": "4.1",
+            "hex": "342e31",
+            "length": 3
+          }
+        },
+        {
+          "value": -112,
+          "output": {
+            "text": "5.1",
+            "hex": "352e31",
+            "length": 3
+          }
+        },
+        {
+          "value": -128,
+          "output": {
+            "text": "6.1",
+            "hex": "362e31",
+            "length": 3
+          }
+        },
+        {
+          "value": -144,
+          "output": {
+            "text": "8.1",
+            "hex": "382e31",
+            "length": 3
+          }
+        },
+        {
+          "value": -160,
+          "output": {
+            "text": "10.1",
+            "hex": "31302e31",
+            "length": 4
+          }
+        },
+        {
+          "value": -176,
+          "output": {
+            "text": "13.1",
+            "hex": "31332e31",
+            "length": 4
+          }
+        },
+        {
+          "value": -192,
+          "output": {
+            "text": "15.1",
+            "hex": "31352e31",
+            "length": 4
+          }
+        },
+        {
+          "value": -208,
+          "output": {
+            "text": "20.1",
+            "hex": "32302e31",
+            "length": 4
+          }
+        },
+        {
+          "value": -224,
+          "output": {
+            "text": "25.1",
+            "hex": "32352e31",
+            "length": 4
+          }
+        },
+        {
+          "value": -240,
+          "output": {
+            "text": "30.1",
+            "hex": "33302e31",
+            "length": 4
+          }
+        },
+        {
+          "value": -288,
+          "output": {
+            "text": "60.1",
+            "hex": "36302e31",
+            "length": 4
+          }
+        },
+        {
+          "value": -336,
+          "output": {
+            "text": "120.1",
+            "hex": "3132302e31",
+            "length": 5
+          }
+        },
+        {
+          "value": -384,
+          "output": {
+            "text": "240.1",
+            "hex": "3234302e31",
+            "length": 5
+          }
+        },
+        {
+          "value": -400,
+          "output": {
+            "text": "300.1",
+            "hex": "3330302e31",
+            "length": 5
+          }
+        },
+        {
+          "value": 592,
+          "output": {
+            "text": "1.5000",
+            "hex": "312e35303030",
+            "length": 6
+          }
+        },
+        {
+          "value": 8,
+          "output": {
+            "text": "1.1",
+            "hex": "312e31",
+            "length": 3
+          }
+        },
+        {
+          "value": 24,
+          "output": {
+            "text": "10.14",
+            "hex": "31302e3134",
+            "length": 5
+          }
+        },
+        {
+          "value": -8,
+          "output": {
+            "text": "1.1",
+            "hex": "312e31",
+            "length": 3
+          }
+        },
+        {
+          "value": -24,
+          "output": {
+            "text": "15.10",
+            "hex": "31352e3130",
+            "length": 5
+          }
+        },
+        {
+          "value": -256,
+          "output": {
+            "text": "40.1",
+            "hex": "34302e31",
+            "length": 4
+          }
+        },
+        {
+          "value": -416,
+          "output": {
+            "text": "300.1",
+            "hex": "3330302e31",
+            "length": 5
+          }
+        },
+        {
+          "value": 10000001,
+          "output": {
+            "text": "1.8000",
+            "hex": "312e38303030",
+            "length": 6
+          }
+        },
+        {
+          "value": 10000003,
+          "output": {
+            "text": "1.8000",
+            "hex": "312e38303030",
+            "length": 6
+          }
+        },
+        {
+          "value": 10000005,
+          "output": {
+            "text": "1.8000",
+            "hex": "312e38303030",
+            "length": 6
+          }
+        }
+      ]
+    }
+  },
+  "t3-format-xv": {
+    "input": {
+      "each": {
+        "value": [
+          -192,
+          -176,
+          -160,
+          -144,
+          -128,
+          -112,
+          -96,
+          -80,
+          -64,
+          -48,
+          -32,
+          -16,
+          0,
+          16,
+          32,
+          48,
+          64,
+          80,
+          96,
+          112,
+          128,
+          144,
+          160,
+          176,
+          192,
+          8,
+          -8,
+          24,
+          208,
+          -208,
+          5,
+          -5
+        ]
+      },
+      "kind": "xv"
+    },
+    "output": {
+      "results": [
+        {
+          "value": -192,
+          "output": {
+            "text": "-4.0",
+            "hex": "2d342e30",
+            "length": 4
+          }
+        },
+        {
+          "value": -176,
+          "output": {
+            "text": "-3.7",
+            "hex": "2d332e37",
+            "length": 4
+          }
+        },
+        {
+          "value": -160,
+          "output": {
+            "text": "-3.3",
+            "hex": "2d332e33",
+            "length": 4
+          }
+        },
+        {
+          "value": -144,
+          "output": {
+            "text": "-3.0",
+            "hex": "2d332e30",
+            "length": 4
+          }
+        },
+        {
+          "value": -128,
+          "output": {
+            "text": "-2.7",
+            "hex": "2d322e37",
+            "length": 4
+          }
+        },
+        {
+          "value": -112,
+          "output": {
+            "text": "-2.3",
+            "hex": "2d322e33",
+            "length": 4
+          }
+        },
+        {
+          "value": -96,
+          "output": {
+            "text": "-2.0",
+            "hex": "2d322e30",
+            "length": 4
+          }
+        },
+        {
+          "value": -80,
+          "output": {
+            "text": "-1.7",
+            "hex": "2d312e37",
+            "length": 4
+          }
+        },
+        {
+          "value": -64,
+          "output": {
+            "text": "-1.3",
+            "hex": "2d312e33",
+            "length": 4
+          }
+        },
+        {
+          "value": -48,
+          "output": {
+            "text": "-1.0",
+            "hex": "2d312e30",
+            "length": 4
+          }
+        },
+        {
+          "value": -32,
+          "output": {
+            "text": "-0.7",
+            "hex": "2d302e37",
+            "length": 4
+          }
+        },
+        {
+          "value": -16,
+          "output": {
+            "text": "-0.3",
+            "hex": "2d302e33",
+            "length": 4
+          }
+        },
+        {
+          "value": 0,
+          "output": {
+            "text": "0.0",
+            "hex": "302e30",
+            "length": 3
+          }
+        },
+        {
+          "value": 16,
+          "output": {
+            "text": "+0.3",
+            "hex": "2b302e33",
+            "length": 4
+          }
+        },
+        {
+          "value": 32,
+          "output": {
+            "text": "+0.7",
+            "hex": "2b302e37",
+            "length": 4
+          }
+        },
+        {
+          "value": 48,
+          "output": {
+            "text": "+1.0",
+            "hex": "2b312e30",
+            "length": 4
+          }
+        },
+        {
+          "value": 64,
+          "output": {
+            "text": "+1.3",
+            "hex": "2b312e33",
+            "length": 4
+          }
+        },
+        {
+          "value": 80,
+          "output": {
+            "text": "+1.7",
+            "hex": "2b312e37",
+            "length": 4
+          }
+        },
+        {
+          "value": 96,
+          "output": {
+            "text": "+2.0",
+            "hex": "2b322e30",
+            "length": 4
+          }
+        },
+        {
+          "value": 112,
+          "output": {
+            "text": "+2.3",
+            "hex": "2b322e33",
+            "length": 4
+          }
+        },
+        {
+          "value": 128,
+          "output": {
+            "text": "+2.7",
+            "hex": "2b322e37",
+            "length": 4
+          }
+        },
+        {
+          "value": 144,
+          "output": {
+            "text": "+3.0",
+            "hex": "2b332e30",
+            "length": 4
+          }
+        },
+        {
+          "value": 160,
+          "output": {
+            "text": "+3.3",
+            "hex": "2b332e33",
+            "length": 4
+          }
+        },
+        {
+          "value": 176,
+          "output": {
+            "text": "+3.7",
+            "hex": "2b332e37",
+            "length": 4
+          }
+        },
+        {
+          "value": 192,
+          "output": {
+            "text": "+4.0",
+            "hex": "2b342e30",
+            "length": 4
+          }
+        },
+        {
+          "value": 8,
+          "output": {
+            "text": "+0.2",
+            "hex": "2b302e32",
+            "length": 4
+          }
+        },
+        {
+          "value": -8,
+          "output": {
+            "text": "-0.2",
+            "hex": "2d302e32",
+            "length": 4
+          }
+        },
+        {
+          "value": 24,
+          "output": {
+            "text": "+0.5",
+            "hex": "2b302e35",
+            "length": 4
+          }
+        },
+        {
+          "value": 208,
+          "output": {
+            "text": "+4.3",
+            "hex": "2b342e33",
+            "length": 4
+          }
+        },
+        {
+          "value": -208,
+          "output": {
+            "text": "-4.3",
+            "hex": "2d342e33",
+            "length": 4
+          }
+        },
+        {
+          "value": 5,
+          "output": {
+            "text": "+0.2",
+            "hex": "2b302e32",
+            "length": 4
+          }
+        },
+        {
+          "value": -5,
+          "output": {
+            "text": "-0.2",
+            "hex": "2d302e32",
+            "length": 4
+          }
+        }
+      ]
+    }
+  },
+  "t4-arrays": {
+    "input": {
+      "code": 0,
+      "ops": [
+        {
+          "op": "array",
+          "name": "empty",
+          "items": []
+        },
+        {
+          "op": "array",
+          "name": "one",
+          "items": [
+            "640x480"
+          ]
+        },
+        {
+          "op": "array",
+          "name": "strings",
+          "items": [
+            "a",
+            "b",
+            "c"
+          ]
+        },
+        {
+          "op": "array",
+          "name": "ints",
+          "items": [
+            0,
+            1,
+            -2
+          ]
+        },
+        {
+          "op": "array",
+          "name": "mixed",
+          "items": [
+            "a",
+            1
+          ]
+        },
+        {
+          "op": "array",
+          "name": "long_item",
+          "items": [
+            "xxxxxxxxxxxxxxxxxxxxx",
+            "xxxxxxxxxxxxxxxxxxxxxx",
+            "xxxxxxxxxxxxxxxxxxxxxxx",
+            "xxxxxxxxxxxxxxxxxxxxxxxx",
+            "y"
+          ]
+        },
+        {
+          "op": "array",
+          "name": "objects",
+          "items": [
+            {
+              "members": [
+                {
+                  "op": "string",
+                  "name": "name",
+                  "value": "sd1"
+                },
+                {
+                  "op": "bool",
+                  "name": "equipped",
+                  "value": true
+                }
+              ]
+            },
+            {
+              "members": [
+                {
+                  "op": "string",
+                  "name": "name",
+                  "value": "in"
+                }
+              ]
+            },
+            {
+              "members": []
+            }
+          ]
+        }
+      ]
+    },
+    "output": {
+      "text": "{\n\"empty\" : [],\n\"one\" : [\"640x480\"],\n\"strings\" : [\"a\",\"b\",\"c\"],\n\"ints\" : [0,1,-2],\n\"mixed\" : [\"a\",1],\n\"long_item\" : [\"xxxxxxxxxxxxxxxxxxxxx\",\"xxxxxxxxxxxxxxxxxxxxxx\",\"xxxxxxxxxxxxxxxxxxxxxxx,\"xxxxxxxxxxxxxxxxxxxxxxx,\"y\"],\n\"objects\" : [{\n\"name\" : \"sd1\",\n\"equipped\" : true\n},{\n\"name\" : \"in\"\n},{}]\n}",
+      "hex": "7b0a22656d70747922203a205b5d2c0a226f6e6522203a205b2236343078343830225d2c0a22737472696e677322203a205b2261222c2262222c2263225d2c0a22696e747322203a205b302c312c2d325d2c0a226d6978656422203a205b2261222c315d2c0a226c6f6e675f6974656d22203a205b22787878787878787878787878787878787878787878222c2278787878787878787878787878787878787878787878222c2278787878787878787878787878787878787878787878782c2278787878787878787878787878787878787878787878782c2279225d2c0a226f626a6563747322203a205b7b0a226e616d6522203a2022736431222c0a22657175697070656422203a20747275650a7d2c7b0a226e616d6522203a2022696e220a7d2c7b7d5d0a7d",
+      "length": 296
+    }
+  },
+  "t4-code-404": {
+    "input": {
+      "code": 404
+    },
+    "output": {
+      "text": "{}",
+      "hex": "7b7d",
+      "length": 2
+    }
+  },
+  "t4-empty-0": {
+    "input": {
+      "code": 0
+    },
+    "output": {
+      "text": "{}",
+      "hex": "7b7d",
+      "length": 2
+    }
+  },
+  "t4-empty-200": {
+    "input": {},
+    "output": {
+      "text": "{\n\"errCode\" : 200,\n\"errMsg\" : \"OK\"\n}",
+      "hex": "7b0a22657272436f646522203a203230302c0a226572724d736722203a20224f4b220a7d",
+      "length": 36
+    }
+  },
+  "t4-key-00": {
+    "input": {
+      "ops": [
+        {
+          "op": "string",
+          "name": "ssid",
+          "value": "RICOH_005301"
+        },
+        {
+          "op": "string",
+          "name": "key",
+          "value": ""
+        },
+        {
+          "op": "int",
+          "name": "channel",
+          "value": 1
+        },
+        {
+          "op": "string",
+          "name": "datetime",
+          "value": "2026-11-19T12:00:00"
+        }
+      ]
+    },
+    "output": {
+      "text": "{\n\"errCode\" : 200,\n\"errMsg\" : \"OK\",\n\"ssid\" : \"RICOH_005301\",\n\"key\" : \"\",\n\"channel\" : 1,\n\"datetime\" : \"2026-11-19T12:00:00\"\n}",
+      "hex": "7b0a22657272436f646522203a203230302c0a226572724d736722203a20224f4b222c0a227373696422203a20225249434f485f303035333031222c0a226b657922203a2022222c0a226368616e6e656c22203a20312c0a226461746574696d6522203a2022323032362d31312d31395431323a30303a3030220a7d",
+      "length": 124
+    }
+  },
+  "t4-key-01": {
+    "input": {
+      "ops": [
+        {
+          "op": "string",
+          "name": "ssid",
+          "value": "RICOH_005301"
+        },
+        {
+          "op": "string",
+          "name": "key",
+          "value": "0"
+        },
+        {
+          "op": "int",
+          "name": "channel",
+          "value": 1
+        },
+        {
+          "op": "string",
+          "name": "datetime",
+          "value": "2026-11-19T12:00:00"
+        }
+      ]
+    },
+    "output": {
+      "text": "{\n\"errCode\" : 200,\n\"errMsg\" : \"OK\",\n\"ssid\" : \"RICOH_005301\",\n\"key\" : \"0\",\n\"channel\" : 1,\n\"datetime\" : \"2026-11-19T12:00:00\"\n}",
+      "hex": "7b0a22657272436f646522203a203230302c0a226572724d736722203a20224f4b222c0a227373696422203a20225249434f485f303035333031222c0a226b657922203a202230222c0a226368616e6e656c22203a20312c0a226461746574696d6522203a2022323032362d31312d31395431323a30303a3030220a7d",
+      "length": 125
+    }
+  },
+  "t4-key-02": {
+    "input": {
+      "ops": [
+        {
+          "op": "string",
+          "name": "ssid",
+          "value": "RICOH_005301"
+        },
+        {
+          "op": "string",
+          "name": "key",
+          "value": "01"
+        },
+        {
+          "op": "int",
+          "name": "channel",
+          "value": 1
+        },
+        {
+          "op": "string",
+          "name": "datetime",
+          "value": "2026-11-19T12:00:00"
+        }
+      ]
+    },
+    "output": {
+      "text": "{\n\"errCode\" : 200,\n\"errMsg\" : \"OK\",\n\"ssid\" : \"RICOH_005301\",\n\"key\" : \"01\",\n\"channel\" : 1,\n\"datetime\" : \"2026-11-19T12:00:00\"\n}",
+      "hex": "7b0a22657272436f646522203a203230302c0a226572724d736722203a20224f4b222c0a227373696422203a20225249434f485f303035333031222c0a226b657922203a20223031222c0a226368616e6e656c22203a20312c0a226461746574696d6522203a2022323032362d31312d31395431323a30303a3030220a7d",
+      "length": 126
+    }
+  },
+  "t4-key-03": {
+    "input": {
+      "ops": [
+        {
+          "op": "string",
+          "name": "ssid",
+          "value": "RICOH_005301"
+        },
+        {
+          "op": "string",
+          "name": "key",
+          "value": "012"
+        },
+        {
+          "op": "int",
+          "name": "channel",
+          "value": 1
+        },
+        {
+          "op": "string",
+          "name": "datetime",
+          "value": "2026-11-19T12:00:00"
+        }
+      ]
+    },
+    "output": {
+      "text": "{\n\"errCode\" : 200,\n\"errMsg\" : \"OK\",\n\"ssid\" : \"RICOH_005301\",\n\"key\" : \"012\",\n\"channel\" : 1,\n\"datetime\" : \"2026-11-19T12:00:00\"\n}",
+      "hex": "7b0a22657272436f646522203a203230302c0a226572724d736722203a20224f4b222c0a227373696422203a20225249434f485f303035333031222c0a226b657922203a2022303132222c0a226368616e6e656c22203a20312c0a226461746574696d6522203a2022323032362d31312d31395431323a30303a3030220a7d",
+      "length": 127
+    }
+  },
+  "t4-key-04": {
+    "input": {
+      "ops": [
+        {
+          "op": "string",
+          "name": "ssid",
+          "value": "RICOH_005301"
+        },
+        {
+          "op": "string",
+          "name": "key",
+          "value": "0123"
+        },
+        {
+          "op": "int",
+          "name": "channel",
+          "value": 1
+        },
+        {
+          "op": "string",
+          "name": "datetime",
+          "value": "2026-11-19T12:00:00"
+        }
+      ]
+    },
+    "output": {
+      "text": "{\n\"errCode\" : 200,\n\"errMsg\" : \"OK\",\n\"ssid\" : \"RICOH_005301\",\n\"key\" : \"0123\",\n\"channel\" : 1,\n\"datetime\" : \"2026-11-19T12:00:00\"\n}",
+      "hex": "7b0a22657272436f646522203a203230302c0a226572724d736722203a20224f4b222c0a227373696422203a20225249434f485f303035333031222c0a226b657922203a202230313233222c0a226368616e6e656c22203a20312c0a226461746574696d6522203a2022323032362d31312d31395431323a30303a3030220a7d",
+      "length": 128
+    }
+  },
+  "t4-key-05": {
+    "input": {
+      "ops": [
+        {
+          "op": "string",
+          "name": "ssid",
+          "value": "RICOH_005301"
+        },
+        {
+          "op": "string",
+          "name": "key",
+          "value": "01234"
+        },
+        {
+          "op": "int",
+          "name": "channel",
+          "value": 1
+        },
+        {
+          "op": "string",
+          "name": "datetime",
+          "value": "2026-11-19T12:00:00"
+        }
+      ]
+    },
+    "output": {
+      "text": "{\n\"errCode\" : 200,\n\"errMsg\" : \"OK\",\n\"ssid\" : \"RICOH_005301\",\n\"key\" : \"01234\",\n\"channel\" : 1,\n\"datetime\" : \"2026-11-19T12:00:00\"\n}",
+      "hex": "7b0a22657272436f646522203a203230302c0a226572724d736722203a20224f4b222c0a227373696422203a20225249434f485f303035333031222c0a226b657922203a20223031323334222c0a226368616e6e656c22203a20312c0a226461746574696d6522203a2022323032362d31312d31395431323a30303a3030220a7d",
+      "length": 129
+    }
+  },
+  "t4-key-06": {
+    "input": {
+      "ops": [
+        {
+          "op": "string",
+          "name": "ssid",
+          "value": "RICOH_005301"
+        },
+        {
+          "op": "string",
+          "name": "key",
+          "value": "012345"
+        },
+        {
+          "op": "int",
+          "name": "channel",
+          "value": 1
+        },
+        {
+          "op": "string",
+          "name": "datetime",
+          "value": "2026-11-19T12:00:00"
+        }
+      ]
+    },
+    "output": {
+      "text": "{\n\"errCode\" : 200,\n\"errMsg\" : \"OK\",\n\"ssid\" : \"RICOH_005301\",\n\"key\" : \"012345\",\n\"channel\" : 1,\n\"datetime\" : \"2026-11-19T12:00:00\"\n}",
+      "hex": "7b0a22657272436f646522203a203230302c0a226572724d736722203a20224f4b222c0a227373696422203a20225249434f485f303035333031222c0a226b657922203a2022303132333435222c0a226368616e6e656c22203a20312c0a226461746574696d6522203a2022323032362d31312d31395431323a30303a3030220a7d",
+      "length": 130
+    }
+  },
+  "t4-key-07": {
+    "input": {
+      "ops": [
+        {
+          "op": "string",
+          "name": "ssid",
+          "value": "RICOH_005301"
+        },
+        {
+          "op": "string",
+          "name": "key",
+          "value": "0123456"
+        },
+        {
+          "op": "int",
+          "name": "channel",
+          "value": 1
+        },
+        {
+          "op": "string",
+          "name": "datetime",
+          "value": "2026-11-19T12:00:00"
+        }
+      ]
+    },
+    "output": {
+      "text": "{\n\"errCode\" : 200,\n\"errMsg\" : \"OK\",\n\"ssid\" : \"RICOH_005301\",\n\"key\" : \"0123456\",\n\"channel\" : 1,\n\"datetime\" : \"2026-11-19T12:00:00\"\n}",
+      "hex": "7b0a22657272436f646522203a203230302c0a226572724d736722203a20224f4b222c0a227373696422203a20225249434f485f303035333031222c0a226b657922203a202230313233343536222c0a226368616e6e656c22203a20312c0a226461746574696d6522203a2022323032362d31312d31395431323a30303a3030220a7d",
+      "length": 131
+    }
+  },
+  "t4-key-08": {
+    "input": {
+      "ops": [
+        {
+          "op": "string",
+          "name": "ssid",
+          "value": "RICOH_005301"
+        },
+        {
+          "op": "string",
+          "name": "key",
+          "value": "01234567"
+        },
+        {
+          "op": "int",
+          "name": "channel",
+          "value": 1
+        },
+        {
+          "op": "string",
+          "name": "datetime",
+          "value": "2026-11-19T12:00:00"
+        }
+      ]
+    },
+    "output": {
+      "text": "{\n\"errCode\" : 200,\n\"errMsg\" : \"OK\",\n\"ssid\" : \"RICOH_005301\",\n\"key\" : \"01234567\",\n\"channel\" : 1,\n\"datetime\" : \"2026-11-19T12:00:00\"\n}",
+      "hex": "7b0a22657272436f646522203a203230302c0a226572724d736722203a20224f4b222c0a227373696422203a20225249434f485f303035333031222c0a226b657922203a20223031323334353637222c0a226368616e6e656c22203a20312c0a226461746574696d6522203a2022323032362d31312d31395431323a30303a3030220a7d",
+      "length": 132
+    }
+  },
+  "t4-key-09": {
+    "input": {
+      "ops": [
+        {
+          "op": "string",
+          "name": "ssid",
+          "value": "RICOH_005301"
+        },
+        {
+          "op": "string",
+          "name": "key",
+          "value": "012345678"
+        },
+        {
+          "op": "int",
+          "name": "channel",
+          "value": 1
+        },
+        {
+          "op": "string",
+          "name": "datetime",
+          "value": "2026-11-19T12:00:00"
+        }
+      ]
+    },
+    "output": {
+      "text": "{\n\"errCode\" : 200,\n\"errMsg\" : \"OK\",\n\"ssid\" : \"RICOH_005301\",\n\"key\" : \"012345678\",\n\"channel\" : 1,\n\"datetime\" : \"2026-11-19T12:00:00\"\n}",
+      "hex": "7b0a22657272436f646522203a203230302c0a226572724d736722203a20224f4b222c0a227373696422203a20225249434f485f303035333031222c0a226b657922203a2022303132333435363738222c0a226368616e6e656c22203a20312c0a226461746574696d6522203a2022323032362d31312d31395431323a30303a3030220a7d",
+      "length": 133
+    }
+  },
+  "t4-key-10": {
+    "input": {
+      "ops": [
+        {
+          "op": "string",
+          "name": "ssid",
+          "value": "RICOH_005301"
+        },
+        {
+          "op": "string",
+          "name": "key",
+          "value": "0123456789"
+        },
+        {
+          "op": "int",
+          "name": "channel",
+          "value": 1
+        },
+        {
+          "op": "string",
+          "name": "datetime",
+          "value": "2026-11-19T12:00:00"
+        }
+      ]
+    },
+    "output": {
+      "text": "{\n\"errCode\" : 200,\n\"errMsg\" : \"OK\",\n\"ssid\" : \"RICOH_005301\",\n\"key\" : \"0123456789\",\n\"channel\" : 1,\n\"datetime\" : \"2026-11-19T12:00:00\"\n}",
+      "hex": "7b0a22657272436f646522203a203230302c0a226572724d736722203a20224f4b222c0a227373696422203a20225249434f485f303035333031222c0a226b657922203a202230313233343536373839222c0a226368616e6e656c22203a20312c0a226461746574696d6522203a2022323032362d31312d31395431323a30303a3030220a7d",
+      "length": 134
+    }
+  },
+  "t4-key-11": {
+    "input": {
+      "ops": [
+        {
+          "op": "string",
+          "name": "ssid",
+          "value": "RICOH_005301"
+        },
+        {
+          "op": "string",
+          "name": "key",
+          "value": "01234567890"
+        },
+        {
+          "op": "int",
+          "name": "channel",
+          "value": 1
+        },
+        {
+          "op": "string",
+          "name": "datetime",
+          "value": "2026-11-19T12:00:00"
+        }
+      ]
+    },
+    "output": {
+      "text": "{\n\"errCode\" : 200,\n\"errMsg\" : \"OK\",\n\"ssid\" : \"RICOH_005301\",\n\"key\" : \"01234567890\",\n\"channel\" : 1,\n\"datetime\" : \"2026-11-19T12:00:00\"\n}",
+      "hex": "7b0a22657272436f646522203a203230302c0a226572724d736722203a20224f4b222c0a227373696422203a20225249434f485f303035333031222c0a226b657922203a20223031323334353637383930222c0a226368616e6e656c22203a20312c0a226461746574696d6522203a2022323032362d31312d31395431323a30303a3030220a7d",
+      "length": 135
+    }
+  },
+  "t4-key-12": {
+    "input": {
+      "ops": [
+        {
+          "op": "string",
+          "name": "ssid",
+          "value": "RICOH_005301"
+        },
+        {
+          "op": "string",
+          "name": "key",
+          "value": "012345678901"
+        },
+        {
+          "op": "int",
+          "name": "channel",
+          "value": 1
+        },
+        {
+          "op": "string",
+          "name": "datetime",
+          "value": "2026-11-19T12:00:00"
+        }
+      ]
+    },
+    "output": {
+      "text": "{\n\"errCode\" : 200,\n\"errMsg\" : \"OK\",\n\"ssid\" : \"RICOH_005301\",\n\"key\" : \"012345678901\",\n\"channel\" : 1,\n\"datetime\" : \"2026-11-19T12:00:00\"\n}",
+      "hex": "7b0a22657272436f646522203a203230302c0a226572724d736722203a20224f4b222c0a227373696422203a20225249434f485f303035333031222c0a226b657922203a2022303132333435363738393031222c0a226368616e6e656c22203a20312c0a226461746574696d6522203a2022323032362d31312d31395431323a30303a3030220a7d",
+      "length": 136
+    }
+  },
+  "t4-key-13": {
+    "input": {
+      "ops": [
+        {
+          "op": "string",
+          "name": "ssid",
+          "value": "RICOH_005301"
+        },
+        {
+          "op": "string",
+          "name": "key",
+          "value": "0123456789012"
+        },
+        {
+          "op": "int",
+          "name": "channel",
+          "value": 1
+        },
+        {
+          "op": "string",
+          "name": "datetime",
+          "value": "2026-11-19T12:00:00"
+        }
+      ]
+    },
+    "output": {
+      "text": "{\n\"errCode\" : 200,\n\"errMsg\" : \"OK\",\n\"ssid\" : \"RICOH_005301\",\n\"key\" : \"0123456789012\",\n\"channel\" : 1,\n\"datetime\" : \"2026-11-19T12:00:00\"\n}",
+      "hex": "7b0a22657272436f646522203a203230302c0a226572724d736722203a20224f4b222c0a227373696422203a20225249434f485f303035333031222c0a226b657922203a202230313233343536373839303132222c0a226368616e6e656c22203a20312c0a226461746574696d6522203a2022323032362d31312d31395431323a30303a3030220a7d",
+      "length": 137
+    }
+  },
+  "t4-key-14": {
+    "input": {
+      "ops": [
+        {
+          "op": "string",
+          "name": "ssid",
+          "value": "RICOH_005301"
+        },
+        {
+          "op": "string",
+          "name": "key",
+          "value": "01234567890123"
+        },
+        {
+          "op": "int",
+          "name": "channel",
+          "value": 1
+        },
+        {
+          "op": "string",
+          "name": "datetime",
+          "value": "2026-11-19T12:00:00"
+        }
+      ]
+    },
+    "output": {
+      "text": "{\n\"errCode\" : 200,\n\"errMsg\" : \"OK\",\n\"ssid\" : \"RICOH_005301\",\n\"key\" : \"01234567890123\",\n\"channel\" : 1,\n\"datetime\" : \"2026-11-19T12:00:00\"\n}",
+      "hex": "7b0a22657272436f646522203a203230302c0a226572724d736722203a20224f4b222c0a227373696422203a20225249434f485f303035333031222c0a226b657922203a20223031323334353637383930313233222c0a226368616e6e656c22203a20312c0a226461746574696d6522203a2022323032362d31312d31395431323a30303a3030220a7d",
+      "length": 138
+    }
+  },
+  "t4-key-15": {
+    "input": {
+      "ops": [
+        {
+          "op": "string",
+          "name": "ssid",
+          "value": "RICOH_005301"
+        },
+        {
+          "op": "string",
+          "name": "key",
+          "value": "012345678901234"
+        },
+        {
+          "op": "int",
+          "name": "channel",
+          "value": 1
+        },
+        {
+          "op": "string",
+          "name": "datetime",
+          "value": "2026-11-19T12:00:00"
+        }
+      ]
+    },
+    "output": {
+      "text": "{\n\"errCode\" : 200,\n\"errMsg\" : \"OK\",\n\"ssid\" : \"RICOH_005301\",\n\"key\" : \"012345678901234\",\n\"channel\" : 1,\n\"datetime\" : \"2026-11-19T12:00:00\"\n}",
+      "hex": "7b0a22657272436f646522203a203230302c0a226572724d736722203a20224f4b222c0a227373696422203a20225249434f485f303035333031222c0a226b657922203a2022303132333435363738393031323334222c0a226368616e6e656c22203a20312c0a226461746574696d6522203a2022323032362d31312d31395431323a30303a3030220a7d",
+      "length": 139
+    }
+  },
+  "t4-key-16": {
+    "input": {
+      "ops": [
+        {
+          "op": "string",
+          "name": "ssid",
+          "value": "RICOH_005301"
+        },
+        {
+          "op": "string",
+          "name": "key",
+          "value": "0123456789012345"
+        },
+        {
+          "op": "int",
+          "name": "channel",
+          "value": 1
+        },
+        {
+          "op": "string",
+          "name": "datetime",
+          "value": "2026-11-19T12:00:00"
+        }
+      ]
+    },
+    "output": {
+      "text": "{\n\"errCode\" : 200,\n\"errMsg\" : \"OK\",\n\"ssid\" : \"RICOH_005301\",\n\"key\" : \"0123456789012345\",\n\"channel\" : 1,\n\"datetime\" : \"2026-11-19T12:00:00\"\n}",
+      "hex": "7b0a22657272436f646522203a203230302c0a226572724d736722203a20224f4b222c0a227373696422203a20225249434f485f303035333031222c0a226b657922203a202230313233343536373839303132333435222c0a226368616e6e656c22203a20312c0a226461746574696d6522203a2022323032362d31312d31395431323a30303a3030220a7d",
+      "length": 140
+    }
+  },
+  "t4-key-17": {
+    "input": {
+      "ops": [
+        {
+          "op": "string",
+          "name": "ssid",
+          "value": "RICOH_005301"
+        },
+        {
+          "op": "string",
+          "name": "key",
+          "value": "01234567890123456"
+        },
+        {
+          "op": "int",
+          "name": "channel",
+          "value": 1
+        },
+        {
+          "op": "string",
+          "name": "datetime",
+          "value": "2026-11-19T12:00:00"
+        }
+      ]
+    },
+    "output": {
+      "text": "{\n\"errCode\" : 200,\n\"errMsg\" : \"OK\",\n\"ssid\" : \"RICOH_005301\",\n\"key\" : \"01234567890123456\",\n\"channel\" : 1,\n\"datetime\" : \"2026-11-19T12:00:00\"\n}",
+      "hex": "7b0a22657272436f646522203a203230302c0a226572724d736722203a20224f4b222c0a227373696422203a20225249434f485f303035333031222c0a226b657922203a20223031323334353637383930313233343536222c0a226368616e6e656c22203a20312c0a226461746574696d6522203a2022323032362d31312d31395431323a30303a3030220a7d",
+      "length": 141
+    }
+  },
+  "t4-key-18": {
+    "input": {
+      "ops": [
+        {
+          "op": "string",
+          "name": "ssid",
+          "value": "RICOH_005301"
+        },
+        {
+          "op": "string",
+          "name": "key",
+          "value": "012345678901234567"
+        },
+        {
+          "op": "int",
+          "name": "channel",
+          "value": 1
+        },
+        {
+          "op": "string",
+          "name": "datetime",
+          "value": "2026-11-19T12:00:00"
+        }
+      ]
+    },
+    "output": {
+      "text": "{\n\"errCode\" : 200,\n\"errMsg\" : \"OK\",\n\"ssid\" : \"RICOH_005301\",\n\"key\" : \"012345678901234567\",\n\"channel\" : 1,\n\"datetime\" : \"2026-11-19T12:00:00\"\n}",
+      "hex": "7b0a22657272436f646522203a203230302c0a226572724d736722203a20224f4b222c0a227373696422203a20225249434f485f303035333031222c0a226b657922203a2022303132333435363738393031323334353637222c0a226368616e6e656c22203a20312c0a226461746574696d6522203a2022323032362d31312d31395431323a30303a3030220a7d",
+      "length": 142
+    }
+  },
+  "t4-key-19": {
+    "input": {
+      "ops": [
+        {
+          "op": "string",
+          "name": "ssid",
+          "value": "RICOH_005301"
+        },
+        {
+          "op": "string",
+          "name": "key",
+          "value": "0123456789012345678"
+        },
+        {
+          "op": "int",
+          "name": "channel",
+          "value": 1
+        },
+        {
+          "op": "string",
+          "name": "datetime",
+          "value": "2026-11-19T12:00:00"
+        }
+      ]
+    },
+    "output": {
+      "text": "{\n\"errCode\" : 200,\n\"errMsg\" : \"OK\",\n\"ssid\" : \"RICOH_005301\",\n\"key\" : \"0123456789012345678\",\n\"channel\" : 1,\n\"datetime\" : \"2026-11-19T12:00:00\"\n}",
+      "hex": "7b0a22657272436f646522203a203230302c0a226572724d736722203a20224f4b222c0a227373696422203a20225249434f485f303035333031222c0a226b657922203a202230313233343536373839303132333435363738222c0a226368616e6e656c22203a20312c0a226461746574696d6522203a2022323032362d31312d31395431323a30303a3030220a7d",
+      "length": 143
+    }
+  },
+  "t4-key-20": {
+    "input": {
+      "ops": [
+        {
+          "op": "string",
+          "name": "ssid",
+          "value": "RICOH_005301"
+        },
+        {
+          "op": "string",
+          "name": "key",
+          "value": "01234567890123456789"
+        },
+        {
+          "op": "int",
+          "name": "channel",
+          "value": 1
+        },
+        {
+          "op": "string",
+          "name": "datetime",
+          "value": "2026-11-19T12:00:00"
+        }
+      ]
+    },
+    "output": {
+      "text": "{\n\"errCode\" : 200,\n\"errMsg\" : \"OK\",\n\"ssid\" : \"RICOH_005301\",\n\"key\" : \"01234567890123456789\",\n\"channel\" : 1,\n\"datetime\" : \"2026-11-19T12:00:00\"\n}",
+      "hex": "7b0a22657272436f646522203a203230302c0a226572724d736722203a20224f4b222c0a227373696422203a20225249434f485f303035333031222c0a226b657922203a20223031323334353637383930313233343536373839222c0a226368616e6e656c22203a20312c0a226461746574696d6522203a2022323032362d31312d31395431323a30303a3030220a7d",
+      "length": 144
+    }
+  },
+  "t4-key-21": {
+    "input": {
+      "ops": [
+        {
+          "op": "string",
+          "name": "ssid",
+          "value": "RICOH_005301"
+        },
+        {
+          "op": "string",
+          "name": "key",
+          "value": "012345678901234567890"
+        },
+        {
+          "op": "int",
+          "name": "channel",
+          "value": 1
+        },
+        {
+          "op": "string",
+          "name": "datetime",
+          "value": "2026-11-19T12:00:00"
+        }
+      ]
+    },
+    "output": {
+      "text": "{\n\"errCode\" : 200,\n\"errMsg\" : \"OK\",\n\"ssid\" : \"RICOH_005301\",\n\"key\" : \"012345678901234567890\",\n\"channel\" : 1,\n\"datetime\" : \"2026-11-19T12:00:00\"\n}",
+      "hex": "7b0a22657272436f646522203a203230302c0a226572724d736722203a20224f4b222c0a227373696422203a20225249434f485f303035333031222c0a226b657922203a2022303132333435363738393031323334353637383930222c0a226368616e6e656c22203a20312c0a226461746574696d6522203a2022323032362d31312d31395431323a30303a3030220a7d",
+      "length": 145
+    }
+  },
+  "t4-key-22": {
+    "input": {
+      "ops": [
+        {
+          "op": "string",
+          "name": "ssid",
+          "value": "RICOH_005301"
+        },
+        {
+          "op": "string",
+          "name": "key",
+          "value": "0123456789012345678901"
+        },
+        {
+          "op": "int",
+          "name": "channel",
+          "value": 1
+        },
+        {
+          "op": "string",
+          "name": "datetime",
+          "value": "2026-11-19T12:00:00"
+        }
+      ]
+    },
+    "output": {
+      "text": "{\n\"errCode\" : 200,\n\"errMsg\" : \"OK\",\n\"ssid\" : \"RICOH_005301\",\n\"key\" : \"0123456789012345678901\",\n\"channel\" : 1,\n\"datetime\" : \"2026-11-19T12:00:00\"\n}",
+      "hex": "7b0a22657272436f646522203a203230302c0a226572724d736722203a20224f4b222c0a227373696422203a20225249434f485f303035333031222c0a226b657922203a202230313233343536373839303132333435363738393031222c0a226368616e6e656c22203a20312c0a226461746574696d6522203a2022323032362d31312d31395431323a30303a3030220a7d",
+      "length": 146
+    }
+  },
+  "t4-key-23": {
+    "input": {
+      "ops": [
+        {
+          "op": "string",
+          "name": "ssid",
+          "value": "RICOH_005301"
+        },
+        {
+          "op": "string",
+          "name": "key",
+          "value": "01234567890123456789012"
+        },
+        {
+          "op": "int",
+          "name": "channel",
+          "value": 1
+        },
+        {
+          "op": "string",
+          "name": "datetime",
+          "value": "2026-11-19T12:00:00"
+        }
+      ]
+    },
+    "output": {
+      "text": "{\n\"errCode\" : 200,\n\"errMsg\" : \"OK\",\n\"ssid\" : \"RICOH_005301\",\n\"key\" : \"01234567890123456789012\",\n\"channel\" : 1,\n\"datetime\" : \"2026-11-19T12:00:00\"\n}",
+      "hex": "7b0a22657272436f646522203a203230302c0a226572724d736722203a20224f4b222c0a227373696422203a20225249434f485f303035333031222c0a226b657922203a20223031323334353637383930313233343536373839303132222c0a226368616e6e656c22203a20312c0a226461746574696d6522203a2022323032362d31312d31395431323a30303a3030220a7d",
+      "length": 147
+    }
+  },
+  "t4-key-24": {
+    "input": {
+      "ops": [
+        {
+          "op": "string",
+          "name": "ssid",
+          "value": "RICOH_005301"
+        },
+        {
+          "op": "string",
+          "name": "key",
+          "value": "012345678901234567890123"
+        },
+        {
+          "op": "int",
+          "name": "channel",
+          "value": 1
+        },
+        {
+          "op": "string",
+          "name": "datetime",
+          "value": "2026-11-19T12:00:00"
+        }
+      ]
+    },
+    "output": {
+      "text": "{\n\"errCode\" : 200,\n\"errMsg\" : \"OK\",\n\"ssid\" : \"RICOH_005301\",\n\"key\" : \"012345678901234567890123\",\n\"channel\" : 1,\n\"datetime\" : \"2026-11-19T12:00:00\"\n}",
+      "hex": "7b0a22657272436f646522203a203230302c0a226572724d736722203a20224f4b222c0a227373696422203a20225249434f485f303035333031222c0a226b657922203a2022303132333435363738393031323334353637383930313233222c0a226368616e6e656c22203a20312c0a226461746574696d6522203a2022323032362d31312d31395431323a30303a3030220a7d",
+      "length": 148
+    }
+  },
+  "t4-key-25": {
+    "input": {
+      "ops": [
+        {
+          "op": "string",
+          "name": "ssid",
+          "value": "RICOH_005301"
+        },
+        {
+          "op": "string",
+          "name": "key",
+          "value": "0123456789012345678901234"
+        },
+        {
+          "op": "int",
+          "name": "channel",
+          "value": 1
+        },
+        {
+          "op": "string",
+          "name": "datetime",
+          "value": "2026-11-19T12:00:00"
+        }
+      ]
+    },
+    "output": {
+      "text": "{\n\"errCode\" : 200,\n\"errMsg\" : \"OK\",\n\"ssid\" : \"RICOH_005301\",\n\"key\" : \"0123456789012345678901234\",\n\"channel\" : 1,\n\"datetime\" : \"2026-11-19T12:00:00\"\n}",
+      "hex": "7b0a22657272436f646522203a203230302c0a226572724d736722203a20224f4b222c0a227373696422203a20225249434f485f303035333031222c0a226b657922203a202230313233343536373839303132333435363738393031323334222c0a226368616e6e656c22203a20312c0a226461746574696d6522203a2022323032362d31312d31395431323a30303a3030220a7d",
+      "length": 149
+    }
+  },
+  "t4-key-26": {
+    "input": {
+      "ops": [
+        {
+          "op": "string",
+          "name": "ssid",
+          "value": "RICOH_005301"
+        },
+        {
+          "op": "string",
+          "name": "key",
+          "value": "01234567890123456789012345"
+        },
+        {
+          "op": "int",
+          "name": "channel",
+          "value": 1
+        },
+        {
+          "op": "string",
+          "name": "datetime",
+          "value": "2026-11-19T12:00:00"
+        }
+      ]
+    },
+    "output": {
+      "text": "{\n\"errCode\" : 200,\n\"errMsg\" : \"OK\",\n\"ssid\" : \"RICOH_005301\",\n\"key\" : \"01234567890123456789012345\",\n\"channel\" : 1,\n\"datetime\" : \"2026-11-19T12:00:00\"\n}",
+      "hex": "7b0a22657272436f646522203a203230302c0a226572724d736722203a20224f4b222c0a227373696422203a20225249434f485f303035333031222c0a226b657922203a20223031323334353637383930313233343536373839303132333435222c0a226368616e6e656c22203a20312c0a226461746574696d6522203a2022323032362d31312d31395431323a30303a3030220a7d",
+      "length": 150
+    }
+  },
+  "t4-key-27": {
+    "input": {
+      "ops": [
+        {
+          "op": "string",
+          "name": "ssid",
+          "value": "RICOH_005301"
+        },
+        {
+          "op": "string",
+          "name": "key",
+          "value": "012345678901234567890123456"
+        },
+        {
+          "op": "int",
+          "name": "channel",
+          "value": 1
+        },
+        {
+          "op": "string",
+          "name": "datetime",
+          "value": "2026-11-19T12:00:00"
+        }
+      ]
+    },
+    "output": {
+      "text": "{\n\"errCode\" : 200,\n\"errMsg\" : \"OK\",\n\"ssid\" : \"RICOH_005301\",\n\"key\" : \"012345678901234567890123456\",\n\"channel\" : 1,\n\"datetime\" : \"2026-11-19T12:00:00\"\n}",
+      "hex": "7b0a22657272436f646522203a203230302c0a226572724d736722203a20224f4b222c0a227373696422203a20225249434f485f303035333031222c0a226b657922203a2022303132333435363738393031323334353637383930313233343536222c0a226368616e6e656c22203a20312c0a226461746574696d6522203a2022323032362d31312d31395431323a30303a3030220a7d",
+      "length": 151
+    }
+  },
+  "t4-key-28": {
+    "input": {
+      "ops": [
+        {
+          "op": "string",
+          "name": "ssid",
+          "value": "RICOH_005301"
+        },
+        {
+          "op": "string",
+          "name": "key",
+          "value": "0123456789012345678901234567"
+        },
+        {
+          "op": "int",
+          "name": "channel",
+          "value": 1
+        },
+        {
+          "op": "string",
+          "name": "datetime",
+          "value": "2026-11-19T12:00:00"
+        }
+      ]
+    },
+    "output": {
+      "text": "{\n\"errCode\" : 200,\n\"errMsg\" : \"OK\",\n\"ssid\" : \"RICOH_005301\",\n\"key\" : \"0123456789012345678901234567\",\n\"channel\" : 1,\n\"datetime\" : \"2026-11-19T12:00:00\"\n}",
+      "hex": "7b0a22657272436f646522203a203230302c0a226572724d736722203a20224f4b222c0a227373696422203a20225249434f485f303035333031222c0a226b657922203a202230313233343536373839303132333435363738393031323334353637222c0a226368616e6e656c22203a20312c0a226461746574696d6522203a2022323032362d31312d31395431323a30303a3030220a7d",
+      "length": 152
+    }
+  },
+  "t4-key-29": {
+    "input": {
+      "ops": [
+        {
+          "op": "string",
+          "name": "ssid",
+          "value": "RICOH_005301"
+        },
+        {
+          "op": "string",
+          "name": "key",
+          "value": "01234567890123456789012345678"
+        },
+        {
+          "op": "int",
+          "name": "channel",
+          "value": 1
+        },
+        {
+          "op": "string",
+          "name": "datetime",
+          "value": "2026-11-19T12:00:00"
+        }
+      ]
+    },
+    "output": {
+      "text": "{\n\"errCode\" : 200,\n\"errMsg\" : \"OK\",\n\"ssid\" : \"RICOH_005301\",\n\"key\" : \"01234567890123456789012345678\",\n\"channel\" : 1,\n\"datetime\" : \"2026-11-19T12:00:00\"\n}",
+      "hex": "7b0a22657272436f646522203a203230302c0a226572724d736722203a20224f4b222c0a227373696422203a20225249434f485f303035333031222c0a226b657922203a20223031323334353637383930313233343536373839303132333435363738222c0a226368616e6e656c22203a20312c0a226461746574696d6522203a2022323032362d31312d31395431323a30303a3030220a7d",
+      "length": 153
+    }
+  },
+  "t4-key-30": {
+    "input": {
+      "ops": [
+        {
+          "op": "string",
+          "name": "ssid",
+          "value": "RICOH_005301"
+        },
+        {
+          "op": "string",
+          "name": "key",
+          "value": "012345678901234567890123456789"
+        },
+        {
+          "op": "int",
+          "name": "channel",
+          "value": 1
+        },
+        {
+          "op": "string",
+          "name": "datetime",
+          "value": "2026-11-19T12:00:00"
+        }
+      ]
+    },
+    "output": {
+      "text": "{\n\"errCode\" : 200,\n\"errMsg\" : \"OK\",\n\"ssid\" : \"RICOH_005301\",\n\"key\" : \"012345678901234567890123456789\",\n\"channel\" : 1,\n\"datetime\" : \"2026-11-19T12:00:00\"\n}",
+      "hex": "7b0a22657272436f646522203a203230302c0a226572724d736722203a20224f4b222c0a227373696422203a20225249434f485f303035333031222c0a226b657922203a2022303132333435363738393031323334353637383930313233343536373839222c0a226368616e6e656c22203a20312c0a226461746574696d6522203a2022323032362d31312d31395431323a30303a3030220a7d",
+      "length": 154
+    }
+  },
+  "t4-key-31": {
+    "input": {
+      "ops": [
+        {
+          "op": "string",
+          "name": "ssid",
+          "value": "RICOH_005301"
+        },
+        {
+          "op": "string",
+          "name": "key",
+          "value": "0123456789012345678901234567890"
+        },
+        {
+          "op": "int",
+          "name": "channel",
+          "value": 1
+        },
+        {
+          "op": "string",
+          "name": "datetime",
+          "value": "2026-11-19T12:00:00"
+        }
+      ]
+    },
+    "output": {
+      "text": "{\n\"errCode\" : 200,\n\"errMsg\" : \"OK\",\n\"ssid\" : \"RICOH_005301\",\n\"key\" : \"0123456789012345678901234567890\",\n\"channel\" : 1,\n\"datetime\" : \"2026-11-19T12:00:00\"\n}",
+      "hex": "7b0a22657272436f646522203a203230302c0a226572724d736722203a20224f4b222c0a227373696422203a20225249434f485f303035333031222c0a226b657922203a202230313233343536373839303132333435363738393031323334353637383930222c0a226368616e6e656c22203a20312c0a226461746574696d6522203a2022323032362d31312d31395431323a30303a3030220a7d",
+      "length": 155
+    }
+  },
+  "t4-key-32": {
+    "input": {
+      "ops": [
+        {
+          "op": "string",
+          "name": "ssid",
+          "value": "RICOH_005301"
+        },
+        {
+          "op": "string",
+          "name": "key",
+          "value": "01234567890123456789012345678901"
+        },
+        {
+          "op": "int",
+          "name": "channel",
+          "value": 1
+        },
+        {
+          "op": "string",
+          "name": "datetime",
+          "value": "2026-11-19T12:00:00"
+        }
+      ]
+    },
+    "output": {
+      "text": "{\n\"errCode\" : 200,\n\"errMsg\" : \"OK\",\n\"ssid\" : \"RICOH_005301\",\n\"key\" : \"01234567890123456789012345678901\",\n\"channel\" : 1,\n\"datetime\" : \"2026-11-19T12:00:00\"\n}",
+      "hex": "7b0a22657272436f646522203a203230302c0a226572724d736722203a20224f4b222c0a227373696422203a20225249434f485f303035333031222c0a226b657922203a20223031323334353637383930313233343536373839303132333435363738393031222c0a226368616e6e656c22203a20312c0a226461746574696d6522203a2022323032362d31312d31395431323a30303a3030220a7d",
+      "length": 156
+    }
+  },
+  "t4-key-33": {
+    "input": {
+      "ops": [
+        {
+          "op": "string",
+          "name": "ssid",
+          "value": "RICOH_005301"
+        },
+        {
+          "op": "string",
+          "name": "key",
+          "value": "012345678901234567890123456789012"
+        },
+        {
+          "op": "int",
+          "name": "channel",
+          "value": 1
+        },
+        {
+          "op": "string",
+          "name": "datetime",
+          "value": "2026-11-19T12:00:00"
+        }
+      ]
+    },
+    "output": {
+      "text": "{\n\"errCode\" : 200,\n\"errMsg\" : \"OK\",\n\"ssid\" : \"RICOH_005301\",\n\"key\" : \"012345678901234567890123456789012\",\n\"channel\" : 1,\n\"datetime\" : \"2026-11-19T12:00:00\"\n}",
+      "hex": "7b0a22657272436f646522203a203230302c0a226572724d736722203a20224f4b222c0a227373696422203a20225249434f485f303035333031222c0a226b657922203a2022303132333435363738393031323334353637383930313233343536373839303132222c0a226368616e6e656c22203a20312c0a226461746574696d6522203a2022323032362d31312d31395431323a30303a3030220a7d",
+      "length": 157
+    }
+  },
+  "t4-key-34": {
+    "input": {
+      "ops": [
+        {
+          "op": "string",
+          "name": "ssid",
+          "value": "RICOH_005301"
+        },
+        {
+          "op": "string",
+          "name": "key",
+          "value": "0123456789012345678901234567890123"
+        },
+        {
+          "op": "int",
+          "name": "channel",
+          "value": 1
+        },
+        {
+          "op": "string",
+          "name": "datetime",
+          "value": "2026-11-19T12:00:00"
+        }
+      ]
+    },
+    "output": {
+      "text": "{\n\"errCode\" : 200,\n\"errMsg\" : \"OK\",\n\"ssid\" : \"RICOH_005301\",\n\"key\" : \"0123456789012345678901234567890123\",\n\"channel\" : 1,\n\"datetime\" : \"2026-11-19T12:00:00\"\n}",
+      "hex": "7b0a22657272436f646522203a203230302c0a226572724d736722203a20224f4b222c0a227373696422203a20225249434f485f303035333031222c0a226b657922203a202230313233343536373839303132333435363738393031323334353637383930313233222c0a226368616e6e656c22203a20312c0a226461746574696d6522203a2022323032362d31312d31395431323a30303a3030220a7d",
+      "length": 158
+    }
+  },
+  "t4-key-35": {
+    "input": {
+      "ops": [
+        {
+          "op": "string",
+          "name": "ssid",
+          "value": "RICOH_005301"
+        },
+        {
+          "op": "string",
+          "name": "key",
+          "value": "01234567890123456789012345678901234"
+        },
+        {
+          "op": "int",
+          "name": "channel",
+          "value": 1
+        },
+        {
+          "op": "string",
+          "name": "datetime",
+          "value": "2026-11-19T12:00:00"
+        }
+      ]
+    },
+    "output": {
+      "text": "{\n\"errCode\" : 200,\n\"errMsg\" : \"OK\",\n\"ssid\" : \"RICOH_005301\",\n\"key\" : \"01234567890123456789012345678901234\",\n\"channel\" : 1,\n\"datetime\" : \"2026-11-19T12:00:00\"\n}",
+      "hex": "7b0a22657272436f646522203a203230302c0a226572724d736722203a20224f4b222c0a227373696422203a20225249434f485f303035333031222c0a226b657922203a20223031323334353637383930313233343536373839303132333435363738393031323334222c0a226368616e6e656c22203a20312c0a226461746574696d6522203a2022323032362d31312d31395431323a30303a3030220a7d",
+      "length": 159
+    }
+  },
+  "t4-key-36": {
+    "input": {
+      "ops": [
+        {
+          "op": "string",
+          "name": "ssid",
+          "value": "RICOH_005301"
+        },
+        {
+          "op": "string",
+          "name": "key",
+          "value": "012345678901234567890123456789012345"
+        },
+        {
+          "op": "int",
+          "name": "channel",
+          "value": 1
+        },
+        {
+          "op": "string",
+          "name": "datetime",
+          "value": "2026-11-19T12:00:00"
+        }
+      ]
+    },
+    "output": {
+      "text": "{\n\"errCode\" : 200,\n\"errMsg\" : \"OK\",\n\"ssid\" : \"RICOH_005301\",\n\"key\" : \"012345678901234567890123456789012345\",\n\"channel\" : 1,\n\"datetime\" : \"2026-11-19T12:00:00\"\n}",
+      "hex": "7b0a22657272436f646522203a203230302c0a226572724d736722203a20224f4b222c0a227373696422203a20225249434f485f303035333031222c0a226b657922203a2022303132333435363738393031323334353637383930313233343536373839303132333435222c0a226368616e6e656c22203a20312c0a226461746574696d6522203a2022323032362d31312d31395431323a30303a3030220a7d",
+      "length": 160
+    }
+  },
+  "t4-key-37": {
+    "input": {
+      "ops": [
+        {
+          "op": "string",
+          "name": "ssid",
+          "value": "RICOH_005301"
+        },
+        {
+          "op": "string",
+          "name": "key",
+          "value": "0123456789012345678901234567890123456"
+        },
+        {
+          "op": "int",
+          "name": "channel",
+          "value": 1
+        },
+        {
+          "op": "string",
+          "name": "datetime",
+          "value": "2026-11-19T12:00:00"
+        }
+      ]
+    },
+    "output": {
+      "text": "{\n\"errCode\" : 200,\n\"errMsg\" : \"OK\",\n\"ssid\" : \"RICOH_005301\",\n\"key\" : \"0123456789012345678901234567890123456\",\n\"channel\" : 1,\n\"datetime\" : \"2026-11-19T12:00:00\"\n}",
+      "hex": "7b0a22657272436f646522203a203230302c0a226572724d736722203a20224f4b222c0a227373696422203a20225249434f485f303035333031222c0a226b657922203a202230313233343536373839303132333435363738393031323334353637383930313233343536222c0a226368616e6e656c22203a20312c0a226461746574696d6522203a2022323032362d31312d31395431323a30303a3030220a7d",
+      "length": 161
+    }
+  },
+  "t4-key-38": {
+    "input": {
+      "ops": [
+        {
+          "op": "string",
+          "name": "ssid",
+          "value": "RICOH_005301"
+        },
+        {
+          "op": "string",
+          "name": "key",
+          "value": "01234567890123456789012345678901234567"
+        },
+        {
+          "op": "int",
+          "name": "channel",
+          "value": 1
+        },
+        {
+          "op": "string",
+          "name": "datetime",
+          "value": "2026-11-19T12:00:00"
+        }
+      ]
+    },
+    "output": {
+      "text": "{\n\"errCode\" : 200,\n\"errMsg\" : \"OK\",\n\"ssid\" : \"RICOH_005301\",\n\"key\" : \"01234567890123456789012345678901234567\",\n\"channel\" : 1,\n\"datetime\" : \"2026-11-19T12:00:00\"\n}",
+      "hex": "7b0a22657272436f646522203a203230302c0a226572724d736722203a20224f4b222c0a227373696422203a20225249434f485f303035333031222c0a226b657922203a20223031323334353637383930313233343536373839303132333435363738393031323334353637222c0a226368616e6e656c22203a20312c0a226461746574696d6522203a2022323032362d31312d31395431323a30303a3030220a7d",
+      "length": 162
+    }
+  },
+  "t4-key-39": {
+    "input": {
+      "ops": [
+        {
+          "op": "string",
+          "name": "ssid",
+          "value": "RICOH_005301"
+        },
+        {
+          "op": "string",
+          "name": "key",
+          "value": "012345678901234567890123456789012345678"
+        },
+        {
+          "op": "int",
+          "name": "channel",
+          "value": 1
+        },
+        {
+          "op": "string",
+          "name": "datetime",
+          "value": "2026-11-19T12:00:00"
+        }
+      ]
+    },
+    "output": {
+      "text": "{\n\"errCode\" : 200,\n\"errMsg\" : \"OK\",\n\"ssid\" : \"RICOH_005301\",\n\"key\" : \"012345678901234567890123456789012345678\",\n\"channel\" : 1,\n\"datetime\" : \"2026-11-19T12:00:00\"\n}",
+      "hex": "7b0a22657272436f646522203a203230302c0a226572724d736722203a20224f4b222c0a227373696422203a20225249434f485f303035333031222c0a226b657922203a2022303132333435363738393031323334353637383930313233343536373839303132333435363738222c0a226368616e6e656c22203a20312c0a226461746574696d6522203a2022323032362d31312d31395431323a30303a3030220a7d",
+      "length": 163
+    }
+  },
+  "t4-key-40": {
+    "input": {
+      "ops": [
+        {
+          "op": "string",
+          "name": "ssid",
+          "value": "RICOH_005301"
+        },
+        {
+          "op": "string",
+          "name": "key",
+          "value": "0123456789012345678901234567890123456789"
+        },
+        {
+          "op": "int",
+          "name": "channel",
+          "value": 1
+        },
+        {
+          "op": "string",
+          "name": "datetime",
+          "value": "2026-11-19T12:00:00"
+        }
+      ]
+    },
+    "output": {
+      "text": "{\n\"errCode\" : 200,\n\"errMsg\" : \"OK\",\n\"ssid\" : \"RICOH_005301\",\n\"key\" : \"0123456789012345678901234567890123456789\",\n\"channel\" : 1,\n\"datetime\" : \"2026-11-19T12:00:00\"\n}",
+      "hex": "7b0a22657272436f646522203a203230302c0a226572724d736722203a20224f4b222c0a227373696422203a20225249434f485f303035333031222c0a226b657922203a202230313233343536373839303132333435363738393031323334353637383930313233343536373839222c0a226368616e6e656c22203a20312c0a226461746574696d6522203a2022323032362d31312d31395431323a30303a3030220a7d",
+      "length": 164
+    }
+  },
+  "t4-key-41": {
+    "input": {
+      "ops": [
+        {
+          "op": "string",
+          "name": "ssid",
+          "value": "RICOH_005301"
+        },
+        {
+          "op": "string",
+          "name": "key",
+          "value": "01234567890123456789012345678901234567890"
+        },
+        {
+          "op": "int",
+          "name": "channel",
+          "value": 1
+        },
+        {
+          "op": "string",
+          "name": "datetime",
+          "value": "2026-11-19T12:00:00"
+        }
+      ]
+    },
+    "output": {
+      "text": "{\n\"errCode\" : 200,\n\"errMsg\" : \"OK\",\n\"ssid\" : \"RICOH_005301\",\n\"key\" : \"01234567890123456789012345678901234567890\",\n\"channel\" : 1,\n\"datetime\" : \"2026-11-19T12:00:00\"\n}",
+      "hex": "7b0a22657272436f646522203a203230302c0a226572724d736722203a20224f4b222c0a227373696422203a20225249434f485f303035333031222c0a226b657922203a20223031323334353637383930313233343536373839303132333435363738393031323334353637383930222c0a226368616e6e656c22203a20312c0a226461746574696d6522203a2022323032362d31312d31395431323a30303a3030220a7d",
+      "length": 165
+    }
+  },
+  "t4-key-42": {
+    "input": {
+      "ops": [
+        {
+          "op": "string",
+          "name": "ssid",
+          "value": "RICOH_005301"
+        },
+        {
+          "op": "string",
+          "name": "key",
+          "value": "012345678901234567890123456789012345678901"
+        },
+        {
+          "op": "int",
+          "name": "channel",
+          "value": 1
+        },
+        {
+          "op": "string",
+          "name": "datetime",
+          "value": "2026-11-19T12:00:00"
+        }
+      ]
+    },
+    "output": {
+      "text": "{\n\"errCode\" : 200,\n\"errMsg\" : \"OK\",\n\"ssid\" : \"RICOH_005301\",\n\"key\" : \"012345678901234567890123456789012345678901\",\n\"channel\" : 1,\n\"datetime\" : \"2026-11-19T12:00:00\"\n}",
+      "hex": "7b0a22657272436f646522203a203230302c0a226572724d736722203a20224f4b222c0a227373696422203a20225249434f485f303035333031222c0a226b657922203a2022303132333435363738393031323334353637383930313233343536373839303132333435363738393031222c0a226368616e6e656c22203a20312c0a226461746574696d6522203a2022323032362d31312d31395431323a30303a3030220a7d",
+      "length": 166
+    }
+  },
+  "t4-key-43": {
+    "input": {
+      "ops": [
+        {
+          "op": "string",
+          "name": "ssid",
+          "value": "RICOH_005301"
+        },
+        {
+          "op": "string",
+          "name": "key",
+          "value": "0123456789012345678901234567890123456789012"
+        },
+        {
+          "op": "int",
+          "name": "channel",
+          "value": 1
+        },
+        {
+          "op": "string",
+          "name": "datetime",
+          "value": "2026-11-19T12:00:00"
+        }
+      ]
+    },
+    "output": {
+      "text": "{\n\"errCode\" : 200,\n\"errMsg\" : \"OK\",\n\"ssid\" : \"RICOH_005301\",\n\"key\" : \"0123456789012345678901234567890123456789012\",\n\"channel\" : 1,\n\"datetime\" : \"2026-11-19T12:00:00\"\n}",
+      "hex": "7b0a22657272436f646522203a203230302c0a226572724d736722203a20224f4b222c0a227373696422203a20225249434f485f303035333031222c0a226b657922203a202230313233343536373839303132333435363738393031323334353637383930313233343536373839303132222c0a226368616e6e656c22203a20312c0a226461746574696d6522203a2022323032362d31312d31395431323a30303a3030220a7d",
+      "length": 167
+    }
+  },
+  "t4-key-44": {
+    "input": {
+      "ops": [
+        {
+          "op": "string",
+          "name": "ssid",
+          "value": "RICOH_005301"
+        },
+        {
+          "op": "string",
+          "name": "key",
+          "value": "01234567890123456789012345678901234567890123"
+        },
+        {
+          "op": "int",
+          "name": "channel",
+          "value": 1
+        },
+        {
+          "op": "string",
+          "name": "datetime",
+          "value": "2026-11-19T12:00:00"
+        }
+      ]
+    },
+    "output": {
+      "text": "{\n\"errCode\" : 200,\n\"errMsg\" : \"OK\",\n\"ssid\" : \"RICOH_005301\",\n\"key\" : \"01234567890123456789012345678901234567890123\",\n\"channel\" : 1,\n\"datetime\" : \"2026-11-19T12:00:00\"\n}",
+      "hex": "7b0a22657272436f646522203a203230302c0a226572724d736722203a20224f4b222c0a227373696422203a20225249434f485f303035333031222c0a226b657922203a20223031323334353637383930313233343536373839303132333435363738393031323334353637383930313233222c0a226368616e6e656c22203a20312c0a226461746574696d6522203a2022323032362d31312d31395431323a30303a3030220a7d",
+      "length": 168
+    }
+  },
+  "t4-key-45": {
+    "input": {
+      "ops": [
+        {
+          "op": "string",
+          "name": "ssid",
+          "value": "RICOH_005301"
+        },
+        {
+          "op": "string",
+          "name": "key",
+          "value": "012345678901234567890123456789012345678901234"
+        },
+        {
+          "op": "int",
+          "name": "channel",
+          "value": 1
+        },
+        {
+          "op": "string",
+          "name": "datetime",
+          "value": "2026-11-19T12:00:00"
+        }
+      ]
+    },
+    "output": {
+      "text": "{\n\"errCode\" : 200,\n\"errMsg\" : \"OK\",\n\"ssid\" : \"RICOH_005301\",\n\"key\" : \"012345678901234567890123456789012345678901234\",\n\"channel\" : 1,\n\"datetime\" : \"2026-11-19T12:00:00\"\n}",
+      "hex": "7b0a22657272436f646522203a203230302c0a226572724d736722203a20224f4b222c0a227373696422203a20225249434f485f303035333031222c0a226b657922203a2022303132333435363738393031323334353637383930313233343536373839303132333435363738393031323334222c0a226368616e6e656c22203a20312c0a226461746574696d6522203a2022323032362d31312d31395431323a30303a3030220a7d",
+      "length": 169
+    }
+  },
+  "t4-key-46": {
+    "input": {
+      "ops": [
+        {
+          "op": "string",
+          "name": "ssid",
+          "value": "RICOH_005301"
+        },
+        {
+          "op": "string",
+          "name": "key",
+          "value": "0123456789012345678901234567890123456789012345"
+        },
+        {
+          "op": "int",
+          "name": "channel",
+          "value": 1
+        },
+        {
+          "op": "string",
+          "name": "datetime",
+          "value": "2026-11-19T12:00:00"
+        }
+      ]
+    },
+    "output": {
+      "text": "{\n\"errCode\" : 200,\n\"errMsg\" : \"OK\",\n\"ssid\" : \"RICOH_005301\",\n\"key\" : \"0123456789012345678901234567890123456789012345\",\n\"channel\" : 1,\n\"datetime\" : \"2026-11-19T12:00:00\"\n}",
+      "hex": "7b0a22657272436f646522203a203230302c0a226572724d736722203a20224f4b222c0a227373696422203a20225249434f485f303035333031222c0a226b657922203a202230313233343536373839303132333435363738393031323334353637383930313233343536373839303132333435222c0a226368616e6e656c22203a20312c0a226461746574696d6522203a2022323032362d31312d31395431323a30303a3030220a7d",
+      "length": 170
+    }
+  },
+  "t4-key-47": {
+    "input": {
+      "ops": [
+        {
+          "op": "string",
+          "name": "ssid",
+          "value": "RICOH_005301"
+        },
+        {
+          "op": "string",
+          "name": "key",
+          "value": "01234567890123456789012345678901234567890123456"
+        },
+        {
+          "op": "int",
+          "name": "channel",
+          "value": 1
+        },
+        {
+          "op": "string",
+          "name": "datetime",
+          "value": "2026-11-19T12:00:00"
+        }
+      ]
+    },
+    "output": {
+      "text": "{\n\"errCode\" : 200,\n\"errMsg\" : \"OK\",\n\"ssid\" : \"RICOH_005301\",\n\"key\" : \"01234567890123456789012345678901234567890123456\",\n\"channel\" : 1,\n\"datetime\" : \"2026-11-19T12:00:00\"\n}",
+      "hex": "7b0a22657272436f646522203a203230302c0a226572724d736722203a20224f4b222c0a227373696422203a20225249434f485f303035333031222c0a226b657922203a20223031323334353637383930313233343536373839303132333435363738393031323334353637383930313233343536222c0a226368616e6e656c22203a20312c0a226461746574696d6522203a2022323032362d31312d31395431323a30303a3030220a7d",
+      "length": 171
+    }
+  },
+  "t4-key-48": {
+    "input": {
+      "ops": [
+        {
+          "op": "string",
+          "name": "ssid",
+          "value": "RICOH_005301"
+        },
+        {
+          "op": "string",
+          "name": "key",
+          "value": "012345678901234567890123456789012345678901234567"
+        },
+        {
+          "op": "int",
+          "name": "channel",
+          "value": 1
+        },
+        {
+          "op": "string",
+          "name": "datetime",
+          "value": "2026-11-19T12:00:00"
+        }
+      ]
+    },
+    "output": {
+      "text": "{\n\"errCode\" : 200,\n\"errMsg\" : \"OK\",\n\"ssid\" : \"RICOH_005301\",\n\"key\" : \"012345678901234567890123456789012345678901234567\",\n\"channel\" : 1,\n\"datetime\" : \"2026-11-19T12:00:00\"\n}",
+      "hex": "7b0a22657272436f646522203a203230302c0a226572724d736722203a20224f4b222c0a227373696422203a20225249434f485f303035333031222c0a226b657922203a2022303132333435363738393031323334353637383930313233343536373839303132333435363738393031323334353637222c0a226368616e6e656c22203a20312c0a226461746574696d6522203a2022323032362d31312d31395431323a30303a3030220a7d",
+      "length": 172
+    }
+  },
+  "t4-key-49": {
+    "input": {
+      "ops": [
+        {
+          "op": "string",
+          "name": "ssid",
+          "value": "RICOH_005301"
+        },
+        {
+          "op": "string",
+          "name": "key",
+          "value": "0123456789012345678901234567890123456789012345678"
+        },
+        {
+          "op": "int",
+          "name": "channel",
+          "value": 1
+        },
+        {
+          "op": "string",
+          "name": "datetime",
+          "value": "2026-11-19T12:00:00"
+        }
+      ]
+    },
+    "output": {
+      "text": "{\n\"errCode\" : 200,\n\"errMsg\" : \"OK\",\n\"ssid\" : \"RICOH_005301\",\n\"key\" : \"0123456789012345678901234567890123456789012345678\",\n\"channel\" : 1,\n\"datetime\" : \"2026-11-19T12:00:00\"\n}",
+      "hex": "7b0a22657272436f646522203a203230302c0a226572724d736722203a20224f4b222c0a227373696422203a20225249434f485f303035333031222c0a226b657922203a202230313233343536373839303132333435363738393031323334353637383930313233343536373839303132333435363738222c0a226368616e6e656c22203a20312c0a226461746574696d6522203a2022323032362d31312d31395431323a30303a3030220a7d",
+      "length": 173
+    }
+  },
+  "t4-key-50": {
+    "input": {
+      "ops": [
+        {
+          "op": "string",
+          "name": "ssid",
+          "value": "RICOH_005301"
+        },
+        {
+          "op": "string",
+          "name": "key",
+          "value": "01234567890123456789012345678901234567890123456789"
+        },
+        {
+          "op": "int",
+          "name": "channel",
+          "value": 1
+        },
+        {
+          "op": "string",
+          "name": "datetime",
+          "value": "2026-11-19T12:00:00"
+        }
+      ]
+    },
+    "output": {
+      "text": "{\n\"errCode\" : 200,\n\"errMsg\" : \"OK\",\n\"ssid\" : \"RICOH_005301\",\n\"key\" : \"01234567890123456789012345678901234567890123456789\",\n\"channel\" : 1,\n\"datetime\" : \"2026-11-19T12:00:00\"\n}",
+      "hex": "7b0a22657272436f646522203a203230302c0a226572724d736722203a20224f4b222c0a227373696422203a20225249434f485f303035333031222c0a226b657922203a20223031323334353637383930313233343536373839303132333435363738393031323334353637383930313233343536373839222c0a226368616e6e656c22203a20312c0a226461746574696d6522203a2022323032362d31312d31395431323a30303a3030220a7d",
+      "length": 174
+    }
+  },
+  "t4-key-51": {
+    "input": {
+      "ops": [
+        {
+          "op": "string",
+          "name": "ssid",
+          "value": "RICOH_005301"
+        },
+        {
+          "op": "string",
+          "name": "key",
+          "value": "012345678901234567890123456789012345678901234567890"
+        },
+        {
+          "op": "int",
+          "name": "channel",
+          "value": 1
+        },
+        {
+          "op": "string",
+          "name": "datetime",
+          "value": "2026-11-19T12:00:00"
+        }
+      ]
+    },
+    "output": {
+      "text": "{\n\"errCode\" : 200,\n\"errMsg\" : \"OK\",\n\"ssid\" : \"RICOH_005301\",\n\"key\" : \"012345678901234567890123456789012345678901234567890\",\n\"channel\" : 1,\n\"datetime\" : \"2026-11-19T12:00:00\"\n}",
+      "hex": "7b0a22657272436f646522203a203230302c0a226572724d736722203a20224f4b222c0a227373696422203a20225249434f485f303035333031222c0a226b657922203a2022303132333435363738393031323334353637383930313233343536373839303132333435363738393031323334353637383930222c0a226368616e6e656c22203a20312c0a226461746574696d6522203a2022323032362d31312d31395431323a30303a3030220a7d",
+      "length": 175
+    }
+  },
+  "t4-key-52": {
+    "input": {
+      "ops": [
+        {
+          "op": "string",
+          "name": "ssid",
+          "value": "RICOH_005301"
+        },
+        {
+          "op": "string",
+          "name": "key",
+          "value": "0123456789012345678901234567890123456789012345678901"
+        },
+        {
+          "op": "int",
+          "name": "channel",
+          "value": 1
+        },
+        {
+          "op": "string",
+          "name": "datetime",
+          "value": "2026-11-19T12:00:00"
+        }
+      ]
+    },
+    "output": {
+      "text": "{\n\"errCode\" : 200,\n\"errMsg\" : \"OK\",\n\"ssid\" : \"RICOH_005301\",\n\"key\" : \"0123456789012345678901234567890123456789012345678901\",\n\"channel\" : 1,\n\"datetime\" : \"2026-11-19T12:00:00\"\n}",
+      "hex": "7b0a22657272436f646522203a203230302c0a226572724d736722203a20224f4b222c0a227373696422203a20225249434f485f303035333031222c0a226b657922203a202230313233343536373839303132333435363738393031323334353637383930313233343536373839303132333435363738393031222c0a226368616e6e656c22203a20312c0a226461746574696d6522203a2022323032362d31312d31395431323a30303a3030220a7d",
+      "length": 176
+    }
+  },
+  "t4-key-53": {
+    "input": {
+      "ops": [
+        {
+          "op": "string",
+          "name": "ssid",
+          "value": "RICOH_005301"
+        },
+        {
+          "op": "string",
+          "name": "key",
+          "value": "01234567890123456789012345678901234567890123456789012"
+        },
+        {
+          "op": "int",
+          "name": "channel",
+          "value": 1
+        },
+        {
+          "op": "string",
+          "name": "datetime",
+          "value": "2026-11-19T12:00:00"
+        }
+      ]
+    },
+    "output": {
+      "text": "{\n\"errCode\" : 200,\n\"errMsg\" : \"OK\",\n\"ssid\" : \"RICOH_005301\",\n\"key\" : \"01234567890123456789012345678901234567890123456789012\",\n\"channel\" : 1,\n\"datetime\" : \"2026-11-19T12:00:00\"\n}",
+      "hex": "7b0a22657272436f646522203a203230302c0a226572724d736722203a20224f4b222c0a227373696422203a20225249434f485f303035333031222c0a226b657922203a20223031323334353637383930313233343536373839303132333435363738393031323334353637383930313233343536373839303132222c0a226368616e6e656c22203a20312c0a226461746574696d6522203a2022323032362d31312d31395431323a30303a3030220a7d",
+      "length": 177
+    }
+  },
+  "t4-key-54": {
+    "input": {
+      "ops": [
+        {
+          "op": "string",
+          "name": "ssid",
+          "value": "RICOH_005301"
+        },
+        {
+          "op": "string",
+          "name": "key",
+          "value": "012345678901234567890123456789012345678901234567890123"
+        },
+        {
+          "op": "int",
+          "name": "channel",
+          "value": 1
+        },
+        {
+          "op": "string",
+          "name": "datetime",
+          "value": "2026-11-19T12:00:00"
+        }
+      ]
+    },
+    "output": {
+      "text": "{\n\"errCode\" : 200,\n\"errMsg\" : \"OK\",\n\"ssid\" : \"RICOH_005301\",\n\"key\" : \"012345678901234567890123456789012345678901234567890123\",\n\"channel\" : 1,\n\"datetime\" : \"2026-11-19T12:00:00\"\n}",
+      "hex": "7b0a22657272436f646522203a203230302c0a226572724d736722203a20224f4b222c0a227373696422203a20225249434f485f303035333031222c0a226b657922203a2022303132333435363738393031323334353637383930313233343536373839303132333435363738393031323334353637383930313233222c0a226368616e6e656c22203a20312c0a226461746574696d6522203a2022323032362d31312d31395431323a30303a3030220a7d",
+      "length": 178
+    }
+  },
+  "t4-key-55": {
+    "input": {
+      "ops": [
+        {
+          "op": "string",
+          "name": "ssid",
+          "value": "RICOH_005301"
+        },
+        {
+          "op": "string",
+          "name": "key",
+          "value": "0123456789012345678901234567890123456789012345678901234"
+        },
+        {
+          "op": "int",
+          "name": "channel",
+          "value": 1
+        },
+        {
+          "op": "string",
+          "name": "datetime",
+          "value": "2026-11-19T12:00:00"
+        }
+      ]
+    },
+    "output": {
+      "text": "{\n\"errCode\" : 200,\n\"errMsg\" : \"OK\",\n\"ssid\" : \"RICOH_005301\",\n\"key\" : \"0123456789012345678901234567890123456789012345678901234\",\n\"channel\" : 1,\n\"datetime\" : \"2026-11-19T12:00:00\"\n}",
+      "hex": "7b0a22657272436f646522203a203230302c0a226572724d736722203a20224f4b222c0a227373696422203a20225249434f485f303035333031222c0a226b657922203a202230313233343536373839303132333435363738393031323334353637383930313233343536373839303132333435363738393031323334222c0a226368616e6e656c22203a20312c0a226461746574696d6522203a2022323032362d31312d31395431323a30303a3030220a7d",
+      "length": 179
+    }
+  },
+  "t4-key-56": {
+    "input": {
+      "ops": [
+        {
+          "op": "string",
+          "name": "ssid",
+          "value": "RICOH_005301"
+        },
+        {
+          "op": "string",
+          "name": "key",
+          "value": "01234567890123456789012345678901234567890123456789012345"
+        },
+        {
+          "op": "int",
+          "name": "channel",
+          "value": 1
+        },
+        {
+          "op": "string",
+          "name": "datetime",
+          "value": "2026-11-19T12:00:00"
+        }
+      ]
+    },
+    "output": {
+      "text": "{\n\"errCode\" : 200,\n\"errMsg\" : \"OK\",\n\"ssid\" : \"RICOH_005301\",\n\"key\" : \"01234567890123456789012345678901234567890123456789012345\",\n\"channel\" : 1,\n\"datetime\" : \"2026-11-19T12:00:00\"\n}",
+      "hex": "7b0a22657272436f646522203a203230302c0a226572724d736722203a20224f4b222c0a227373696422203a20225249434f485f303035333031222c0a226b657922203a20223031323334353637383930313233343536373839303132333435363738393031323334353637383930313233343536373839303132333435222c0a226368616e6e656c22203a20312c0a226461746574696d6522203a2022323032362d31312d31395431323a30303a3030220a7d",
+      "length": 180
+    }
+  },
+  "t4-key-57": {
+    "input": {
+      "ops": [
+        {
+          "op": "string",
+          "name": "ssid",
+          "value": "RICOH_005301"
+        },
+        {
+          "op": "string",
+          "name": "key",
+          "value": "012345678901234567890123456789012345678901234567890123456"
+        },
+        {
+          "op": "int",
+          "name": "channel",
+          "value": 1
+        },
+        {
+          "op": "string",
+          "name": "datetime",
+          "value": "2026-11-19T12:00:00"
+        }
+      ]
+    },
+    "output": {
+      "text": "{\n\"errCode\" : 200,\n\"errMsg\" : \"OK\",\n\"ssid\" : \"RICOH_005301\",\n\"key\" : \"012345678901234567890123456789012345678901234567890123456\",\n\"channel\" : 1,\n\"datetime\" : \"2026-11-19T12:00:00\"\n}",
+      "hex": "7b0a22657272436f646522203a203230302c0a226572724d736722203a20224f4b222c0a227373696422203a20225249434f485f303035333031222c0a226b657922203a2022303132333435363738393031323334353637383930313233343536373839303132333435363738393031323334353637383930313233343536222c0a226368616e6e656c22203a20312c0a226461746574696d6522203a2022323032362d31312d31395431323a30303a3030220a7d",
+      "length": 181
+    }
+  },
+  "t4-key-58": {
+    "input": {
+      "ops": [
+        {
+          "op": "string",
+          "name": "ssid",
+          "value": "RICOH_005301"
+        },
+        {
+          "op": "string",
+          "name": "key",
+          "value": "0123456789012345678901234567890123456789012345678901234567"
+        },
+        {
+          "op": "int",
+          "name": "channel",
+          "value": 1
+        },
+        {
+          "op": "string",
+          "name": "datetime",
+          "value": "2026-11-19T12:00:00"
+        }
+      ]
+    },
+    "output": {
+      "text": "{\n\"errCode\" : 200,\n\"errMsg\" : \"OK\",\n\"ssid\" : \"RICOH_005301\",\n\"key\" : \"0123456789012345678901234567890123456789012345678901234567\",\n\"channel\" : 1,\n\"datetime\" : \"2026-11-19T12:00:00\"\n}",
+      "hex": "7b0a22657272436f646522203a203230302c0a226572724d736722203a20224f4b222c0a227373696422203a20225249434f485f303035333031222c0a226b657922203a202230313233343536373839303132333435363738393031323334353637383930313233343536373839303132333435363738393031323334353637222c0a226368616e6e656c22203a20312c0a226461746574696d6522203a2022323032362d31312d31395431323a30303a3030220a7d",
+      "length": 182
+    }
+  },
+  "t4-key-59": {
+    "input": {
+      "ops": [
+        {
+          "op": "string",
+          "name": "ssid",
+          "value": "RICOH_005301"
+        },
+        {
+          "op": "string",
+          "name": "key",
+          "value": "01234567890123456789012345678901234567890123456789012345678"
+        },
+        {
+          "op": "int",
+          "name": "channel",
+          "value": 1
+        },
+        {
+          "op": "string",
+          "name": "datetime",
+          "value": "2026-11-19T12:00:00"
+        }
+      ]
+    },
+    "output": {
+      "text": "{\n\"errCode\" : 200,\n\"errMsg\" : \"OK\",\n\"ssid\" : \"RICOH_005301\",\n\"key\" : \"01234567890123456789012345678901234567890123456789012345678\",\n\"channel\" : 1,\n\"datetime\" : \"2026-11-19T12:00:00\"\n}",
+      "hex": "7b0a22657272436f646522203a203230302c0a226572724d736722203a20224f4b222c0a227373696422203a20225249434f485f303035333031222c0a226b657922203a20223031323334353637383930313233343536373839303132333435363738393031323334353637383930313233343536373839303132333435363738222c0a226368616e6e656c22203a20312c0a226461746574696d6522203a2022323032362d31312d31395431323a30303a3030220a7d",
+      "length": 183
+    }
+  },
+  "t4-key-60": {
+    "input": {
+      "ops": [
+        {
+          "op": "string",
+          "name": "ssid",
+          "value": "RICOH_005301"
+        },
+        {
+          "op": "string",
+          "name": "key",
+          "value": "012345678901234567890123456789012345678901234567890123456789"
+        },
+        {
+          "op": "int",
+          "name": "channel",
+          "value": 1
+        },
+        {
+          "op": "string",
+          "name": "datetime",
+          "value": "2026-11-19T12:00:00"
+        }
+      ]
+    },
+    "output": {
+      "text": "{\n\"errCode\" : 200,\n\"errMsg\" : \"OK\",\n\"ssid\" : \"RICOH_005301\",\n\"key\" : \"012345678901234567890123456789012345678901234567890123456789\",\n\"channel\" : 1,\n\"datetime\" : \"2026-11-19T12:00:00\"\n}",
+      "hex": "7b0a22657272436f646522203a203230302c0a226572724d736722203a20224f4b222c0a227373696422203a20225249434f485f303035333031222c0a226b657922203a2022303132333435363738393031323334353637383930313233343536373839303132333435363738393031323334353637383930313233343536373839222c0a226368616e6e656c22203a20312c0a226461746574696d6522203a2022323032362d31312d31395431323a30303a3030220a7d",
+      "length": 184
+    }
+  },
+  "t4-key-61": {
+    "input": {
+      "ops": [
+        {
+          "op": "string",
+          "name": "ssid",
+          "value": "RICOH_005301"
+        },
+        {
+          "op": "string",
+          "name": "key",
+          "value": "0123456789012345678901234567890123456789012345678901234567890"
+        },
+        {
+          "op": "int",
+          "name": "channel",
+          "value": 1
+        },
+        {
+          "op": "string",
+          "name": "datetime",
+          "value": "2026-11-19T12:00:00"
+        }
+      ]
+    },
+    "output": {
+      "text": "{\n\"errCode\" : 200,\n\"errMsg\" : \"OK\",\n\"ssid\" : \"RICOH_005301\",\n\"key\" : \"0123456789012345678901234567890123456789012345678901234567890\",\n\"channel\" : 1,\n\"datetime\" : \"2026-11-19T12:00:00\"\n}",
+      "hex": "7b0a22657272436f646522203a203230302c0a226572724d736722203a20224f4b222c0a227373696422203a20225249434f485f303035333031222c0a226b657922203a202230313233343536373839303132333435363738393031323334353637383930313233343536373839303132333435363738393031323334353637383930222c0a226368616e6e656c22203a20312c0a226461746574696d6522203a2022323032362d31312d31395431323a30303a3030220a7d",
+      "length": 185
+    }
+  },
+  "t4-key-62": {
+    "input": {
+      "ops": [
+        {
+          "op": "string",
+          "name": "ssid",
+          "value": "RICOH_005301"
+        },
+        {
+          "op": "string",
+          "name": "key",
+          "value": "01234567890123456789012345678901234567890123456789012345678901"
+        },
+        {
+          "op": "int",
+          "name": "channel",
+          "value": 1
+        },
+        {
+          "op": "string",
+          "name": "datetime",
+          "value": "2026-11-19T12:00:00"
+        }
+      ]
+    },
+    "output": {
+      "text": "{\n\"errCode\" : 200,\n\"errMsg\" : \"OK\",\n\"ssid\" : \"RICOH_005301\",\n\"key\" : \"01234567890123456789012345678901234567890123456789012345678901\",\n\"channel\" : 1,\n\"datetime\" : \"2026-11-19T12:00:00\"\n}",
+      "hex": "7b0a22657272436f646522203a203230302c0a226572724d736722203a20224f4b222c0a227373696422203a20225249434f485f303035333031222c0a226b657922203a20223031323334353637383930313233343536373839303132333435363738393031323334353637383930313233343536373839303132333435363738393031222c0a226368616e6e656c22203a20312c0a226461746574696d6522203a2022323032362d31312d31395431323a30303a3030220a7d",
+      "length": 186
+    }
+  },
+  "t4-key-63": {
+    "input": {
+      "ops": [
+        {
+          "op": "string",
+          "name": "ssid",
+          "value": "RICOH_005301"
+        },
+        {
+          "op": "string",
+          "name": "key",
+          "value": "012345678901234567890123456789012345678901234567890123456789012"
+        },
+        {
+          "op": "int",
+          "name": "channel",
+          "value": 1
+        },
+        {
+          "op": "string",
+          "name": "datetime",
+          "value": "2026-11-19T12:00:00"
+        }
+      ]
+    },
+    "output": {
+      "text": "{\n\"errCode\" : 200,\n\"errMsg\" : \"OK\",\n\"ssid\" : \"RICOH_005301\",\n\"key\" : \"012345678901234567890123456789012345678901234567890123456789012,\n\"channel\" : 1,\n\"datetime\" : \"2026-11-19T12:00:00\"\n}",
+      "hex": "7b0a22657272436f646522203a203230302c0a226572724d736722203a20224f4b222c0a227373696422203a20225249434f485f303035333031222c0a226b657922203a20223031323334353637383930313233343536373839303132333435363738393031323334353637383930313233343536373839303132333435363738393031322c0a226368616e6e656c22203a20312c0a226461746574696d6522203a2022323032362d31312d31395431323a30303a3030220a7d",
+      "length": 186
+    }
+  },
+  "t4-key-64": {
+    "input": {
+      "ops": [
+        {
+          "op": "string",
+          "name": "ssid",
+          "value": "RICOH_005301"
+        },
+        {
+          "op": "string",
+          "name": "key",
+          "value": "0123456789012345678901234567890123456789012345678901234567890123"
+        },
+        {
+          "op": "int",
+          "name": "channel",
+          "value": 1
+        },
+        {
+          "op": "string",
+          "name": "datetime",
+          "value": "2026-11-19T12:00:00"
+        }
+      ]
+    },
+    "output": {
+      "text": "{\n\"errCode\" : 200,\n\"errMsg\" : \"OK\",\n\"ssid\" : \"RICOH_005301\",\n\"key\" : \"012345678901234567890123456789012345678901234567890123456789012,\n\"channel\" : 1,\n\"datetime\" : \"2026-11-19T12:00:00\"\n}",
+      "hex": "7b0a22657272436f646522203a203230302c0a226572724d736722203a20224f4b222c0a227373696422203a20225249434f485f303035333031222c0a226b657922203a20223031323334353637383930313233343536373839303132333435363738393031323334353637383930313233343536373839303132333435363738393031322c0a226368616e6e656c22203a20312c0a226461746574696d6522203a2022323032362d31312d31395431323a30303a3030220a7d",
+      "length": 186
+    }
+  },
+  "t4-key-65": {
+    "input": {
+      "ops": [
+        {
+          "op": "string",
+          "name": "ssid",
+          "value": "RICOH_005301"
+        },
+        {
+          "op": "string",
+          "name": "key",
+          "value": "01234567890123456789012345678901234567890123456789012345678901234"
+        },
+        {
+          "op": "int",
+          "name": "channel",
+          "value": 1
+        },
+        {
+          "op": "string",
+          "name": "datetime",
+          "value": "2026-11-19T12:00:00"
+        }
+      ]
+    },
+    "output": {
+      "text": "{\n\"errCode\" : 200,\n\"errMsg\" : \"OK\",\n\"ssid\" : \"RICOH_005301\",\n\"key\" : \"012345678901234567890123456789012345678901234567890123456789012,\n\"channel\" : 1,\n\"datetime\" : \"2026-11-19T12:00:00\"\n}",
+      "hex": "7b0a22657272436f646522203a203230302c0a226572724d736722203a20224f4b222c0a227373696422203a20225249434f485f303035333031222c0a226b657922203a20223031323334353637383930313233343536373839303132333435363738393031323334353637383930313233343536373839303132333435363738393031322c0a226368616e6e656c22203a20312c0a226461746574696d6522203a2022323032362d31312d31395431323a30303a3030220a7d",
+      "length": 186
+    }
+  },
+  "t4-key-66": {
+    "input": {
+      "ops": [
+        {
+          "op": "string",
+          "name": "ssid",
+          "value": "RICOH_005301"
+        },
+        {
+          "op": "string",
+          "name": "key",
+          "value": "012345678901234567890123456789012345678901234567890123456789012345"
+        },
+        {
+          "op": "int",
+          "name": "channel",
+          "value": 1
+        },
+        {
+          "op": "string",
+          "name": "datetime",
+          "value": "2026-11-19T12:00:00"
+        }
+      ]
+    },
+    "output": {
+      "text": "{\n\"errCode\" : 200,\n\"errMsg\" : \"OK\",\n\"ssid\" : \"RICOH_005301\",\n\"key\" : \"012345678901234567890123456789012345678901234567890123456789012,\n\"channel\" : 1,\n\"datetime\" : \"2026-11-19T12:00:00\"\n}",
+      "hex": "7b0a22657272436f646522203a203230302c0a226572724d736722203a20224f4b222c0a227373696422203a20225249434f485f303035333031222c0a226b657922203a20223031323334353637383930313233343536373839303132333435363738393031323334353637383930313233343536373839303132333435363738393031322c0a226368616e6e656c22203a20312c0a226461746574696d6522203a2022323032362d31312d31395431323a30303a3030220a7d",
+      "length": 186
+    }
+  },
+  "t4-key-67": {
+    "input": {
+      "ops": [
+        {
+          "op": "string",
+          "name": "ssid",
+          "value": "RICOH_005301"
+        },
+        {
+          "op": "string",
+          "name": "key",
+          "value": "0123456789012345678901234567890123456789012345678901234567890123456"
+        },
+        {
+          "op": "int",
+          "name": "channel",
+          "value": 1
+        },
+        {
+          "op": "string",
+          "name": "datetime",
+          "value": "2026-11-19T12:00:00"
+        }
+      ]
+    },
+    "output": {
+      "text": "{\n\"errCode\" : 200,\n\"errMsg\" : \"OK\",\n\"ssid\" : \"RICOH_005301\",\n\"key\" : \"012345678901234567890123456789012345678901234567890123456789012,\n\"channel\" : 1,\n\"datetime\" : \"2026-11-19T12:00:00\"\n}",
+      "hex": "7b0a22657272436f646522203a203230302c0a226572724d736722203a20224f4b222c0a227373696422203a20225249434f485f303035333031222c0a226b657922203a20223031323334353637383930313233343536373839303132333435363738393031323334353637383930313233343536373839303132333435363738393031322c0a226368616e6e656c22203a20312c0a226461746574696d6522203a2022323032362d31312d31395431323a30303a3030220a7d",
+      "length": 186
+    }
+  },
+  "t4-key-68": {
+    "input": {
+      "ops": [
+        {
+          "op": "string",
+          "name": "ssid",
+          "value": "RICOH_005301"
+        },
+        {
+          "op": "string",
+          "name": "key",
+          "value": "01234567890123456789012345678901234567890123456789012345678901234567"
+        },
+        {
+          "op": "int",
+          "name": "channel",
+          "value": 1
+        },
+        {
+          "op": "string",
+          "name": "datetime",
+          "value": "2026-11-19T12:00:00"
+        }
+      ]
+    },
+    "output": {
+      "text": "{\n\"errCode\" : 200,\n\"errMsg\" : \"OK\",\n\"ssid\" : \"RICOH_005301\",\n\"key\" : \"012345678901234567890123456789012345678901234567890123456789012,\n\"channel\" : 1,\n\"datetime\" : \"2026-11-19T12:00:00\"\n}",
+      "hex": "7b0a22657272436f646522203a203230302c0a226572724d736722203a20224f4b222c0a227373696422203a20225249434f485f303035333031222c0a226b657922203a20223031323334353637383930313233343536373839303132333435363738393031323334353637383930313233343536373839303132333435363738393031322c0a226368616e6e656c22203a20312c0a226461746574696d6522203a2022323032362d31312d31395431323a30303a3030220a7d",
+      "length": 186
+    }
+  },
+  "t4-key-69": {
+    "input": {
+      "ops": [
+        {
+          "op": "string",
+          "name": "ssid",
+          "value": "RICOH_005301"
+        },
+        {
+          "op": "string",
+          "name": "key",
+          "value": "012345678901234567890123456789012345678901234567890123456789012345678"
+        },
+        {
+          "op": "int",
+          "name": "channel",
+          "value": 1
+        },
+        {
+          "op": "string",
+          "name": "datetime",
+          "value": "2026-11-19T12:00:00"
+        }
+      ]
+    },
+    "output": {
+      "text": "{\n\"errCode\" : 200,\n\"errMsg\" : \"OK\",\n\"ssid\" : \"RICOH_005301\",\n\"key\" : \"012345678901234567890123456789012345678901234567890123456789012,\n\"channel\" : 1,\n\"datetime\" : \"2026-11-19T12:00:00\"\n}",
+      "hex": "7b0a22657272436f646522203a203230302c0a226572724d736722203a20224f4b222c0a227373696422203a20225249434f485f303035333031222c0a226b657922203a20223031323334353637383930313233343536373839303132333435363738393031323334353637383930313233343536373839303132333435363738393031322c0a226368616e6e656c22203a20312c0a226461746574696d6522203a2022323032362d31312d31395431323a30303a3030220a7d",
+      "length": 186
+    }
+  },
+  "t4-key-70": {
+    "input": {
+      "ops": [
+        {
+          "op": "string",
+          "name": "ssid",
+          "value": "RICOH_005301"
+        },
+        {
+          "op": "string",
+          "name": "key",
+          "value": "0123456789012345678901234567890123456789012345678901234567890123456789"
+        },
+        {
+          "op": "int",
+          "name": "channel",
+          "value": 1
+        },
+        {
+          "op": "string",
+          "name": "datetime",
+          "value": "2026-11-19T12:00:00"
+        }
+      ]
+    },
+    "output": {
+      "text": "{\n\"errCode\" : 200,\n\"errMsg\" : \"OK\",\n\"ssid\" : \"RICOH_005301\",\n\"key\" : \"012345678901234567890123456789012345678901234567890123456789012,\n\"channel\" : 1,\n\"datetime\" : \"2026-11-19T12:00:00\"\n}",
+      "hex": "7b0a22657272436f646522203a203230302c0a226572724d736722203a20224f4b222c0a227373696422203a20225249434f485f303035333031222c0a226b657922203a20223031323334353637383930313233343536373839303132333435363738393031323334353637383930313233343536373839303132333435363738393031322c0a226368616e6e656c22203a20312c0a226461746574696d6522203a2022323032362d31312d31395431323a30303a3030220a7d",
+      "length": 186
+    }
+  },
+  "t4-last-string-61": {
+    "input": {
+      "ops": [
+        {
+          "op": "string",
+          "name": "key",
+          "value": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+        }
+      ]
+    },
+    "output": {
+      "text": "{\n\"errCode\" : 200,\n\"errMsg\" : \"OK\",\n\"key\" : \"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\"\n}",
+      "hex": "7b0a22657272436f646522203a203230302c0a226572724d736722203a20224f4b222c0a226b657922203a202241414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141220a7d",
+      "length": 109
+    }
+  },
+  "t4-last-string-62": {
+    "input": {
+      "ops": [
+        {
+          "op": "string",
+          "name": "key",
+          "value": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+        }
+      ]
+    },
+    "output": {
+      "text": "{\n\"errCode\" : 200,\n\"errMsg\" : \"OK\",\n\"key\" : \"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\"\n}",
+      "hex": "7b0a22657272436f646522203a203230302c0a226572724d736722203a20224f4b222c0a226b657922203a20224141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141220a7d",
+      "length": 110
+    }
+  },
+  "t4-last-string-63": {
+    "input": {
+      "ops": [
+        {
+          "op": "string",
+          "name": "key",
+          "value": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+        }
+      ]
+    },
+    "output": {
+      "text": "{\n\"errCode\" : 200,\n\"errMsg\" : \"OK\",\n\"key\" : \"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\"\n}",
+      "hex": "7b0a22657272436f646522203a203230302c0a226572724d736722203a20224f4b222c0a226b657922203a2022414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141220a7d",
+      "length": 111
+    }
+  },
+  "t4-last-string-64": {
+    "input": {
+      "ops": [
+        {
+          "op": "string",
+          "name": "key",
+          "value": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+        }
+      ]
+    },
+    "output": {
+      "text": "{\n\"errCode\" : 200,\n\"errMsg\" : \"OK\",\n\"key\" : \"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\"\n}",
+      "hex": "7b0a22657272436f646522203a203230302c0a226572724d736722203a20224f4b222c0a226b657922203a202241414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141220a7d",
+      "length": 112
+    }
+  },
+  "t4-last-string-65": {
+    "input": {
+      "ops": [
+        {
+          "op": "string",
+          "name": "key",
+          "value": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+        }
+      ]
+    },
+    "output": {
+      "text": "{\n\"errCode\" : 200,\n\"errMsg\" : \"OK\",\n\"key\" : \"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\"\n}",
+      "hex": "7b0a22657272436f646522203a203230302c0a226572724d736722203a20224f4b222c0a226b657922203a20224141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141220a7d",
+      "length": 113
+    }
+  },
+  "t4-last-string-70": {
+    "input": {
+      "ops": [
+        {
+          "op": "string",
+          "name": "key",
+          "value": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+        }
+      ]
+    },
+    "output": {
+      "text": "{\n\"errCode\" : 200,\n\"errMsg\" : \"OK\",\n\"key\" : \"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\"\n}",
+      "hex": "7b0a22657272436f646522203a203230302c0a226572724d736722203a20224f4b222c0a226b657922203a202241414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141220a7d",
+      "length": 118
+    }
+  },
+  "t4-name-1": {
+    "input": {
+      "ops": [
+        {
+          "op": "int",
+          "name": "n",
+          "value": 7
+        },
+        {
+          "op": "int",
+          "name": "after",
+          "value": 8
+        }
+      ]
+    },
+    "output": {
+      "text": "{\n\"errCode\" : 200,\n\"errMsg\" : \"OK\",\n\"n\" : 7,\n\"after\" : 8\n}",
+      "hex": "7b0a22657272436f646522203a203230302c0a226572724d736722203a20224f4b222c0a226e22203a20372c0a22616674657222203a20380a7d",
+      "length": 58
+    }
+  },
+  "t4-name-31": {
+    "input": {
+      "ops": [
+        {
+          "op": "int",
+          "name": "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn",
+          "value": 7
+        },
+        {
+          "op": "int",
+          "name": "after",
+          "value": 8
+        }
+      ]
+    },
+    "output": {
+      "text": "{\n\"errCode\" : 200,\n\"errMsg\" : \"OK\",\n\"nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn\" : 7,\n\"after\" : 8\n}",
+      "hex": "7b0a22657272436f646522203a203230302c0a226572724d736722203a20224f4b222c0a226e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e22203a20372c0a22616674657222203a20380a7d",
+      "length": 88
+    }
+  },
+  "t4-name-62": {
+    "input": {
+      "ops": [
+        {
+          "op": "int",
+          "name": "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn",
+          "value": 7
+        },
+        {
+          "op": "int",
+          "name": "after",
+          "value": 8
+        }
+      ]
+    },
+    "output": {
+      "text": "{\n\"errCode\" : 200,\n\"errMsg\" : \"OK\",\n\"nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn\" : 7,\n\"after\" : 8\n}",
+      "hex": "7b0a22657272436f646522203a203230302c0a226572724d736722203a20224f4b222c0a226e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e22203a20372c0a22616674657222203a20380a7d",
+      "length": 119
+    }
+  },
+  "t4-name-63": {
+    "input": {
+      "ops": [
+        {
+          "op": "int",
+          "name": "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn",
+          "value": 7
+        },
+        {
+          "op": "int",
+          "name": "after",
+          "value": 8
+        }
+      ]
+    },
+    "output": {
+      "text": "{\n\"errCode\" : 200,\n\"errMsg\" : \"OK\",\n\"nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn\" : 7,\n\"after\" : 8\n}",
+      "hex": "7b0a22657272436f646522203a203230302c0a226572724d736722203a20224f4b222c0a226e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e22203a20372c0a22616674657222203a20380a7d",
+      "length": 120
+    }
+  },
+  "t4-name-64": {
+    "input": {
+      "ops": [
+        {
+          "op": "int",
+          "name": "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn",
+          "value": 7
+        },
+        {
+          "op": "int",
+          "name": "after",
+          "value": 8
+        }
+      ]
+    },
+    "output": {
+      "text": "{\n\"errCode\" : 200,\n\"errMsg\" : \"OK\",\n\"nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn7\" : 7,\n\"after\" : 8\n}",
+      "hex": "7b0a22657272436f646522203a203230302c0a226572724d736722203a20224f4b222c0a226e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e3722203a20372c0a22616674657222203a20380a7d",
+      "length": 122
+    }
+  },
+  "t4-name-65": {
+    "input": {
+      "ops": [
+        {
+          "op": "int",
+          "name": "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn",
+          "value": 7
+        },
+        {
+          "op": "int",
+          "name": "after",
+          "value": 8
+        }
+      ]
+    },
+    "output": {
+      "text": "{\n\"errCode\" : 200,\n\"errMsg\" : \"OK\",\n\"nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn7\" : 7,\n\"after\" : 8\n}",
+      "hex": "7b0a22657272436f646522203a203230302c0a226572724d736722203a20224f4b222c0a226e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e3722203a20372c0a22616674657222203a20380a7d",
+      "length": 122
+    }
+  },
+  "t4-string-then-bool-61": {
+    "input": {
+      "ops": [
+        {
+          "op": "string",
+          "name": "key",
+          "value": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+        },
+        {
+          "op": "bool",
+          "name": "next",
+          "value": true
+        }
+      ]
+    },
+    "output": {
+      "text": "{\n\"errCode\" : 200,\n\"errMsg\" : \"OK\",\n\"key\" : \"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\",\n\"next\" : true\n}",
+      "hex": "7b0a22657272436f646522203a203230302c0a226572724d736722203a20224f4b222c0a226b657922203a202241414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141222c0a226e65787422203a20747275650a7d",
+      "length": 124
+    }
+  },
+  "t4-string-then-bool-62": {
+    "input": {
+      "ops": [
+        {
+          "op": "string",
+          "name": "key",
+          "value": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+        },
+        {
+          "op": "bool",
+          "name": "next",
+          "value": true
+        }
+      ]
+    },
+    "output": {
+      "text": "{\n\"errCode\" : 200,\n\"errMsg\" : \"OK\",\n\"key\" : \"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\",\n\"next\" : true\n}",
+      "hex": "7b0a22657272436f646522203a203230302c0a226572724d736722203a20224f4b222c0a226b657922203a20224141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141222c0a226e65787422203a20747275650a7d",
+      "length": 125
+    }
+  },
+  "t4-string-then-bool-63": {
+    "input": {
+      "ops": [
+        {
+          "op": "string",
+          "name": "key",
+          "value": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+        },
+        {
+          "op": "bool",
+          "name": "next",
+          "value": true
+        }
+      ]
+    },
+    "output": {
+      "text": "{\n\"errCode\" : 200,\n\"errMsg\" : \"OK\",\n\"key\" : \"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA,\n\"next\" : true\n}",
+      "hex": "7b0a22657272436f646522203a203230302c0a226572724d736722203a20224f4b222c0a226b657922203a20224141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141412c0a226e65787422203a20747275650a7d",
+      "length": 125
+    }
+  },
+  "t4-string-then-bool-64": {
+    "input": {
+      "ops": [
+        {
+          "op": "string",
+          "name": "key",
+          "value": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+        },
+        {
+          "op": "bool",
+          "name": "next",
+          "value": true
+        }
+      ]
+    },
+    "output": {
+      "text": "{\n\"errCode\" : 200,\n\"errMsg\" : \"OK\",\n\"key\" : \"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA,\n\"next\" : true\n}",
+      "hex": "7b0a22657272436f646522203a203230302c0a226572724d736722203a20224f4b222c0a226b657922203a20224141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141412c0a226e65787422203a20747275650a7d",
+      "length": 125
+    }
+  },
+  "t4-string-then-bool-65": {
+    "input": {
+      "ops": [
+        {
+          "op": "string",
+          "name": "key",
+          "value": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+        },
+        {
+          "op": "bool",
+          "name": "next",
+          "value": true
+        }
+      ]
+    },
+    "output": {
+      "text": "{\n\"errCode\" : 200,\n\"errMsg\" : \"OK\",\n\"key\" : \"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA,\n\"next\" : true\n}",
+      "hex": "7b0a22657272436f646522203a203230302c0a226572724d736722203a20224f4b222c0a226b657922203a20224141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141412c0a226e65787422203a20747275650a7d",
+      "length": 125
+    }
+  },
+  "t4-string-then-bool-70": {
+    "input": {
+      "ops": [
+        {
+          "op": "string",
+          "name": "key",
+          "value": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+        },
+        {
+          "op": "bool",
+          "name": "next",
+          "value": true
+        }
+      ]
+    },
+    "output": {
+      "text": "{\n\"errCode\" : 200,\n\"errMsg\" : \"OK\",\n\"key\" : \"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA,\n\"next\" : true\n}",
+      "hex": "7b0a22657272436f646522203a203230302c0a226572724d736722203a20224f4b222c0a226b657922203a20224141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141412c0a226e65787422203a20747275650a7d",
+      "length": 125
+    }
+  },
+  "t4-string-then-string-61": {
+    "input": {
+      "ops": [
+        {
+          "op": "string",
+          "name": "key",
+          "value": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+        },
+        {
+          "op": "string",
+          "name": "next",
+          "value": "B"
+        }
+      ]
+    },
+    "output": {
+      "text": "{\n\"errCode\" : 200,\n\"errMsg\" : \"OK\",\n\"key\" : \"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\",\n\"next\" : \"B\"\n}",
+      "hex": "7b0a22657272436f646522203a203230302c0a226572724d736722203a20224f4b222c0a226b657922203a202241414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141222c0a226e65787422203a202242220a7d",
+      "length": 123
+    }
+  },
+  "t4-string-then-string-62": {
+    "input": {
+      "ops": [
+        {
+          "op": "string",
+          "name": "key",
+          "value": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+        },
+        {
+          "op": "string",
+          "name": "next",
+          "value": "B"
+        }
+      ]
+    },
+    "output": {
+      "text": "{\n\"errCode\" : 200,\n\"errMsg\" : \"OK\",\n\"key\" : \"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\",\n\"next\" : \"B\"\n}",
+      "hex": "7b0a22657272436f646522203a203230302c0a226572724d736722203a20224f4b222c0a226b657922203a20224141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141222c0a226e65787422203a202242220a7d",
+      "length": 124
+    }
+  },
+  "t4-string-then-string-63": {
+    "input": {
+      "ops": [
+        {
+          "op": "string",
+          "name": "key",
+          "value": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+        },
+        {
+          "op": "string",
+          "name": "next",
+          "value": "B"
+        }
+      ]
+    },
+    "output": {
+      "text": "{\n\"errCode\" : 200,\n\"errMsg\" : \"OK\",\n\"key\" : \"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA,\n\"next\" : \"B\"\n}",
+      "hex": "7b0a22657272436f646522203a203230302c0a226572724d736722203a20224f4b222c0a226b657922203a20224141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141412c0a226e65787422203a202242220a7d",
+      "length": 124
+    }
+  },
+  "t4-string-then-string-64": {
+    "input": {
+      "ops": [
+        {
+          "op": "string",
+          "name": "key",
+          "value": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+        },
+        {
+          "op": "string",
+          "name": "next",
+          "value": "B"
+        }
+      ]
+    },
+    "output": {
+      "text": "{\n\"errCode\" : 200,\n\"errMsg\" : \"OK\",\n\"key\" : \"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA,\n\"next\" : \"B\"\n}",
+      "hex": "7b0a22657272436f646522203a203230302c0a226572724d736722203a20224f4b222c0a226b657922203a20224141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141412c0a226e65787422203a202242220a7d",
+      "length": 124
+    }
+  },
+  "t4-string-then-string-65": {
+    "input": {
+      "ops": [
+        {
+          "op": "string",
+          "name": "key",
+          "value": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+        },
+        {
+          "op": "string",
+          "name": "next",
+          "value": "B"
+        }
+      ]
+    },
+    "output": {
+      "text": "{\n\"errCode\" : 200,\n\"errMsg\" : \"OK\",\n\"key\" : \"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA,\n\"next\" : \"B\"\n}",
+      "hex": "7b0a22657272436f646522203a203230302c0a226572724d736722203a20224f4b222c0a226b657922203a20224141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141412c0a226e65787422203a202242220a7d",
+      "length": 124
+    }
+  },
+  "t4-string-then-string-70": {
+    "input": {
+      "ops": [
+        {
+          "op": "string",
+          "name": "key",
+          "value": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+        },
+        {
+          "op": "string",
+          "name": "next",
+          "value": "B"
+        }
+      ]
+    },
+    "output": {
+      "text": "{\n\"errCode\" : 200,\n\"errMsg\" : \"OK\",\n\"key\" : \"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA,\n\"next\" : \"B\"\n}",
+      "hex": "7b0a22657272436f646522203a203230302c0a226572724d736722203a20224f4b222c0a226b657922203a20224141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141412c0a226e65787422203a202242220a7d",
+      "length": 124
+    }
+  }
+}

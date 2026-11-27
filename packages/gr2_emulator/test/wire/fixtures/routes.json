@@ -1,0 +1,442 @@
+[
+  {
+    "id": 0,
+    "route": "GET /v1/dirs",
+    "group": 3,
+    "params": [
+      "order"
+    ],
+    "mask": 0
+  },
+  {
+    "id": 1,
+    "route": "GET /v1/photos",
+    "group": 3,
+    "params": [
+      "order",
+      "after",
+      "limit"
+    ],
+    "mask": 0
+  },
+  {
+    "id": 2,
+    "route": "GET /v1/photos/{dir}",
+    "group": 3,
+    "params": [
+      "order",
+      "limit"
+    ],
+    "mask": 0
+  },
+  {
+    "id": 3,
+    "route": "GET /v1/photos/{idx}",
+    "group": 1,
+    "params": [
+      "size"
+    ],
+    "mask": 0
+  },
+  {
+    "id": 4,
+    "route": "GET /v1/photos/{dir}/{file}",
+    "group": 1,
+    "params": [
+      "size"
+    ],
+    "mask": 0
+  },
+  {
+    "id": 5,
+    "route": "GET /v1/photos/latest",
+    "group": 1,
+    "params": [
+      "size"
+    ],
+    "mask": 0
+  },
+  {
+    "id": 6,
+    "route": "GET /v1/photos/current",
+    "group": 1,
+    "params": [
+      "size"
+    ],
+    "mask": 0
+  },
+  {
+    "id": 7,
+    "route": "GET /v1/photos/{idx}/info",
+    "group": 2,
+    "params": [],
+    "mask": 0
+  },
+  {
+    "id": 8,
+    "route": "GET /v1/photos/{dir}/{file}/info",
+    "group": 2,
+    "params": [],
+    "mask": 0
+  },
+  {
+    "id": 9,
+    "route": "GET /v1/photos/latest/info",
+    "group": 2,
+    "params": [],
+    "mask": 0
+  },
+  {
+    "id": 10,
+    "route": "GET /v1/photos/current/info",
+    "group": 2,
+    "params": [],
+    "mask": 0
+  },
+  {
+    "id": 11,
+    "route": "GET /v1/props",
+    "group": 4,
+    "params": [],
+    "mask": 34679
+  },
+  {
+    "id": 12,
+    "route": "GET /v1/props/camera",
+    "group": 4,
+    "params": [],
+    "mask": 7
+  },
+  {
+    "id": 13,
+    "route": "GET /v1/props/lens",
+    "group": 4,
+    "params": [],
+    "mask": 1792
+  },
+  {
+    "id": 14,
+    "route": "GET /v1/props/device",
+    "group": 4,
+    "params": [],
+    "mask": 112
+  },
+  {
+    "id": 15,
+    "route": "GET /v1/variables",
+    "group": 4,
+    "params": [],
+    "mask": 34406
+  },
+  {
+    "id": 16,
+    "route": "GET /v1/variables/camera",
+    "group": 4,
+    "params": [],
+    "mask": 6
+  },
+  {
+    "id": 17,
+    "route": "GET /v1/variables/lens",
+    "group": 4,
+    "params": [],
+    "mask": 1536
+  },
+  {
+    "id": 18,
+    "route": "GET /v1/variables/device",
+    "group": 4,
+    "params": [],
+    "mask": 96
+  },
+  {
+    "id": 19,
+    "route": "GET /v1/status",
+    "group": 4,
+    "params": [],
+    "mask": 33314
+  },
+  {
+    "id": 20,
+    "route": "GET /v1/status/camera",
+    "group": 4,
+    "params": [],
+    "mask": 2
+  },
+  {
+    "id": 21,
+    "route": "GET /v1/status/lens",
+    "group": 4,
+    "params": [],
+    "mask": 512
+  },
+  {
+    "id": 22,
+    "route": "GET /v1/status/device",
+    "group": 4,
+    "params": [],
+    "mask": 32
+  },
+  {
+    "id": 23,
+    "route": "GET /v1/params",
+    "group": 4,
+    "params": [],
+    "mask": 1092
+  },
+  {
+    "id": 24,
+    "route": "GET /v1/params/camera",
+    "group": 4,
+    "params": [],
+    "mask": 4
+  },
+  {
+    "id": 25,
+    "route": "GET /v1/params/lens",
+    "group": 4,
+    "params": [],
+    "mask": 1024
+  },
+  {
+    "id": 26,
+    "route": "GET /v1/params/device",
+    "group": 4,
+    "params": [],
+    "mask": 64
+  },
+  {
+    "id": 27,
+    "route": "GET /v1/constants",
+    "group": 4,
+    "params": [],
+    "mask": 273
+  },
+  {
+    "id": 28,
+    "route": "GET /v1/constants/camera",
+    "group": 4,
+    "params": [],
+    "mask": 1
+  },
+  {
+    "id": 29,
+    "route": "GET /v1/constants/lens",
+    "group": 4,
+    "params": [],
+    "mask": 256
+  },
+  {
+    "id": 30,
+    "route": "GET /v1/constants/device",
+    "group": 4,
+    "params": [],
+    "mask": 16
+  },
+  {
+    "id": 31,
+    "route": "GET /v1/liveview",
+    "group": 5,
+    "params": [
+      "maxfps"
+    ],
+    "mask": 0
+  },
+  {
+    "id": 32,
+    "route": "GET /v1/display",
+    "group": 5,
+    "params": [
+      "maxfps"
+    ],
+    "mask": 0
+  },
+  {
+    "id": 33,
+    "route": "GET /v1/changes",
+    "group": 6,
+    "params": [
+      "heartbeat"
+    ],
+    "mask": 0
+  },
+  {
+    "id": 34,
+    "route": "GET /v1/ping",
+    "group": 0,
+    "params": [
+      "info"
+    ],
+    "mask": 0
+  },
+  {
+    "id": 35,
+    "route": "GET /v1/apis",
+    "group": 23,
+    "params": [],
+    "mask": 0
+  },
+  {
+    "id": 36,
+    "route": "POST /v1/camera/shoot",
+    "group": 11,
+    "params": [
+      "pos",
+      "af"
+    ],
+    "mask": 0
+  },
+  {
+    "id": 37,
+    "route": "POST /v1/camera/shoot/start",
+    "group": 11,
+    "params": [
+      "pos",
+      "af",
+      "ms"
+    ],
+    "mask": 0
+  },
+  {
+    "id": 38,
+    "route": "POST /v1/camera/shoot/finish",
+    "group": 12,
+    "params": [],
+    "mask": 0
+  },
+  {
+    "id": 39,
+    "route": "POST /v1/lens/focus/lock",
+    "group": 15,
+    "params": [
+      "pos"
+    ],
+    "mask": 0
+  },
+  {
+    "id": 40,
+    "route": "POST /v1/lens/focus/unlock",
+    "group": 16,
+    "params": [],
+    "mask": 0
+  },
+  {
+    "id": 41,
+    "route": "POST /v1/liveview/zoom",
+    "group": 17,
+    "params": [
+      "pos",
+      "mag"
+    ],
+    "mask": 0
+  },
+  {
+    "id": 42,
+    "route": "POST /v1/device/finish",
+    "group": 19,
+    "params": [],
+    "mask": 0
+  },
+  {
+    "id": 43,
+    "route": "POST /v1/ping",
+    "group": 21,
+    "params": [
+      "echo"
+    ],
+    "mask": 0
+  },
+  {
+    "id": 44,
+    "route": "PUT /v1/params/camera",
+    "group": 7,
+    "params": [
+      "av",
+      "tv",
+      "xv",
+      "sv",
+      "flashxv",
+      "WBMode",
+      "meteringMode",
+      "effect",
+      "stillSize",
+      "movieSize"
+    ],
+    "mask": 0
+  },
+  {
+    "id": 45,
+    "route": "PUT /v1/params/device",
+    "group": 9,
+    "params": [
+      "channel",
+      "ssid",
+      "key",
+      "gpgga",
+      "gprmc",
+      "latlng",
+      "comment",
+      "datetime"
+    ],
+    "mask": 0
+  },
+  {
+    "id": 46,
+    "route": "OPTIONS /v1/params/camera",
+    "group": 10,
+    "params": [],
+    "mask": 0
+  },
+  {
+    "id": 47,
+    "route": "OPTIONS /v1/params/device",
+    "group": 10,
+    "params": [],
+    "mask": 0
+  },
+  {
+    "id": 48,
+    "route": "GET /_gr/objs",
+    "group": 3,
+    "params": [
+      "order",
+      "after",
+      "limit"
+    ],
+    "mask": 0
+  },
+  {
+    "id": 49,
+    "route": "GET /_gr/p",
+    "group": 22,
+    "params": [],
+    "mask": 0
+  },
+  {
+    "id": 50,
+    "route": "POST /_gr",
+    "group": 20,
+    "params": [
+      "cmd",
+      "pset",
+      "pget",
+      "rpget",
+      "mpget",
+      "mrpget",
+      "mpset"
+    ],
+    "mask": 0
+  },
+  {
+    "id": 51,
+    "route": "POST /_gr/shell",
+    "group": 18,
+    "params": [
+      "cmd",
+      "pset",
+      "pget",
+      "mpset"
+    ],
+    "mask": 0
+  }
+]

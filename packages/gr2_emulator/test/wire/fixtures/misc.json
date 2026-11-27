@@ -1,0 +1,16 @@
+{
+  "apis": "{\n\"errCode\": 200,\n\"errMsg\": \"OK\",\n\"apis\":\n[\n\"GET /v1/dirs order\",\n\"GET /v1/photos order,after,limit\",\n\"GET /v1/photos/{dir} order,limit\",\n\"GET /v1/photos/{idx} size\",\n\"GET /v1/photos/{dir}/{file} size\",\n\"GET /v1/photos/latest size\",\n\"GET /v1/photos/current size\",\n\"GET /v1/photos/{idx}/info\",\n\"GET /v1/photos/{dir}/{file}/info\",\n\"GET /v1/photos/latest/info\",\n\"GET /v1/photos/current/info\",\n\"GET /v1/props\",\n\"GET /v1/props/camera\",\n\"GET /v1/props/lens\",\n\"GET /v1/props/device\",\n\"GET /v1/variables\",\n\"GET /v1/variables/camera\",\n\"GET /v1/variables/lens\",\n\"GET /v1/variables/device\",\n\"GET /v1/status\",\n\"GET /v1/status/camera\",\n\"GET /v1/status/lens\",\n\"GET /v1/status/device\",\n\"GET /v1/params\",\n\"GET /v1/params/camera\",\n\"GET /v1/params/lens\",\n\"GET /v1/params/device\",\n\"GET /v1/constants\",\n\"GET /v1/constants/camera\",\n\"GET /v1/constants/lens\",\n\"GET /v1/constants/device\",\n\"GET /v1/liveview maxfps\",\n\"GET /v1/display maxfps\",\n\"GET /v1/changes heartbeat\",\n\"GET /v1/ping info\",\n\"GET /v1/apis\",\n\"POST /v1/camera/shoot pos,af\",\n\"POST /v1/camera/shoot/start pos,af,ms\",\n\"POST /v1/camera/shoot/finish\",\n\"POST /v1/lens/focus/lock pos\",\n\"POST /v1/lens/focus/unlock\",\n\"POST /v1/liveview/zoom pos,mag\",\n\"POST /v1/device/finish\",\n\"POST /v1/ping echo\",\n\"PUT /v1/params/camera av,tv,xv,sv,flashxv,WBMode,meteringMode,effect,stillSize,movieSize\",\n\"PUT /v1/params/device channel,ssid,key,gpgga,gprmc,latlng,comment,datetime\",\n\"OPTIONS /v1/params/camera\",\n\"OPTIONS /v1/params/device\",\n\"GET /_gr/objs order,after,limit\",\n\"GET /_gr/p\",\n\"POST /_gr cmd,pset,pget,rpget,mpget,mrpget,mpset\",\n]\n}",
+  "changes": {
+    "0": "{\"errCode\": 200,\"errMsg\": \"OK\",\"changed\": \"storage\"}\n",
+    "1": "{\"errCode\": 200,\"errMsg\": \"OK\",\"changed\": \"battery\"}\n",
+    "3": "{\"errCode\": 200,\"errMsg\": \"OK\",\"changed\": \"orientation\",\"ori\": 1}\n",
+    "4": "{\"errCode\": 200,\"errMsg\": \"OK\",\"changed\": \"orientation\",\"ori\": 6}\n",
+    "5": "{\"errCode\": 200,\"errMsg\": \"OK\",\"changed\": \"orientation\",\"ori\": 3}\n",
+    "6": "{\"errCode\": 200,\"errMsg\": \"OK\",\"changed\": \"orientation\",\"ori\": 8}\n",
+    "7": "{\"errCode\": 200,\"errMsg\": \"OK\",\"changed\": \"camera\", \"focused\": true, \"focusLocked\": true}\n",
+    "8": "{\"errCode\": 200,\"errMsg\": \"OK\",\"changed\": \"camera\", \"focused\": true, \"focusLocked\": false}\n",
+    "9": "{\"errCode\": 200,\"errMsg\": \"OK\",\"changed\": \"camera\", \"focused\": false, \"focusLocked\": true}\n",
+    "10": "{\"errCode\": 200,\"errMsg\": \"OK\",\"changed\": \"camera\", \"focused\": false, \"focusLocked\": false}\n",
+    "11": ""
+  }
+}

@@ -33,7 +33,7 @@ step() {
   fi
 }
 
-dart_packages=(packages/gr_protocol packages/gr_fake_camera)
+dart_packages=(packages/gr_protocol packages/gr_fake_camera packages/gr2_emulator)
 flutter_packages=(packages/gr_camera app)
 
 step "format" dart format --output=none --set-exit-if-changed \
