@@ -12,8 +12,8 @@
 </p>
 
 <p align="center">
-  <a href="https://apps.apple.com/app/id6833800832"><img src="https://toolbox.marketingtools.apple.com/api/v2/badges/download-on-the-app-store/black/fi-fi" alt="Lataa App Storesta" height="48"></a>
-  <a href="https://play.google.com/store/apps/details?id=io.jeph.grphoto"><img src="../../site/public/badges/google-play-fi.svg" alt="Lataa Google Playsta" height="48"></a>
+  <a href="https://apps.apple.com/app/id6833800832"><img src="https://toolbox.marketingtools.apple.com/api/v2/badges/download-on-the-app-store/black/fi-fi" alt="Lataa App Storesta" height="40"></a>
+  <a href="https://play.google.com/store/apps/details?id=io.jeph.grphoto"><img src="../../site/public/badges/google-play-fi.svg" alt="Lataa Google Playsta" height="40"></a>
 </p>
 
 <p align="center">

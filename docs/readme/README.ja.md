@@ -12,8 +12,8 @@
 </p>
 
 <p align="center">
-  <a href="https://apps.apple.com/app/id6833800832"><img src="https://toolbox.marketingtools.apple.com/api/v2/badges/download-on-the-app-store/black/ja-jp" alt="App Storeからダウンロード" height="48"></a>
-  <a href="https://play.google.com/store/apps/details?id=io.jeph.grphoto"><img src="../../site/public/badges/google-play-ja.svg" alt="Google Play で手に入れよう" height="48"></a>
+  <a href="https://apps.apple.com/app/id6833800832"><img src="https://toolbox.marketingtools.apple.com/api/v2/badges/download-on-the-app-store/black/ja-jp" alt="App Storeからダウンロード" height="40"></a>
+  <a href="https://play.google.com/store/apps/details?id=io.jeph.grphoto"><img src="../../site/public/badges/google-play-ja.svg" alt="Google Play で手に入れよう" height="40"></a>
 </p>
 
 <p align="center">

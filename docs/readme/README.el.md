@@ -12,8 +12,8 @@
 </p>
 
 <p align="center">
-  <a href="https://apps.apple.com/app/id6833800832"><img src="https://toolbox.marketingtools.apple.com/api/v2/badges/download-on-the-app-store/black/el-gr" alt="Λήψη από το App Store" height="48"></a>
-  <a href="https://play.google.com/store/apps/details?id=io.jeph.grphoto"><img src="../../site/public/badges/google-play-el.svg" alt="Αποκτήστε το στο Google Play" height="48"></a>
+  <a href="https://apps.apple.com/app/id6833800832"><img src="https://toolbox.marketingtools.apple.com/api/v2/badges/download-on-the-app-store/black/el-gr" alt="Λήψη από το App Store" height="40"></a>
+  <a href="https://play.google.com/store/apps/details?id=io.jeph.grphoto"><img src="../../site/public/badges/google-play-el.svg" alt="Αποκτήστε το στο Google Play" height="40"></a>
 </p>
 
 <p align="center">
