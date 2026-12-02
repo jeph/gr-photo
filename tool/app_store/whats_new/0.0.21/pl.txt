@@ -1,1 +1,4 @@
-Eksperymentalna obsługa Ricoh GR II przez Wi-Fi: dodaj GR II za pomocą nazwy sieci i hasła, przeglądaj i pobieraj zdjęcia, fotografuj z podglądem na żywo, synchronizuj zegar i geotaguj pobrane zdjęcia na podstawie trasy.
+• Eksperymentalna obsługa Ricoh GR II przez Wi-Fi: dodaj GR II za pomocą nazwy sieci i hasła, przeglądaj i pobieraj zdjęcia, fotografuj z podglądem na żywo, synchronizuj zegar i geotaguj pobrane zdjęcia na podstawie trasy.
+• Pasek zaznaczenia w Bibliotece ma nowy przycisk, który zaznacza najpierw jeszcze niepobrane zdjęcia, potem wszystkie widoczne po filtrowaniu, a potem żadne. Zawsze pokazuje, co zrobi jako następne.
+• Przytrzymaj zdjęcie i przeciągnij, aby zaznaczyć wszystkie zdjęcia pomiędzy. Podczas zaznaczania przeciągnij w bok po zdjęciach, aby je zaznaczyć, lub odznaczyć, jeśli zaczniesz od zaznaczonego.
+• Przy bardzo dużym tekście nazwy na pasku kart i na przyciskach pobierania w Bibliotece są teraz skracane, by się zmieściły, zamiast być ucinane.

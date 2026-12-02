@@ -1,1 +1,4 @@
-Experimentální podpora Ricoh GR II přes Wi-Fi: přidejte GR II pomocí názvu sítě a hesla, prohlížejte a stahujte fotky, foťte v živém náhledu, synchronizujte hodiny a geotagujte stažené snímky podle trasy.
+• Experimentální podpora Ricoh GR II přes Wi-Fi: přidejte GR II pomocí názvu sítě a hesla, prohlížejte a stahujte fotky, foťte v živém náhledu, synchronizujte hodiny a geotagujte stažené snímky podle trasy.
+• Lišta výběru v Knihovně má nové tlačítko, které vybere nejprve dosud nestažené fotografie, pak všechny, které filtr zobrazuje, a pak žádné. Vždy ukazuje, co udělá dál.
+• Podržte prst na fotografii a táhněte, abyste vybrali všechny fotografie mezi nimi. Během výběru můžete tažením do strany přes fotografie vybírat, nebo výběr rušit, pokud začnete na vybrané fotografii.
+• Při velmi velkém písmu se názvy na liště karet a na tlačítkách stahování v Knihovně nyní zkrátí, aby se vešly, místo aby byly oříznuté.

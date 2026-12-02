@@ -1318,6 +1318,10 @@
       }
     }
   },
+  "libraryDeselectAll": "Deselect all",
+  "@libraryDeselectAll": {
+    "description": "Button in the selection bar, once every shot the grid shows is selected, that leaves every shot out of the selection."
+  },
   "libraryDurationHours": "{hours}:{minutes}:{seconds}",
   "@libraryDurationHours": {
     "description": "A video length of an hour or more, e.g. '1:02:03'.",
@@ -1496,6 +1500,14 @@
   "libraryRetry": "Retry",
   "@libraryRetry": {
     "description": "Button that reads the photo list again after a failure."
+  },
+  "librarySelectAll": "Select all",
+  "@librarySelectAll": {
+    "description": "Button in the selection bar that selects every shot the Library's grid shows (with its filter); once they all are selected it becomes Deselect all."
+  },
+  "librarySelectNotDownloaded": "Select not downloaded",
+  "@librarySelectNotDownloaded": {
+    "description": "Button in the selection bar that adds every shot the Library's grid shows (with its filter) that is not downloaded yet; once they all are selected it becomes Select all."
   },
   "librarySelectedCount": "{count, plural, other{{count} selected}}",
   "@librarySelectedCount": {

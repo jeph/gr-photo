@@ -1,1 +1,4 @@
-Prise en charge expérimentale du Ricoh GR II en Wi-Fi : ajoutez un GR II avec son nom de réseau et son mot de passe, parcourez et téléchargez vos photos, photographiez en visée en direct, synchronisez l'horloge et géolocalisez vos téléchargements.
+• Prise en charge expérimentale du Ricoh GR II en Wi-Fi : ajoutez un GR II avec son nom de réseau et son mot de passe, parcourez et téléchargez vos photos, photographiez en visée en direct, synchronisez l'horloge et géolocalisez vos téléchargements.
+• La barre de sélection de Bibliothèque a un nouveau bouton qui sélectionne les photos pas encore téléchargées, puis toutes les photos affichées par le filtre, puis aucune : il indique toujours ce qu'il fera ensuite.
+• Appuyez longuement sur une photo puis faites glisser pour sélectionner toutes les photos entre les deux. Pendant la sélection, faites glisser latéralement sur des photos pour les sélectionner, ou pour les désélectionner si vous partez d'une photo sélectionnée.
+• Avec un texte très grand, les noms de la barre d'onglets et des boutons de téléchargement de Bibliothèque sont désormais abrégés pour tenir, au lieu d'être coupés.

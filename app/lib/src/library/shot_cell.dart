@@ -576,6 +576,9 @@ class ShotCell extends StatelessWidget {
   final CellMark mark;
   final Duration? duration;
   final VoidCallback onTap;
+
+  /// A long press for assistive technologies. A finger's long press is the
+  /// grid's (`DragSelect`), so that it can go on to drag across shots.
   final VoidCallback onLongPress;
 
   /// The Library shows this shot beside the grid (`ShotPane`).
@@ -594,9 +597,9 @@ class ShotCell extends StatelessWidget {
       // for a download and this one is not.
       selected: selected || (shown && mark != CellMark.unselected),
       button: true,
+      onLongPress: onLongPress,
       child: Pressable(
         onTap: onTap,
-        onLongPress: onLongPress,
         child: Stack(
           fit: StackFit.expand,
           children: [

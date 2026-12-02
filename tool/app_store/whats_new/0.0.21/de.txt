@@ -1,1 +1,4 @@
-Experimentelle Ricoh-GR-II-Unterstützung per WLAN: GR II mit Netzwerkname und Passwort hinzufügen, Fotos ansehen und herunterladen, per Live-Ansicht fotografieren, Kamerauhr synchronisieren und Downloads über die Route geotaggen.
+• Experimentelle Ricoh-GR-II-Unterstützung per WLAN: GR II mit Netzwerkname und Passwort hinzufügen, Fotos ansehen und herunterladen, per Live-Ansicht fotografieren, Kamerauhr synchronisieren und Downloads über die Route geotaggen.
+• Die Auswahlleiste in der Mediathek hat eine neue Schaltfläche, die zuerst die noch nicht geladenen Fotos auswählt, dann alle Fotos, die der Filter zeigt, und dann keine. Sie zeigt immer an, was sie als Nächstes tut.
+• Halte ein Foto gedrückt und ziehe, um alle Fotos dazwischen auszuwählen. Während der Auswahl wählst du Fotos durch seitliches Ziehen aus – oder ab, wenn du auf einem ausgewählten Foto beginnst.
+• Bei sehr großer Schrift werden Namen in der Tab-Leiste und auf den Download-Schaltflächen der Mediathek jetzt passend gekürzt, statt abgeschnitten zu werden.

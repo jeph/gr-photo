@@ -1,1 +1,4 @@
-Supporto sperimentale per Ricoh GR II tramite Wi-Fi: aggiungi una GR II con nome rete e password, sfoglia e scarica le foto, scatta con Live view, sincronizza l'orologio e geotagga i download dal percorso del telefono.
+• Supporto sperimentale per Ricoh GR II tramite Wi-Fi: aggiungi una GR II con nome rete e password, sfoglia e scarica le foto, scatta con Live view, sincronizza l'orologio e geotagga i download dal percorso del telefono.
+• La barra di selezione in Libreria ha un nuovo pulsante che seleziona le foto non ancora scaricate, poi tutte quelle mostrate dal filtro, poi nessuna: indica sempre cosa farà dopo.
+• Tieni premuta una foto e trascina per selezionare tutte le foto intermedie. Durante la selezione, trascina in orizzontale sulle foto per selezionarle, o per deselezionarle se inizi da una foto selezionata.
+• Con un testo molto grande, i nomi nella barra delle schede e sui pulsanti di download di Libreria ora vengono abbreviati per starci, invece di essere tagliati.

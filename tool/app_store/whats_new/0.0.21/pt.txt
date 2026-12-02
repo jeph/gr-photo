@@ -1,1 +1,4 @@
-Suporte experimental para Ricoh GR II por Wi-Fi: adicione uma GR II com nome de rede e senha, navegue e baixe fotos, fotografe com visualização ao vivo, sincronize o relógio e adicione localização aos downloads pela sua rota.
+• Suporte experimental para Ricoh GR II por Wi-Fi: adicione uma GR II com nome de rede e senha, navegue e baixe fotos, fotografe com visualização ao vivo, sincronize o relógio e adicione localização aos downloads pela sua rota.
+• A barra de seleção em Biblioteca tem um novo botão que seleciona as fotos ainda por transferir, depois todas as que o filtro mostra e depois nenhuma: indica sempre o que vai fazer a seguir.
+• Toque e segure uma foto e arraste para selecionar todas as fotos entre elas. Durante a seleção, arraste na horizontal sobre as fotos para selecioná-las, ou para desmarcá-las se começar numa foto selecionada.
+• Com texto muito grande, os nomes na barra de abas e nos botões de transferência de Biblioteca agora são encurtados para caber, em vez de ficarem cortados.

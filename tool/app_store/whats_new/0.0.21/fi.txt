@@ -1,1 +1,4 @@
-Kokeellinen Ricoh GR II -tuki Wi-Fin yli: lisää GR II verkon nimellä ja salasanalla, selaa ja lataa kuvia, kuvaa live-näkymässä, synkronoi kello ja lisää sijaintitiedot ladattuihin kuviin reitistäsi.
+• Kokeellinen Ricoh GR II -tuki Wi-Fin yli: lisää GR II verkon nimellä ja salasanalla, selaa ja lataa kuvia, kuvaa live-näkymässä, synkronoi kello ja lisää sijaintitiedot ladattuihin kuviin reitistäsi.
+• Kirjaston valintapalkissa on uusi painike, joka valitsee ensin vielä lataamattomat kuvat, sitten kaikki suodattimen näyttämät kuvat ja sitten ei mitään. Se kertoo aina, mitä se tekee seuraavaksi.
+• Paina kuvaa pitkään ja vedä valitaksesi kaikki kuvat niiden väliltä. Valinnan aikana voit vetää sivuttain kuvien yli valitaksesi ne, tai poistaaksesi valinnan, jos aloitat valitusta kuvasta.
+• Hyvin suurella tekstillä välilehtipalkin ja Kirjaston latauspainikkeiden nimet lyhennetään nyt mahtumaan sen sijaan, että ne katkeaisivat.
