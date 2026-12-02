@@ -88,8 +88,21 @@ final class CameraLiveView extends ChangeNotifier {
   /// either may come first. Matched by `captureId` once the answer is in.
   final _earlyLens = <(String?, bool)>[];
 
-  /// Bumped by [stop], so a focus answer from before it is dropped.
+  /// Bumped by [stop] and each focus request, so an answer from an earlier
+  /// request or before a stop is dropped.
   int _focusRun = 0;
+
+  /// Counts focus lock/unlock/shoot mutations and WebSocket focus changes so
+  /// an older `/v1/props` read does not overwrite newer GR II focus-lock state.
+  int _focusChanges = 0;
+
+  /// True while a GR II [focusAt] started from an already-locked state has not
+  /// yet observed the camera drop the previous lock (`focusLocked: false`).
+  bool _focusAwaitingUnlock = false;
+
+  /// Completes when the active focus chain ([_focusing] and any queued
+  /// [_nextFocus]) finishes, or when live view stops.
+  Completer<void>? _focusDone;
 
   final _settings = SettingWrites();
   FocusMark? _focus;
@@ -167,8 +180,10 @@ final class CameraLiveView extends ChangeNotifier {
         !_body().supports(CameraFeature.httpFocusLock)) {
       return;
     }
+    _focusChanges++;
     try {
       await http.focusUnlockGr2();
+      _focusAwaitingUnlock = false;
       _focusLocked = false;
       _focus = null;
       _log('focus.unlock', {});
@@ -244,15 +259,33 @@ final class CameraLiveView extends ChangeNotifier {
           _log('httpShutter.movieStart', {'ms': watch.elapsedMilliseconds});
         }
       } else {
+        // Wait for any in-flight tap-to-focus lock to settle so the shutter
+        // sends `af=camera` on the tapped point instead of `af=on`, which
+        // would drop the touch focus and refocus elsewhere
+        // (research/protocol/gr2-http-api.md §8.2).
+        while (_focusDone != null) {
+          await _focusDone!.future;
+          if (_closed || _http == null) return;
+        }
+        final activeHttp = _http;
+        if (activeHttp == null) return;
+        _focusChanges++;
         final af = _focusLocked ? GrShootAf.camera : GrShootAf.on;
-        final result = await http.shoot(af: af);
-        _focusLocked = false;
+        final result = await activeHttp.shoot(af: af);
         _log('httpShutter.still', {
           'af': af.name,
           'ms': watch.elapsedMilliseconds,
           'captured': result.captured,
           'focused': result.focused,
+          'focusLocked': result.fields.boolean('focusLocked'),
         });
+        // Do not force `_focusLocked = false` here: `af=camera` releases with
+        // the held lock (research/protocol/gr2-http-api.md §8.2) and the HTTP
+        // reply reports pre-capture state. Subsequent WebSocket `camera`
+        // changes and `/v1/props` reads keep `_focusLocked` aligned with the
+        // camera.
+        unawaited(_refreshProps(activeHttp, 'shoot'));
+        return;
       }
       unawaited(_refreshProps(http, 'shoot'));
     } on Object catch (e) {
@@ -306,7 +339,14 @@ final class CameraLiveView extends ChangeNotifier {
   /// mark and is sent when the running focus ends; only the newest one.
   Future<void> focusAt(Offset at) async {
     final http = _http;
-    if (http == null || !canFocus) return;
+    if (http == null || !canFocus) {
+      if (_focusing == null) _completeFocusDone();
+      if (_focus?.state == FocusState.focusing) {
+        _focus = null;
+        if (!_closed) notifyListeners();
+      }
+      return;
+    }
     _focus = FocusMark(at, FocusState.focusing);
     notifyListeners();
     if (_focusing != null) {
@@ -314,8 +354,9 @@ final class CameraLiveView extends ChangeNotifier {
       _nextFocus = at;
       return;
     }
+    _focusDone ??= Completer<void>();
     _focusing = (at, null);
-    final run = _focusRun;
+    final run = ++_focusRun;
     final watch = Stopwatch()..start();
     final pos = GrFocusPoint.normalized(
       at.dx.clamp(0.0, 1.0),
@@ -323,6 +364,10 @@ final class CameraLiveView extends ChangeNotifier {
     );
     final useLock = _body().supports(CameraFeature.httpFocusLock);
     final wasLocked = _focusLocked;
+    if (useLock) {
+      _focusChanges++;
+      _focusAwaitingUnlock = wasLocked;
+    }
     try {
       final r = useLock
           ? await http.focusLockGr2(pos)
@@ -336,15 +381,17 @@ final class CameraLiveView extends ChangeNotifier {
         'focusLocked': r.focusLocked,
         'running': r.focusRunning,
       });
-      if (run != _focusRun || _closed) return;
+      if (run != _focusRun || _closed || _focusing == null) return;
       if (useLock) {
+        _focusChanges++;
         // GR II posts focus/lock to the capture task and answers immediately
         // without waiting for AF to finish (research/protocol/gr2-http-api.md
-        // §8.1), so `focusLocked: false` is the pre-lock state rather than a
-        // miss. Only accept the HTTP reply as the result when it transitioned
-        // from unlocked to locked; otherwise wait for the WebSocket `camera`
-        // change.
+        // §8.1, §8.4), so `focusLocked: false` is the pre-lock state rather
+        // than a miss. Only accept the HTTP reply as the result when it
+        // transitioned from unlocked to locked; otherwise wait for the
+        // WebSocket `camera` change or a subsequent `/v1/props` poll.
         if (!wasLocked && r.focusLocked == true && r.focused != null) {
+          _focusAwaitingUnlock = false;
           _focusLocked = true;
           _focusEnded(r.focused! ? FocusState.focused : FocusState.missed);
           return;
@@ -355,7 +402,7 @@ final class CameraLiveView extends ChangeNotifier {
       }
       // GR II answers `POST /v1/lens/focus/lock` immediately and reports the
       // result over WebSocket `camera` (`focused`, `focusLocked`,
-      // research/protocol/gr2-http-api.md §8.5, §10).
+      // research/protocol/gr2-http-api.md §8.4, §10) and `/v1/props`.
       // GR IV answers `POST /v1/lens/focus` with a `captureId` only
       // (`ShootResponse`, remote-shooting.md §3.1); the result is a `lens`
       // change, which may already be here.
@@ -377,8 +424,12 @@ final class CameraLiveView extends ChangeNotifier {
       });
     } on Object catch (e) {
       _log('focus', {'ms': watch.elapsedMilliseconds, 'error': '$e'});
-      if (run != _focusRun || _closed) return;
-      if (useLock) _focusLocked = false;
+      if (run != _focusRun || _closed || _focusing == null) return;
+      if (useLock) {
+        _focusChanges++;
+        _focusAwaitingUnlock = false;
+        _focusLocked = wasLocked;
+      }
       _focusEnded(FocusState.missed);
     }
   }
@@ -392,6 +443,12 @@ final class CameraLiveView extends ChangeNotifier {
   static bool _sameFocus(String? answerId, String? lensId) =>
       answerId == null || lensId == null || answerId == lensId;
 
+  void _completeFocusDone() {
+    final done = _focusDone;
+    _focusDone = null;
+    if (done != null && !done.isCompleted) done.complete();
+  }
+
   /// The running focus ended with [result] (null: unknown). Sends the
   /// tap that waited, if any.
   void _focusEnded(FocusState? result) {
@@ -399,19 +456,25 @@ final class CameraLiveView extends ChangeNotifier {
     _focusWait?.cancel();
     _focusWait = null;
     _focusing = null;
+    _focusAwaitingUnlock = false;
     _earlyLens.clear();
     final next = _nextFocus;
     _nextFocus = null;
-    if (_closed) return;
+    if (_closed) {
+      _completeFocusDone();
+      return;
+    }
     if (next != null) {
       unawaited(focusAt(next));
-    } else if (result == null || at == null) {
+      return;
+    }
+    _completeFocusDone();
+    if (result == null || at == null) {
       _focus = null;
-      notifyListeners();
     } else {
       _focus = FocusMark(at, result);
-      notifyListeners();
     }
+    notifyListeners();
   }
 
   /// Sets an exposure setting to one of the values its list offers. [props]
@@ -473,10 +536,14 @@ final class CameraLiveView extends ChangeNotifier {
       if (_settings.props == null) {
         final since = _settings.startRead();
         final changes = _orientationChanges;
+        final focusChanges = _focusChanges;
         final props = await http.props();
         _session.recordProps(props);
-        if (changes == _orientationChanges) {
+        if (changes == _orientationChanges && props.cameraOrientation != null) {
           _setOrientation(props.cameraOrientation, 'props');
+        }
+        if (focusChanges == _focusChanges) {
+          _syncFocusFromProps(props, reason: 'props');
         }
         // Image Sync honours a tap only in AF and inside
         // `focusEffectiveArea` (remote-shooting.md §3.1-3.2).
@@ -568,13 +635,16 @@ final class CameraLiveView extends ChangeNotifier {
     _settings.clear();
     _focus = null;
     _focusLocked = false;
+    _focusAwaitingUnlock = false;
     _orientation = null;
     _focusRun++;
+    _focusChanges++;
     _focusWait?.cancel();
     _focusWait = null;
     _focusing = null;
     _earlyLens.clear();
     _nextFocus = null;
+    _completeFocusDone();
   }
 
   void _watchChanges() {
@@ -603,13 +673,27 @@ final class CameraLiveView extends ChangeNotifier {
         });
         if (_body().supports(CameraFeature.httpFocusLock) &&
             (e.focused != null || e.focusLocked != null)) {
+          _focusChanges++;
           final locked = e.focusLocked ?? false;
           final wasLocked = _focusLocked;
-          _focusLocked = locked;
-          if (_focusing != null && locked && e.focused != null) {
-            _focusEnded(e.focused! ? FocusState.focused : FocusState.missed);
+          if (_focusing != null) {
+            if (!locked) {
+              _focusAwaitingUnlock = false;
+              _focusLocked = false;
+              notifyListeners();
+            } else if (!_focusAwaitingUnlock) {
+              _focusLocked = true;
+              if (e.focused != null) {
+                _focusEnded(
+                  e.focused! ? FocusState.focused : FocusState.missed,
+                );
+              } else {
+                notifyListeners();
+              }
+            }
           } else {
-            if (wasLocked && !locked && _focusing == null) {
+            _focusLocked = locked;
+            if (wasLocked && !locked) {
               _focus = null;
             }
             notifyListeners();
@@ -711,12 +795,16 @@ final class CameraLiveView extends ChangeNotifier {
   Future<bool> _refreshProps(GrHttpClient http, String reason) async {
     final since = _settings.startRead();
     final changes = _orientationChanges;
+    final focusChanges = _focusChanges;
     try {
       final props = await http.props();
       if (_closed) return true;
       _session.recordProps(props);
-      if (changes == _orientationChanges) {
+      if (changes == _orientationChanges && props.cameraOrientation != null) {
         _setOrientation(props.cameraOrientation, reason);
+      }
+      if (focusChanges == _focusChanges) {
+        _syncFocusFromProps(props, reason: reason);
       }
       final summary = {
         'exposureMode': props.exposureMode,
@@ -738,6 +826,50 @@ final class CameraLiveView extends ChangeNotifier {
       _log('props.failed', {'reason': reason, 'error': '$e'});
       // The next change or setting tries again.
       return false;
+    }
+  }
+
+  /// Reconciles GR II focus-lock state from `/v1/props` (`focused`,
+  /// `focusLocked`) when a WebSocket `camera` notification was missed,
+  /// unavailable, or not sent after a release.
+  void _syncFocusFromProps(GrProps props, {required String reason}) {
+    final locked = props.focusLocked;
+    if (locked == null || !_body().supports(CameraFeature.httpFocusLock)) {
+      return;
+    }
+    final wasLocked = _focusLocked;
+    if (_focusing != null) {
+      if (!locked) {
+        _focusAwaitingUnlock = false;
+        _focusLocked = false;
+        return;
+      }
+      if (!_focusAwaitingUnlock || (reason == 'poll' && _focusWait != null)) {
+        _focusAwaitingUnlock = false;
+        _focusLocked = true;
+        _log('focus.propsSync', {
+          'from': wasLocked,
+          'to': true,
+          'focused': props.focused,
+          'reason': reason,
+        });
+        _focusEnded(
+          props.focused == true ? FocusState.focused : FocusState.missed,
+        );
+      }
+      return;
+    }
+    if (wasLocked != locked) {
+      _log('focus.propsSync', {
+        'from': wasLocked,
+        'to': locked,
+        'focused': props.focused,
+        'reason': reason,
+      });
+    }
+    _focusLocked = locked;
+    if (wasLocked && !locked) {
+      _focus = null;
     }
   }
 

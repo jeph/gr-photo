@@ -212,6 +212,14 @@ void main() {
     var state = 'idle';
     var focusMode = 'AF';
     var afMode = 'spot';
+    var focused = false;
+    var focusLocked = false;
+    var emitWsOnFocus = true;
+    var focusDelay = const Duration(milliseconds: 20);
+    var delayLockHttpReply = Duration.zero;
+    var dropLockOnShoot = false;
+    var propsCalls = 0;
+    var focusUnlockCalls = 0;
     final shootBodies = <String>[];
     final deviceParams = <String>[];
     var shootStarts = 0;
@@ -224,6 +232,14 @@ void main() {
       state = 'idle';
       focusMode = 'AF';
       afMode = 'spot';
+      focused = false;
+      focusLocked = false;
+      emitWsOnFocus = true;
+      focusDelay = const Duration(milliseconds: 20);
+      delayLockHttpReply = Duration.zero;
+      dropLockOnShoot = false;
+      propsCalls = 0;
+      focusUnlockCalls = 0;
       shootBodies.clear();
       deviceParams.clear();
       shootStarts = 0;
@@ -240,6 +256,7 @@ void main() {
             return;
           }
           if (path == '/v1/props') {
+            propsCalls++;
             req.response
               ..headers.contentType = ContentType.json
               ..write(
@@ -253,6 +270,8 @@ void main() {
                   'battery': 60,
                   'exposureMode': exposureMode,
                   'state': state,
+                  'focused': focused,
+                  'focusLocked': focusLocked,
                   'focusMode': focusMode,
                   'AFMode': afMode,
                   'av': '2.8',
@@ -325,31 +344,81 @@ void main() {
           }
           if (path == '/v1/lens/focus/lock') {
             await utf8.decodeStream(req);
+            final preFocused = focused;
+            final preLocked = focusLocked;
+            unawaited(
+              Future<void>.delayed(focusDelay).then((_) async {
+                if (preLocked) {
+                  focused = false;
+                  focusLocked = false;
+                  if (emitWsOnFocus) {
+                    ws?.add(
+                      '{"errCode":200,"errMsg":"OK","changed":"camera",'
+                      '"focused":false,"focusLocked":false}\n',
+                    );
+                  }
+                  await Future<void>.delayed(const Duration(milliseconds: 20));
+                }
+                focused = true;
+                focusLocked = true;
+                if (emitWsOnFocus) {
+                  ws?.add(
+                    '{"errCode":200,"errMsg":"OK","changed":"camera",'
+                    '"focused":true,"focusLocked":true}\n',
+                  );
+                }
+              }),
+            );
+            if (delayLockHttpReply > Duration.zero) {
+              await Future<void>.delayed(delayLockHttpReply);
+            }
             // Real GR II firmware returns pre-lock state immediately before AF
             // finishes, then pushes focused/focusLocked over WebSocket.
             req.response
               ..headers.contentType = ContentType.json
               ..write(
-                '{"errCode":200,"errMsg":"OK",'
-                '"focused":false,"focusLocked":false}',
+                jsonEncode({
+                  'errCode': 200,
+                  'errMsg': 'OK',
+                  'focused': preFocused,
+                  'focusLocked': preLocked,
+                }),
               );
             await req.response.close();
-            unawaited(
-              Future<void>.delayed(const Duration(milliseconds: 20)).then((_) {
-                ws?.add(
-                  '{"errCode":200,"errMsg":"OK","changed":"camera",'
-                  '"focused":true,"focusLocked":true}\n',
-                );
-              }),
-            );
+            return;
+          }
+          if (path == '/v1/lens/focus/unlock') {
+            focusUnlockCalls++;
+            focused = false;
+            focusLocked = false;
+            req.response
+              ..headers.contentType = ContentType.json
+              ..write('{"errCode":200,"errMsg":"OK"}');
+            await req.response.close();
             return;
           }
           if (path == '/v1/camera/shoot') {
             shootBodies.add(await utf8.decodeStream(req));
             req.response
               ..headers.contentType = ContentType.json
-              ..write('{"errCode":200,"errMsg":"OK","captured":true}');
+              ..write(
+                jsonEncode({
+                  'errCode': 200,
+                  'errMsg': 'OK',
+                  'focused': focused,
+                  'focusLocked': focusLocked,
+                  'captured': true,
+                }),
+              );
             await req.response.close();
+            if (dropLockOnShoot && focusLocked) {
+              focused = false;
+              focusLocked = false;
+              ws?.add(
+                '{"errCode":200,"errMsg":"OK","changed":"camera",'
+                '"focused":false,"focusLocked":false}\n',
+              );
+            }
             ws?.add('{"errCode":200,"errMsg":"OK","changed":"storage"}\n');
             return;
           }
@@ -454,12 +523,19 @@ void main() {
       expect(live.focusLocked, isTrue);
       expect(live.focus?.state, FocusState.focused);
 
-      // Still shutter uses af=camera while focus is locked, then clears lock.
+      // Still shutter uses af=camera while focus is locked and keeps the lock
+      // while the camera still holds it (without dropping it synchronously).
       await live.shoot();
+      expect(live.focusLocked, isTrue);
       await Future<void>.delayed(const Duration(milliseconds: 80));
       expect(shootBodies, ['af=camera']);
-      expect(live.focusLocked, isFalse);
+      expect(live.focusLocked, isTrue);
       expect(live.shots.map((s) => '${s.path}'), ['100RICOH/R0000042.JPG']);
+
+      // Explicit unlock sends POST /v1/lens/focus/unlock and clears lock.
+      await live.unlockFocus();
+      expect(focusUnlockCalls, 1);
+      expect(live.focusLocked, isFalse);
 
       // Next still shutter without lock uses af=on.
       await live.shoot();
@@ -535,6 +611,147 @@ void main() {
       live.stop();
       expect(await session.powerOff(), isTrue);
       expect(powerOffs, 1);
+    });
+
+    Future<CameraSession> connectGr2() async {
+      final env = GrCameraEnvironment.directHttp(
+        uri: Uri.parse('http://127.0.0.1:${server.port}'),
+        trace: (_) {},
+        location: const InertPhoneLocation(),
+      );
+      final session = CameraSession(
+        env,
+        consent: WifiConsent(
+          ask: (_) async => true,
+          askAgain: (_) async => true,
+          cameraApproved: () => true,
+          joined: () async {},
+        ),
+      );
+      addTearDown(session.close);
+      await session.connectWifi(
+        ssid: 'RICOH_005301',
+        passphrase: 'test-passphrase',
+        serial: '1234567',
+        saved: const CameraBody(model: GrModel.gr2, firmware: '03.00'),
+      );
+      return session;
+    }
+
+    test('WebSocket orientation survives settings polls that omit '
+        'cameraOrientation', () async {
+      final session = await connectGr2();
+      final live = session.liveView..start();
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+
+      ws!.add(
+        '{"errCode":200,"errMsg":"OK","changed":"orientation","ori":6}\n',
+      );
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      expect(live.orientation, GrCameraOrientation.verticalRight);
+
+      // Wait for at least one 1 s settings poll (GR II /v1/props omits
+      // cameraOrientation) and confirm the portrait orientation is kept.
+      final callsBefore = propsCalls;
+      await Future<void>.delayed(const Duration(milliseconds: 1200));
+      expect(propsCalls, greaterThan(callsBefore));
+      expect(live.orientation, GrCameraOrientation.verticalRight);
+
+      // A later orientation event still updates it.
+      ws!.add(
+        '{"errCode":200,"errMsg":"OK","changed":"orientation","ori":8}\n',
+      );
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      expect(live.orientation, GrCameraOrientation.verticalLeft);
+      live.stop();
+    });
+
+    test('focus lock initializes from /v1/props and resolves from poll when '
+        'WebSocket camera change is missed', () async {
+      focused = true;
+      focusLocked = true;
+      final session = await connectGr2();
+      final live = session.liveView..start();
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+
+      expect(live.focusLocked, isTrue);
+
+      await live.unlockFocus();
+      expect(live.focusLocked, isFalse);
+
+      // Tap to focus with no WebSocket camera change: the next 1 s /v1/props
+      // poll must reconcile focusLocked and resolve the focus mark.
+      emitWsOnFocus = false;
+      await live.focusAt(const Offset(0.4, 0.6));
+      expect(live.focus?.state, FocusState.focusing);
+      await Future<void>.delayed(const Duration(milliseconds: 1200));
+      expect(live.focusLocked, isTrue);
+      expect(live.focus?.state, FocusState.focused);
+      live.stop();
+    });
+
+    test('shutter waits for pending tap-to-focus and uses af=camera, then '
+        'follows camera unlock', () async {
+      focusDelay = const Duration(milliseconds: 120);
+      final session = await connectGr2();
+      final live = session.liveView..start();
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+
+      // Tap focus and press shutter immediately while AF is still running.
+      unawaited(live.focusAt(const Offset(0.5, 0.5)));
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      await live.shoot();
+
+      expect(shootBodies, ['af=camera']);
+      expect(live.focusLocked, isTrue);
+
+      // Second shot while lock is still held also uses af=camera; when the
+      // camera drops the lock at sequence end, the app updates and a third
+      // shot uses af=on.
+      dropLockOnShoot = true;
+      await live.shoot();
+      await Future<void>.delayed(const Duration(milliseconds: 80));
+      expect(shootBodies, ['af=camera', 'af=camera']);
+      expect(live.focusLocked, isFalse);
+      expect(live.focus, isNull);
+
+      await live.shoot();
+      expect(shootBodies, ['af=camera', 'af=camera', 'af=on']);
+      live.stop();
+    });
+
+    test('re-tap while locked waits for unlock then relock, and early WS '
+        'completion before HTTP reply stays resolved', () async {
+      final session = await connectGr2();
+      final live = session.liveView..start();
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+
+      // First lock where WS camera change beats the delayed HTTP reply.
+      focusDelay = const Duration(milliseconds: 10);
+      delayLockHttpReply = const Duration(milliseconds: 80);
+      await live.focusAt(const Offset(0.3, 0.3));
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      expect(live.focusLocked, isTrue);
+      expect(live.focus?.state, FocusState.focused);
+
+      // Re-tap while locked: pre-unlock WS event must be ignored until the
+      // camera drops the old lock and establishes the new one.
+      delayLockHttpReply = Duration.zero;
+      focusDelay = const Duration(milliseconds: 40);
+      unawaited(live.focusAt(const Offset(0.7, 0.7)));
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+      ws!.add(
+        '{"errCode":200,"errMsg":"OK","changed":"camera",'
+        '"focused":true,"focusLocked":true}\n',
+      );
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+      expect(live.focus?.state, FocusState.focusing);
+
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+      expect(live.focusLocked, isTrue);
+      expect(live.focus?.state, FocusState.focused);
+      expect(live.focus?.at, const Offset(0.7, 0.7));
+      live.stop();
     });
   });
 }
