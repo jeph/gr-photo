@@ -301,7 +301,7 @@ final class LibraryModel extends ChangeNotifier {
   Future<FileInfo?> ensureInfo(CameraFile f) {
     final known = _info[f.key];
     final ticket = requestInfo(f);
-    if (ticket == null) return Future.value(known);
+    if (ticket == null) return Future.syncValue(known);
     return ticket.future.then<FileInfo?>(
       (i) => i,
       onError: (Object _) => known,

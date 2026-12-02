@@ -237,7 +237,7 @@ final class FakePhoneLocation implements PhoneLocation {
     final answer = onCurrent;
     if (answer != null) return answer(timeout);
     final fix = currentFix;
-    if (fix != null) return Future.value(fix);
+    if (fix != null) return Future.syncValue(fix);
     final waiting = Completer<LocationFix?>();
     late final Timer timer;
     timer = Timer(timeout, () {

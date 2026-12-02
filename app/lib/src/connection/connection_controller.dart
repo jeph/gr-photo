@@ -821,9 +821,9 @@ final class ConnectionController extends ChangeNotifier {
     String ssid, {
     bool again = false,
   }) {
-    if (!services.askBeforeWifiJoin) return Future.value(!again);
-    if (!again && _wifiApproved(target)) return Future.value(true);
-    if (generation != _generation) return Future.value(false);
+    if (!services.askBeforeWifiJoin) return Future.syncValue(!again);
+    if (!again && _wifiApproved(target)) return Future.syncValue(true);
+    if (generation != _generation) return Future.syncValue(false);
     _declineConsent();
     final answer = _consentAnswer = Completer<bool>();
     _consent = WifiConsentRequest(

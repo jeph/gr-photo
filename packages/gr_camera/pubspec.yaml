@@ -3,7 +3,7 @@ description: The camera layer of GR Photo. Talks to Ricoh GR cameras over the ph
 publish_to: none
 
 environment:
-  sdk: ^3.13.0
+  sdk: ^3.14.0
   flutter: ">=3.50.0"
 
 resolution: workspace
@@ -22,7 +22,7 @@ dev_dependencies:
     sdk: flutter
   gr_fake_camera:
     path: ../gr_fake_camera
-  very_good_analysis: ^11.0.0
+  very_good_analysis: ^11.1.0
 
 flutter:
   plugin:
