@@ -1,0 +1,3 @@
+• De selectiebalk in Bibliotheek heeft een nieuwe knop die eerst de nog niet gedownloade foto's selecteert, dan alle foto's die het filter toont en dan geen: hij geeft altijd aan wat hij hierna doet.
+• Houd een foto ingedrukt en sleep om alle foto's daartussen te selecteren. Sleep tijdens het selecteren zijwaarts over foto's om ze te selecteren, of om ze te deselecteren als je op een geselecteerde foto begint.
+• Bij zeer grote tekst worden namen in de tabbalk en op de downloadknoppen van Bibliotheek nu ingekort zodat ze passen, in plaats van afgesneden.

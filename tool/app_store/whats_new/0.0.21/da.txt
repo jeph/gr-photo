@@ -1,0 +1,3 @@
+• Markeringslinjen i Bibliotek har en ny knap, der vælger de billeder, der endnu ikke er downloadet, derefter alle billeder, filteret viser, og derefter ingen. Den viser altid, hvad den gør næste gang.
+• Hold fingeren på et billede, og træk for at vælge alle billederne imellem. Mens du vælger, kan du trække sidelæns hen over billeder for at vælge dem, eller fravælge dem, hvis du starter på et valgt billede.
+• Med meget stor tekst bliver navne i fanelinjen og på downloadknapperne i Bibliotek nu forkortet, så de passer, i stedet for at blive skåret af.

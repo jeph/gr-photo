@@ -1,0 +1,3 @@
+• The selection bar in the Library has a new button that selects the photos not downloaded yet, then every photo the filter shows, then none: it always says what it does next.
+• Long-press a photo and drag to select every photo in between. While selecting, drag sideways across photos to select them, or to deselect them when you start on a selected one.
+• With very large text, names in the tab bar and on the Library's download buttons are now shortened to fit instead of being cut off.

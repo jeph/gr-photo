@@ -20,9 +20,11 @@ final class DockItem<T> {
 
 /// The floating capsule switching between pages (mock direction H, `.tb`):
 /// the chosen page shows its icon and name on a filled pill, the others
-/// their icon alone. In a window with a [VerticalBar] it stands upright in
-/// that, as the system's own tab bar does there, and every page shows its
-/// icon alone: the strip has no room for a name.
+/// their icon alone. The name is shortened when it would make the capsule
+/// wider than the window, as large text can. In a window with a
+/// [VerticalBar] it stands upright in that, as the system's own tab bar
+/// does there, and every page shows its icon alone: the strip has no room
+/// for a name.
 class Dock<T> extends StatelessWidget {
   const new({
     required this.items,
@@ -57,13 +59,19 @@ class Dock<T> extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             for (final item in items)
-              _DockButton(
-                key: item.key,
-                icon: item.icon,
-                label: item.label,
-                selected: item.value == selected,
-                named: !upright,
-                onTap: () => onSelect(item.value),
+              // The named button gives up room for the others' icons; the
+              // rest keep theirs (flex 0). Each is Flexible whether chosen
+              // or not, so a button keeps its animation when it is.
+              Flexible(
+                flex: !upright && item.value == selected ? 1 : 0,
+                child: _DockButton(
+                  key: item.key,
+                  icon: item.icon,
+                  label: item.label,
+                  selected: item.value == selected,
+                  named: !upright,
+                  onTap: () => onSelect(item.value),
+                ),
               ),
           ],
         ),
@@ -181,22 +189,26 @@ class _DockButton extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Icon(icon, size: 20, color: color),
-              AnimatedSize(
-                duration: const Duration(milliseconds: 200),
-                curve: Curves.easeOut,
-                child: selected && named
-                    ? Padding(
-                        padding: const EdgeInsets.only(left: 8),
-                        child: Text(
-                          label,
-                          style: TextStyle(
-                            fontSize: 13.5,
-                            fontWeight: FontWeight.w600,
-                            color: color,
+              Flexible(
+                child: AnimatedSize(
+                  duration: const Duration(milliseconds: 200),
+                  curve: Curves.easeOut,
+                  child: selected && named
+                      ? Padding(
+                          padding: const EdgeInsets.only(left: 8),
+                          child: Text(
+                            label,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w600,
+                              color: color,
+                            ),
                           ),
-                        ),
-                      )
-                    : const SizedBox.shrink(),
+                        )
+                      : const SizedBox.shrink(),
+                ),
               ),
             ],
           ),

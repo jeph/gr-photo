@@ -1,0 +1,3 @@
+• La barra de selección de Biblioteca tiene un nuevo botón que selecciona las fotos aún sin descargar, luego todas las que muestra el filtro y luego ninguna: siempre indica lo que hará a continuación.
+• Mantén pulsada una foto y arrastra para seleccionar todas las fotos intermedias. Durante la selección, arrastra en horizontal sobre las fotos para seleccionarlas, o para deseleccionarlas si empiezas en una seleccionada.
+• Con un texto muy grande, los nombres de la barra de pestañas y de los botones de descarga de Biblioteca ahora se acortan para caber en lugar de cortarse.

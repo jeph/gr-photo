@@ -1,0 +1,3 @@
+• Arşiv'deki seçim çubuğunda önce henüz indirilmemiş fotoğrafları, sonra filtrenin gösterdiği tüm fotoğrafları, sonra hiçbirini seçen yeni bir düğme var. Düğme her zaman bir sonraki adımını gösteriyor.
+• Bir fotoğrafa uzun basıp sürükleyerek aradaki tüm fotoğrafları seçin. Seçim sırasında fotoğrafların üzerinde yana sürükleyerek onları seçebilir ya da seçili bir fotoğraftan başlarsanız seçimlerini kaldırabilirsiniz.
+• Çok büyük metinle, sekme çubuğundaki ve Arşiv'in indirme düğmelerindeki adlar artık kesilmek yerine sığacak şekilde kısaltılıyor.

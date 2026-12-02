@@ -1,0 +1,3 @@
+• Markeringsfältet i Bibliotek har en ny knapp som markerar bilderna som inte hämtats än, sedan alla bilder som filtret visar och sedan inga. Den visar alltid vad den gör härnäst.
+• Håll fingret på en bild och dra för att markera alla bilder däremellan. Medan du markerar kan du dra i sidled över bilder för att markera dem, eller avmarkera dem om du börjar på en markerad bild.
+• Med mycket stor text kortas namn i flikfältet och på hämtningsknapparna i Bibliotek nu av så att de får plats, i stället för att klippas.

@@ -1,0 +1,3 @@
+• A Könyvtár kijelölősávján új gomb van, amely előbb a még le nem töltött fotókat jelöli ki, aztán a szűrő által mutatott összes fotót, végül egyiket sem. Mindig kiírja, mit tesz legközelebb.
+• Tartsa lenyomva egy fotót, és húzza az ujját az összes köztes fotó kijelöléséhez. Kijelölés közben oldalirányú húzással jelölhet ki fotókat, vagy szüntetheti meg a kijelölésüket, ha egy kijelölt fotón kezdi.
+• Nagyon nagy szövegméretnél a lapsáv és a Könyvtár letöltés gombjainak nevei mostantól lerövidülnek, hogy elférjenek, ahelyett hogy levágódnának.

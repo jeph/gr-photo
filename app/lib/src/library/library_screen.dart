@@ -10,6 +10,7 @@ import 'package:grphoto/src/connection/connect_steps.dart';
 import 'package:grphoto/src/connection/connection_controller.dart';
 import 'package:grphoto/src/downloads/download_bar.dart';
 import 'package:grphoto/src/downloads/download_engine.dart';
+import 'package:grphoto/src/library/drag_select.dart';
 import 'package:grphoto/src/library/format.dart';
 import 'package:grphoto/src/library/library_model.dart';
 import 'package:grphoto/src/library/library_scope.dart';
@@ -28,6 +29,12 @@ import 'package:material_ui/material_ui.dart';
 /// The camera's photos (mocks `b-library-ios` / `b-library-android`): the
 /// top bar with the camera pill and settings, filter chips, a grid by day,
 /// selection with a download bar, and the download mini bar.
+///
+/// A long press on a shot starts choosing shots; dragging on from it, or,
+/// while choosing, sideways from a shot, chooses every shot between
+/// ([DragSelect]). A button in the selection bar chooses, a step at a
+/// time, the shots the filter leaves that are not downloaded yet, then all
+/// of them, then none ([_BulkSelect]).
 ///
 /// In a window of two pages at a fold ([pagesAtFold]: a foldable held
 /// open like a book, mock `duo-inner-split`) the Library keeps the first
@@ -69,6 +76,21 @@ class _LibraryViewState extends State<_LibraryView> {
   bool _saveProblemDialogOpen = false;
   bool _listening = false;
 
+  /// While a drag chooses shots: the selection before it began, which the
+  /// shots it passes over change.
+  Set<String>? _beforeDrag;
+
+  /// The grid's shots when the drag began, and the place of each by key.
+  List<Shot> _dragShots = const [];
+  Map<String, int> _dragOrder = const {};
+
+  /// The place of the shot the drag began on.
+  int _dragAnchor = 0;
+
+  /// Whether the drag chooses the shots it passes over, or leaves them
+  /// out: the shot it began on was not chosen yet, or was.
+  bool _dragChooses = true;
+
   /// The shot on the second page, in a window of two pages at a fold.
   final _pane = ShotPaneController();
 
@@ -87,6 +109,10 @@ class _LibraryViewState extends State<_LibraryView> {
 
   /// The grid, for where its lines are.
   final GlobalKey _gridKey = GlobalKey();
+
+  /// The bar that floats over the bottom of the page, for how much of the
+  /// grid it covers.
+  final GlobalKey _bottomBarKey = GlobalKey();
 
   /// How many shots wide, and how tall, the grid's lines of shots were
   /// last laid out.
@@ -147,7 +173,119 @@ class _LibraryViewState extends State<_LibraryView> {
   void _endSelecting() => setState(() {
     _selecting = false;
     _selected.clear();
+    _beforeDrag = null;
   });
+
+  /// What the selection bar's button does next to [shown], the grid's
+  /// shots of [serial]: chooses those not downloaded yet, then all of
+  /// them, then none. Not downloaded is a step only while it is some of
+  /// the shots shown, not all or none of them.
+  _BulkSelect _nextBulkSelect(String serial, List<Shot> shown) {
+    bool chosen(Shot s) => _selected.contains(s.key);
+    if (shown.every(chosen)) return _BulkSelect.none;
+    final notDownloaded = _notDownloaded(serial, shown);
+    if (notDownloaded.isEmpty || notDownloaded.length == shown.length) {
+      return _BulkSelect.all;
+    }
+    return notDownloaded.every(chosen)
+        ? _BulkSelect.all
+        : _BulkSelect.notDownloaded;
+  }
+
+  List<Shot> _notDownloaded(String serial, List<Shot> shots) => [
+    for (final s in shots)
+      if (!_library.engine.isShotDownloaded(serial, s)) s,
+  ];
+
+  /// Does [step] to [shown], the grid's shots of [serial], adding to the
+  /// shots chosen. None leaves every shot out, still choosing \[design\]:
+  /// the bar's close button stops choosing.
+  void _bulkSelect(String serial, List<Shot> shown, _BulkSelect step) =>
+      setState(() {
+        switch (step) {
+          case _BulkSelect.notDownloaded:
+            _selected.addAll(_notDownloaded(serial, shown).map((s) => s.key));
+          case _BulkSelect.all:
+            _selected.addAll(shown.map((s) => s.key));
+          case _BulkSelect.none:
+            _selected.clear();
+        }
+      });
+
+  /// A drag across [shots], the grid's, began on the shot [key]: it
+  /// chooses that shot, or leaves it out when it was chosen.
+  void _startDrag(List<Shot> shots, String key) {
+    final order = {for (final (i, s) in shots.indexed) s.key: i};
+    final anchor = order[key];
+    if (anchor == null) return;
+    setState(() {
+      _selecting = true;
+      _dragShots = shots;
+      _dragOrder = order;
+      _dragAnchor = anchor;
+      _dragChooses = !_selected.contains(key);
+      _beforeDrag = {..._selected};
+      _dragTo(anchor);
+    });
+  }
+
+  /// The drag moved on to the shot [key]: every shot from the one it began
+  /// on to that one is chosen, or left out, and every other shot is as it
+  /// was before the drag.
+  void _updateDrag(String key) {
+    final to = _dragOrder[key];
+    if (_beforeDrag == null || to == null) return;
+    setState(() => _dragTo(to));
+  }
+
+  void _dragTo(int to) {
+    final before = _beforeDrag;
+    if (before == null) return;
+    _selected
+      ..clear()
+      ..addAll(before);
+    for (var i = min(_dragAnchor, to); i <= max(_dragAnchor, to); i++) {
+      final key = _dragShots[i].key;
+      if (_dragChooses) {
+        _selected.add(key);
+      } else {
+        _selected.remove(key);
+      }
+    }
+  }
+
+  /// The drag ended: with no shot left chosen, choosing ends, as when the
+  /// last chosen shot is tapped.
+  void _endDrag() {
+    if (_beforeDrag == null) return;
+    setState(() {
+      _beforeDrag = null;
+      if (_selected.isEmpty) _selecting = false;
+    });
+  }
+
+  /// How much of the grid's scrollable the top bar and the bar that
+  /// floats over the bottom cover now: the bottom bar's room at the
+  /// grid's end until it is laid out.
+  EdgeInsets _coveredEdges() {
+    final topBar = _topBarKey.currentContext?.findRenderObject();
+    final top = topBar is RenderSliver
+        ? topBar.geometry?.paintExtent ?? 0
+        : 0.0;
+    final page = _gridScrollable()?.context.findRenderObject();
+    final bar = _bottomBarKey.currentContext?.findRenderObject();
+    final bottom = page is RenderBox && bar is RenderBox && bar.hasSize
+        ? page.localToGlobal(Offset(0, page.size.height)).dy -
+              bar.localToGlobal(Offset.zero).dy
+        : _bottomBarRoom + MediaQuery.paddingOf(context).bottom;
+    return EdgeInsets.only(top: top, bottom: max(bottom, 0));
+  }
+
+  /// The grid's scrollable, once the grid is built.
+  ScrollableState? _gridScrollable() {
+    final grid = _gridKey.currentContext;
+    return grid == null ? null : Scrollable.maybeOf(grid);
+  }
 
   Future<void> _download(String serial, List<Shot> shots, FileKind kind) async {
     _endSelecting();
@@ -371,59 +509,69 @@ class _LibraryViewState extends State<_LibraryView> {
         RefreshIndicator(
           onRefresh: model.refresh,
           notificationPredicate: (n) => model.connected && n.depth == 0,
-          child: CustomScrollView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            slivers: [
-              SliverCameraTopBar(key: _topBarKey),
-              SliverSafeArea(
-                top: false,
-                bottom: false,
-                sliver: SliverToBoxAdapter(child: title),
-              ),
-              if (showsFailure)
-                SliverToBoxAdapter(
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
-                    child: ConnectFailureView(
-                      camera: camera,
-                      failure: wifiFailure,
-                      connection: _app.connection,
-                    ),
-                  ),
-                )
-              else ...[
-                if (all != null && progress == null && model.error != null)
+          child: DragSelect(
+            selecting: _selecting,
+            scrollable: _gridScrollable,
+            coveredEdges: _coveredEdges,
+            onStart: (key) {
+              if (shots != null) _startDrag(shots, key);
+            },
+            onUpdate: _updateDrag,
+            onEnd: _endDrag,
+            child: CustomScrollView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              slivers: [
+                SliverCameraTopBar(key: _topBarKey),
+                SliverSafeArea(
+                  top: false,
+                  bottom: false,
+                  sliver: SliverToBoxAdapter(child: title),
+                ),
+                if (showsFailure)
                   SliverToBoxAdapter(
-                    child: _UpdateFailedLine(onRetry: model.refresh),
-                  ),
-                if (chips != null) SliverToBoxAdapter(child: chips),
-                if (showsGrid)
-                  // The grid's own width says how many shots go across
-                  // it: beside a shot, or a vertical bar, it is not the
-                  // window's.
-                  SliverLayoutBuilder(
-                    builder: (context, grid) => _grid(
-                      context,
-                      serial,
-                      shots,
-                      width: grid.crossAxisExtent,
-                      tapShowsBeside: book != null,
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
+                      child: ConnectFailureView(
+                        camera: camera,
+                        failure: wifiFailure,
+                        connection: _app.connection,
+                      ),
                     ),
                   )
-                else
-                  SliverFillRemaining(
-                    hasScrollBody: false,
-                    child: _EmptyState(
-                      model: model,
-                      connection: _app.connection,
-                      filter: _filter,
+                else ...[
+                  if (all != null && progress == null && model.error != null)
+                    SliverToBoxAdapter(
+                      child: _UpdateFailedLine(onRetry: model.refresh),
                     ),
-                  ),
+                  if (chips != null) SliverToBoxAdapter(child: chips),
+                  if (showsGrid)
+                    // The grid's own width says how many shots go across
+                    // it: beside a shot, or a vertical bar, it is not the
+                    // window's.
+                    SliverLayoutBuilder(
+                      builder: (context, grid) => _grid(
+                        context,
+                        serial,
+                        shots,
+                        width: grid.crossAxisExtent,
+                        tapShowsBeside: book != null,
+                      ),
+                    )
+                  else
+                    SliverFillRemaining(
+                      hasScrollBody: false,
+                      child: _EmptyState(
+                        model: model,
+                        connection: _app.connection,
+                        filter: _filter,
+                      ),
+                    ),
+                ],
+                SliverToBoxAdapter(
+                  child: SizedBox(height: _bottomBarRoom + bottomInset),
+                ),
               ],
-              SliverToBoxAdapter(
-                child: SizedBox(height: _bottomBarRoom + bottomInset),
-              ),
-            ],
+            ),
           ),
         ),
         PositionedDirectional(
@@ -431,10 +579,14 @@ class _LibraryViewState extends State<_LibraryView> {
           end: 12,
           bottom: 12 + bottomInset,
           child: ToastFloor(
+            key: _bottomBarKey,
             child: _selecting && serial != null
                 ? _SelectionBar(
                     serial: serial,
                     shots: selectedShots,
+                    bulkSelect: _nextBulkSelect(serial, shots ?? const []),
+                    onBulkSelect: (step) =>
+                        _bulkSelect(serial, shots ?? const [], step),
                     onDownload: (kind) =>
                         _download(serial, selectedShots, kind),
                     onClose: _endSelecting,
@@ -539,15 +691,18 @@ class _LibraryViewState extends State<_LibraryView> {
       }
     }
 
-    Widget cell(Shot shot, int index) => ShotCell(
-      key: ValueKey(shot.key),
-      serial: serial,
-      shot: shot,
-      mark: _markFor(engine, serial, shot),
-      duration: model.info(shot.primary)?.duration,
-      shown: shot.key == shownKey,
-      onTap: () => onTap(shot, index),
-      onLongPress: () => _selecting ? _toggle(shot) : _startSelecting(shot),
+    Widget cell(Shot shot, int index) => DragSelectSlot(
+      id: shot.key,
+      child: ShotCell(
+        key: ValueKey(shot.key),
+        serial: serial,
+        shot: shot,
+        mark: _markFor(engine, serial, shot),
+        duration: model.info(shot.primary)?.duration,
+        shown: shot.key == shownKey,
+        onTap: () => onTap(shot, index),
+        onLongPress: () => _selecting ? _toggle(shot) : _startSelecting(shot),
+      ),
     );
     // The line of [row], which starts at [first] among the shots.
     Widget cells(List<Shot> row, int first) => Row(
@@ -596,6 +751,18 @@ class _LibraryViewState extends State<_LibraryView> {
     if (engine.isShotDownloaded(serial, shot)) return CellMark.downloaded;
     return CellMark.none;
   }
+}
+
+/// What the selection bar's button does next to the shots the grid shows.
+enum _BulkSelect {
+  /// Chooses those not downloaded yet.
+  notDownloaded,
+
+  /// Chooses all of them.
+  all,
+
+  /// Leaves every shot out.
+  none,
 }
 
 /// Space between the grid's cells.
@@ -955,17 +1122,23 @@ class _EmptyState extends StatelessWidget {
 /// JPEG and RAW, plus Video when movies are selected. A RAW+JPEG pair
 /// counts for both. Each action shows what it would fetch: the files of its
 /// kind that are not already queued, including files downloaded before
-/// (they may have been deleted from the phone).
+/// (they may have been deleted from the phone). Its button names the step
+/// it takes next ([bulkSelect]): Select not downloaded, Select all or
+/// Deselect all.
 class _SelectionBar extends StatelessWidget {
   const new({
     required this.serial,
     required this.shots,
+    required this.bulkSelect,
+    required this.onBulkSelect,
     required this.onDownload,
     required this.onClose,
   });
 
   final String serial;
   final List<Shot> shots;
+  final _BulkSelect bulkSelect;
+  final ValueChanged<_BulkSelect> onBulkSelect;
   final ValueChanged<FileKind> onDownload;
   final VoidCallback onClose;
 
@@ -987,26 +1160,61 @@ class _SelectionBar extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Row(
-              children: [
-                IconButton(
-                  onPressed: onClose,
-                  tooltip: l10n.libraryCancelSelection,
-                  icon: Icon(Icons.close_rounded, color: c.invFg),
-                ),
-                Expanded(
-                  child: Text(
-                    l10n.librarySelectedCount(shots.length),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                      color: c.invFg,
+            LayoutBuilder(
+              builder: (context, row) => Row(
+                children: [
+                  IconButton(
+                    onPressed: onClose,
+                    tooltip: l10n.libraryCancelSelection,
+                    icon: Icon(Icons.close_rounded, color: c.invFg),
+                  ),
+                  // As wide as it needs, up to some of the row: the button
+                  // has the rest \[design\].
+                  ConstrainedBox(
+                    constraints: BoxConstraints(maxWidth: row.maxWidth * .4),
+                    child: Text(
+                      l10n.librarySelectedCount(shots.length),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        color: c.invFg,
+                      ),
                     ),
                   ),
-                ),
-              ],
+                  // At the end of the row, its name on a second line when
+                  // it is long.
+                  Expanded(
+                    child: Align(
+                      alignment: AlignmentDirectional.centerEnd,
+                      child: Padding(
+                        padding: const EdgeInsetsDirectional.only(end: 6),
+                        child: TextButton(
+                          key: const ValueKey('selection-bulk'),
+                          onPressed: () => onBulkSelect(bulkSelect),
+                          style: TextButton.styleFrom(foregroundColor: c.invFg),
+                          child: Text(
+                            switch (bulkSelect) {
+                              _BulkSelect.notDownloaded =>
+                                l10n.librarySelectNotDownloaded,
+                              _BulkSelect.all => l10n.librarySelectAll,
+                              _BulkSelect.none => l10n.libraryDeselectAll,
+                            },
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            textAlign: TextAlign.end,
+                            style: const TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 10),
@@ -1099,15 +1307,20 @@ class _KindAction extends StatelessWidget {
             children: [
               const Icon(Icons.download_rounded, size: 16),
               const SizedBox(width: 4),
-              Text(
-                switch (kind) {
-                  FileKind.jpeg => l10n.libraryFormatJpeg,
-                  FileKind.raw => l10n.libraryFormatRaw,
-                  FileKind.movie => l10n.libraryFormatVideo,
-                },
-                style: const TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
+              // Shortened when large text leaves the button no room.
+              Flexible(
+                child: Text(
+                  switch (kind) {
+                    FileKind.jpeg => l10n.libraryFormatJpeg,
+                    FileKind.raw => l10n.libraryFormatRaw,
+                    FileKind.movie => l10n.libraryFormatVideo,
+                  },
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
             ],
