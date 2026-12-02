@@ -13,6 +13,7 @@
 
 <p align="center">
   <a href="https://apps.apple.com/app/id6833800832"><img src="https://toolbox.marketingtools.apple.com/api/v2/badges/download-on-the-app-store/black/hu-hu" alt="Letöltés az App Store-ból" height="48"></a>
+  <a href="https://play.google.com/store/apps/details?id=io.jeph.grphoto"><img src="../../site/public/badges/google-play-hu.svg" alt="Megszerezhető: Google Play" height="48"></a>
 </p>
 
 <p align="center">
@@ -157,15 +158,18 @@ származik, kamerán még nem teszteltük. A megfigyelt eredményeket lásd itt:
 
 ## Telepítés
 
-Androidon töltse le a telefonjára a `gr-photo-v<version>.apk` fájlt a
+Androidon a GR Photo a
+[Google Playről](https://play.google.com/store/apps/details?id=io.jeph.grphoto) telepíthető.
+
+APK-fájlból is telepítheti: töltse le a telefonjára a `gr-photo-v<version>.apk` fájlt a
 [legújabb kiadásból](https://github.com/jeph/gr-photo/releases/latest), és nyissa meg. Az Android
-egyszer engedélyt kér ahhoz, hogy a böngészőjéből alkalmazásokat telepíthessen. Minden kiadás
-ugyanazzal a kulccsal van aláírva, így az újabb a meglévőre települ, és megőrzi a kameráit és a
-beállításait.
+egyszer engedélyt kér ahhoz, hogy a böngészőjéből alkalmazásokat telepíthessen. A Google Play és az
+APK ugyanazzal a kiadási kulccsal van aláírva, így bármelyik telepíthető a másikra, és megőrzi a
+kameráit és a beállításait.
 
 iOS-en a GR Photo az [App Store-ból](https://apps.apple.com/app/id6833800832) telepíthető. Egy
-kiadás azután kerül az App Store-ba, hogy az Apple átnézte, így egy-két nappal az androidos után
-érkezhet meg oda.
+kiadás az átvizsgálás után kerül az App Store-ba és a Google Playre, így egy-két nappal a GitHubon
+megjelent kiadás után érkezhet meg oda.
 
 A forráskódból történő fordításhoz [Flutter](https://flutter.dev) 3.50 vagy újabb szükséges,
 beállított Android SDK-val vagy Xcode-dal.
@@ -334,8 +338,8 @@ szükséges. A kulcsok olyan GitHub-környezetekben vannak, amelyeket csak a `ma
 alkalmazásokat fordító feladatok egyiket sem kapják meg.
 
 Minden kiadásból Android App Bundle is készül, amelyet egy külön Google Play-feltöltési kulcs ír
-alá, és amely a Google Playen a `PLAY_TRACK` változó által megadott sávban jelenik meg (egyelőre
-zárt tesztelés). A Google Play a felhasználóknak ugyanazzal a kiadási kulccsal írja alá az
+alá, és amely a Google Playen a `PLAY_TRACK` változó által megadott sávban jelenik meg
+(`production`). A Google Play a felhasználóknak ugyanazzal a kiadási kulccsal írja alá az
 alkalmazást, mint a kiadások oldalán lévő APK-t, így bármelyik telepítés frissíti a másikat.
 
 Minden kiadásnak mind a 21 nyelven szüksége van az újdonságaira (What's New), nyelvenként egy

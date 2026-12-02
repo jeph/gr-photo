@@ -13,6 +13,7 @@
 
 <p align="center">
   <a href="https://apps.apple.com/app/id6833800832"><img src="https://toolbox.marketingtools.apple.com/api/v2/badges/download-on-the-app-store/black/fr-fr" alt="Télécharger dans l'App Store" height="48"></a>
+  <a href="https://play.google.com/store/apps/details?id=io.jeph.grphoto"><img src="../../site/public/badges/google-play-fr.svg" alt="Disponible sur Google Play" height="48"></a>
 </p>
 
 <p align="center">
@@ -165,15 +166,18 @@ photo. Voir [`research/hardware-validation.md`](../../research/hardware-validati
 
 ## Installation
 
-Sur Android, téléchargez `gr-photo-v<version>.apk` depuis la
+Sur Android, installez GR Photo depuis
+[Google Play](https://play.google.com/store/apps/details?id=io.jeph.grphoto).
+
+Vous pouvez aussi l'installer à partir d'un APK : téléchargez `gr-photo-v<version>.apk` depuis la
 [dernière version](https://github.com/jeph/gr-photo/releases/latest) sur votre téléphone et
 ouvrez-le. Android demande une fois l'autorisation d'installer des applications depuis votre
-navigateur. Toutes les versions sont signées avec la même clé : une version plus récente s'installe
-donc par-dessus celle que vous avez et conserve vos appareils photo et vos réglages.
+navigateur. Google Play et l'APK sont signés avec la même clé de publication : chacun peut donc
+s'installer par-dessus l'autre et conserve vos appareils photo et vos réglages.
 
 Sur iOS, installez GR Photo depuis l'[App Store](https://apps.apple.com/app/id6833800832). Une
-version arrive sur l'App Store une fois qu'Apple l'a examinée : elle peut donc y paraître un jour ou
-deux après la version Android.
+version arrive sur l'App Store et sur Google Play après examen : elle peut donc y paraître un jour
+ou deux après la version sur GitHub.
 
 La compilation à partir des sources nécessite [Flutter](https://flutter.dev) 3.50 ou ultérieur,
 avec le SDK Android ou Xcode configuré.
@@ -341,8 +345,8 @@ l'examen bêta d'Apple. Les clés sont conservées dans des environnements GitHu
 utiliser, et les jobs qui compilent les applications n'en détiennent aucune.
 
 Chaque version est aussi compilée en Android App Bundle, signée avec une clé d'importation Google
-Play distincte et publiée sur Google Play, dans le canal que nomme la variable `PLAY_TRACK` (test
-fermé pour l'instant). Google Play signe l'application pour les utilisateurs avec la même clé de
+Play distincte et publiée sur Google Play, dans le canal que nomme la variable `PLAY_TRACK`
+(`production`). Google Play signe l'application pour les utilisateurs avec la même clé de
 publication que l'APK de la page des versions, si bien que chacune des deux installations met à
 jour l'autre.
 

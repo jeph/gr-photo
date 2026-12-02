@@ -24,15 +24,21 @@ const t = messagesFor(locale);
 const languages = LOCALES.map((other) => ({ other, name: messagesFor(other).languageName }));
 
 const appStore = "https://apps.apple.com/app/id6833800832";
-const releases = "https://github.com/jeph/gr-photo/releases/latest";
+const googlePlay = "https://play.google.com/store/apps/details?id=io.jeph.grphoto";
 const repository = "https://github.com/jeph/gr-photo";
 const privacyPolicy = `${repository}/blob/main/app/assets/privacy.md`;
 
-// Apple's badge in this language (public/badges), shown 48 pixels high: its width follows its own viewBox.
-const badge = `/badges/app-store-${locale.code}.svg`;
-const badgeViewBox = /viewBox="0 0 ([\d.]+) ([\d.]+)"/.exec(readFileSync(`public${badge}`, "utf8"));
-if (badgeViewBox === null) throw new Error(`${badge} has no viewBox`);
-const badgeWidth = Math.round((48 * Number(badgeViewBox[1])) / Number(badgeViewBox[2]));
+// Store badges in this language (public/badges), shown 48 pixels high: each width follows its own viewBox.
+function badgeWidthFor(path: string): number {
+  const viewBox = /viewBox="0 0 ([\d.]+) ([\d.]+)"/.exec(readFileSync(`public${path}`, "utf8"));
+  if (viewBox === null) throw new Error(`${path} has no viewBox`);
+  return Math.round((48 * Number(viewBox[1])) / Number(viewBox[2]));
+}
+
+const appStoreBadge = `/badges/app-store-${locale.code}.svg`;
+const appStoreBadgeWidth = badgeWidthFor(appStoreBadge);
+const googlePlayBadge = `/badges/google-play-${locale.code}.svg`;
+const googlePlayBadgeWidth = badgeWidthFor(googlePlayBadge);
 
 const features = [
   {
@@ -116,11 +122,8 @@ const reasons = [
     <h1>{t.heroTitle}</h1>
     <p class="lede">{t.heroText}</p>
     <div class="ctas">
-      <a href={appStore}><img src={badge} alt={t.appStore} width={badgeWidth} height="48" /></a>
-      <a class="apk" href={releases}>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"></path></svg>
-        {t.androidApk}
-      </a>
+      <a href={appStore}><img src={appStoreBadge} alt={t.appStore} width={appStoreBadgeWidth} height="48" /></a>
+      <a href={googlePlay}><img src={googlePlayBadge} alt={t.googlePlay} width={googlePlayBadgeWidth} height="48" /></a>
     </div>
     <div class="fan">
       <Screen locale={locale} name="library" alt={t.altLibrary} />
@@ -162,11 +165,8 @@ const reasons = [
       <h2>{t.endTitle}</h2>
       <p>{t.endText}</p>
       <div class="ctas">
-        <a href={appStore}><img src={badge} alt={t.appStore} width={badgeWidth} height="48" /></a>
-        <a class="apk" href={releases}>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"></path></svg>
-          {t.androidApk}
-        </a>
+        <a href={appStore}><img src={appStoreBadge} alt={t.appStore} width={appStoreBadgeWidth} height="48" /></a>
+        <a href={googlePlay}><img src={googlePlayBadge} alt={t.googlePlay} width={googlePlayBadgeWidth} height="48" /></a>
       </div>
     </section>
   </main>
@@ -233,7 +233,7 @@ const reasons = [
     text-wrap: pretty;
   }
 
-  /* Apple's badge, and the APK link drawn to match it. */
+  /* Apple's and Google Play's badges, 48 pixels high. */
   .ctas {
     display: flex;
     flex-wrap: wrap;
@@ -244,30 +244,6 @@ const reasons = [
 
   .ctas img {
     display: block;
-  }
-
-  .apk {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    height: 48px;
-    padding: 0 18px 0 14px;
-    border: 1px solid #a6a6a6;
-    border-radius: 9px;
-    background: #000;
-    color: #fff;
-    font-size: 16px;
-    font-weight: 600;
-  }
-
-  .apk svg {
-    width: 20px;
-    height: 20px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 2;
-    stroke-linecap: round;
-    stroke-linejoin: round;
   }
 
   /* Three phones fanned out, fading into the page at the bottom. */

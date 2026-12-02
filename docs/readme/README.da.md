@@ -13,6 +13,7 @@
 
 <p align="center">
   <a href="https://apps.apple.com/app/id6833800832"><img src="https://toolbox.marketingtools.apple.com/api/v2/badges/download-on-the-app-store/black/da-dk" alt="Hent i App Store" height="48"></a>
+  <a href="https://play.google.com/store/apps/details?id=io.jeph.grphoto"><img src="../../site/public/badges/google-play-da.svg" alt="Hent den på Google Play" height="48"></a>
 </p>
 
 <p align="center">
@@ -153,15 +154,18 @@ for, hvad der er observeret.
 
 ## Installation
 
-På Android henter du `gr-photo-v<version>.apk` fra den
-[seneste udgivelse](https://github.com/jeph/gr-photo/releases/latest) på din telefon og åbner filen.
-Android beder én gang om tilladelse til at installere apps fra din browser. Alle udgivelser er
-signeret med den samme nøgle, så en nyere installeres oven på den, du har, og beholder dine kameraer
-og indstillinger.
+På Android installerer du GR Photo fra
+[Google Play](https://play.google.com/store/apps/details?id=io.jeph.grphoto).
+
+Du kan også installere den fra en APK: hent `gr-photo-v<version>.apk` fra den
+[seneste udgivelse](https://github.com/jeph/gr-photo/releases/latest) på din telefon og åbn filen.
+Android beder én gang om tilladelse til at installere apps fra din browser. Google Play og APK'en er
+signeret med den samme udgivelsesnøgle, så hver af dem installeres oven på den anden og beholder dine
+kameraer og indstillinger.
 
 På iOS installerer du GR Photo fra [App Store](https://apps.apple.com/app/id6833800832). En
-udgivelse når App Store, når Apple har gennemgået den, så den kan komme dertil en dag eller to efter
-Android-udgivelsen.
+udgivelse når App Store og Google Play, når den er gennemgået, så den kan komme dertil en dag eller
+to efter GitHub-udgivelsen.
 
 At bygge fra kildekoden kræver [Flutter](https://flutter.dev) 3.50 eller nyere med Android SDK eller
 Xcode sat op.
@@ -318,8 +322,8 @@ TestFlight-gruppe, som kræver Apples betagennemgang. Nøglerne ligger i GitHub-
 `main` kan bruge, og de job, der bygger de to apps, har ingen af dem.
 
 Hver udgivelse bygges også som en Android App Bundle, signeres med en separat uploadnøgle til
-Google Play og udgives på Google Play i det spor, som variablen `PLAY_TRACK` angiver (indtil videre
-lukket test). Google Play signerer appen til brugerne med den samme udgivelsesnøgle som APK'en på
+Google Play og udgives på Google Play i det spor, som variablen `PLAY_TRACK` angiver (`production`).
+Google Play signerer appen til brugerne med den samme udgivelsesnøgle som APK'en på
 udgivelsessiden, så hver af de to installationer kan opdatere den anden.
 
 Hver udgivelse skal have sine nyheder (What's New) på alle 21 sprog, én fil pr. sprog i

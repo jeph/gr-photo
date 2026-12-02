@@ -13,6 +13,7 @@
 
 <p align="center">
   <a href="https://apps.apple.com/app/id6833800832"><img src="https://toolbox.marketingtools.apple.com/api/v2/badges/download-on-the-app-store/black/tr-tr" alt="App Store'dan indirin" height="48"></a>
+  <a href="https://play.google.com/store/apps/details?id=io.jeph.grphoto"><img src="../../site/public/badges/google-play-tr.svg" alt="Google Play'den edinin" height="48"></a>
 </p>
 
 <p align="center">
@@ -156,14 +157,17 @@ ve henüz bir kamerada test edilmemiştir. Nelerin gözlemlendiğini görmek iç
 
 ## Kurulum
 
-Android’de `gr-photo-v<version>.apk` dosyasını telefonunuzda
+Android’de GR Photo’yu
+[Google Play](https://play.google.com/store/apps/details?id=io.jeph.grphoto)’den yükleyin.
+
+APK dosyasından da yükleyebilirsiniz: `gr-photo-v<version>.apk` dosyasını telefonunuzda
 [en son sürümden](https://github.com/jeph/gr-photo/releases/latest) indirin ve açın. Android,
-tarayıcınızdan uygulama kurma izni için bir kez sorar. Her sürüm aynı anahtarla imzalanır; bu
-yüzden yeni sürüm elinizdekinin üzerine kurulur ve kameralarınızı ve ayarlarınızı korur.
+tarayıcınızdan uygulama kurma izni için bir kez sorar. Google Play ve APK aynı yayın anahtarıyla
+imzalanır; bu yüzden biri diğerinin üzerine kurulur ve kameralarınızı ile ayarlarınızı korur.
 
 iOS’te GR Photo’yu [App Store](https://apps.apple.com/app/id6833800832)’dan yükleyin. Bir sürüm,
-Apple onu inceledikten sonra App Store’a ulaşır; bu yüzden oraya Android sürümünden bir iki gün
-sonra gelebilir.
+incelendikten sonra App Store ve Google Play’e ulaşır; bu yüzden oraya GitHub sürümünden bir iki
+gün sonra gelebilir.
 
 Kaynak koddan derleme için Android SDK’sı veya Xcode kurulu olan [Flutter](https://flutter.dev)
 3.50 veya sonrası gerekir.
@@ -327,8 +331,8 @@ incelemesini gerektirir. Anahtarlar yalnızca `main`’in kullanabildiği GitHub
 uygulamaları derleyen işlerin hiçbirinde bu anahtarlar bulunmaz.
 
 Her sürüm ayrıca Android App Bundle olarak derlenir, ayrı bir Google Play yükleme anahtarıyla
-imzalanır ve Google Play’de `PLAY_TRACK` değişkeninin belirttiği kanalda yayımlanır (şimdilik kapalı
-test). Google Play uygulamayı kullanıcılar için sürümler sayfasındaki APK ile aynı yayın
+imzalanır ve Google Play’de `PLAY_TRACK` değişkeninin belirttiği kanalda yayımlanır (`production`).
+Google Play uygulamayı kullanıcılar için sürümler sayfasındaki APK ile aynı yayın
 anahtarıyla imzalar; böylece iki kurulumdan biri diğerini günceller.
 
 Her sürümün 21 dilin hepsinde Yenilikler (What's New) metnine ihtiyacı vardır; her dil için ARB

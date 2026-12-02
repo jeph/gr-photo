@@ -13,6 +13,7 @@
 
 <p align="center">
   <a href="https://apps.apple.com/app/id6833800832"><img src="https://toolbox.marketingtools.apple.com/api/v2/badges/download-on-the-app-store/black/pt-pt" alt="Descarregar na App Store" height="48"></a>
+  <a href="https://play.google.com/store/apps/details?id=io.jeph.grphoto"><img src="../../site/public/badges/google-play-pt.svg" alt="Disponível no Google Play" height="48"></a>
 </p>
 
 <p align="center">
@@ -156,15 +157,18 @@ observado.
 
 ## Instalação
 
-No Android, descarregue `gr-photo-v<version>.apk` da
+No Android, instale o GR Photo a partir do
+[Google Play](https://play.google.com/store/apps/details?id=io.jeph.grphoto).
+
+Também pode instalá-lo a partir de um APK: descarregue `gr-photo-v<version>.apk` da
 [versão mais recente](https://github.com/jeph/gr-photo/releases/latest) no telemóvel e abra-o. O
-Android pede uma vez autorização para instalar apps a partir do navegador. Todas as versões são
-assinadas com a mesma chave, pelo que uma mais recente se instala por cima da que tem e mantém as
-suas câmaras e definições.
+Android pede uma vez autorização para instalar apps a partir do navegador. O Google Play e o APK são
+assinados com a mesma chave de lançamento, pelo que qualquer um se instala por cima do outro e
+mantém as suas câmaras e definições.
 
 No iOS, instale o GR Photo a partir da [App Store](https://apps.apple.com/app/id6833800832). Uma
-versão chega à App Store depois de a Apple a rever, pelo que pode aparecer lá um ou dois dias depois
-da versão Android.
+versão chega à App Store e ao Google Play após revisão, pelo que pode aparecer lá um ou dois dias
+depois do lançamento no GitHub.
 
 Compilar a partir do código-fonte precisa do [Flutter](https://flutter.dev) 3.50 ou posterior, com
 o Android SDK ou o Xcode configurado.
@@ -326,8 +330,8 @@ chaves são guardadas em ambientes do GitHub que só `main` pode utilizar, e os 
 apps não têm nenhuma.
 
 Cada versão é também compilada como Android App Bundle, assinada com uma chave de carregamento do
-Google Play à parte e lançada no Google Play, na faixa indicada pela variável `PLAY_TRACK` (por
-agora, teste fechado). O Google Play assina a app para os utilizadores com a mesma chave de
+Google Play à parte e lançada no Google Play, na faixa indicada pela variável `PLAY_TRACK`
+(`production`). O Google Play assina a app para os utilizadores com a mesma chave de
 lançamento do APK da página de versões, pelo que qualquer uma das instalações atualiza a outra.
 
 Cada versão precisa das suas novidades (What's New) nos 21 idiomas, um ficheiro por idioma em

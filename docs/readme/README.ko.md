@@ -13,6 +13,7 @@
 
 <p align="center">
   <a href="https://apps.apple.com/app/id6833800832"><img src="https://toolbox.marketingtools.apple.com/api/v2/badges/download-on-the-app-store/black/ko-kr" alt="App Store에서 다운로드하기" height="48"></a>
+  <a href="https://play.google.com/store/apps/details?id=io.jeph.grphoto"><img src="../../site/public/badges/google-play-ko.svg" alt="다운로드하기 Google Play" height="48"></a>
 </p>
 
 <p align="center">
@@ -146,13 +147,18 @@ GR III와 GR IIIx 지원은 프로토콜 조사를 바탕으로 한 것이며 �
 
 ## 설치
 
-Android에서는 휴대전화에서 [최신 릴리스](https://github.com/jeph/gr-photo/releases/latest)의
-`gr-photo-v<version>.apk`를 내려받아 엽니다. Android가 브라우저에서 받은 앱을 설치할 권한을 한 번
-요청합니다. 모든 릴리스는 같은 키로 서명되므로, 새 릴리스는 이미 설치된 앱 위에 그대로 설치되고
-카메라와 설정도 유지됩니다.
+Android에서는 [Google Play](https://play.google.com/store/apps/details?id=io.jeph.grphoto)에서 GR
+Photo를 설치합니다.
 
-iOS에서는 [App Store](https://apps.apple.com/app/id6833800832)에서 GR Photo를 설치합니다. 릴리스는 Apple의 심사를 거친 뒤
-App Store에 올라오므로, Android 릴리스보다 하루나 이틀 늦게 도착할 수 있습니다.
+APK로 설치할 수도 있습니다. 휴대전화에서
+[최신 릴리스](https://github.com/jeph/gr-photo/releases/latest)의 `gr-photo-v<version>.apk`를
+내려받아 엽니다. Android가 브라우저에서 받은 앱을 설치할 권한을 한 번 요청합니다. Google Play와
+APK는 같은 릴리스 키로 서명되므로, 어느 쪽으로 설치하든 다른 쪽 위에 그대로 설치되고 카메라와
+설정도 유지됩니다.
+
+iOS에서는 [App Store](https://apps.apple.com/app/id6833800832)에서 GR Photo를 설치합니다. 릴리스는
+심사를 거친 뒤 App Store와 Google Play에 올라오므로, GitHub 릴리스보다 하루나 이틀 늦게 도착할 수
+있습니다.
 
 소스에서 빌드하려면 [Flutter](https://flutter.dev) 3.50 이상과 Android SDK 또는 Xcode가 설정되어
 있어야 합니다.
@@ -305,7 +311,7 @@ Connect에 업로드됩니다. Apple이 빌드 처리를 마치면 워크플로�
 키도 갖지 않습니다.
 
 각 릴리스는 Android App Bundle로도 빌드되어 별도의 Play 업로드 키로 서명된 뒤, `PLAY_TRACK` 변수가
-지정하는 Google Play 트랙(현재는 비공개 테스트)에 출시됩니다. Google Play는 릴리스 페이지의 APK와
+지정하는 Google Play 트랙(`production`)에 출시됩니다. Google Play는 릴리스 페이지의 APK와
 같은 릴리스 키로 사용자용 앱에 서명하므로, 어느 쪽으로 설치하든 다른 쪽으로 업데이트할 수 있습니다.
 
 모든 릴리스에는 21개 언어 전부의 새로운 기능(What's New)이 필요하며, 언어마다 하나씩 ARB 파일과 같은 이름으로

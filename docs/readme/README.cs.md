@@ -13,6 +13,7 @@
 
 <p align="center">
   <a href="https://apps.apple.com/app/id6833800832"><img src="https://toolbox.marketingtools.apple.com/api/v2/badges/download-on-the-app-store/black/cs-cz" alt="Stáhnout v App Store" height="48"></a>
+  <a href="https://play.google.com/store/apps/details?id=io.jeph.grphoto"><img src="../../site/public/badges/google-play-cs.svg" alt="Nyní na Google Play" height="48"></a>
 </p>
 
 <p align="center">
@@ -154,15 +155,18 @@ testována nebyla. Co bylo pozorováno, najdete v souboru
 
 ## Instalace
 
-V Androidu si v telefonu stáhněte `gr-photo-v<version>.apk` z
+V Androidu si GR Photo nainstalujte z
+[Google Play](https://play.google.com/store/apps/details?id=io.jeph.grphoto).
+
+Můžete jej také nainstalovat z APK: v telefonu si stáhněte `gr-photo-v<version>.apk` z
 [nejnovějšího vydání](https://github.com/jeph/gr-photo/releases/latest) a otevřete jej. Android se
-jednou zeptá na oprávnění instalovat aplikace z vašeho prohlížeče. Každé vydání je podepsáno
-stejným klíčem, takže se novější nainstaluje přes to, které už máte, a zachová vaše fotoaparáty
-i nastavení.
+jednou zeptá na oprávnění instalovat aplikace z vašeho prohlížeče. Google Play i APK jsou podepsány
+stejným klíčem pro vydání, takže kterákoli instalace se nainstaluje přes tu druhou a zachová vaše
+fotoaparáty i nastavení.
 
 V iOS si GR Photo nainstalujte z [App Storu](https://apps.apple.com/app/id6833800832). Vydání se do
-App Storu dostane, jakmile ho Apple zkontroluje, takže tam může dorazit o den či dva později než
-verze pro Android.
+App Storu i na Google Play dostane po schválení, takže tam může dorazit o den či dva později než
+vydání na GitHubu.
 
 K sestavení ze zdrojového kódu je potřeba [Flutter](https://flutter.dev) 3.50 nebo novější
 a nastavené Android SDK nebo Xcode.
@@ -320,8 +324,8 @@ beta kontrolu od Applu. Klíče jsou uloženy v prostředích GitHubu, která sm
 úlohy, které aplikace sestavují, nemají žádný z nich.
 
 Každé vydání se také sestaví jako Android App Bundle, podepíše samostatným klíčem pro nahrávání do
-Google Play a vydá na Google Play v kanálu, který určuje proměnná `PLAY_TRACK` (zatím uzavřené
-testování). Google Play aplikaci pro uživatele podepisuje stejným klíčem pro vydání jako APK na
+Google Play a vydá na Google Play v kanálu, který určuje proměnná `PLAY_TRACK` (`production`).
+Google Play aplikaci pro uživatele podepisuje stejným klíčem pro vydání jako APK na
 stránce vydání, takže kterákoli z obou instalací aktualizuje tu druhou.
 
 Každé vydání potřebuje své novinky (What's New) ve všech 21 jazycích, jeden soubor pro každý jazyk v

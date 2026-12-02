@@ -13,6 +13,7 @@
 
 <p align="center">
   <a href="https://apps.apple.com/app/id6833800832"><img src="https://toolbox.marketingtools.apple.com/api/v2/badges/download-on-the-app-store/black/es-es" alt="Descárgalo en el App Store" height="48"></a>
+  <a href="https://play.google.com/store/apps/details?id=io.jeph.grphoto"><img src="../../site/public/badges/google-play-es.svg" alt="Disponible en Google Play" height="48"></a>
 </p>
 
 <p align="center">
@@ -156,15 +157,18 @@ observado.
 
 ## Instalación
 
-En Android, descarga `gr-photo-v<version>.apk` de la
+En Android, instala GR Photo desde
+[Google Play](https://play.google.com/store/apps/details?id=io.jeph.grphoto).
+
+También puedes instalarla desde un APK: descarga `gr-photo-v<version>.apk` de la
 [última versión](https://github.com/jeph/gr-photo/releases/latest) en tu teléfono y ábrelo. Android
-pide una vez permiso para instalar apps desde tu navegador. Todas las versiones se firman con la
-misma clave, así que una más reciente se instala sobre la que tienes y conserva tus cámaras y
-ajustes.
+pide una vez permiso para instalar apps desde tu navegador. Google Play y el APK se firman con la
+misma clave de publicación, así que cualquiera de los dos se instala sobre el otro y conserva tus
+cámaras y ajustes.
 
 En iOS, instala GR Photo desde el [App Store](https://apps.apple.com/app/id6833800832). Una versión
-llega al App Store cuando Apple la ha revisado, así que puede aparecer allí uno o dos días después
-de la de Android.
+llega al App Store y a Google Play una vez revisada, así que puede aparecer allí uno o dos días
+después de la publicación en GitHub.
 
 Compilar desde el código fuente necesita [Flutter](https://flutter.dev) 3.50 o posterior con el SDK
 de Android o Xcode configurados.
@@ -328,8 +332,8 @@ beta de Apple. Las claves se guardan en entornos de GitHub que solo `main` puede
 que compilan las apps no tienen ninguna.
 
 Cada versión también se compila como Android App Bundle, se firma con una clave de subida para
-Google Play aparte y se publica en Google Play, en el canal que indica la variable `PLAY_TRACK` (por
-ahora, prueba cerrada). Google Play firma la app para los usuarios con la misma clave de publicación
+Google Play aparte y se publica en Google Play, en el canal que indica la variable `PLAY_TRACK`
+(`production`). Google Play firma la app para los usuarios con la misma clave de publicación
 que el APK de la página de versiones, así que cualquiera de las dos instalaciones actualiza la otra.
 
 Cada versión necesita sus novedades (What's New) en los 21 idiomas, un archivo por idioma en

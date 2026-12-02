@@ -13,6 +13,7 @@
 
 <p align="center">
   <a href="https://apps.apple.com/app/id6833800832"><img src="https://toolbox.marketingtools.apple.com/api/v2/badges/download-on-the-app-store/black/pl-pl" alt="Pobierz z App Store" height="48"></a>
+  <a href="https://play.google.com/store/apps/details?id=io.jeph.grphoto"><img src="../../site/public/badges/google-play-pl.svg" alt="Pobierz z Google Play" height="48"></a>
 </p>
 
 <p align="center">
@@ -154,14 +155,18 @@ nad protokołem i nie została jeszcze sprawdzona na aparacie. To, co zaobserwow
 
 ## Instalacja
 
-Na Androidzie pobierz na telefonie `gr-photo-v<version>.apk` z
+Na Androidzie zainstaluj GR Photo z
+[Google Play](https://play.google.com/store/apps/details?id=io.jeph.grphoto).
+
+Możesz też zainstalować aplikację z pliku APK: pobierz na telefonie `gr-photo-v<version>.apk` z
 [najnowszego wydania](https://github.com/jeph/gr-photo/releases/latest) i otwórz go. Android jeden
-raz poprosi o zgodę na instalowanie aplikacji z przeglądarki. Każde wydanie jest podpisane tym
-samym kluczem, więc nowsze instaluje się na tym, które już masz, i zachowuje twoje aparaty oraz
-ustawienia.
+raz poprosi o zgodę na instalowanie aplikacji z przeglądarki. Google Play i APK są podpisane tym
+samym kluczem wydań, więc każda z tych wersji instaluje się na drugiej i zachowuje twoje aparaty
+oraz ustawienia.
 
 Na iOS zainstaluj GR Photo z [App Store](https://apps.apple.com/app/id6833800832). Wydanie trafia do
-App Store, gdy Apple je sprawdzi, więc może się tam pojawić dzień lub dwa po wydaniu na Androida.
+App Store i Google Play po weryfikacji, więc może się tam pojawić dzień lub dwa po wydaniu na
+GitHubie.
 
 Do zbudowania ze źródeł potrzebny jest [Flutter](https://flutter.dev) 3.50 lub nowszy ze
 skonfigurowanym Android SDK albo Xcode.
@@ -324,8 +329,8 @@ są przechowywane w środowiskach GitHub, z których może korzystać tylko `mai
 aplikacje nie mają żadnego z nich.
 
 Każde wydanie jest też budowane jako Android App Bundle, podpisywane osobnym kluczem przesyłania do
-Google Play i publikowane w Google Play na ścieżce wskazanej przez zmienną `PLAY_TRACK` (na razie
-test zamknięty). Google Play podpisuje aplikację dla użytkowników tym samym kluczem wydań co APK ze
+Google Play i publikowane w Google Play na ścieżce wskazanej przez zmienną `PLAY_TRACK`
+(`production`). Google Play podpisuje aplikację dla użytkowników tym samym kluczem wydań co APK ze
 strony wydań, więc każda z dwóch instalacji aktualizuje drugą.
 
 Każde wydanie potrzebuje opisu nowości (What's New) we wszystkich 21 językach, po jednym pliku na

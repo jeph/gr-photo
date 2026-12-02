@@ -13,6 +13,7 @@
 
 <p align="center">
   <a href="https://apps.apple.com/app/id6833800832"><img src="https://toolbox.marketingtools.apple.com/api/v2/badges/download-on-the-app-store/black/zh-tw" alt="在 App Store 下載" height="48"></a>
+  <a href="https://play.google.com/store/apps/details?id=io.jeph.grphoto"><img src="../../site/public/badges/google-play-zh_Hant.svg" alt="立即下載 Google Play" height="48"></a>
 </p>
 
 <p align="center">
@@ -101,9 +102,11 @@ GR Photo 還很年輕。硬體記錄中收錄的是以韌體 1.20 的 GR IV HDF 
 
 ## 安裝
 
-在 Android 上，用手機從[最新發行版本](https://github.com/jeph/gr-photo/releases/latest)下載 `gr-photo-v<version>.apk` 並打開它。Android 會請你允許一次從瀏覽器安裝 App。每個發行版本都以同一把金鑰簽署，因此較新的版本會直接安裝並覆蓋你現有的版本，同時保留你的相機和設定。
+在 Android 上，請從 [Google Play](https://play.google.com/store/apps/details?id=io.jeph.grphoto) 安裝 GR Photo。
 
-在 iOS 上，請從 [App Store](https://apps.apple.com/app/id6833800832) 安裝 GR Photo。發行版本須經 Apple 審查後才會上架 App Store，因此可能比 Android 版晚一兩天推出。
+你也可以透過 APK 安裝：用手機從[最新發行版本](https://github.com/jeph/gr-photo/releases/latest)下載 `gr-photo-v<version>.apk` 並打開它。Android 會請你允許一次從瀏覽器安裝 App。Google Play 與 APK 都以同一把發行金鑰簽署，因此兩者可以直接互相覆蓋安裝，同時保留你的相機和設定。
+
+在 iOS 上，請從 [App Store](https://apps.apple.com/app/id6833800832) 安裝 GR Photo。發行版本須經審查後才會上架 App Store 與 Google Play，因此可能比 GitHub 發行版本晚一兩天推出。
 
 從原始碼建置需要 [Flutter](https://flutter.dev) 3.50 或更新版本，並已設定好 Android SDK 或 Xcode。
 
@@ -202,7 +205,7 @@ flutter test integration_test --dart-define=GR_DEMO=true -d <simulator>
 
 每次推送到 `main` 都會產生一個發行版本，由 [`.github/workflows/release.yml`](../../.github/workflows/release.yml) 完成。它將發行版本編號為 0.0.N，比上一個多一，執行 `tool/check.sh`，並以 release 模式建置兩個 App 的 `prod` flavor。Android APK 以 GR Photo 的發行金鑰簽署，並連同它的 SHA-256 檢查碼、建置來源證明，以及用來解讀其 Kotlin 堆疊追蹤的 R8 對應檔，一起發佈在[發行版本頁面](https://github.com/jeph/gr-photo/releases)上。iOS App 會針對 App Store 簽署並上傳到 App Store Connect。Apple 處理完這個版本後，工作流程會把它放進新的 App Store 版本，附上該發行版本的「新功能」（What's New）並提交審查，Apple 一核准，該版本就會上架。仍在等待審查的版本會被撤出審查，由新版本取代。這個版本也會送到公開的 TestFlight 群組，這需要通過 Apple 的 Beta 版審查。金鑰保存在只有 `main` 能使用的 GitHub 環境中，而建置 App 的工作不持有其中任何一把。
 
-每個發行版本也會建置成 Android App Bundle，以另一把 Play 上傳金鑰簽署，並在 Google Play 上由 `PLAY_TRACK` 變數指定的發布管道（track）發佈（目前是封閉測試）。Google Play 會以與發行版本頁面上 APK 相同的發行金鑰為使用者簽署 App，所以任一種安裝都能更新另一種。
+每個發行版本也會建置成 Android App Bundle，以另一把 Play 上傳金鑰簽署，並在 Google Play 上由 `PLAY_TRACK` 變數指定的發布管道（track）發佈（`production`）。Google Play 會以與發行版本頁面上 APK 相同的發行金鑰為使用者簽署 App，所以任一種安裝都能更新另一種。
 
 每個發行版本都需要全部 21 種語言的「新功能」（What's New），每種語言一個檔案，放在 `tool/app_store/whats_new/0.0.N/<locale>.txt`，命名方式與 ARB 檔案相同。只要有一個檔案缺少或是空的，工作流程就會在建置任何東西之前停止，因此說明要與它所描述的工作在同一次變更中寫好。
 

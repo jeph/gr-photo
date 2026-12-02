@@ -13,6 +13,7 @@
 
 <p align="center">
   <a href="https://apps.apple.com/app/id6833800832"><img src="https://toolbox.marketingtools.apple.com/api/v2/badges/download-on-the-app-store/black/fi-fi" alt="Lataa App Storesta" height="48"></a>
+  <a href="https://play.google.com/store/apps/details?id=io.jeph.grphoto"><img src="../../site/public/badges/google-play-fi.svg" alt="Lataa Google Playsta" height="48"></a>
 </p>
 
 <p align="center">
@@ -155,14 +156,17 @@ sitä ole vielä testattu kameralla. Tehdyt havainnot löytyvät tiedostosta
 
 ## Asennus
 
-Androidissa lataa `gr-photo-v<version>.apk` puhelimeesi
+Androidissa GR Photo asennetaan
+[Google Playsta](https://play.google.com/store/apps/details?id=io.jeph.grphoto).
+
+Voit asentaa sen myös APK-tiedostosta: lataa `gr-photo-v<version>.apk` puhelimeesi
 [uusimmasta julkaisusta](https://github.com/jeph/gr-photo/releases/latest) ja avaa se. Android kysyy
-kerran lupaa asentaa sovelluksia selaimestasi. Jokainen julkaisu on allekirjoitettu samalla
-avaimella, joten uudempi asentuu nykyisen päälle ja säilyttää kamerasi ja asetuksesi.
+kerran lupaa asentaa sovelluksia selaimestasi. Google Play ja APK on allekirjoitettu samalla
+julkaisuavaimella, joten kumpi tahansa asentuu toisen päälle ja säilyttää kamerasi ja asetuksesi.
 
 iOS:ssä GR Photo asennetaan [App Storesta](https://apps.apple.com/app/id6833800832). Julkaisu tulee
-App Storeen, kun Apple on tarkastanut sen, joten se voi ilmestyä sinne päivän tai kaksi
-Android-julkaisun jälkeen.
+App Storeen ja Google Playhin tarkastuksen jälkeen, joten se voi ilmestyä sinne päivän tai kaksi
+GitHub-julkaisun jälkeen.
 
 Lähdekoodista kääntämiseen tarvitaan [Flutter](https://flutter.dev) 3.50 tai uudempi sekä
 käyttövalmis Android SDK tai Xcode.
@@ -328,7 +332,7 @@ sovellukset kääntävillä töillä ole niistä yhtäkään.
 
 Jokainen julkaisu käännetään myös Android App Bundleksi, allekirjoitetaan erillisellä Google Playn
 latausavaimella ja julkaistaan Google Playssa kanavalla, jonka `PLAY_TRACK`-muuttuja nimeää
-(toistaiseksi suljettu testi). Google Play allekirjoittaa sovelluksen käyttäjille samalla
+(`production`). Google Play allekirjoittaa sovelluksen käyttäjille samalla
 julkaisuavaimella kuin julkaisusivun APK:n, joten kumpi tahansa asennus päivittää toisen.
 
 Jokainen julkaisu tarvitsee Uutta-tekstinsä (What's New) kaikilla 21 kielellä, yksi tiedosto kieltä

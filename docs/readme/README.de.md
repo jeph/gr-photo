@@ -13,6 +13,7 @@
 
 <p align="center">
   <a href="https://apps.apple.com/app/id6833800832"><img src="https://toolbox.marketingtools.apple.com/api/v2/badges/download-on-the-app-store/black/de-de" alt="Laden im App Store" height="48"></a>
+  <a href="https://play.google.com/store/apps/details?id=io.jeph.grphoto"><img src="../../site/public/badges/google-play-de.svg" alt="Jetzt bei Google Play" height="48"></a>
 </p>
 
 <p align="center">
@@ -160,15 +161,18 @@ und wurde noch nicht an einer Kamera getestet. Was bisher beobachtet wurde, steh
 
 ## Installation
 
-Unter Android lädst du `gr-photo-v<version>.apk` aus dem
-[neuesten Release](https://github.com/jeph/gr-photo/releases/latest) auf dein Smartphone und öffnest
-die Datei. Android fragt einmalig nach der Erlaubnis, Apps aus deinem Browser zu installieren. Jedes
-Release ist mit demselben Schlüssel signiert, ein neueres wird also über das vorhandene installiert
-und behält deine Kameras und Einstellungen.
+Unter Android installierst du GR Photo aus
+[Google Play](https://play.google.com/store/apps/details?id=io.jeph.grphoto).
+
+Du kannst die App auch über ein APK installieren: Lade `gr-photo-v<version>.apk` aus dem
+[neuesten Release](https://github.com/jeph/gr-photo/releases/latest) auf dein Smartphone und öffne
+die Datei. Android fragt einmalig nach der Erlaubnis, Apps aus deinem Browser zu installieren.
+Google Play und das APK sind mit demselben Release-Schlüssel signiert, sodass beide übereinander
+installiert werden können und deine Kameras und Einstellungen erhalten bleiben.
 
 Unter iOS installierst du GR Photo aus dem [App Store](https://apps.apple.com/app/id6833800832). Ein
-Release erscheint im App Store, sobald Apple es geprüft hat, und kann dort daher ein oder zwei Tage
-nach dem Android-Release ankommen.
+Release erscheint im App Store und bei Google Play nach der Prüfung, und kann dort daher ein oder
+zwei Tage nach dem GitHub-Release ankommen.
 
 Für den Build aus dem Quellcode wird [Flutter](https://flutter.dev) 3.50 oder neuer mit
 eingerichtetem Android SDK oder Xcode benötigt.
@@ -335,7 +339,7 @@ die nur `main` verwenden kann, und die Jobs, die die Apps bauen, haben auf keine
 
 Jedes Release wird außerdem als Android App Bundle gebaut, mit einem eigenen Upload-Schlüssel für
 Google Play signiert und bei Google Play in dem Track veröffentlicht, den die Variable `PLAY_TRACK`
-nennt (vorerst ein geschlossener Test). Google Play signiert die App für die Nutzer mit demselben
+nennt (`production`). Google Play signiert die App für die Nutzer mit demselben
 Release-Schlüssel wie das APK auf der Release-Seite, sodass jede der beiden Installationen die
 andere aktualisiert.
 

@@ -13,6 +13,7 @@
 
 <p align="center">
   <a href="https://apps.apple.com/app/id6833800832"><img src="https://toolbox.marketingtools.apple.com/api/v2/badges/download-on-the-app-store/black/en-us" alt="Download on the App Store" height="48"></a>
+  <a href="https://play.google.com/store/apps/details?id=io.jeph.grphoto"><img src="site/public/badges/google-play-en.svg" alt="Get it on Google Play" height="48"></a>
 </p>
 
 <p align="center">
@@ -145,14 +146,18 @@ and GR IIIx support comes from the protocol research and has not been tested on 
 
 ## Installation
 
-On Android, download `gr-photo-v<version>.apk` from the
+On Android, install GR Photo from
+[Google Play](https://play.google.com/store/apps/details?id=io.jeph.grphoto).
+
+You can also install it from an APK: download `gr-photo-v<version>.apk` from the
 [latest release](https://github.com/jeph/gr-photo/releases/latest) on your phone and open it.
-Android asks once for permission to install apps from your browser. Every release is signed with the
-same key, so a newer one installs over the one you have and keeps your cameras and settings.
+Android asks once for permission to install apps from your browser. Google Play and the APK are
+signed with the same release key, so either one installs over the other and keeps your cameras and
+settings.
 
 On iOS, install GR Photo from the [App Store](https://apps.apple.com/app/id6833800832). A release
-reaches the App Store once Apple has reviewed it, so it can arrive there a day or two after the
-Android one.
+reaches the App Store and Google Play once reviewed, so it can arrive there a day or two after the
+GitHub release.
 
 Building from source needs [Flutter](https://flutter.dev) 3.50 or newer with the Android SDK or
 Xcode set up.
@@ -306,7 +311,7 @@ needs Apple's beta review. The keys are kept in GitHub environments that only `m
 the jobs that build the apps hold none of them.
 
 Each release is also built as an Android App Bundle, signed with a separate Play upload key and
-released on Google Play, on the track that the `PLAY_TRACK` variable names (closed testing for now).
+released on Google Play, on the track that the `PLAY_TRACK` variable names (`production`).
 Google Play signs the app for users with the same release key as the APK on the releases page, so
 either install updates the other.
 

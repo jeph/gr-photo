@@ -13,6 +13,7 @@
 
 <p align="center">
   <a href="https://apps.apple.com/app/id6833800832"><img src="https://toolbox.marketingtools.apple.com/api/v2/badges/download-on-the-app-store/black/it-it" alt="Scarica su App Store" height="48"></a>
+  <a href="https://play.google.com/store/apps/details?id=io.jeph.grphoto"><img src="../../site/public/badges/google-play-it.svg" alt="Disponibile su Google Play" height="48"></a>
 </p>
 
 <p align="center">
@@ -157,15 +158,18 @@ stato osservato, consulta
 
 ## Installazione
 
-Su Android, scarica `gr-photo-v<version>.apk`
+Su Android, installa GR Photo da
+[Google Play](https://play.google.com/store/apps/details?id=io.jeph.grphoto).
+
+Puoi anche installarla da un file APK: scarica `gr-photo-v<version>.apk`
 dall'[ultima versione](https://github.com/jeph/gr-photo/releases/latest) sul telefono e aprilo.
-Android chiede una sola volta l'autorizzazione a installare app dal browser. Ogni versione è
-firmata con la stessa chiave, quindi una più recente si installa sopra quella che hai e conserva
+Android chiede una sola volta l'autorizzazione a installare app dal browser. Google Play e l'APK
+sono firmati con la stessa chiave di rilascio, quindi ciascuno si installa sopra l'altro e conserva
 fotocamere e impostazioni.
 
 Su iOS, installa GR Photo dall'[App Store](https://apps.apple.com/app/id6833800832). Una versione
-arriva sull'App Store dopo che Apple l'ha esaminata, quindi può comparire un giorno o due dopo
-quella per Android.
+arriva sull'App Store e su Google Play dopo la revisione, quindi può comparire un giorno o due dopo
+la pubblicazione su GitHub.
 
 La compilazione dal codice sorgente richiede [Flutter](https://flutter.dev) 3.50 o successivo, con
 Android SDK o Xcode configurati.
@@ -331,7 +335,7 @@ può usare, e i job che compilano le app non ne possiedono nessuna.
 
 Ogni versione viene anche compilata come Android App Bundle, firmata con una chiave di caricamento
 per Google Play separata e pubblicata su Google Play, nel canale indicato dalla variabile
-`PLAY_TRACK` (per ora un test chiuso). Google Play firma l'app per gli utenti con la stessa chiave
+`PLAY_TRACK` (`production`). Google Play firma l'app per gli utenti con la stessa chiave
 di rilascio dell'APK nella pagina delle versioni, quindi ciascuna delle due installazioni aggiorna
 l'altra.
 

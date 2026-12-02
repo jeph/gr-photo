@@ -13,6 +13,7 @@
 
 <p align="center">
   <a href="https://apps.apple.com/app/id6833800832"><img src="https://toolbox.marketingtools.apple.com/api/v2/badges/download-on-the-app-store/black/sv-se" alt="Hämta i App Store" height="48"></a>
+  <a href="https://play.google.com/store/apps/details?id=io.jeph.grphoto"><img src="../../site/public/badges/google-play-sv.svg" alt="Ladda ned på Google Play" height="48"></a>
 </p>
 
 <p align="center">
@@ -153,15 +154,18 @@ för vad som har observerats.
 
 ## Installation
 
-På Android laddar du ned `gr-photo-v<version>.apk` från den
-[senaste utgåvan](https://github.com/jeph/gr-photo/releases/latest) på telefonen och öppnar filen.
-Android ber en gång om tillåtelse att installera appar från din webbläsare. Varje utgåva är signerad
-med samma nyckel, så en nyare installeras över den du har och behåller dina kameror och
-inställningar.
+På Android installerar du GR Photo från
+[Google Play](https://play.google.com/store/apps/details?id=io.jeph.grphoto).
+
+Du kan också installera appen från en APK: ladda ned `gr-photo-v<version>.apk` från den
+[senaste utgåvan](https://github.com/jeph/gr-photo/releases/latest) på telefonen och öppna filen.
+Android ber en gång om tillåtelse att installera appar från din webbläsare. Google Play och APK:n är
+signerade med samma releasenyckel, så den ena installeras över den andra och behåller dina kameror
+och inställningar.
 
 På iOS installerar du GR Photo från [App Store](https://apps.apple.com/app/id6833800832). En utgåva
-når App Store när Apple har granskat den, så den kan komma dit en dag eller två efter
-Android-utgåvan.
+når App Store och Google Play efter granskning, så den kan komma dit en dag eller två efter
+GitHub-utgåvan.
 
 För att bygga från källkoden behövs [Flutter](https://flutter.dev) 3.50 eller senare med Android SDK
 eller Xcode installerat.
@@ -319,8 +323,8 @@ TestFlight-gruppen, vilket kräver Apples betagranskning. Nycklarna förvaras i 
 bara `main` kan använda, och jobben som bygger apparna har ingen av dem.
 
 Varje utgåva byggs också som en Android App Bundle, signeras med en separat uppladdningsnyckel för
-Google Play och släpps på Google Play i det spår som variabeln `PLAY_TRACK` anger (tills vidare
-sluten testning). Google Play signerar appen för användarna med samma releasenyckel som APK:n på
+Google Play och släpps på Google Play i det spår som variabeln `PLAY_TRACK` anger (`production`).
+Google Play signerar appen för användarna med samma releasenyckel som APK:n på
 sidan med utgåvor, så den ena installationen uppdaterar den andra.
 
 Varje utgåva behöver sina nyheter (What's New) på alla 21 språk, en fil per språk i

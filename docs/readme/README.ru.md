@@ -13,6 +13,7 @@
 
 <p align="center">
   <a href="https://apps.apple.com/app/id6833800832"><img src="https://toolbox.marketingtools.apple.com/api/v2/badges/download-on-the-app-store/black/ru-ru" alt="Загрузите в App Store" height="48"></a>
+  <a href="https://play.google.com/store/apps/details?id=io.jeph.grphoto"><img src="../../site/public/badges/google-play-ru.svg" alt="Доступно в Google Play" height="48"></a>
 </p>
 
 <p align="center">
@@ -155,14 +156,18 @@ GR Photo — молодой проект. В журнале испытаний �
 
 ## Установка
 
-На Android скачайте на телефон `gr-photo-v<version>.apk` из
+На Android установите GR Photo из
+[Google Play](https://play.google.com/store/apps/details?id=io.jeph.grphoto).
+
+Также можно установить приложение из APK: скачайте на телефон `gr-photo-v<version>.apk` из
 [последнего релиза](https://github.com/jeph/gr-photo/releases/latest) и откройте его. Android один
-раз попросит разрешение на установку приложений из вашего браузера. Все релизы подписаны одним и
-тем же ключом, поэтому новый устанавливается поверх уже установленного и сохраняет ваши камеры и
-настройки.
+раз попросит разрешение на установку приложений из вашего браузера. Версии из Google Play и APK
+подписаны одним и тем же релизным ключом, поэтому любая из них устанавливается поверх другой и
+сохраняет ваши камеры и настройки.
 
 На iOS установите GR Photo из [App Store](https://apps.apple.com/app/id6833800832). Релиз попадает в
-App Store после проверки Apple, поэтому он может появиться там на день-два позже, чем для Android.
+App Store и Google Play после проверки, поэтому он может появиться там на день-два позже релиза на
+GitHub.
 
 Для сборки из исходного кода нужен [Flutter](https://flutter.dev) 3.50 или новее с настроенным
 Android SDK или Xcode.
@@ -326,8 +331,8 @@ Connect. Когда Apple обработает сборку, workflow помещ
 нет ни одного из них.
 
 Каждый релиз также собирается как Android App Bundle, подписывается отдельным ключом загрузки
-Google Play и выпускается в Google Play на канале, который задает переменная `PLAY_TRACK` (пока это
-закрытое тестирование). Google Play подписывает приложение для пользователей тем же релизным
+Google Play и выпускается в Google Play на канале, который задает переменная `PLAY_TRACK`
+(`production`). Google Play подписывает приложение для пользователей тем же релизным
 ключом, что и APK на странице релизов, поэтому любая из двух установок обновляет другую.
 
 Каждому релизу нужно описание «Что нового» (What's New) на всех 21 языке, по одному файлу на язык в

@@ -13,6 +13,7 @@
 
 <p align="center">
   <a href="https://apps.apple.com/app/id6833800832"><img src="https://toolbox.marketingtools.apple.com/api/v2/badges/download-on-the-app-store/black/nl-nl" alt="Download in de App Store" height="48"></a>
+  <a href="https://play.google.com/store/apps/details?id=io.jeph.grphoto"><img src="../../site/public/badges/google-play-nl.svg" alt="Ontdek het op Google Play" height="48"></a>
 </p>
 
 <p align="center">
@@ -158,15 +159,18 @@ waargenomen.
 
 ## Installatie
 
-Op Android download je `gr-photo-v<version>.apk` uit de
-[nieuwste release](https://github.com/jeph/gr-photo/releases/latest) op je telefoon en open je het
-bestand. Android vraagt één keer om toestemming om apps vanuit je browser te installeren. Elke
-release is met dezelfde sleutel ondertekend, dus een nieuwere wordt over de bestaande heen
-geïnstalleerd en behoudt je camera's en instellingen.
+Op Android installeer je GR Photo via
+[Google Play](https://play.google.com/store/apps/details?id=io.jeph.grphoto).
+
+Je kunt de app ook installeren met een APK: download `gr-photo-v<version>.apk` uit de
+[nieuwste release](https://github.com/jeph/gr-photo/releases/latest) op je telefoon en open het
+bestand. Android vraagt één keer om toestemming om apps vanuit je browser te installeren. Google
+Play en de APK zijn met dezelfde releasesleutel ondertekend, dus beide kunnen over elkaar heen
+worden geïnstalleerd met behoud van je camera's en instellingen.
 
 Op iOS installeer je GR Photo vanuit de [App Store](https://apps.apple.com/app/id6833800832). Een
-release komt in de App Store zodra Apple hem heeft beoordeeld, dus hij kan daar een dag of twee na
-de Android-release verschijnen.
+release komt in de App Store en op Google Play zodra hij is beoordeeld, dus hij kan daar een dag of
+twee na de GitHub-release verschijnen.
 
 Voor het bouwen vanuit de broncode is [Flutter](https://flutter.dev) 3.50 of nieuwer nodig, met de
 Android SDK of Xcode geïnstalleerd en ingesteld.
@@ -331,7 +335,7 @@ enkele van.
 
 Elke release wordt ook gebouwd als Android App Bundle, ondertekend met een aparte uploadsleutel voor
 Google Play en uitgebracht op Google Play, in het track dat de variabele `PLAY_TRACK` noemt
-(voorlopig een gesloten test). Google Play ondertekent de app voor gebruikers met dezelfde
+(`production`). Google Play ondertekent de app voor gebruikers met dezelfde
 releasesleutel als de APK op de releasepagina, zodat de ene installatie de andere bijwerkt.
 
 Elke release heeft zijn What's New nodig in alle 21 talen, één bestand per taal in

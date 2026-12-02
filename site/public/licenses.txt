@@ -73,6 +73,15 @@ The "Download on the App Store" badges are Apple's, used as Apple's App Store
 marketing guidelines allow. App Store is a trademark of Apple Inc.
 
 
+Google Play badge
+=================
+
+The "Get it on Google Play" badges are official artwork from Google Partner
+Marketing Hub, used under Google Play's badge guidelines
+(https://play.google.com/intl/en_us/badges/). Google Play and the Google Play
+logo are trademarks of Google LLC.
+
+
 Inter
 =====
 

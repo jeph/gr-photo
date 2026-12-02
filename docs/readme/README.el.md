@@ -13,6 +13,7 @@
 
 <p align="center">
   <a href="https://apps.apple.com/app/id6833800832"><img src="https://toolbox.marketingtools.apple.com/api/v2/badges/download-on-the-app-store/black/el-gr" alt="Λήψη από το App Store" height="48"></a>
+  <a href="https://play.google.com/store/apps/details?id=io.jeph.grphoto"><img src="../../site/public/badges/google-play-el.svg" alt="Αποκτήστε το στο Google Play" height="48"></a>
 </p>
 
 <p align="center">
@@ -159,15 +160,18 @@ HDF με firmware 1.20: αντιστοίχιση, σύνδεση, αφύπνισ
 
 ## Εγκατάσταση
 
-Στο Android, κατεβάστε το `gr-photo-v<version>.apk` από την
+Στο Android, εγκαταστήστε το GR Photo από το
+[Google Play](https://play.google.com/store/apps/details?id=io.jeph.grphoto).
+
+Μπορείτε επίσης να το εγκαταστήσετε από αρχείο APK: κατεβάστε το `gr-photo-v<version>.apk` από την
 [τελευταία κυκλοφορία](https://github.com/jeph/gr-photo/releases/latest) στο τηλέφωνό σας και
 ανοίξτε το. Το Android ζητά μία φορά άδεια για εγκατάσταση εφαρμογών από το πρόγραμμα περιήγησής
-σας. Κάθε κυκλοφορία υπογράφεται με το ίδιο κλειδί, οπότε μια νεότερη εγκαθίσταται πάνω από αυτήν
-που έχετε και διατηρεί τις κάμερες και τις ρυθμίσεις σας.
+σας. Το Google Play και το APK υπογράφονται με το ίδιο κλειδί κυκλοφορίας, οπότε η μία εγκατάσταση
+περνά πάνω από την άλλη και διατηρεί τις κάμερες και τις ρυθμίσεις σας.
 
 Στο iOS, εγκαταστήστε το GR Photo από το [App Store](https://apps.apple.com/app/id6833800832). Μια
-κυκλοφορία φτάνει στο App Store αφού την ελέγξει η Apple, οπότε μπορεί να εμφανιστεί εκεί μία ή δύο
-μέρες μετά την κυκλοφορία για Android.
+κυκλοφορία φτάνει στο App Store και στο Google Play αφού ελεγχθεί, οπότε μπορεί να εμφανιστεί εκεί
+μία ή δύο μέρες μετά την κυκλοφορία στο GitHub.
 
 Η μεταγλώττιση από τον πηγαίο κώδικα χρειάζεται [Flutter](https://flutter.dev) 3.50 ή νεότερο, με
 ρυθμισμένο το Android SDK ή το Xcode.
@@ -339,7 +343,7 @@ Apple επεξεργαστεί το build, η ροή εργασιών το βά�
 
 Κάθε κυκλοφορία φτιάχνεται επίσης ως Android App Bundle, υπογράφεται με ξεχωριστό κλειδί
 μεταφόρτωσης για το Google Play και κυκλοφορεί στο Google Play, στο κανάλι (track) που ορίζει η
-μεταβλητή `PLAY_TRACK` (προς το παρόν κλειστή δοκιμή). Το Google Play υπογράφει την εφαρμογή για
+μεταβλητή `PLAY_TRACK` (`production`). Το Google Play υπογράφει την εφαρμογή για
 τους χρήστες με το ίδιο κλειδί κυκλοφορίας με το APK της σελίδας κυκλοφοριών, οπότε η μία
 εγκατάσταση ενημερώνει την άλλη.
 
