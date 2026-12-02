@@ -1,0 +1,1 @@
+Dialogbokse og paneler, der glider op fra bunden af skærmen, gør nu skærmen bag dem mindre mørk.

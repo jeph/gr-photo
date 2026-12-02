@@ -1,0 +1,1 @@
+Le finestre di dialogo e i pannelli che scorrono dal basso dello schermo ora scuriscono meno lo schermo sottostante.

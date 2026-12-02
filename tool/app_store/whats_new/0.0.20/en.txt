@@ -1,0 +1,1 @@
+Dialogs and panels that slide up from the bottom of the screen now dim the screen behind them less.

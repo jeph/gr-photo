@@ -1,0 +1,1 @@
+Okna dialogowe i panele wysuwane z dołu ekranu w mniejszym stopniu przyciemniają teraz ekran pod spodem.

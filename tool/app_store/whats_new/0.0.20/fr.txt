@@ -1,0 +1,1 @@
+Les boîtes de dialogue et les panneaux qui s'ouvrent depuis le bas de l'écran assombrissent désormais moins l'écran derrière eux.

@@ -1,0 +1,1 @@
+Dialogrutor och paneler som glider upp från skärmens nederkant gör nu skärmen bakom dem mindre mörk.

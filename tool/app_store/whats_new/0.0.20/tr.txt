@@ -1,0 +1,1 @@
+İletişim kutuları ve ekranın altından açılan paneller artık arkalarındaki ekranı daha az karartıyor.

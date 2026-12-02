@@ -1,0 +1,1 @@
+Dialoogvensters en panelen die onder in het scherm omhoogschuiven, maken het scherm erachter nu minder donker.

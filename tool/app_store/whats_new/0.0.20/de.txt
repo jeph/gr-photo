@@ -1,0 +1,1 @@
+Dialoge und Bereiche, die vom unteren Bildschirmrand hochgleiten, dunkeln den Bildschirm dahinter jetzt weniger stark ab.

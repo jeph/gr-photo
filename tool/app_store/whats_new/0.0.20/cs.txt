@@ -1,0 +1,1 @@
+Dialogová okna a panely vysouvané ze spodní části obrazovky nyní méně ztmavují obrazovku za sebou.

@@ -1,0 +1,1 @@
+As caixas de diálogo e os painéis que deslizam a partir da parte inferior do ecrã escurecem agora menos o ecrã por trás deles.

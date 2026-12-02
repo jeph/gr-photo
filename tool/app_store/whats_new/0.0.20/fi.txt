@@ -1,0 +1,1 @@
+Valintaikkunat ja näytön alareunasta esiin liukuvat paneelit tummentavat nyt taustalla olevaa näyttöä vähemmän.

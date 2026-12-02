@@ -1,0 +1,1 @@
+A párbeszédablakok és a képernyő aljáról felcsúszó panelek mostantól kevésbé sötétítik el a mögöttük lévő képernyőt.

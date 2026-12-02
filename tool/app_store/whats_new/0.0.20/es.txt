@@ -1,0 +1,1 @@
+Los cuadros de diálogo y los paneles que se deslizan desde la parte inferior de la pantalla ahora oscurecen menos la pantalla que hay detrás.
