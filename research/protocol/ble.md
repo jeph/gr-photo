@@ -29,11 +29,11 @@ Source: RICOH GR WORLD for Android, `com.ricohimaging.grworld` 2.0.0 (versionCod
   | 2, 4 | `PENTAX K-3 Mark III`, `… Monochrome` (same `bled` table) | no |
 
   Which codes are accepted depends on the camera family chosen in the UI (bool provider `SCf` [pp+0x20018]): IV family accepts 7, 8, 9 (0xda560c..0xda5674); III family accepts 1, 5, 3, 6 (0xda56d0..0xda5740). Firmware source of the codes, the full scan-response layout and model-identification guidance: [camera models](../camera-models.md#41-before-connecting-ble-advertising-recommended).
-- **GR II has no BLE path.** It appears only in the minimum-firmware table (0x54b6c0: GR IV ≥ 0.00, GR IIIx ≥ 1.50, GR III ≥ 2.00, GR II ≥ 3.00) and in the Wi-Fi verification code. There is no BLE model code for it. **[inferred]** GR II is Wi-Fi-only; this matches the Wi-Fi-only registration flow (connection type 0, `WifiDeviceRegister*`).
+- **GR II has no BLE path.** The shared firmware-validity helper (0x54b6c0) uses GR IV ≥ 0.00, GR IIIx ≥ 1.50, GR III ≥ 2.00 and GR II ≥ 3.00. There is no BLE model code for GR II. **[inferred]** GR II is Wi-Fi-only; this matches the Wi-Fi-only registration flow (connection type 0, `WifiDeviceRegister*`). In GR WORLD 2.0.0 that registration separately requires ≥ 1.10; the inspected HTTP-connect caller stores the ≥ 3.00 helper result as `isValidFirmwareVersion` (`0xd1d99c–0xd1d9a4`) and does not refuse solely on false ([GR II clients §4.1](gr2-clients.md#41-registering-a-gr-ii)).
 - No GATT encoder or decoder branches on model. Differences between models show up in two ways:
   - **Optional characteristics.** WLAN read-all substitutes defaults for missing characteristics, and the settings writer checks that wlanFreq exists. **[inferred]** wlanFreq, security and available5GHz may be absent on GR III/IIIx.
   - **GR IV-only steps in registration:** pending camera-name restore 0xd3fdf8 and a cloud firmware check 0xda8ec4. The default name "MY GR IV" also points to GR IV.
-- Exact model match: the firmware check compares the Camera Information / DIS model string with `==` against "GR IV", "GR IIIx", "GR III" and "GR II"; any other string fails (0x54b7d4). A model string such as "GR IV Monochrome" would therefore be rejected unless the camera reports one of those four **[inferred]**. Firmware strings must be exactly `major.minor`. The minor part is compared as an integer, so "1.6" < "1.50".
+- **Ordered model tests:** GR WORLD 2.0.0's helper `0x54b6c0` tests `GR IV`, `GR IIIx`, `GR III`, `GR II` in that order and selects the thresholds above; when all four tests fail, `0x54b7d4` returns false. The tests use the GDT call shape `cid - 0x1000`, shared with the raw-JSON text tests at `0xd28a50`/`0xd28a7c`, unlike the known equality call at `0xe28ec4` (no subtraction). This supports `contains` **[inferred]**, not a resolved named-target proof. Under that substring interpretation, input `GR IV Monochrome` selects the GR IV threshold 0.00 rather than being refused for its suffix. Actual DIS strings and complete pairing success remain hardware questions. Caller policy differs: BLE pairing with `checkFirmware=true` refuses a false result (below), while the inspected GR II HTTP-connect caller stores it ([GR II clients §4.1](gr2-clients.md#41-registering-a-gr-ii)). Firmware strings must be exactly `major.minor`. The minor part is compared as an integer, so "1.6" < "1.50".
 
 ## How the app models GATT (for reading the evidence)
 
@@ -41,7 +41,7 @@ Each service has a Dart "family" of classes, one class per characteristic. A bui
 
 The `uuid` getters are three-instruction functions (`add x0, x27, …; ldr x0, [x0, #off]; ret`) laid out in blocks, one block per family. Within a block they appear in **descending class-id order**. This was validated three ways:
 1. The six custom-service getters (0xb1c1ac..0xb1c1f4) match the literal UUIDs used by the service finders (five finders load a literal; the WLAN finder calls the getter).
-2. In the DIS getter block (0xcb2b54..0xcb2b84), the classes the connect path reads for model (cid 0x659) and firmware (cid 0x657) map to `2A24` and `2A26`, and they feed the model→minimum-firmware check 0x54b6c0.
+2. In the DIS getter block (0xcb2b54..0xcb2b84), the classes the connect path reads for model (cid 0x659) and firmware (cid 0x657) map to `2A24` and `2A26`, and they feed the model→firmware-threshold helper 0x54b6c0 (ordered tests, with `contains` inferred; see [Camera models](#camera-models)).
 3. The l10n getter block at 0xcb2b90 lines up with the locale classes from the l10n lookup at 0xb15968.
 
 The WLAN family's mapping was also confirmed by per-class type checks in its read-all function 0xd3eff0.
@@ -331,7 +331,7 @@ There are two code paths that write WLAN-on. Both write `01` to `9111CDD0-…` a
      2. Save SharedPreferences `lastConnectedDevice` [pp+0x27d30].
      3. **Write `01` to `9111CDD0-…`** (0xdda19c `add x2,x22,#0x20` = true → 0xd419d0 → 0xd41b3c). On failure (after 3 tries) throw ER_BL_005.
      4. Immediately call MethodChannel `com.pavct.jp.grapp/wifiConnection` → `connectToWifi` {ssid, password, serialNo, model, bdName, securityType} (0xdda5c4). Android implementation: `p085J6/AbstractActivityC0655d.java:582-664` uses `WifiNetworkSpecifier` with `setWpa2Passphrase` (securityType 0) or `setWpa3Passphrase` (1 or 2), then `requestNetwork` with a **60 s** timeout (`postDelayed 60000L`, line 658). There is a "TIMEOUT … try WPA2" fallback.
-     5. 0xd1d508: verify over HTTP (model/firmware, including 0x54b6c0). A failure is ER_WF_003.
+     5. 0xd1d508: verify over HTTP (model/firmware, including 0x54b6c0). A failure of the overall HTTP verification maps to ER_WF_003. Separately, the inspected GR II HTTP-connect caller stores this helper's result as `isValidFirmwareVersion` at `0xd1d9a4`; a false flag does not itself refuse that connection ([GR II clients §4.1](gr2-clients.md#41-registering-a-gr-ii)).
 4. The whole operation is a cancelable operation (0x56f82c) stored on the `ILb` object.
 
 The firmware-update wizard wraps this as `step2 _wifiConnect` (0xdd3c14). On failure it re-reads capture mode over BLE (0xdd7d90). If the WLAN-on write failed while the camera is in **movie mode** (capture mode = 2), it logs `step2_ble_wlan_on_video_failure` and the UI explains that the camera refuses WLAN in movie mode or while USB-connected. Other names: `step2_ble_wlan_on_failure` (write failed), `step2_ble_connect_failure` (BLE exception class), `step2_wlan_connect_failure` (Wi-Fi join failed).
@@ -584,7 +584,7 @@ DIS (`180A`) uses 16-bit UUIDs in the pool: `2A29` [pp+0x41210], `2A24` [pp+0x41
 | 0xdd5398 / 0xdd5a44 | Firmware-update start write and result wait |
 | 0xd8e104 | Image Control blob parser |
 | 0xe5f82c / 0x57ce2c | Storage information decoder |
-| 0x54b6c0 / 0x54b7f4 | Model → minimum firmware; version compare |
+| 0x54b6c0 / 0x54b7f4 | Ordered model tests → firmware threshold; version compare ([caller and `contains` qualifications](#camera-models)) |
 
 Android (jadx): `p326m6/C4069h.java` (FBP plugin: scan 1399-1495, connect 1607-1632, disconnect 1642-1680, setNotifyValue 1912-1973, requestMtu 1982-1997, connection priority 2011-2026, bond 2059-2098); `p085J6/AbstractActivityC0655d.java:582-664` (`connectToWifi`, 60 s `requestNetwork` timeout); `AndroidManifest.xml:15-24` (permissions).
 
@@ -619,4 +619,4 @@ Working notes with more detail: `research/notes/ble/{CamSvcChars,WfbChars,WlanCh
     - Storage Information with no card inserted: one entry or two, and the count byte (GR IV `bled` always writes `02`)
     - Image Control blob byte 1 and version differences
 13. GPS on hardware: the firmware reads the timestamp as UTC, ignores the datum byte and refuses a record while GEO Tag is off, all from code. The tests that confirm it are in [geotagging.md §7](geotagging.md#7-hardware-tests).
-14. Camera Information MAC string format (colons, case). Exact DIS `2A24` model number for GR IV Monochrome / HDF: GR WORLD's firmware gate needs exactly "GR IV"/"GR IIIx"/"GR III"/"GR II"; `bled` has no DIS implementation, so the DIS server and strings are unknown. The custom model-name characteristic returns the firmware model property (e.g. `RICOH GR IV Monochrome` **[inferred]**).
+14. Camera Information MAC string format (colons, case). Exact DIS `2A24` model number for GR IV Monochrome / HDF: the helper's ordered model tests are interpreted as `contains` **[inferred]**, not exact family-name equality ([Camera models](#camera-models)); `bled` has no DIS implementation, so the DIS server and strings are unknown. The custom model-name characteristic returns the firmware model property (e.g. `RICOH GR IV Monochrome` **[inferred]**).

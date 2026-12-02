@@ -9,6 +9,7 @@ GR Photo talks to Ricoh GR cameras over a protocol that was reverse-engineered, 
 | `packages/gr_protocol` | Wire format and protocol primitives in pure Dart: BLE catalog and codecs, HTTP client, change WebSocket, live view, session, tracing types |
 | `packages/gr_camera` | The camera layer: the only code that talks to cameras or to the phone's Bluetooth and Wi-Fi. Platform adapters, native Wi-Fi code, session lifecycle, pairing, scanning, Library, Shoot and live view |
 | `packages/gr_fake_camera` | Simulated GR IV for tests and demo mode |
+| `packages/gr2_emulator` | Standalone GR II firmware 3.00 network emulator; development/testing only, never an app or demo dependency |
 | `app` | Flutter UI: widgets, navigation, presentation state, app data, saving to the photo library |
 | `site` | The website: GR Photo's landing page, in Astro; see Builds |
 | `tool/check.sh` | Every code-quality check; see below |
@@ -91,6 +92,14 @@ Run `tool/check.sh` before considering any change done. It runs the formatter, t
 - Every check must pass, whether or not a finding looks important, including failures in code you didn't change: fix them rather than leaving them for later. Fix the code, not the check.
 - Do not disable a lint, add `// ignore`, relax `analysis_options.yaml`, add a baseline, skip a test or bypass the build gate to get past a finding. Needing an escape hatch usually means you are taking a shortcut, and avoiding that shortcut is the point of this rule. An escape hatch is a last resort, only when a finding truly cannot be fixed (for example a false positive or a third-party API you cannot change). It must be as narrow as possible (one line, one rule, never a whole file) and carry a comment saying why the rule doesn't fit there.
 - Kotlin and Swift warnings are errors too.
+
+## Standalone GR II emulator
+
+- Run `cd packages/gr2_emulator && dart run gr2_emulator --port 8080 --control-port 8081`. Android emulators reach `http://10.0.2.2:8080`; iOS simulators and the host use `http://127.0.0.1:8080`. No Wi-Fi radio or DHCP server is created. This does not add GR II support to GR Photo.
+- The camera listener follows simulated power, Wi-Fi and station association. When the access point stops, the listener and every client connection close at once, even while a movie records or a sequence runs, and the listener opens again once the access point is back and the web service is running (in an idle camera that is after a phone joins again). The separate control port remains up, on loopback by default: `GET /state`; `POST /actions/power-on`, `/actions/power-off`, `/actions/wifi` with `{"on":true}`, and other physical controls documented in [research/protocol/gr2-emulator.md](research/protocol/gr2-emulator.md). `--control-bind` must be explicit to expose those unauthenticated controls.
+- Fake images: `--pictures N` generates N pictures (JPEG, DNG, RAW+JPEG pairs and movies, each showing its own file name, a movie in its preview image). `--dcim /path/to/DCIM` serves a DCF tree read-only: a GR II's own files as the camera would, and any other JPEG, DNG or MOV with the fallbacks in [research/protocol/gr2-emulator.md](research/protocol/gr2-emulator.md), printing one line per file that needed one. Captures, the shutter and the `add-picture` control action add pictures in memory. Never commit imported photos, identifiers or captured private traffic.
+- `--config file.json` sets named `camera`, `httpd`, `media` and `webApi` policies. Unknown keys fail rather than being ignored. `--strict-host` admits only the camera's Host prefix; otherwise loopback/Android addresses work. A LAN phone needs `--bind 0.0.0.0` (or the host's LAN address) and either an `httpd.acceptedHosts` list that names the host address or `null` to turn host-name matching off; a configured list replaces the defaults, so keep `192.168.0.1`, `127.0.0.1`, `[::1]`, `localhost` and `10.0.2.2` in it as needed.
+- Use the raw-socket emulator tests, not Dart `HttpServer`, to verify firmware wire quirks. `tool/check.sh` includes this package, and its tests need no external tools. Firmware/decompiler dumps and the local Unicorn oracle remain in `../gr`; only independently authored code and synthetic protocol fixtures belong here. Preserve proven firmware defects on the wire; label fake-camera behaviour the firmware doesn't settle as `\[design\]`. Keep app, `gr_camera`, `gr_protocol` and `gr_fake_camera` independent of this package.
 
 ## Builds
 

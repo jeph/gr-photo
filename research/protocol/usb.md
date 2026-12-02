@@ -1,6 +1,6 @@
 # GR cameras over USB: GR WORLD wired support and wired-client feasibility
 
-Scope: RICOH GR WORLD 2.0.0 (Android), GR III v2.20 INITFS (shared byte-for-byte with GR IIIx v1.70, see [firmware-protocol-inventory.md](../firmware-protocol-inventory.md)) and GR IV v1.20 firmware. **All firmware findings are static.** No camera was connected. Third-party runtime reports are labelled as such. The official GR II 3.00 package (`rg2_v003.frm`, see [camera-models.md §2](../camera-models.md#2-official-firmware-packages-and-byte-identity)) has no readable strings and was not analyzed, so GR II USB behaviour is **[unknown]**.
+Scope: RICOH GR WORLD 2.0.0 (Android), GR III v2.20 INITFS (shared byte-for-byte with GR IIIx v1.70, see [firmware-protocol-inventory.md](../firmware-protocol-inventory.md)) and GR IV v1.20 firmware. **All firmware findings are static.** No camera was connected. Third-party runtime reports are labelled as such. The official GR II 3.00 package (`rg2_v003.frm`, see [camera-models.md §2](../camera-models.md#2-official-firmware-packages-and-byte-identity)) was decrypted on 2026-11-16 ([GR II §2](gr2.md#2-firmware-package)). Its web server, Wi-Fi code and its handling of a USB cable being attached or removed, with the choice between storage and PTP mode, have been read ([GR II connection §3.7](gr2-connection.md#37-usb)), but not its USB device stack (the storage and PTP operations and identifiers), so what a USB host sees from a GR II is **[unknown]**.
 
 Path abbreviations: `G3` = `firmware/gr3-root/firmware.bin_extract/initramfs_extract/gzip.uncompressed_extract`, `G4` = `firmware/gr4-root/firmware.bin_extract`. In G4 `mtpd`, virtual addresses equal file offsets (first `PT_LOAD` at 0). In G3 `mtpd`, virtual address = file offset + 0x10000.
 
@@ -180,5 +180,5 @@ Wired column = stock PTP over USB, per section (b).
    - Whether BLE stays connected during USB.
    - Whether the camera can capture while USB-connected (`ObjectAdded`).
    - iOS ImageCaptureCore enumeration of a GR.
-   - GR II USB behaviour (its firmware package was not analyzable).
+   - What a USB host sees from a GR II: its firmware has been decrypted ([GR II §2](gr2.md#2-firmware-package)) and its cable attach and connect-mode handling read ([GR II connection §3.7](gr2-connection.md#37-usb), open question 12 in §7), but its USB device stack was not.
    - Never send `9090–9095` (factory channel) or `95C2–95C5`.

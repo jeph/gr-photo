@@ -34,7 +34,7 @@ Byte-identical groups:
 | GR IV = GR IV HDF = GR IV Monochrome | Whole firmware file (`7563d7e4…`). Both ZIPs hold the same member with the same DOS timestamp (2026-09-08 15:39:20); only the ZIP container hash differs. | One codebase for three bodies. Everything in the protocol docs that cites GR IV evidence applies to HDF and Monochrome byte-for-byte. Runtime differences come only from the model property the hardware reports. |
 | GR III ≈ GR IIIx (incl. HDF) | Linux kernel (`4857386b…`) and INITFS (`6fb072ce…`) partitions. INITFS contains `bled`, `webapid`, `netmgrd`, `sysmgrd`. | The BLE GATT server, HTTP API and Wi-Fi manager are the same binaries on all four III-family bodies. RTOS (`fb13f9b4…` vs `3d97f0f5…`) and outer file differ, so camera-core behavior behind those servers can differ. |
 | GR III family vs GR IV family | Nothing byte-identical. | Same protocol family; GR IV adds characteristics and HTTP routes (see [firmware inventory](firmware-protocol-inventory.md)). |
-| GR II, GR | Different platform (`.frm`); no readable strings, so not analyzed. | GR II is supported by GR WORLD over Wi-Fi only (minimum firmware 3.00, app table `0x54b6c0`). GR has no Wi-Fi/BLE. |
+| GR II, GR | Different platform (`.frm`, a "UNITY FILE" container). The GR II package decrypts to a big-endian ARM image, which was decompiled; its web server and Wi-Fi code have been read ([GR II](protocol/gr2.md), [HTTP API](protocol/gr2-http-api.md), [connection](protocol/gr2-connection.md)). The GR package (`rg1_v051.frm`) has the same container magic and was not decrypted. | GR WORLD 2.0.0 registers a GR II over Wi-Fi with firmware ≥ 1.10; its separate HTTP-connect validity check uses ≥ 3.00 (`0x54b6c0`). That caller stores the result as `isValidFirmwareVersion` rather than refusing solely on false ([GR II clients §4.1](protocol/gr2-clients.md#41-registering-a-gr-ii)). GR has no Wi-Fi/BLE. |
 
 Firmware header (offsets in the outer `fwdc*.bin`; the same 0x80-byte header starts `rtos.bin` at `0x2000`): bytes `0x00` "RICOH", `0x08` model family ("GR III", "GR IIIx", "GR IV"), `0x30` uint16 LE product ID, `0x38` version as `major, minor` bytes. GR III: product `0x024C`, `02 14` = 2.20. GR IIIx: `0x0261`, `01 46` = 1.70. GR IV: `0x027C`, `01 14` = 1.20.
 
@@ -54,12 +54,12 @@ This explains why Ricoh can publish one image under two version labels: it carri
 |---|---|---|---|---|---|
 | GR IV | BLE + Wi-Fi | 7 | `fwdc248b.bin` | supported (min "0.00") | yes, primary (most evidence) |
 | GR IV HDF | BLE + Wi-Fi | 8 | same file | supported | yes, same code path as GR IV |
-| GR IV Monochrome | BLE + Wi-Fi | 9 | same file | accepted by scan; app's firmware gate compares the model string with `==` against "GR IV"/"GR IIIx"/"GR III"/"GR II" ([BLE §Camera models](protocol/ble.md#camera-models)) | yes; verify the reported model/version strings on hardware |
+| GR IV Monochrome | BLE + Wi-Fi | 9 | same file | accepted by scan; under the helper's inferred `contains` interpretation, model text containing `GR IV` (including `GR IV Monochrome`) selects the GR IV threshold 0.00 ([BLE §Camera models](protocol/ble.md#camera-models)) | yes; verify the reported model/version strings on hardware |
 | GR IIIx | BLE + Wi-Fi | 3 | `fwdc243b.bin` | supported, min 1.50 | yes |
 | GR IIIx HDF | BLE + Wi-Fi | 6 | same file | supported | yes |
 | GR III | BLE + Wi-Fi | 1 | `fwdc239b.bin` | supported, min 2.00 | yes |
 | GR III HDF | BLE + Wi-Fi | 5 | same file | supported | yes |
-| GR II | Wi-Fi only (no BLE) | — | `rg2_v003.frm` | supported, min 3.00, Wi-Fi registration flow | possible; separate code path (WebSocket change events, `/v1/params/device` Wi-Fi settings, `key` fix-up). Untested, firmware not analyzed |
+| GR II | Wi-Fi only (no BLE) | — | `rg2_v003.frm` | Wi-Fi registration ≥ 1.10; HTTP-connect validity ≥ 3.00, stored as `isValidFirmwareVersion`, not itself a refusal by that caller ([GR II clients §4.1](protocol/gr2-clients.md#41-registering-a-gr-ii)) | possible; a connection path without Bluetooth and GR II-specific shooting requests ([GR II §6, §7](protocol/gr2.md)). Untested; firmware 3.00 read statically |
 | GR (2013) | none | — | `rg1_v051.frm` | not supported | not wirelessly |
 | "GR IVx" (not announced) | BLE + Wi-Fi in firmware | 10 | strings in `fwdc248b.bin` | **rejected**: app scan only accepts 7, 8, 9 in the GR IV family | accept code 10 behind a flag only if the product ships |
 
@@ -114,11 +114,11 @@ The serial in tag `02` lets the client match an advertising camera to a stored p
 
 `CameraInformation::ModelName::Read` returns model property 2 as a raw string (GR IV fallback on read failure: `RICOH GR IV`; GR III fallback: `RICOH GR`). Characteristic `35FE6272-6AA5-44D9-88E1-F09427F51A71` under service `9A5ED1C5-…`. Serial number (property 3) and firmware version (property 5) come from the same loader (`BleServer::CreateServer`, provider `0x473fc`). Expected values are the strings in the code table above **[inferred]**: the advertising code compares the same property against them.
 
-The app's model/firmware gate reads Device Information (`180A`) `2A24`/`2A26` instead, comparing "GR IV", "GR IIIx", "GR III", "GR II". `bled` has no DIS implementation, so the DIS server and its exact strings are **[unknown]**.
+GR WORLD 2.0.0's BLE firmware-check path reads Device Information (`180A`) `2A24`/`2A26` instead; helper `0x54b6c0` tests the model in the order `GR IV`, `GR IIIx`, `GR III`, `GR II`, with the shared dispatch interpreted as `contains` **[inferred]** ([BLE §Camera models](protocol/ble.md#camera-models)). `bled` has no DIS implementation, so the DIS server and its exact strings are **[unknown]**.
 
 ### 4.3 After Wi-Fi join: `GET /v1/props`
 
-`model` (with a `RICOH` prefix that GR WORLD strips), `serialNo`, `firmwareVersion`, `bdName`, `ssid` ([HTTP API row 1](protocol/http-api.md#1-endpoint-table)). This is the only identification path for GR II, which has no BLE. The `/v1/photos/.../info` `cameraModel` field identifies which body took a photo, not the connected camera.
+`model` (with a `RICOH` prefix that GR WORLD strips), `serialNo`, `firmwareVersion`, `bdName`, `ssid` ([HTTP API row 1](protocol/http-api.md#1-endpoint-table)). This is the only identification path for GR II, which has no BLE. A GR II answers `model` `GR II` with no prefix and has no `bdName`; it identifies itself with `model`, `serialNo`, `firmwareVersion`, `macAddress` and the `ssid` device parameter ([GR II HTTP §5.1](protocol/gr2-http-api.md#51-constants), found in firmware 3.00). The `/v1/photos/.../info` `cameraModel` field identifies which body took a photo, not the connected camera.
 
 ### 4.4 Over USB (wired import)
 
@@ -134,14 +134,14 @@ The camera enumerates as a standard PTP device (class 6) with vendor ID `0x25FB`
 
 1. Treat model as an enum keyed by advertising code with a string fallback: `{1: GR III, 5: GR III HDF, 3: GR IIIx, 6: GR IIIx HDF, 7: GR IV, 8: GR IV HDF, 9: GR IV Monochrome, 10: GR IVx (unreleased)}`; GR II only from `/v1/props`.
 2. Capability flags per family, not per body: `gr3family` (codes 1, 3, 5, 6 — identical `bled`/`webapid`) and `gr4family` (7, 8, 9, 10 — identical firmware file). Add body-specific flags only where hardware differs (e.g. Monochrome image controls, HDF filter), and confirm them on hardware. GR Photo keeps these flags in its `CameraFeature` table (`packages/gr_camera/lib/src/camera_features.dart`), as the oldest firmware version of each model that has each feature. Since the version line differs by body (item 3), each model gets its own minimum.
-3. Minimum firmware: follow GR WORLD (GR III ≥ 2.00, GR IIIx ≥ 1.50, GR II ≥ 3.00, GR IV any). Compare versions per model: GR IV Monochrome's version line is 0.10 behind GR IV for the same image (1.10 vs 1.20).
+3. Distinguish GR WORLD 2.0.0's caller-specific checks from any GR Photo support policy: BLE pairing requires GR III ≥ 2.00, GR IIIx ≥ 1.50 and GR IV ≥ 0.00; GR II Wi-Fi registration requires ≥ 1.10, while its ≥ 3.00 HTTP-connect validity result is stored, not itself refused ([GR II clients §4.1](protocol/gr2-clients.md#41-registering-a-gr-ii)). Only GR II firmware 3.00 has been studied here; registration admission is not proof of older-firmware compatibility. Compare versions per model: GR IV Monochrome's version line is 0.10 behind GR IV for the same image (1.10 vs 1.20).
 4. Persist `(model code, serial, BLE address)` at pairing; re-check `serialNo` and `model` from `/v1/props` after every Wi-Fi join, as GR WORLD does.
 
 ## 6. Open questions (hardware)
 
 1. Exact `model` and `firmwareVersion` strings reported by GR IV Monochrome and GR IV HDF over BLE (custom characteristic and DIS) and `/v1/props`; confirm Monochrome reports the 1.10 from its RTOS record.
 2. Meaning of the `bool` argument selecting the advertised service UUID (tag `03` itself is camera power; see §4.1).
-3. GR II `/v1/props` model string and whether GR II firmware 3.00 matches the Wi-Fi-only paths in GR WORLD.
+3. A GR II's actual answers and behaviour ([GR II §8](protocol/gr2.md#8-open-questions-hardware)). Its `/v1/props` model string is `GR II`, found in firmware 3.00's code ([GR II HTTP API §5.1](protocol/gr2-http-api.md#51-constants)).
 
 ## 7. Exterior differences
 
