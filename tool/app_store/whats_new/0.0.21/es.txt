@@ -1,0 +1,1 @@
+Compatibilidad experimental con Ricoh GR II por Wi-Fi: añade una GR II con su nombre de red y contraseña, explora y descarga fotos, dispara con vista en vivo, sincroniza el reloj y geoetiqueta descargas con tu ruta.

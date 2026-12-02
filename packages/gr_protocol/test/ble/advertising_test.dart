@@ -160,7 +160,9 @@ void main() {
       expect(GrModel.fromModelString('RICOH GR IV\u0000\u0000'), GrModel.gr4);
       expect(GrModel.fromModelString('GR IIIx'), GrModel.gr3x);
       expect(GrModel.fromModelString('gr iv'), isNull);
-      expect(GrModel.fromModelString('RICOH GR II'), isNull);
+      expect(GrModel.fromModelString('RICOH GR II'), GrModel.gr2);
+      expect(GrModel.fromModelString('GR II'), GrModel.gr2);
+      expect(GrModel.fromModelString('RICOH GR'), isNull);
     });
 
     test('GrModelCode keeps raw', () {

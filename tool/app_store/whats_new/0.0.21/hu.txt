@@ -1,0 +1,1 @@
+Kísérleti Ricoh GR II támogatás Wi-Fin keresztül: GR II hozzáadása hálózatnévvel és jelszóval, fotók böngészése és letöltése, fotózás élőképpel, óraszinkronizálás és letöltések geotaggelése az útvonal alapján.

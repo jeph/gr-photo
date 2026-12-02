@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:grphoto/l10n/l10n.dart';
 import 'package:grphoto/src/app_scope.dart';
+import 'package:grphoto/src/cameras/camera_drawing.dart';
+import 'package:grphoto/src/cameras/camera_edit_wifi.dart';
 import 'package:grphoto/src/cameras/camera_identity.dart';
 import 'package:grphoto/src/cameras/camera_rename.dart';
 import 'package:grphoto/src/data/cameras.dart';
@@ -72,10 +74,25 @@ class CameraDetailsScreen extends StatelessWidget {
                       chevron: true,
                       onTap: () => showRenameCameraDialog(context, camera),
                     ),
+                    if (camera.isWifiOnly)
+                      GroupRow(
+                        key: const Key('camera-details-wifi'),
+                        icon: Icons.wifi_rounded,
+                        title: context.l10n.camerasDetailsCameraWifi,
+                        trailing: TrailingFit.value(
+                          context,
+                          camera.wifiSsid ?? '',
+                        ),
+                        chevron: true,
+                        onTap: () =>
+                            unawaited(showEditWifiDialog(context, camera)),
+                      ),
                     _SyncClockRow(camera: camera),
                     GroupRow(
                       icon: Icons.event_outlined,
-                      title: context.l10n.camerasDetailsPaired,
+                      title: camera.isWifiOnly
+                          ? context.l10n.camerasDetailsAdded
+                          : context.l10n.camerasDetailsPaired,
                       trailing: TrailingFit.value(
                         context,
                         formatDate(context, camera.pairedAt),
@@ -89,7 +106,11 @@ class CameraDetailsScreen extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.fromLTRB(24, 10, 24, 0),
                   child: Text(
-                    context.l10n.camerasDetailsUnpairHint,
+                    camera.isWifiOnly
+                        ? context.l10n.camerasDetailsForgetWifiOnlyHint(
+                            camera.name,
+                          )
+                        : context.l10n.camerasDetailsUnpairHint,
                     style: TextStyle(
                       fontSize: 12.5,
                       height: 1.45,
@@ -125,21 +146,37 @@ class _Header extends StatelessWidget {
               color: c.s3,
               borderRadius: BorderRadius.circular(18),
             ),
-            child: Icon(Icons.photo_camera_outlined, size: 28, color: c.t1),
+            alignment: Alignment.center,
+            child: camera.isWifiOnly
+                ? SizedBox(
+                    width: 46,
+                    child: ExcludeSemantics(
+                      child: CameraDrawing(body: camera.body, strokeWidth: 1.1),
+                    ),
+                  )
+                : Icon(Icons.photo_camera_outlined, size: 28, color: c.t1),
           ),
           const SizedBox(width: 14),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  camera.name,
-                  style: TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: -.2,
-                    color: c.t1,
-                  ),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 4,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Text(
+                      camera.name,
+                      style: TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: -.2,
+                        color: c.t1,
+                      ),
+                    ),
+                    if (camera.isExperimental) const ExperimentalBadge(),
+                  ],
                 ),
                 const SizedBox(height: 3),
                 Text(
@@ -176,7 +213,9 @@ class _SyncClockRow extends StatelessWidget {
       key: const Key('camera-details-clock'),
       icon: Icons.schedule_rounded,
       title: l10n.geotagSyncClock,
-      subtitle: l10n.geotagSyncClockSubtitle,
+      subtitle: camera.isWifiOnly
+          ? l10n.geotagSyncClockWifiSubtitle
+          : l10n.geotagSyncClockSubtitle,
       trailing: Switch(
         key: const Key('camera-details-clock-switch'),
         value: on,

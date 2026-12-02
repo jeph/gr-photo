@@ -12,15 +12,34 @@ class ConnectSteps extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final wifiOnly = connection.camera?.isWifiOnly ?? false;
+    final joining =
+        connection.status == ConnectionStatus.connecting &&
+        connection.step == ConnectStep.wifi;
+    final wifiState = joining
+        ? GrStepState.now
+        : connection.status == ConnectionStatus.connected
+        ? GrStepState.done
+        : GrStepState.todo;
+    if (wifiOnly) {
+      final ssid = connection.camera?.wifiSsid;
+      return GrStepList(
+        steps: [
+          GrStep(
+            ssid != null
+                ? l10n.wifiSetupStepJoining(ssid)
+                : l10n.connectionStepWifi,
+            wifiState,
+          ),
+        ],
+      );
+    }
     final linked = switch (connection.status) {
       ConnectionStatus.bluetooth || ConnectionStatus.connected => true,
       ConnectionStatus.connecting => connection.step == ConnectStep.wifi,
       ConnectionStatus.offline || ConnectionStatus.failed => false,
     };
-    final joining =
-        connection.status == ConnectionStatus.connecting &&
-        connection.step == ConnectStep.wifi;
-    final l10n = context.l10n;
     return GrStepList(
       steps: [
         GrStep(
@@ -29,14 +48,7 @@ class ConnectSteps extends StatelessWidget {
               : l10n.connectionStepBluetoothConnecting,
           linked ? GrStepState.done : GrStepState.now,
         ),
-        GrStep(
-          l10n.connectionStepWifi,
-          joining
-              ? GrStepState.now
-              : connection.status == ConnectionStatus.connected
-              ? GrStepState.done
-              : GrStepState.todo,
-        ),
+        GrStep(l10n.connectionStepWifi, wifiState),
       ],
     );
   }

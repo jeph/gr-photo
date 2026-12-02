@@ -6,11 +6,16 @@ import 'package:gr_protocol/src/ble/model.dart';
 import 'package:gr_protocol/src/ble/transport.dart';
 import 'package:gr_protocol/src/ble/wake.dart';
 import 'package:gr_protocol/src/trace.dart';
+import 'package:gr_protocol/src/wifi/network_control.dart';
 
-/// A camera this client has paired with. Persist it: [deviceId] is what
-/// later connects and wakes use, and [serialNumber] matches adverts.
+/// A camera this client has paired with or added over Wi-Fi. Persist it:
+/// [deviceId] is what later BLE connects and wakes use (empty for Wi-Fi-only
+/// bodies such as GR II, which store [wifiSsid] and [wifiPassphrase]
+/// instead), and [serialNumber] identifies the camera.
 final class GrPairedCamera {
-  /// Creates a record; [pairCamera] fills it from Camera Information.
+  /// Creates a record; [pairCamera] fills it from Camera Information, or
+  /// Wi-Fi setup fills it from `/v1/props` with [wifiSsid] and
+  /// [wifiPassphrase].
   const new({
     required this.deviceId,
     required this.serialNumber,
@@ -18,29 +23,34 @@ final class GrPairedCamera {
     this.firmwareRevision,
     this.bluetoothDeviceName,
     this.bluetoothMacAddress,
+    this.wifiSsid,
+    this.wifiPassphrase,
   });
 
   /// Restores a record written by [toJson].
   factory fromJson(Map<String, Object?> json) => GrPairedCamera(
-    deviceId: json['deviceId']! as String,
+    deviceId: json['deviceId'] as String? ?? '',
     serialNumber: json['serialNumber']! as String,
     modelName: json['modelName'] as String?,
     firmwareRevision: json['firmwareRevision'] as String?,
     bluetoothDeviceName: json['bluetoothDeviceName'] as String?,
     bluetoothMacAddress: json['bluetoothMacAddress'] as String?,
+    wifiSsid: json['wifiSsid'] as String?,
+    wifiPassphrase: json['wifiPassphrase'] as String?,
   );
 
-  /// Platform peripheral id (CoreBluetooth UUID, Android MAC).
+  /// Platform peripheral id (CoreBluetooth UUID, Android MAC); empty for
+  /// Wi-Fi-only cameras.
   final String deviceId;
 
-  /// Camera Information serial number, as read after bonding.
+  /// Camera Information serial number, as read after bonding or from
+  /// `/v1/props`.
   final String serialNumber;
 
   /// Camera Information model name (firmware model property), when read.
   final String? modelName;
 
-  /// Camera Information firmware version as last read: at pairing, then
-  /// whenever the owner records a newer reading ([withFirmwareRevision]).
+  /// Camera Information or `/v1/props` firmware version as last read.
   final String? firmwareRevision;
 
   /// Camera's Bluetooth device name, when read.
@@ -49,10 +59,35 @@ final class GrPairedCamera {
   /// Camera's Bluetooth MAC address string, when read.
   final String? bluetoothMacAddress;
 
+  /// Saved Wi-Fi access-point SSID for Wi-Fi-only cameras (such as GR II).
+  final String? wifiSsid;
+
+  /// Saved Wi-Fi access-point passphrase for Wi-Fi-only cameras.
+  final String? wifiPassphrase;
+
   /// Known GR body for [modelName], or null when absent or unknown.
   GrModel? get model {
     final m = modelName;
     return m == null ? null : GrModel.fromModelString(m);
+  }
+
+  /// Whether this camera connects over Wi-Fi alone without Bluetooth
+  /// (empty [deviceId] and saved [wifiCredentials]).
+  bool get isWifiOnly => deviceId.isEmpty && wifiCredentials != null;
+
+  /// Saved Wi-Fi credentials when both [wifiSsid] and [wifiPassphrase] are
+  /// stored.
+  GrWifiCredentials? get wifiCredentials {
+    final ssid = wifiSsid;
+    final passphrase = wifiPassphrase;
+    if (ssid == null || passphrase == null) return null;
+    return GrWifiCredentials(
+      ssid: ssid,
+      passphrase: passphrase,
+      security: null,
+      wifiSecurity: WifiSecurity.wpa2,
+      securityAssumed: true,
+    );
   }
 
   /// This record with [revision] as the firmware version.
@@ -63,6 +98,23 @@ final class GrPairedCamera {
     firmwareRevision: revision,
     bluetoothDeviceName: bluetoothDeviceName,
     bluetoothMacAddress: bluetoothMacAddress,
+    wifiSsid: wifiSsid,
+    wifiPassphrase: wifiPassphrase,
+  );
+
+  /// This record with updated [ssid] and [passphrase].
+  GrPairedCamera withWifiCredentials({
+    required String ssid,
+    required String passphrase,
+  }) => GrPairedCamera(
+    deviceId: deviceId,
+    serialNumber: serialNumber,
+    modelName: modelName,
+    firmwareRevision: firmwareRevision,
+    bluetoothDeviceName: bluetoothDeviceName,
+    bluetoothMacAddress: bluetoothMacAddress,
+    wifiSsid: ssid,
+    wifiPassphrase: passphrase,
   );
 
   /// JSON to persist; read back with [GrPairedCamera.fromJson].
@@ -73,6 +125,8 @@ final class GrPairedCamera {
     'firmwareRevision': firmwareRevision,
     'bluetoothDeviceName': bluetoothDeviceName,
     'bluetoothMacAddress': bluetoothMacAddress,
+    if (wifiSsid != null) 'wifiSsid': wifiSsid,
+    if (wifiPassphrase != null) 'wifiPassphrase': wifiPassphrase,
   };
 }
 

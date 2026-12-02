@@ -1,0 +1,1 @@
+Eksperimentel understøttelse af Ricoh GR II over Wi-Fi: tilføj en GR II med netværksnavn og adgangskode, gennemse og hent fotos, optag med live view, synkroniser uret og geotag hentede fotos fra din rute.

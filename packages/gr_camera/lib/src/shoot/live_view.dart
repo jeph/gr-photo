@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
+import 'package:gr_camera/src/camera_features.dart';
 import 'package:gr_camera/src/environment.dart';
 import 'package:gr_camera/src/library/camera_file.dart';
 import 'package:gr_camera/src/library/camera_library.dart';
@@ -45,7 +46,7 @@ final class FocusMark {
 /// is wanted and the camera's Wi-Fi is up, and stops it otherwise. The
 /// pictures it has ([shots]) are followed while stopped too.
 final class CameraLiveView extends ChangeNotifier {
-  new _(this._session, this._camera, this.settingsPoll) {
+  new _(this._session, this._camera, this.settingsPoll, this._body) {
     _sessionEvents = _session.events.listen((e) {
       // Each Wi-Fi join opens a new socket; [start] takes it while live
       // view runs, and the [shots] of a stopped one need it here.
@@ -55,6 +56,7 @@ final class CameraLiveView extends ChangeNotifier {
 
   final GrSession _session;
   final GrCameraEnvironment _camera;
+  final CameraBody Function() _body;
   late final StreamSubscription<GrSessionEvent> _sessionEvents;
 
   /// The newest frame; changes many times a second, so it is separate from
@@ -149,6 +151,122 @@ final class CameraLiveView extends ChangeNotifier {
   /// read the settings.
   bool get canChangeSettings => _http != null && _settings.props != null;
 
+  /// Whether an HTTP shutter release ([shoot]) is currently running.
+  bool get capturing => _capturing;
+  bool _capturing = false;
+
+  /// Whether focus is currently locked on a GR II (`focusLocked`).
+  bool get focusLocked => _focusLocked;
+  bool _focusLocked = false;
+
+  /// Releases a held focus lock on a GR II (`POST /v1/lens/focus/unlock`).
+  Future<void> unlockFocus() async {
+    final http = _http;
+    if (http == null ||
+        !_focusLocked ||
+        !_body().supports(CameraFeature.httpFocusLock)) {
+      return;
+    }
+    try {
+      await http.focusUnlockGr2();
+      _focusLocked = false;
+      _focus = null;
+      _log('focus.unlock', {});
+      if (!_closed) notifyListeners();
+    } on Object catch (e) {
+      _log('focus.unlockFailed', {'error': '$e'});
+    }
+  }
+
+  /// Whether [key] can be changed in the camera's current mode. Cameras with
+  /// [CameraFeature.modeFilteredExposureLists] (GR III/IV) narrow each list
+  /// to the editable choices; GR II firmware 3.00 always returns the full
+  /// `avList`, `tvList` and `xvList` in still modes even when the mode fixes
+  /// them (research/protocol/gr2-http-api.md §5.2, §5.4).
+  bool isSettingEditable(String key) {
+    if (!modeSettled && modeSettings.contains(key)) return false;
+    final props = _settings.props;
+    final options = props?.setting(key)?.options;
+    if (options == null || options.length <= 1) return false;
+    if (_body().supports(CameraFeature.modeFilteredExposureLists)) return true;
+    final mode = props?.exposureMode;
+    return switch (key) {
+      'av' => mode == 'AV' || mode == 'TAV' || mode == 'M',
+      'tv' => mode == 'TV' || mode == 'TAV' || mode == 'M',
+      'xv' => mode != 'M',
+      'sv' => mode != 'movie',
+      _ => true,
+    };
+  }
+
+  /// Whether [shoot] can release the shutter over HTTP now.
+  bool get canShoot =>
+      _http != null &&
+      _body().supports(CameraFeature.httpShutter) &&
+      !_capturing;
+
+  /// Whether tap-to-focus is supported in the camera's current mode.
+  /// GR II returns 412 for touch focus in MF, tracking AF, or movie mode
+  /// (research/protocol/gr2-http-api.md §8.5).
+  bool get canFocus {
+    if (_http == null) return false;
+    if (!_body().supports(CameraFeature.httpFocusLock)) return true;
+    final p = _settings.props;
+    if (p == null) return true;
+    return p.focusMode != 'MF' &&
+        p.afMode != 'tracking' &&
+        p.exposureMode != 'movie';
+  }
+
+  /// Releases the shutter over HTTP on cameras with [CameraFeature.httpShutter]
+  /// (GR II). In movie mode, toggles recording with `/v1/camera/shoot/start`
+  /// and `/v1/camera/shoot/finish`. In still mode, calls `/v1/camera/shoot`
+  /// with `af=camera` when focus is locked or `af=on` otherwise.
+  Future<void> shoot() async {
+    final http = _http;
+    if (http == null ||
+        !_body().supports(CameraFeature.httpShutter) ||
+        _capturing) {
+      return;
+    }
+    final isMovie = _settings.props?.exposureMode == 'movie';
+    final movieBusy = isMovie && _settings.props?.state == 'busy';
+    _capturing = true;
+    notifyListeners();
+    final watch = Stopwatch()..start();
+    try {
+      if (isMovie) {
+        if (movieBusy) {
+          await http.shootFinish();
+          _log('httpShutter.movieFinish', {'ms': watch.elapsedMilliseconds});
+        } else {
+          await http.shootStart();
+          _log('httpShutter.movieStart', {'ms': watch.elapsedMilliseconds});
+        }
+      } else {
+        final af = _focusLocked ? GrShootAf.camera : GrShootAf.on;
+        final result = await http.shoot(af: af);
+        _focusLocked = false;
+        _log('httpShutter.still', {
+          'af': af.name,
+          'ms': watch.elapsedMilliseconds,
+          'captured': result.captured,
+          'focused': result.focused,
+        });
+      }
+      unawaited(_refreshProps(http, 'shoot'));
+    } on Object catch (e) {
+      _log('httpShutter.failed', {
+        'ms': watch.elapsedMilliseconds,
+        'error': '$e',
+      });
+      rethrow;
+    } finally {
+      _capturing = false;
+      if (!_closed) notifyListeners();
+    }
+  }
+
   /// The camera's HTTP client while live view runs.
   GrHttpClient? get _http => _started && !_closed ? _session.http : null;
 
@@ -188,7 +306,7 @@ final class CameraLiveView extends ChangeNotifier {
   /// mark and is sent when the running focus ends; only the newest one.
   Future<void> focusAt(Offset at) async {
     final http = _http;
-    if (http == null) return;
+    if (http == null || !canFocus) return;
     _focus = FocusMark(at, FocusState.focusing);
     notifyListeners();
     if (_focusing != null) {
@@ -203,30 +321,53 @@ final class CameraLiveView extends ChangeNotifier {
       at.dx.clamp(0.0, 1.0),
       at.dy.clamp(0.0, 1.0),
     );
+    final useLock = _body().supports(CameraFeature.httpFocusLock);
+    final wasLocked = _focusLocked;
     try {
-      final r = await http.focus(pos: pos);
+      final r = useLock
+          ? await http.focusLockGr2(pos)
+          : await http.focus(pos: pos);
       _log('focus', {
         'pos': pos.wire,
         'ms': watch.elapsedMilliseconds,
+        if (useLock) 'route': 'lock',
         'captureId': r.captureId,
         'focused': r.focused,
+        'focusLocked': r.focusLocked,
         'running': r.focusRunning,
       });
       if (run != _focusRun || _closed) return;
-      if (r.focused case final focused? when r.focusRunning != true) {
+      if (useLock) {
+        // GR II posts focus/lock to the capture task and answers immediately
+        // without waiting for AF to finish (research/protocol/gr2-http-api.md
+        // §8.1), so `focusLocked: false` is the pre-lock state rather than a
+        // miss. Only accept the HTTP reply as the result when it transitioned
+        // from unlocked to locked; otherwise wait for the WebSocket `camera`
+        // change.
+        if (!wasLocked && r.focusLocked == true && r.focused != null) {
+          _focusLocked = true;
+          _focusEnded(r.focused! ? FocusState.focused : FocusState.missed);
+          return;
+        }
+      } else if (r.focused case final focused? when r.focusRunning != true) {
         _focusEnded(focused ? FocusState.focused : FocusState.missed);
         return;
       }
-      // The GR IV answers with a `captureId` only (`ShootResponse`,
-      // remote-shooting.md §3.1); the result is a `lens` change, which may
-      // already be here.
+      // GR II answers `POST /v1/lens/focus/lock` immediately and reports the
+      // result over WebSocket `camera` (`focused`, `focusLocked`,
+      // research/protocol/gr2-http-api.md §8.5, §10).
+      // GR IV answers `POST /v1/lens/focus` with a `captureId` only
+      // (`ShootResponse`, remote-shooting.md §3.1); the result is a `lens`
+      // change, which may already be here.
       final id = r.captureId;
       _focusing = (at, id);
-      for (final (lensId, focused) in _earlyLens.reversed) {
-        if (_sameFocus(id, lensId)) {
-          _log('focus.earlyLens', {'captureId': lensId, 'focused': focused});
-          _focusEnded(focused ? FocusState.focused : FocusState.missed);
-          return;
+      if (!useLock) {
+        for (final (lensId, focused) in _earlyLens.reversed) {
+          if (_sameFocus(id, lensId)) {
+            _log('focus.earlyLens', {'captureId': lensId, 'focused': focused});
+            _focusEnded(focused ? FocusState.focused : FocusState.missed);
+            return;
+          }
         }
       }
       _earlyLens.clear();
@@ -237,6 +378,7 @@ final class CameraLiveView extends ChangeNotifier {
     } on Object catch (e) {
       _log('focus', {'ms': watch.elapsedMilliseconds, 'error': '$e'});
       if (run != _focusRun || _closed) return;
+      if (useLock) _focusLocked = false;
       _focusEnded(FocusState.missed);
     }
   }
@@ -425,6 +567,7 @@ final class CameraLiveView extends ChangeNotifier {
     // (mode dial, or another session).
     _settings.clear();
     _focus = null;
+    _focusLocked = false;
     _orientation = null;
     _focusRun++;
     _focusWait?.cancel();
@@ -453,11 +596,34 @@ final class CameraLiveView extends ChangeNotifier {
     if (http == null) return;
     switch (e) {
       case GrCameraChange():
-        _log('change', {'changed': 'camera'});
+        _log('change', {
+          'changed': 'camera',
+          if (e.focused != null) 'focused': e.focused,
+          if (e.focusLocked != null) 'focusLocked': e.focusLocked,
+        });
+        if (_body().supports(CameraFeature.httpFocusLock) &&
+            (e.focused != null || e.focusLocked != null)) {
+          final locked = e.focusLocked ?? false;
+          final wasLocked = _focusLocked;
+          _focusLocked = locked;
+          if (_focusing != null && locked && e.focused != null) {
+            _focusEnded(e.focused! ? FocusState.focused : FocusState.missed);
+          } else {
+            if (wasLocked && !locked && _focusing == null) {
+              _focus = null;
+            }
+            notifyListeners();
+          }
+        }
         unawaited(_refreshProps(http, 'cameraChange'));
       case GrCameraDirectChange(:final cameraOrientation?):
         _orientationChanges++;
         if (_setOrientation(cameraOrientation, 'cameraDirect')) {
+          notifyListeners();
+        }
+      case GrOrientationChange(:final cameraOrientation?):
+        _orientationChanges++;
+        if (_setOrientation(cameraOrientation, 'orientation')) {
           notifyListeners();
         }
       case GrLensChange(:final focused?, :final captureId):
@@ -474,7 +640,26 @@ final class CameraLiveView extends ChangeNotifier {
         _focusEnded(focused ? FocusState.focused : FocusState.missed);
       case GrStorageChange(:final path?):
         _shotAdded(_listed(path, e.storage));
+      case GrStorageChange() when _body().supports(CameraFeature.httpShutter):
+        // GR II's `storage` change names no file
+        // (research/protocol/gr2-http-api.md §10); read the newest shot from
+        // `GET /v1/photos/latest/info`.
+        unawaited(_fetchLatestShot(http));
       default:
+    }
+  }
+
+  Future<void> _fetchLatestShot(GrHttpClient http) async {
+    try {
+      final info = await http.latestPhotoInfo();
+      if (_closed) return;
+      final dir = info.dir;
+      final file = info.file;
+      if (dir == null || file == null) return;
+      final path = GrPhotoPath.tryParseCamera('$dir/$file');
+      if (path != null) _shotAdded(_listed(path, null));
+    } on Object catch (e) {
+      _log('latestShot.failed', {'error': '$e'});
     }
   }
 
@@ -572,7 +757,14 @@ final class CameraLiveView extends ChangeNotifier {
   /// lists it: a camera listed without `storage=` ([listedStorages]) has
   /// its files without one.
   CameraFile _listed(GrPhotoPath path, String? storage) => CameraFile(
-    listedStorages(_session.props).contains(null) ? null : storage,
+    listedStorages(
+          _session.props,
+          singleStorage: _body().supports(
+            CameraFeature.singleActiveStorageListing,
+          ),
+        ).contains(null)
+        ? null
+        : storage,
     path,
   );
 
@@ -605,12 +797,14 @@ final class CameraLiveView extends ChangeNotifier {
   }
 }
 
-/// Creates the live view of [session]. Used by `CameraSession` only.
+/// Creates the live view of [session], judging what the camera supports by
+/// [body]. Used by `CameraSession` only.
 CameraLiveView createCameraLiveView(
   GrSession session,
   GrCameraEnvironment camera, {
+  required CameraBody Function() body,
   Duration settingsPoll = const Duration(seconds: 1),
-}) => CameraLiveView._(session, camera, settingsPoll);
+}) => CameraLiveView._(session, camera, settingsPoll, body);
 
 /// What `CameraSession` does to its live view. Not exported.
 extension CameraLiveViewInternals on CameraLiveView {

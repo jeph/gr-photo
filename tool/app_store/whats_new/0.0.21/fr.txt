@@ -1,0 +1,1 @@
+Prise en charge expérimentale du Ricoh GR II en Wi-Fi : ajoutez un GR II avec son nom de réseau et son mot de passe, parcourez et téléchargez vos photos, photographiez en visée en direct, synchronisez l'horloge et géolocalisez vos téléchargements.

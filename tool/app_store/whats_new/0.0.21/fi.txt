@@ -1,0 +1,1 @@
+Kokeellinen Ricoh GR II -tuki Wi-Fin yli: lisää GR II verkon nimellä ja salasanalla, selaa ja lataa kuvia, kuvaa live-näkymässä, synkronoi kello ja lisää sijaintitiedot ladattuihin kuviin reitistäsi.

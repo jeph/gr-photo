@@ -12,6 +12,11 @@ import 'package:grphoto/src/settings/bundled_licenses.dart';
 /// emulator and for trying the app without a GR.
 const _demo = bool.fromEnvironment('GR_DEMO');
 
+/// `--dart-define=GR_DIRECT_HTTP=http://10.0.2.2:8080` connects directly to an
+/// HTTP camera endpoint (such as a standalone local HTTP emulator) without
+/// platform Wi-Fi joining or Bluetooth.
+const _directHttp = String.fromEnvironment('GR_DIRECT_HTTP');
+
 /// Everything runs inside [runWithDebugLog], so what the app prints lands in
 /// the debug log once it is open (Settings, "Enable debug logging").
 Future<void> main() async {
@@ -21,7 +26,9 @@ Future<void> main() async {
     LicenseRegistry.addLicense(bundledLicenses);
     final services = _demo
         ? await buildDemoServices()
-        : await buildDeviceServices();
+        : await buildDeviceServices(
+            directHttpUri: _directHttp.isEmpty ? null : Uri.parse(_directHttp),
+          );
     final models = await AppModels.load(services);
     log = models.debugLog;
     PlatformDispatcher.instance.onError = models.debugLog.onUncaughtError;

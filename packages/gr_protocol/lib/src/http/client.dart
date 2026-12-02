@@ -112,6 +112,9 @@ const grWorldPhotoPageSize = 3000;
 /// only their type, length and headers.
 final class GrHttpClient {
   /// Client for the camera at [host]; nothing connects until a request.
+  /// Set [closeConnections] to send `Connection: close` on every request
+  /// (required for GR II firmware 3.00's 6-slot server,
+  /// research/protocol/gr2-http-api.md §2.1).
   new(
     this.host, {
     this.port = grCameraHttpPort,
@@ -119,6 +122,7 @@ final class GrHttpClient {
     this._trace,
     this.timeouts = const GrHttpTimeouts(),
     this._socketConnector = defaultSocketConnector,
+    this.closeConnections = false,
   }) : _http =
            httpClient ?? (HttpClient()..connectionTimeout = timeouts.connect),
        _ownsHttp = httpClient == null;
@@ -131,6 +135,12 @@ final class GrHttpClient {
 
   /// Per-route deadlines.
   final GrHttpTimeouts timeouts;
+
+  /// When true, sets `persistentConnection = false` (`Connection: close`)
+  /// on every request. GR II firmware 3.00 expects one connection per
+  /// request and has only six server slots
+  /// (research/protocol/gr2-http-api.md §2.1).
+  bool closeConnections;
   final HttpClient _http;
   final bool _ownsHttp;
   final TraceSink? _trace;
@@ -652,13 +662,25 @@ final class GrHttpClient {
     ),
   );
 
-  /// `POST /v1/lens/focus/lock` with `pos=X,Y`: GR II only; absent from GR
-  /// III/IV firmware (remote-shooting.md §3.1).
-  Future<GrFocusResult> focusLockGr2(GrFocusPoint pos) async => GrFocusResult(
+  /// `POST /v1/lens/focus/lock` with optional `pos=X,Y`: GR II only; absent
+  /// from GR III/IV firmware (research/protocol/gr2-http-api.md §8.5).
+  Future<GrFocusResult> focusLockGr2([GrFocusPoint? pos]) async =>
+      GrFocusResult(
+        await _json(
+          'POST',
+          _uri(['lens', 'focus', 'lock']),
+          body: encodeKeyValueBodyBytes({'pos': ?pos?.wire}),
+          contentType: GrContentType.textPlain,
+        ),
+      );
+
+  /// `POST /v1/lens/focus/unlock`: GR II only; drops a held focus lock
+  /// (research/protocol/gr2-http-api.md §8.5).
+  Future<GrEnvelope> focusUnlockGr2() async => GrEnvelope(
     await _json(
       'POST',
-      _uri(['lens', 'focus', 'lock']),
-      body: encodeKeyValueBodyBytes({'pos': pos.wire}),
+      _uri(['lens', 'focus', 'unlock']),
+      body: const [],
       contentType: GrContentType.textPlain,
     ),
   );
@@ -973,7 +995,9 @@ final class GrHttpClient {
   ) async {
     final pending = _http.openUrl(method, uri);
     try {
-      return await pending.timeout(connectTimeout);
+      final request = await pending.timeout(connectTimeout);
+      if (closeConnections) request.persistentConnection = false;
+      return request;
     } on TimeoutException {
       unawaited(
         pending.then<void>((r) {

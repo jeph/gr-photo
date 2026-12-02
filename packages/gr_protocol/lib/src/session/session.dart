@@ -10,6 +10,7 @@ import 'package:gr_protocol/src/ble/wake.dart';
 import 'package:gr_protocol/src/camera_address.dart';
 import 'package:gr_protocol/src/http/changes.dart';
 import 'package:gr_protocol/src/http/client.dart';
+import 'package:gr_protocol/src/http/errors.dart';
 import 'package:gr_protocol/src/http/liveness.dart';
 import 'package:gr_protocol/src/http/models.dart';
 import 'package:gr_protocol/src/trace.dart';
@@ -316,6 +317,8 @@ final class GrSession {
   GrSessionPhase _phase = GrSessionPhase.idle;
 
   String? _serial;
+  String? _expectedModel;
+  bool _wifiOnly = false;
   bool _cameraOff = false;
 
   /// A wake is responsible for the link: the camera may drop it while it
@@ -500,6 +503,9 @@ final class GrSession {
   /// The camera HTTP client; non-null from [GrSessionPhase.verifying] on.
   GrHttpClient? get http => _http;
 
+  /// This session connects over Wi-Fi alone without Bluetooth (GR II).
+  bool get wifiOnly => _wifiOnly;
+
   /// The newest `/v1/props` the session read: the identity check, then
   /// every liveness poll while Wi-Fi services run. Kept after the Wi-Fi
   /// goes, as the last reading.
@@ -544,6 +550,70 @@ final class GrSession {
     // A close during the last step has let go of the link already.
     if (_closing) throw _closed;
     _set(GrSessionPhase.bluetooth, 'bluetooth', {'cameraOff': _cameraOff});
+  }
+
+  /// Connects over Wi-Fi alone without Bluetooth (GR II,
+  /// research/protocol/gr2.md §7): joins [credentials]'s access point,
+  /// verifies `/v1/props` against [serial] and [expectedModel] when given,
+  /// and starts the change WebSocket and liveness probing. Sets
+  /// `closeConnections` on the HTTP client for GR II's 6-slot server.
+  Future<void> connectWifi({
+    required GrWifiCredentials credentials,
+    String? serial,
+    String? expectedModel,
+  }) {
+    final running = _wifiStart;
+    if (running != null && !_wifiStopped) return running;
+    if (running != null || _wifiStops > 0) {
+      throw StateError('GrSession.connectWifi called while Wi-Fi stops');
+    }
+    if (_closing ||
+        (_phase != GrSessionPhase.idle && _phase != GrSessionPhase.lost)) {
+      throw StateError('GrSession.connectWifi called in ${_phase.name}');
+    }
+    _wifiOnly = true;
+    _credentials = credentials;
+    _joinSecurity = credentials.wifiSecurity ?? WifiSecurity.wpa2;
+    _serial = serial;
+    _expectedModel = expectedModel;
+    _wifiStop = Completer<void>();
+    final start = _wifiStart = _connectWifi();
+    return start.whenComplete(() {
+      if (identical(_wifiStart, start)) _wifiStart = null;
+    });
+  }
+
+  Future<void> _connectWifi() async {
+    try {
+      final current = await wifi.currentSsid();
+      if (current != null && current == _credentials?.ssid) {
+        _wifiJoined = true;
+        try {
+          await _verify();
+        } on Object {
+          await _joinAndVerify();
+        }
+      } else {
+        await _joinAndVerify();
+      }
+      await _startWifiServices(GrSessionPhase.verifying);
+      _checkWifiStopped(GrSessionPhase.verifying);
+      _set(GrSessionPhase.connected, 'connected', {
+        'wifiOnly': true,
+        'model': _props?.model,
+        'serialNo': _props?.serialNo,
+        'firmwareVersion': _props?.firmwareVersion,
+      });
+    } catch (e) {
+      await _stopWifiServices();
+      _http?.close(force: true);
+      _http = null;
+      await _leaveWifi();
+      if (!_closing) {
+        _set(GrSessionPhase.idle, 'wifi.failed', {'error': '$e'});
+      }
+      rethrow;
+    }
   }
 
   /// From [GrSessionPhase.bluetooth]: powers the camera on when it is off,
@@ -662,7 +732,10 @@ final class GrSession {
     } else if (ble != null && !_cameraOff) {
       await _wlanOff(ble);
     }
-    _set(GrSessionPhase.bluetooth, 'wifi.stopped');
+    _set(
+      _wifiOnly ? GrSessionPhase.idle : GrSessionPhase.bluetooth,
+      'wifi.stopped',
+    );
   }
 
   /// Whether the camera's Wi-Fi is in use: a start is running, or the
@@ -837,13 +910,34 @@ final class GrSession {
     _wokeCamera = false;
   }
 
-  /// Turns the camera off as GR WORLD's home power button does (Camera
-  /// Power `00`, ble.md "Camera power off"); the link drop that follows is
-  /// expected (`power.off`, or `power.offFailed`). Only in
-  /// [GrSessionPhase.bluetooth] with no Wi-Fi start running: leave the
-  /// Wi-Fi first ([stopWifi]). A [wake] in progress is cut short first.
-  /// Returns whether the camera took the write.
-  Future<bool> powerOff() => _powerOffOverBle(onlyIfWoken: false);
+  /// Turns the camera off: over BLE (`Camera Power 00`) for Bluetooth
+  /// sessions in [GrSessionPhase.bluetooth], or over HTTP (`POST
+  /// /v1/device/finish`, research/protocol/gr2-http-api.md §11.4) for
+  /// Wi-Fi-only sessions while [GrSessionPhase.connected]. Returns whether
+  /// the camera took the request.
+  Future<bool> powerOff() =>
+      _wifiOnly ? _powerOffOverHttp() : _powerOffOverBle(onlyIfWoken: false);
+
+  Future<bool> _powerOffOverHttp() async {
+    final http = _http;
+    if (_closing || http == null || _phase != GrSessionPhase.connected) {
+      return false;
+    }
+    _emit('power.offHttp');
+    try {
+      await http.powerOff();
+    } on GrApiException catch (e) {
+      _emit('power.offHttpFailed', {'error': '$e'});
+      return false;
+    } on Object catch (e) {
+      // GR II may close the socket right as it powers off
+      // (research/protocol/gr2-http-api.md §11.4).
+      _emit('power.offHttpClosed', {'error': '$e'});
+    }
+    _cameraOff = true;
+    await stopWifi();
+    return true;
+  }
 
   /// As [powerOff], but only for a camera this session turned on
   /// ([wokeCamera]), as `stopWifi(powerOffIfWoken: true)` does; a camera
@@ -1838,6 +1932,7 @@ final class GrSession {
       _set(GrSessionPhase.verifying, 'verify.start');
     }
     final http = _http ??= _httpFactory(host, _trace);
+    if (_wifiOnly) http.closeConnections = true;
     final deadline = DateTime.now().add(options.verifyTimeout);
     Object? lastError;
     var probes = 0;
@@ -1852,8 +1947,8 @@ final class GrSession {
         final problems = verifyCameraProps(
           props,
           expectedSsid: _credentials?.ssid,
-          expectedSerial: _identity?.serialNumber,
-          expectedModel: _identity?.modelName,
+          expectedSerial: _identity?.serialNumber ?? _serial,
+          expectedModel: _identity?.modelName ?? _expectedModel,
         );
         if (problems.isNotEmpty) {
           throw GrSessionException(
@@ -2055,6 +2150,8 @@ final class GrSession {
       try {
         if (await _cameraAnswers()) {
           _emit('recovery.cameraReachable');
+        } else if (_wifiOnly) {
+          await _joinAndVerify();
         } else {
           final reconnect = _bleReconnect;
           final left = bleDeadline.difference(DateTime.now());
@@ -2090,6 +2187,7 @@ final class GrSession {
     _wifiRecovering = false;
     _set(GrSessionPhase.lost, 'recovery.gaveUp', {
       'attempts': attempts,
+      if (_wifiOnly) 'wifiOnly': true,
       if (_cameraOff) 'cameraOff': true,
       if (declined) 'declined': true,
       if (vpnSuspected) 'vpnSuspected': true,
@@ -2125,8 +2223,8 @@ final class GrSession {
       if (verifyCameraProps(
         props,
         expectedSsid: _credentials?.ssid,
-        expectedSerial: _identity?.serialNumber,
-        expectedModel: _identity?.modelName,
+        expectedSerial: _identity?.serialNumber ?? _serial,
+        expectedModel: _identity?.modelName ?? _expectedModel,
       ).isNotEmpty) {
         return false;
       }

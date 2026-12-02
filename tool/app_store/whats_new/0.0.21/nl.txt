@@ -1,0 +1,1 @@
+Experimentele ondersteuning voor Ricoh GR II via wifi: voeg een GR II toe met netwerknaam en wachtwoord, blader en download foto's, fotografeer met liveweergave, synchroniseer de klok en geotag downloads via je route.

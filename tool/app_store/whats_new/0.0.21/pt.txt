@@ -1,0 +1,1 @@
+Suporte experimental para Ricoh GR II por Wi-Fi: adicione uma GR II com nome de rede e senha, navegue e baixe fotos, fotografe com visualização ao vivo, sincronize o relógio e adicione localização aos downloads pela sua rota.

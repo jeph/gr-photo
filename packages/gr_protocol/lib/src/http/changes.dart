@@ -40,6 +40,7 @@ sealed class GrChangeEvent {
       'battery' => GrBatteryChange(map, at),
       'camera' => GrCameraChange(map, at),
       'cameraDirect' => GrCameraDirectChange(map, at),
+      'orientation' => GrOrientationChange(map, at),
       'lens' => GrLensChange(map, at),
       'capture' => GrCaptureChange(map, at),
       'transfer' => GrTransferChange(map, at),
@@ -103,10 +104,33 @@ final class GrBatteryChange extends GrChangeEvent {
   new(super.raw, super.receivedAt);
 }
 
-/// `changed:"camera"`: settings changed; re-read `/v1/props`.
+/// `changed:"camera"`: settings changed; re-read `/v1/props`. On GR II
+/// firmware 3.00, this event also carries `focused` and `focusLocked`
+/// (research/protocol/gr2-http-api.md §10).
 final class GrCameraChange extends GrChangeEvent {
   /// Wraps a parsed `camera` message.
   new(super.raw, super.receivedAt);
+
+  /// Whether autofocus locked (GR II `camera` change); null on GR III/IV.
+  bool? get focused => fields.boolean('focused');
+
+  /// Whether focus is currently locked (GR II `camera` change); null on
+  /// GR III/IV.
+  bool? get focusLocked => fields.boolean('focusLocked');
+}
+
+/// `changed:"orientation"`: GR II camera orientation change carrying EXIF
+/// orientation `ori` (1, 6, 3, or 8; research/protocol/gr2-http-api.md §10).
+final class GrOrientationChange extends GrChangeEvent {
+  /// Wraps a parsed `orientation` message.
+  new(super.raw, super.receivedAt);
+
+  /// EXIF orientation number (`1`, `6`, `3`, `8`).
+  int? get ori => fields.integer('ori');
+
+  /// Mapped camera orientation; null when [ori] is absent or unknown.
+  GrCameraOrientation? get cameraOrientation =>
+      GrCameraOrientation.fromExif(ori);
 }
 
 /// `changed:"cameraDirect"`: capture state and how the camera is held

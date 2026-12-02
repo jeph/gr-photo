@@ -2149,7 +2149,9 @@ class _Details extends StatelessWidget {
             ],
           ),
         ),
-        if (!shot.isVideo)
+        if (!shot.isVideo &&
+            AppScope.of(context).connection.body
+                .supports(CameraFeature.imageControlRead))
           // Read again when the primary changes: a pair whose JPEG left
           // the camera shows its RAW.
           _ImageControlRow(key: ValueKey(shot.primary.key), shot: shot),

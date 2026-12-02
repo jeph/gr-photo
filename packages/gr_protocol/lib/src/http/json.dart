@@ -2,6 +2,16 @@ import 'dart:convert';
 
 final RegExp _uint32Max = RegExp('(?<![0-9.])4294967295(?![0-9.])');
 
+/// GR II firmware 3.00's JSON builder copies member values into a 0x40-byte
+/// field without bounds checking (`WebJSON.c`, `FUN_a03155aa`). A 63-byte
+/// Wi-Fi passphrase (`key`) places its closing quote on the next record's
+/// type byte, which the next member (`channel`) overwrites, leaving `"key"`
+/// unclosed before the trailing comma (research/protocol/gr2-http-api.md
+/// §3.5).
+final RegExp _gr2UnclosedKey = RegExp(
+  r'("key"\s*:\s*"[^"\r\n]{63})(,\s*\r?\n)',
+);
+
 /// Applies Image Sync's textual fix-up before JSON parsing: every
 /// `4294967295` (an unsigned 32-bit -1 the firmware serialises for "unset"
 /// fields) becomes `-2147483648` so it fits a signed 32-bit int
@@ -12,6 +22,12 @@ final RegExp _uint32Max = RegExp('(?<![0-9.])4294967295(?![0-9.])');
 /// well-formed numeric token.
 String applyUint32Quirk(String text) => text.contains('4294967295')
     ? text.replaceAll(_uint32Max, '-2147483648')
+    : text;
+
+/// Repairs GR II firmware 3.00's unclosed 63-character `"key"` string so
+/// `/v1/props` remains valid JSON (research/protocol/gr2-http-api.md §3.5).
+String repairGr2UnclosedKey(String text) => text.contains('"key"')
+    ? text.replaceFirstMapped(_gr2UnclosedKey, (m) => '${m[1]}"${m[2]}')
     : text;
 
 /// Outcome of decoding a camera JSON body. Decoding never throws: a body that
@@ -38,9 +54,10 @@ final class CameraJson {
 CameraJson decodeCameraJsonBytes(List<int> body) =>
     decodeCameraJson(utf8.decode(body, allowMalformed: true));
 
-/// Decodes camera JSON [text] with the Image Sync quirk. Never throws.
+/// Decodes camera JSON [text] with the Image Sync and GR II quirks. Never
+/// throws.
 CameraJson decodeCameraJson(String text) {
-  final fixed = applyUint32Quirk(text);
+  final fixed = repairGr2UnclosedKey(applyUint32Quirk(text));
   if (fixed.trim().isEmpty) return CameraJson._(fixed, null, 'empty body');
   try {
     return CameraJson._(fixed, jsonDecode(fixed), null);

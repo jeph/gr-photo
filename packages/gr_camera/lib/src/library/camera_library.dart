@@ -18,6 +18,7 @@ final class CameraLibrary {
     required this._changes,
     required this._checkWifi,
     required this._event,
+    this._supportsNonJpegThumb = true,
   });
 
   /// A library over [http] directly, without a session: for tests that
@@ -33,12 +34,14 @@ final class CameraLibrary {
     GrChangesSocket? changes,
     Future<bool> Function()? checkWifi,
     TraceSink? trace,
+    bool supportsNonJpegThumb = true,
   }) => CameraLibrary._(
     http,
     serial: serial,
     storages: () => storages,
     changes: () => changes,
     checkWifi: checkWifi,
+    supportsNonJpegThumb: supportsNonJpegThumb,
     event: (kind, fields) => trace?.call(
       TraceEvent(
         channel: TraceChannel.session,
@@ -54,6 +57,21 @@ final class CameraLibrary {
   final GrChangesSocket? Function() _changes;
   final Future<bool> Function()? _checkWifi;
   final void Function(String kind, Map<String, Object?> fields) _event;
+  final bool _supportsNonJpegThumb;
+
+  /// The HTTP `size` parameter to request for [f] when [size] is wanted:
+  /// cameras without `CameraFeature.nonJpegThumb` (GR II) return HTTP 404
+  /// for `size=thumb` on DNG and MOV files and serve `size=view` instead
+  /// (research/protocol/gr2-http-api.md §6.3).
+  GrImageSize wireImageSize(CameraFile f, GrImageSize size) {
+    if (size == GrImageSize.thumb &&
+        !_supportsNonJpegThumb &&
+        f.extension != 'JPG' &&
+        f.extension != 'JPEG') {
+      return GrImageSize.view;
+    }
+    return size;
+  }
 
   /// The paired camera's serial number.
   final String serial;
@@ -254,7 +272,9 @@ typedef CameraListing = ({List<CameraFile> files, Set<String?> failed});
 
 /// Builds a session's library; see [CameraLibrary]. [props] gives the
 /// session's newest `/v1/props`, which decides the storages each listing
-/// reads.
+/// reads. When [singleStorage] is true (GR II,
+/// `CameraFeature.singleActiveStorageListing`), the active medium is listed
+/// once without `storage=`.
 CameraLibrary newCameraLibrary(
   GrHttpClient http, {
   required String serial,
@@ -262,13 +282,16 @@ CameraLibrary newCameraLibrary(
   required GrChangesSocket? Function() changes,
   required Future<bool> Function() checkWifi,
   required void Function(String kind, Map<String, Object?> fields) event,
+  bool singleStorage = false,
+  bool supportsNonJpegThumb = true,
 }) => CameraLibrary._(
   http,
   serial: serial,
-  storages: () => listedStorages(props()),
+  storages: () => listedStorages(props(), singleStorage: singleStorage),
   changes: changes,
   checkWifi: checkWifi,
   event: event,
+  supportsNonJpegThumb: supportsNonJpegThumb,
 );
 
 /// Which storages to list, from `/v1/props`. GR WORLD adds `storage=` only
@@ -277,8 +300,12 @@ CameraLibrary newCameraLibrary(
 /// own. A storage reported as not equipped or not available is left out:
 /// GR IV webapid answers a listing of it with an error
 /// (research/protocol/http-api.md "Storage values"), so its files are gone
-/// for now rather than unknown.
-List<String?> listedStorages(GrProps? props) {
+/// for now rather than unknown. When [singleStorage] is true (GR II), the
+/// camera ignores `storage=` and lists only the active medium
+/// (research/protocol/gr2.md §7 item 6), so a single `null` storage is always
+/// returned.
+List<String?> listedStorages(GrProps? props, {bool singleStorage = false}) {
+  if (singleStorage) return const [null];
   final storages = props?.storages ?? const <GrStorageInfo>[];
   if (storages.length < 2) return const [null];
   final names = [

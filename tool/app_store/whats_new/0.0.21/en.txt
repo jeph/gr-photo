@@ -1,0 +1,1 @@
+Experimental Ricoh GR II support over Wi-Fi: add a GR II with its network name and password, browse and download photos, shoot with Live view, sync the camera clock, and geotag downloads from your phone's route.

@@ -175,18 +175,27 @@ final class CameraSession {
   /// The camera's Wi-Fi was lost and the session is getting it back.
   bool get wifiRecovering => _session.wifiRecovering;
 
-  /// The firmware version the camera reported over Bluetooth when it last
-  /// linked; null before the first link.
-  String? get firmwareRevision => _session.identity?.firmwareRevision;
+  /// The firmware version the camera reported over Bluetooth or `/v1/props`
+  /// when it last linked; null before the first link.
+  String? get firmwareRevision =>
+      _session.identity?.firmwareRevision ?? _session.props?.firmwareVersion;
+
+  /// This session connects over Wi-Fi alone without Bluetooth (GR II).
+  bool get wifiOnly => _session.wifiOnly;
 
   /// The camera's model and firmware, for what it supports: as it reported
-  /// them over Bluetooth when it last linked, with what it did not report
-  /// (or before the first link, everything) from the `saved` record given
-  /// to [connectBluetooth].
-  CameraBody get body => switch (_session.identity) {
-    final identity? => CameraBody.reported(identity).completedBy(_saved),
-    null => _saved,
-  };
+  /// them over Bluetooth or `/v1/props` when it last linked, with what it
+  /// did not report (or before the first link, everything) from the `saved`
+  /// record given to [connectBluetooth] or [connectWifi].
+  CameraBody get body {
+    if (_session.identity case final identity?) {
+      return CameraBody.reported(identity).completedBy(_saved);
+    }
+    if (_session.props case final props?) {
+      return CameraBody.fromProps(props).completedBy(_saved);
+    }
+    return _saved;
+  }
 
   /// The newest `/v1/props` the session read over Wi-Fi.
   GrProps? get props => _session.props;
@@ -207,6 +216,32 @@ final class CameraSession {
     _serial = serial;
     _saved = saved;
     return _session.connectBluetooth(deviceId: deviceId, serial: serial);
+  }
+
+  /// Joins a Wi-Fi-only camera (GR II) directly with its stored [ssid] and
+  /// [passphrase], verifying `/v1/props` against [serial] and [saved]'s
+  /// model. Throws [GrSessionException]; check
+  /// [GrSessionException.wifiDeclined] and
+  /// [GrSessionException.wifiVpnSuspected].
+  Future<void> connectWifi({
+    required String ssid,
+    required String passphrase,
+    required String serial,
+    CameraBody saved = CameraBody.unknown,
+  }) {
+    _serial = serial;
+    _saved = saved;
+    return _session.connectWifi(
+      credentials: GrWifiCredentials(
+        ssid: ssid,
+        passphrase: passphrase,
+        security: null,
+        wifiSecurity: WifiSecurity.wpa2,
+        securityAssumed: true,
+      ),
+      serial: serial,
+      expectedModel: saved.model?.shortName,
+    );
   }
 
   /// Joins the camera's Wi-Fi, turning the camera on first when it is off,
@@ -304,6 +339,8 @@ final class CameraSession {
       checkWifi: () async =>
           identical(_session.changes, link) && await _session.checkWifi(),
       event: _environment.event,
+      singleStorage: body.supports(CameraFeature.singleActiveStorageListing),
+      supportsNonJpegThumb: body.supports(CameraFeature.nonJpegThumb),
     );
   }
 
@@ -322,8 +359,11 @@ final class CameraSession {
 
   /// Live view over the camera's Wi-Fi, run between its `start` and
   /// `stop`. One for the whole session; it stops when the session closes.
-  CameraLiveView get liveView =>
-      _liveView ??= createCameraLiveView(_session, _environment);
+  CameraLiveView get liveView => _liveView ??= createCameraLiveView(
+    _session,
+    _environment,
+    body: () => body,
+  );
 }
 
 /// The camera layer's Wi-Fi control: asks [WifiConsent] first and handles

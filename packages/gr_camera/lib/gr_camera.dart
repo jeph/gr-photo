@@ -31,6 +31,7 @@ export 'package:gr_protocol/gr_protocol.dart'
         GrImageSize,
         GrLensChange,
         GrModel,
+        GrOrientationChange,
         GrPairedCamera,
         GrPairingException,
         GrPairingFailure,
@@ -133,3 +134,5 @@ export 'src/session.dart' show CameraSession, WifiConsent, WifiStopReason;
 export 'src/shoot/live_view.dart' show CameraLiveView, FocusMark, FocusState;
 export 'src/shoot/remote.dart' show CameraRemote;
 export 'src/status.dart' show CameraStatus, CameraStorage, CameraStorageKind;
+export 'src/wifi_setup.dart'
+    show WifiCameraSetup, WifiSetupException, WifiSetupFailure, WifiSetupStage;

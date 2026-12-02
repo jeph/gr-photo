@@ -93,7 +93,33 @@ final class LiveViewController extends ChangeNotifier {
   /// not answered yet.
   GrProps? get props => _live?.props;
 
-  /// The focus mark to show: a result goes 2 s after it came.
+  /// Whether [key] can be changed in the camera's current exposure mode.
+  bool isSettingEditable(String key) => _live?.isSettingEditable(key) ?? false;
+
+  /// Whether an HTTP shutter release ([shoot]) can fire now (GR II).
+  bool get canShoot => _live?.canShoot ?? false;
+
+  /// Whether an HTTP shutter release is currently running (GR II).
+  bool get capturing => _live?.capturing ?? false;
+
+  /// Whether tap-to-focus is allowed in the camera's current mode.
+  bool get canFocus => _live?.canFocus ?? false;
+
+  /// Whether focus is currently locked on a GR II (`focusLocked`).
+  bool get focusLocked => _live?.focusLocked ?? false;
+
+  /// Releases the shutter over HTTP on cameras that support it (GR II).
+  Future<void> shoot() async {
+    await _live?.shoot();
+  }
+
+  /// Releases a held focus lock on a GR II.
+  Future<void> unlockFocus() async {
+    await _live?.unlockFocus();
+  }
+
+  /// The focus mark to show: a result goes 2 s after it came, except while
+  /// focus is locked on a GR II.
   FocusMark? get focus {
     final f = _live?.focus;
     return identical(f, _hiddenFocus) ? null : f;
@@ -179,6 +205,9 @@ final class LiveViewController extends ChangeNotifier {
         // A failed join is not repeated by itself; [retryJoin] does.
         _askedToJoin = true;
         if (connection.failure == null) unawaited(connection.joinWifi());
+      case ConnectionStatus.offline when connection.isWifiOnly && !_askedToJoin:
+        _askedToJoin = true;
+        if (connection.failure == null) unawaited(connection.joinWifi());
       case ConnectionStatus.connected when !_covered:
         live?.start();
       case ConnectionStatus.offline ||
@@ -212,11 +241,12 @@ final class LiveViewController extends ChangeNotifier {
   void _onLive() {
     if (_disposed) return;
     final f = _live?.focus;
-    if (!identical(f, _timedFocus)) {
+    final locked = _live?.focusLocked ?? false;
+    if (!identical(f, _timedFocus) || locked) {
       _focusClear?.cancel();
       _focusClear = null;
       _timedFocus = null;
-      if (f != null && f.state != FocusState.focusing) {
+      if (f != null && f.state != FocusState.focusing && !locked) {
         _timedFocus = f;
         _focusClear = Timer(const Duration(seconds: 2), () {
           _hiddenFocus = f;

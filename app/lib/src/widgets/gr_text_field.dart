@@ -16,6 +16,13 @@ class GrTextField extends StatefulWidget {
     this.inputFormatters,
     this.textCapitalization = TextCapitalization.none,
     this.autofocus = false,
+    this.obscureText = false,
+    this.autocorrect = true,
+    this.enableSuggestions = true,
+    this.textInputAction,
+    this.hintText,
+    this.suffix,
+    this.monospace = false,
     this.onSubmitted,
   });
 
@@ -26,6 +33,13 @@ class GrTextField extends StatefulWidget {
   final List<TextInputFormatter>? inputFormatters;
   final TextCapitalization textCapitalization;
   final bool autofocus;
+  final bool obscureText;
+  final bool autocorrect;
+  final bool enableSuggestions;
+  final TextInputAction? textInputAction;
+  final String? hintText;
+  final Widget? suffix;
+  final bool monospace;
   final ValueChanged<String>? onSubmitted;
 
   @override
@@ -60,13 +74,18 @@ class _GrTextFieldState extends State<GrTextField> {
         controller: widget.controller,
         focusNode: _focus,
         autofocus: widget.autofocus,
+        obscureText: widget.obscureText,
+        autocorrect: widget.autocorrect,
+        enableSuggestions: widget.enableSuggestions,
+        textInputAction: widget.textInputAction,
         maxLength: maxLength,
         inputFormatters: widget.inputFormatters,
         textCapitalization: widget.textCapitalization,
         onSubmitted: widget.onSubmitted,
         cursorColor: c.accent,
         style: TextStyle(
-          fontSize: 16,
+          fontFamily: widget.monospace ? GrFonts.mono : GrFonts.ui,
+          fontSize: widget.monospace ? 15 : 16,
           fontWeight: FontWeight.w500,
           color: c.t1,
         ),
@@ -74,6 +93,13 @@ class _GrTextFieldState extends State<GrTextField> {
         decoration: InputDecoration(
           filled: true,
           fillColor: c.s2,
+          hintText: widget.hintText,
+          hintStyle: TextStyle(
+            fontFamily: widget.monospace ? GrFonts.mono : GrFonts.ui,
+            fontSize: widget.monospace ? 15 : 16,
+            fontWeight: FontWeight.w400,
+            color: c.t3,
+          ),
           contentPadding: const EdgeInsets.symmetric(
             horizontal: 14,
             vertical: 14,
@@ -86,9 +112,11 @@ class _GrTextFieldState extends State<GrTextField> {
             borderRadius: radius,
             borderSide: BorderSide(color: c.accent, width: 2),
           ),
-          suffixIcon: maxLength == null
-              ? null
-              : _Used(controller: widget.controller, maxLength: maxLength),
+          suffixIcon:
+              widget.suffix ??
+              (maxLength == null
+                  ? null
+                  : _Used(controller: widget.controller, maxLength: maxLength)),
           suffixIconConstraints: const BoxConstraints(),
         ),
       ),

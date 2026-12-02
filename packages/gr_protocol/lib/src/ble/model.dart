@@ -1,7 +1,11 @@
-/// Firmware generation sharing one BLE/HTTP server build
-/// (research/camera-models.md §5): GR III family (codes 1, 3, 5, 6, identical
-/// `bled`/`webapid`) and GR IV family (7–10, one firmware file).
+/// Firmware generation sharing one HTTP (and, on GR III/IV, BLE) server
+/// build (research/camera-models.md §5): GR II (Wi-Fi only, firmware 3.00),
+/// GR III family (codes 1, 3, 5, 6, identical `bled`/`webapid`) and GR IV
+/// family (7–10, one firmware file).
 enum GrModelFamily {
+  /// GR II (2015), Wi-Fi only, no Bluetooth (research/protocol/gr2.md).
+  gr2,
+
   /// GR III, GR IIIx and their HDF variants (codes 1, 3, 5, 6).
   gr3,
 
@@ -10,11 +14,15 @@ enum GrModelFamily {
   gr4,
 }
 
-/// GR bodies with a BLE model code (research/camera-models.md §4.1 table).
-/// GR II has no BLE and is identified only over Wi-Fi. Codes 0, 2 and 4
-/// are PENTAX K-3 Mark III bodies sharing the `bled` table and are not GR
-/// models; see [GrModelCode] for keeping them raw.
+/// Known GR bodies (research/camera-models.md §4.1 table,
+/// research/protocol/gr2.md). GR II has no BLE (`code` is null) and is
+/// identified only over Wi-Fi. Codes 0, 2 and 4 are PENTAX K-3 Mark III
+/// bodies sharing the `bled` table and are not GR models; see [GrModelCode]
+/// for keeping them raw.
 enum GrModel {
+  /// GR II (Wi-Fi only, no BLE model code).
+  gr2(null, 'RICOH GR II', GrModelFamily.gr2),
+
   /// GR III, advertised code 1.
   gr3(1, 'RICOH GR III', GrModelFamily.gr3),
 
@@ -41,8 +49,8 @@ enum GrModel {
 
   new(this.code, this.modelString, this.family);
 
-  /// Advertising tag `01` value.
-  final int code;
+  /// Advertising tag `01` value; null for Wi-Fi-only bodies ([GrModel.gr2]).
+  final int? code;
 
   /// Firmware model property string (Camera Information model name, the
   /// `bled` advertising table, `/v1/props` `model`).
@@ -56,8 +64,9 @@ enum GrModel {
   /// it.
   String get shortName => stripRicohPrefix(modelString)!;
 
-  /// Whether GR WORLD 2.0.0's scan accepts this code (ble.md §Camera models).
-  bool get acceptedByGrWorld => this != GrModel.gr4x;
+  /// Whether GR WORLD 2.0.0's BLE scan accepts this code (ble.md §Camera
+  /// models).
+  bool get acceptedByGrWorld => code != null && this != GrModel.gr4x;
 
   /// Model for an advertising tag `01` code, or null for codes that are
   /// not GR bodies (PENTAX codes 0, 2, 4) or are not known yet.

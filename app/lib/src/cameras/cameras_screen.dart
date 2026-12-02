@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:gr_camera/gr_camera.dart';
 import 'package:grphoto/l10n/l10n.dart';
 import 'package:grphoto/src/app_scope.dart';
 import 'package:grphoto/src/camera/camera_tab_bar.dart';
@@ -137,14 +138,15 @@ class _CamerasScreenState extends State<CamerasScreen> with RouteAware {
   /// Shown on the home dock, with no other route over it.
   bool get _inFront => widget.shown && !_covered;
 
-  /// Scans while the screen is in front and the app visible, a camera is
-  /// paired and no connection attempt needs Bluetooth for itself.
+  /// Scans while the screen is in front and the app visible, a Bluetooth
+  /// camera is paired and no connection attempt needs Bluetooth for itself.
   void _update() {
     if (!mounted) return;
+    final hasBleCamera = _models.cameras.cameras.any((c) => !c.isWifiOnly);
     final want =
         _visible &&
         _inFront &&
-        _models.cameras.cameras.isNotEmpty &&
+        hasBleCamera &&
         _models.connection.status != ConnectionStatus.connecting;
     if (!want) {
       if (_presence.scanning) unawaited(_presence.stop());
@@ -296,6 +298,10 @@ class _Welcome extends StatelessWidget {
                             _ModelChip(context.l10n.camerasWelcomeModelGr3),
                             _ModelChip(context.l10n.camerasWelcomeModelGr3x),
                             _ModelChip(context.l10n.camerasWelcomeModelGr4),
+                            _ModelChip(
+                              context.l10n.camerasWelcomeModelGr2,
+                              experimental: true,
+                            ),
                           ],
                         ),
                         const SizedBox(height: 26),
@@ -426,24 +432,32 @@ class _WelcomePhotosState extends State<_WelcomePhotos>
 }
 
 class _ModelChip extends StatelessWidget {
-  const new(this.label);
+  const new(this.label, {this.experimental = false});
 
   final String label;
+  final bool experimental;
 
   @override
   Widget build(BuildContext context) {
     final c = GrColors.of(context);
     return Container(
-      height: 32,
-      padding: const EdgeInsets.symmetric(horizontal: 13),
+      constraints: const BoxConstraints(minHeight: 32),
+      padding: EdgeInsets.fromLTRB(13, 6, experimental ? 6 : 13, 6),
       decoration: BoxDecoration(
         color: c.s2,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: c.line),
+        border: Border.all(
+          color: experimental ? c.accent.withValues(alpha: .36) : c.line,
+        ),
       ),
-      child: Center(
-        widthFactor: 1,
-        child: Text(label, style: TextStyle(fontSize: 13, color: c.t2)),
+      child: Wrap(
+        spacing: 6,
+        runSpacing: 4,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          Text(label, style: TextStyle(fontSize: 13, color: c.t2)),
+          if (experimental) const ExperimentalBadge(),
+        ],
       ),
     );
   }
@@ -572,7 +586,7 @@ class _CameraCard extends StatelessWidget {
   Widget _chip(BuildContext context, Presence seen) {
     final l10n = context.l10n;
     void openSheet() => unawaited(showCameraSheet(context));
-    final link = _Link.of(connection, seen);
+    final link = _Link.of(connection, seen, wifiOnly: camera.isWifiOnly);
     final state = LinkState.of(connection);
     if (state.changingPower) {
       return _LinkChip(
@@ -590,7 +604,12 @@ class _CameraCard extends StatelessWidget {
     if (failure != null) {
       return _LinkChip(
         link: _Link.failed,
-        label: connectFailureTitle(l10n, failure, camera.name),
+        label: connectFailureTitle(
+          l10n,
+          failure,
+          camera.name,
+          wifiOnly: camera.isWifiOnly,
+        ),
         onTap: openSheet,
       );
     }
@@ -610,6 +629,7 @@ class _CameraCard extends StatelessWidget {
       link: link,
       label: switch (link) {
         _Link.away => null,
+        _Link.wifiOff => l10n.camerasWifiOff,
         _Link.nearby => l10n.camerasLinkNearby,
         _ => state.label.text(l10n),
       },
@@ -693,13 +713,21 @@ class _CameraCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      camera.name,
-                      style: const TextStyle(
-                        fontSize: 24,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: -.4,
-                      ),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 4,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        Text(
+                          camera.name,
+                          style: const TextStyle(
+                            fontSize: 24,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: -.4,
+                          ),
+                        ),
+                        if (camera.isExperimental) const ExperimentalBadge(),
+                      ],
                     ),
                     const SizedBox(height: 2),
                     Text(
@@ -709,8 +737,10 @@ class _CameraCard extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(width: 12),
-              _PowerButton(camera: camera, connection: connection, on: on),
+              if (camera.body.supports(CameraFeature.bluetooth)) ...[
+                const SizedBox(width: 12),
+                _PowerButton(camera: camera, connection: connection, on: on),
+              ],
             ],
           ),
           const SizedBox(height: 16),
@@ -756,6 +786,9 @@ enum _Link {
   /// Not linked, and the scan does not see the camera (or cannot look).
   away,
 
+  /// Wi-Fi-only camera (GR II) that is not on its Wi-Fi.
+  wifiOff,
+
   /// Not linked, but nearby. A camera that is off and that the session
   /// let go of ([ConnectionController.parked]) is not linked either: the
   /// chip says how the camera is linked, and the power button whether it
@@ -774,13 +807,18 @@ enum _Link {
   /// On the camera's Wi-Fi.
   wifi;
 
-  static _Link of(ConnectionController connection, Presence seen) {
+  static _Link of(
+    ConnectionController connection,
+    Presence seen, {
+    required bool wifiOnly,
+  }) {
     final onWifi = connection.status == ConnectionStatus.connected;
     final joining =
         connection.status == ConnectionStatus.connecting &&
         connection.step == ConnectStep.wifi;
     if (joining || (onWifi && connection.reconnecting)) return wifiConnecting;
     if (onWifi) return wifi;
+    if (wifiOnly) return wifiOff;
     if (connection.bleLinking) return bluetoothConnecting;
     if (connection.bleLinked) return bluetooth;
     return seen == Presence.away ? away : nearby;
@@ -790,6 +828,7 @@ enum _Link {
     failed => Icons.error_outline_rounded,
     idle => Icons.timer_outlined,
     away || nearby => Icons.bluetooth_disabled_rounded,
+    wifiOff => Icons.wifi_off_rounded,
     bluetoothConnecting => Icons.bluetooth_rounded,
     bluetooth => Icons.bluetooth_connected_rounded,
     wifiConnecting || wifi => Icons.wifi_rounded,
@@ -798,7 +837,7 @@ enum _Link {
   Color iconColor(GrColors c) => switch (this) {
     failed => c.danger,
     idle => c.accent,
-    away => c.t3,
+    away || wifiOff => c.t3,
     nearby => c.t2,
     bluetoothConnecting || wifiConnecting => c.t1,
     bluetooth || wifi => c.ok,
@@ -1107,6 +1146,19 @@ class _NearLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = GrColors.of(context);
+    if (camera.isWifiOnly) {
+      final model = camera.modelName;
+      final label = model == null
+          ? context.l10n.camerasWifiOnly
+          : context.l10n.camerasPresenceWithModelWifiOnly(model);
+      return Text(
+        label,
+        key: Key('camera-near-${camera.serial}'),
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: TextStyle(fontSize: 12, color: c.t2),
+      );
+    }
     final p = presence.of(camera);
     final seen = switch (p) {
       Presence.nearbyOff => _Seen.nearbyOff,
@@ -1208,9 +1260,17 @@ class _OtherCameraRow extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    camera.name,
-                    style: TextStyle(fontSize: 15, color: c.t1),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 4,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      Text(
+                        camera.name,
+                        style: TextStyle(fontSize: 15, color: c.t1),
+                      ),
+                      if (camera.isExperimental) const ExperimentalBadge(),
+                    ],
                   ),
                   const SizedBox(height: 3),
                   _NearLabel(presence: presence, camera: camera),

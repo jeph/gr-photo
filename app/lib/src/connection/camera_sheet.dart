@@ -80,10 +80,19 @@ class CameraSheet extends StatelessWidget {
               SectionLabel(l10n.connectionSheetLink),
               GroupBox(
                 children: [
-                  _bluetoothRow(l10n, connection),
-                  _wifiRow(l10n, connection),
+                  if (!camera.isWifiOnly) _bluetoothRow(l10n, connection),
+                  _wifiRow(l10n, connection, camera),
                 ],
               ),
+              if (camera.body.supports(CameraFeature.httpPowerOff) &&
+                  connection.status == ConnectionStatus.connected) ...[
+                SectionLabel(l10n.connectionSheetSectionCamera),
+                GroupBox(
+                  children: [
+                    _PowerOffRow(camera: camera, connection: connection),
+                  ],
+                ),
+              ],
             ],
           ),
         );
@@ -170,23 +179,30 @@ class CameraSheet extends StatelessWidget {
   static _LinkRow _wifiRow(
     AppLocalizations l10n,
     ConnectionController connection,
+    SavedCamera camera,
   ) {
     const name = 'wifi';
     const icon = Icons.wifi_rounded;
     final title = l10n.connectionSheetLinkWifi;
     void disconnect() => unawaited(connection.disconnectWifi());
     final reconnecting = connection.reconnecting;
+    final ssid = camera.isWifiOnly ? camera.wifiSsid : null;
+    String subtitle(String state) => ssid != null && ssid.isNotEmpty
+        ? l10n.connectionSheetWifiSsidState(ssid, state)
+        : state;
     switch (connection.status) {
       case ConnectionStatus.connected:
         return _LinkRow(
           name: name,
           icon: icon,
           title: title,
-          state: !reconnecting
-              ? l10n.connectionSheetConnected
-              : connection.cameraOff
-              ? l10n.connectionPillCameraOff
-              : l10n.connectionPillReconnecting,
+          state: subtitle(
+            !reconnecting
+                ? l10n.connectionSheetConnected
+                : connection.cameraOff
+                ? l10n.connectionPillCameraOff
+                : l10n.connectionPillReconnecting,
+          ),
           action: _LinkAction.disconnect,
           onPressed: disconnect,
         );
@@ -195,9 +211,11 @@ class CameraSheet extends StatelessWidget {
           name: name,
           icon: icon,
           title: title,
-          state: reconnecting
-              ? l10n.connectionPillReconnecting
-              : l10n.connectionPillConnecting,
+          state: subtitle(
+            reconnecting
+                ? l10n.connectionPillReconnecting
+                : l10n.connectionPillConnecting,
+          ),
           action: _LinkAction.cancel,
           onPressed: disconnect,
         );
@@ -209,10 +227,13 @@ class CameraSheet extends StatelessWidget {
           name: name,
           icon: icon,
           title: title,
-          state: l10n.connectionPillNotConnected,
+          state: subtitle(l10n.connectionPillNotConnected),
           action: _LinkAction.connect,
-          // Links Bluetooth first when needed.
-          onPressed: () => unawaited(connection.joinWifi()),
+          // Links Bluetooth first when needed, or joins directly on Wi-Fi-only
+          // cameras.
+          onPressed: () => unawaited(
+            camera.isWifiOnly ? connection.connect() : connection.joinWifi(),
+          ),
         );
     }
   }
@@ -368,14 +389,22 @@ class _Header extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  camera.name,
-                  style: TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: -.2,
-                    color: c.t1,
-                  ),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 4,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Text(
+                      camera.name,
+                      style: TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: -.2,
+                        color: c.t1,
+                      ),
+                    ),
+                    if (camera.isExperimental) const ExperimentalBadge(),
+                  ],
                 ),
                 const SizedBox(height: 3),
                 Text(
@@ -451,4 +480,32 @@ class _Fit extends StatelessWidget {
     alignment: Alignment.centerLeft,
     child: child,
   );
+}
+
+/// Powers a Wi-Fi-only camera (GR II) off over HTTP (`POST /v1/device/finish`).
+class _PowerOffRow extends StatelessWidget {
+  const new({required this.camera, required this.connection});
+
+  final SavedCamera camera;
+  final ConnectionController connection;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final busy = connection.powerChange != null;
+    return GroupRow(
+      key: const Key('camera-sheet-power-off'),
+      icon: Icons.power_settings_new_rounded,
+      title: l10n.connectionSheetPowerOffTitle,
+      subtitle: l10n.connectionSheetPowerOffSubtitle(camera.name),
+      trailing: TrailingFit(
+        child: OutlinedButton(
+          key: const Key('camera-sheet-power-off-button'),
+          style: smallOutlinedStyle,
+          onPressed: busy ? null : () => unawaited(connection.powerOff()),
+          child: Text(l10n.connectionSheetPowerOffAction),
+        ),
+      ),
+    );
+  }
 }

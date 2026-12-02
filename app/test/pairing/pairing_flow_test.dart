@@ -146,9 +146,23 @@ Future<void> _open(WidgetTester tester, TestApp app) async {
 /// From the find page to the instructions for the camera picked.
 Future<void> _select(WidgetTester tester, {Key add = _add}) async {
   await pumpUntilFound(tester, find.byKey(_find).hitTestable());
-  // At large text the nearby list starts below the fold.
-  await tester.drag(_flowScrollable, const Offset(0, -2000));
-  await tester.pump();
+  // At large text the nearby list starts below the fold, and the GR II
+  // section below it makes a single big jump pass the list.
+  final watch = Stopwatch()..start();
+  var down = true;
+  while (find.byKey(add).evaluate().isEmpty) {
+    if (watch.elapsed > const Duration(seconds: 30)) {
+      fail('Timed out waiting for $add');
+    }
+    final pos = tester.state<ScrollableState>(_flowScrollable).position;
+    if (down && pos.pixels >= pos.maxScrollExtent) down = false;
+    if (!down && pos.pixels <= pos.minScrollExtent) down = true;
+    await tester.drag(_flowScrollable, Offset(0, down ? -200 : 200));
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 10)),
+    );
+    await tester.pump(const Duration(milliseconds: 20));
+  }
   await tapWhenReady(tester, find.byKey(add));
   expect(find.byKey(_instructions), findsOneWidget);
 }

@@ -11,12 +11,16 @@ import 'package:grphoto/src/platform/window_pose.dart';
 import 'package:grphoto/src/services.dart';
 
 /// Services for a real camera: the camera layer on the phone's Bluetooth
-/// and Wi-Fi, downloads saved to the photo library.
-Future<AppServices> buildDeviceServices() async {
+/// and Wi-Fi, downloads saved to the photo library. When [directHttpUri] is
+/// set, talks directly to that HTTP endpoint without platform Wi-Fi or BLE.
+Future<AppServices> buildDeviceServices({Uri? directHttpUri}) async {
   final dirs = await appDirectories();
   final trace = TraceRelay();
+  final camera = directHttpUri != null
+      ? GrCameraEnvironment.directHttp(uri: directHttpUri, trace: trace.call)
+      : GrCameraEnvironment.device(trace: trace.call);
   return AppServices(
-    camera: GrCameraEnvironment.device(trace: trace.call),
+    camera: camera,
     trace: trace,
     media: PlatformMediaSaver(),
     background: PlatformBackgroundDownloads(),
@@ -26,7 +30,7 @@ Future<AppServices> buildDeviceServices() async {
     dataDir: dirs.data,
     cacheDir: dirs.cache,
     debugLogDir: await DebugLog.platformDirectory(),
-    askBeforeWifiJoin: Platform.isAndroid,
+    askBeforeWifiJoin: directHttpUri == null && Platform.isAndroid,
     windowPose: PlatformWindowPose(),
   );
 }

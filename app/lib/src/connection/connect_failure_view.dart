@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:gr_camera/gr_camera.dart';
 import 'package:grphoto/l10n/l10n.dart';
+import 'package:grphoto/src/cameras/camera_edit_wifi.dart';
 import 'package:grphoto/src/connection/connection_controller.dart';
 import 'package:grphoto/src/data/cameras.dart';
 import 'package:grphoto/src/pairing/pairing_flow.dart';
@@ -37,15 +38,21 @@ final ButtonStyle smallOutlinedStyle = OutlinedButton.styleFrom(
 String connectFailureTitle(
   AppLocalizations l10n,
   ConnectFailure failure,
-  String cameraName,
-) => switch (failure.kind) {
+  String cameraName, {
+  bool wifiOnly = false,
+}) => switch (failure.kind) {
   ConnectFailureKind.bluetoothOff => l10n.connectionFailureBluetoothOffTitle,
   ConnectFailureKind.bluetoothDenied =>
     l10n.connectionFailureBluetoothDeniedTitle,
+  ConnectFailureKind.unreachable when wifiOnly =>
+    l10n.connectionFailureGr2WifiTitle(cameraName),
   ConnectFailureKind.unreachable => l10n.connectionFailureUnreachableTitle(
     cameraName,
   ),
   ConnectFailureKind.needsPairing => l10n.connectionFailureNeedsPairingTitle(
+    cameraName,
+  ),
+  ConnectFailureKind.wifi when wifiOnly => l10n.connectionFailureGr2WifiTitle(
     cameraName,
   ),
   ConnectFailureKind.wifi => l10n.connectionFailureWifiTitle(cameraName),
@@ -70,6 +77,7 @@ class ConnectFailureView extends StatelessWidget {
     required this.connection,
     super.key,
     this.onPairAgain,
+    this.onEditWifi,
   });
 
   final SavedCamera camera;
@@ -80,16 +88,31 @@ class ConnectFailureView extends StatelessWidget {
   /// itself first.
   final VoidCallback? onPairAgain;
 
+  /// Opens Wi-Fi editing for a Wi-Fi-only camera; defaults to
+  /// [showEditWifiDialog].
+  final VoidCallback? onEditWifi;
+
   @override
   Widget build(BuildContext context) {
     final c = GrColors.of(context);
     final l10n = context.l10n;
     final kind = failure.kind;
-    final title = connectFailureTitle(l10n, failure, camera.name);
+    final wifiOnly = camera.isWifiOnly;
+    final title = connectFailureTitle(
+      l10n,
+      failure,
+      camera.name,
+      wifiOnly: wifiOnly,
+    );
+    final ssid = camera.wifiSsid;
     final body = switch (kind) {
       ConnectFailureKind.bluetoothOff => l10n.connectionFailureBluetoothOffBody,
       ConnectFailureKind.bluetoothDenied =>
         l10n.connectionFailureBluetoothDeniedBody,
+      ConnectFailureKind.unreachable || ConnectFailureKind.wifi when wifiOnly =>
+        ssid != null && ssid.isNotEmpty
+            ? l10n.connectionFailureGr2WifiBody(ssid)
+            : l10n.connectionFailureGr2WifiBodyNoSsid,
       ConnectFailureKind.unreachable => l10n.connectionFailureUnreachableBody,
       ConnectFailureKind.needsPairing => l10n.connectionFailureNeedsPairingBody,
       ConnectFailureKind.wifi => l10n.connectionFailureWifiBody,
@@ -98,76 +121,117 @@ class ConnectFailureView extends StatelessWidget {
       ConnectFailureKind.cameraOff => l10n.connectionFailureCameraOffBody,
     };
     final pairAgain = onPairAgain ?? () => unawaited(PairingFlow.push(context));
+    void editWifi() {
+      if (onEditWifi case final callback?) {
+        callback();
+        return;
+      }
+      unawaited(() async {
+        final saved = await showEditWifiDialog(context, camera);
+        if (saved) unawaited(connection.connect());
+      }());
+    }
+
     final bluetoothSettingMenu = camera.body.supports(
       CameraFeature.bluetoothSettingMenu,
     );
-    final checks = switch (kind) {
-      ConnectFailureKind.unreachable => [
-        GroupRow(
-          icon: Icons.battery_std_rounded,
-          title: l10n.connectionFailureCheckBattery,
-        ),
-        GroupRow(
-          icon: Icons.bluetooth_rounded,
-          title: bluetoothSettingMenu
-              ? l10n.connectionFailureCheckActionModeBluetoothSetting
-              : l10n.connectionFailureCheckActionMode,
-          subtitle: bluetoothSettingMenu
-              ? l10n.connectionFailureCheckActionModePathBluetoothSetting
-              : l10n.connectionFailureCheckActionModePath,
-        ),
-        GroupRow(
-          icon: Icons.info_outline_rounded,
-          title: l10n.connectionFailureCheckForgotten,
-          subtitle: l10n.connectionFailureCheckForgottenHint,
-          trailing: TrailingFit(
-            child: TextButton(
-              key: const Key('connect-pair-again'),
-              onPressed: pairAgain,
-              child: Text(l10n.connectionFailurePairAgain),
-            ),
-          ),
-        ),
-      ],
-      ConnectFailureKind.needsPairing => [
-        GroupRow(
-          leading: const NumberTile(1),
-          title: l10n.connectionFailurePairStep1,
-        ),
-        GroupRow(
-          leading: const NumberTile(2),
-          title: l10n.connectionFailurePairStep2,
-        ),
-        GroupRow(
-          leading: const NumberTile(3),
-          title: l10n.connectionFailurePairStep3,
-        ),
-      ],
-      ConnectFailureKind.wifi => [
-        GroupRow(
-          icon: Icons.wifi_rounded,
-          title: l10n.connectionFailureCheckStayClose,
-        ),
-        GroupRow(
-          icon: Icons.check_circle_outline_rounded,
-          title: l10n.connectionFailureCheckAllowJoin,
-        ),
-      ],
-      ConnectFailureKind.wifiVpn => [
-        GroupRow(
-          icon: Icons.vpn_lock_rounded,
-          title: l10n.connectionFailureCheckVpnExclude,
-        ),
-        GroupRow(
-          icon: Icons.vpn_key_off_rounded,
-          title: l10n.connectionFailureCheckVpnOff,
-        ),
-      ],
-      ConnectFailureKind.bluetoothOff ||
-      ConnectFailureKind.bluetoothDenied ||
-      ConnectFailureKind.wifiDeclined ||
-      ConnectFailureKind.cameraOff => const <Widget>[],
-    };
+    final checks = wifiOnly
+        ? switch (kind) {
+            ConnectFailureKind.wifi ||
+            ConnectFailureKind.unreachable ||
+            ConnectFailureKind.wifiVpn => [
+              GroupRow(
+                icon: Icons.wifi_rounded,
+                title: l10n.connectionFailureGr2CheckWifiOnTitle,
+                subtitle: l10n.connectionFailureGr2CheckWifiOnBody,
+              ),
+              GroupRow(
+                icon: Icons.edit_outlined,
+                title: l10n.connectionFailureGr2CheckDetailsTitle,
+                subtitle: l10n.connectionFailureGr2CheckDetailsBody,
+                trailing: TrailingFit(
+                  child: TextButton(
+                    key: const Key('connect-edit-wifi'),
+                    onPressed: editWifi,
+                    child: Text(l10n.connectionFailureGr2EditWifi),
+                  ),
+                ),
+              ),
+              GroupRow(
+                icon: Icons.vpn_lock_rounded,
+                title: l10n.connectionFailureGr2CheckVpnTitle,
+                subtitle: l10n.connectionFailureGr2CheckVpnBody,
+              ),
+            ],
+            _ => const <Widget>[],
+          }
+        : switch (kind) {
+            ConnectFailureKind.unreachable => [
+              GroupRow(
+                icon: Icons.battery_std_rounded,
+                title: l10n.connectionFailureCheckBattery,
+              ),
+              GroupRow(
+                icon: Icons.bluetooth_rounded,
+                title: bluetoothSettingMenu
+                    ? l10n.connectionFailureCheckActionModeBluetoothSetting
+                    : l10n.connectionFailureCheckActionMode,
+                subtitle: bluetoothSettingMenu
+                    ? l10n.connectionFailureCheckActionModePathBluetoothSetting
+                    : l10n.connectionFailureCheckActionModePath,
+              ),
+              GroupRow(
+                icon: Icons.info_outline_rounded,
+                title: l10n.connectionFailureCheckForgotten,
+                subtitle: l10n.connectionFailureCheckForgottenHint,
+                trailing: TrailingFit(
+                  child: TextButton(
+                    key: const Key('connect-pair-again'),
+                    onPressed: pairAgain,
+                    child: Text(l10n.connectionFailurePairAgain),
+                  ),
+                ),
+              ),
+            ],
+            ConnectFailureKind.needsPairing => [
+              GroupRow(
+                leading: const NumberTile(1),
+                title: l10n.connectionFailurePairStep1,
+              ),
+              GroupRow(
+                leading: const NumberTile(2),
+                title: l10n.connectionFailurePairStep2,
+              ),
+              GroupRow(
+                leading: const NumberTile(3),
+                title: l10n.connectionFailurePairStep3,
+              ),
+            ],
+            ConnectFailureKind.wifi => [
+              GroupRow(
+                icon: Icons.wifi_rounded,
+                title: l10n.connectionFailureCheckStayClose,
+              ),
+              GroupRow(
+                icon: Icons.check_circle_outline_rounded,
+                title: l10n.connectionFailureCheckAllowJoin,
+              ),
+            ],
+            ConnectFailureKind.wifiVpn => [
+              GroupRow(
+                icon: Icons.vpn_lock_rounded,
+                title: l10n.connectionFailureCheckVpnExclude,
+              ),
+              GroupRow(
+                icon: Icons.vpn_key_off_rounded,
+                title: l10n.connectionFailureCheckVpnOff,
+              ),
+            ],
+            ConnectFailureKind.bluetoothOff ||
+            ConnectFailureKind.bluetoothDenied ||
+            ConnectFailureKind.wifiDeclined ||
+            ConnectFailureKind.cameraOff => const <Widget>[],
+          };
     final detail = _detail(l10n);
     final retryLabel = Text(switch (kind) {
       ConnectFailureKind.wifiDeclined => l10n.connectionFailureJoinWifi,
@@ -177,7 +241,7 @@ class ConnectFailureView extends StatelessWidget {
     // Wi-Fi failures keep the Bluetooth link; only Wi-Fi is tried again,
     // which turns a camera that is off on first.
     void retry() => unawaited(
-      failure.step == ConnectStep.wifi
+      failure.step == ConnectStep.wifi && !wifiOnly
           ? connection.joinWifi()
           : connection.connect(),
     );

@@ -39,6 +39,7 @@ class CameraDrawing extends StatelessWidget {
           lens40mm: lens40mm,
           silverShutterButton: body.supports(CameraFeature.silverShutterButton),
           blackFinish: body.supports(CameraFeature.blackFinish),
+          builtInFlash: body.supports(CameraFeature.builtInFlash),
           engraving: switch (body.model) {
             null => _CameraPainter.lensName,
             _ when lens40mm => '${_CameraPainter.lensName} f=26.1mm 1:2.8',
@@ -57,6 +58,7 @@ class _CameraPainter extends CustomPainter {
     required this.lens40mm,
     required this.silverShutterButton,
     required this.blackFinish,
+    required this.builtInFlash,
     required this.engraving,
   });
 
@@ -73,7 +75,6 @@ class _CameraPainter extends CustomPainter {
   static const lensName = 'GR LENS';
   static const _logo = 'GR';
 
-  static const _lens = Offset(188, 96);
   static const _glass = Color(0xFF0B0B0C);
   static const _silver = Color(0xFFB9B8B2);
   static const _black = Color(0xFF0B0B0C);
@@ -89,9 +90,15 @@ class _CameraPainter extends CustomPainter {
   /// after the camera's black-on-black one.
   final bool blackFinish;
 
+  /// Built-in pop-up flash window on the top right and side Effect button
+  /// on the right edge (GR II).
+  final bool builtInFlash;
+
   /// The text round the lens's front. The GR IIIx's `f=26.1mm` is
   /// \[inferred\] from its focal length (research/camera-models.md §7).
   final String engraving;
+
+  Offset get _lens => Offset(builtInFlash ? 182 : 188, 96);
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -114,13 +121,21 @@ class _CameraPainter extends CustomPainter {
       ..color = ink;
     final detailed = scale >= _detailScale;
 
-    void rect(double x, double y, double w, double h, double r, {Paint? fill}) {
+    void rect(
+      double x,
+      double y,
+      double w,
+      double h,
+      double r, {
+      Paint? fill,
+      Paint? stroke,
+    }) {
       final shape = RRect.fromRectAndRadius(
         Rect.fromLTWH(x, y, w, h),
         Radius.circular(r),
       );
       if (fill != null) canvas.drawRRect(shape, fill);
-      canvas.drawRRect(shape, line);
+      canvas.drawRRect(shape, stroke ?? line);
     }
 
     void ring(double radius, {Paint? fill, Paint? stroke}) {
@@ -145,6 +160,42 @@ class _CameraPainter extends CustomPainter {
       // Top plate and the grip's edge.
       ..drawLine(const Offset(5, 35), const Offset(295, 35), fine)
       ..drawLine(const Offset(97, 35), const Offset(97, 172), line);
+
+    if (builtInFlash) {
+      // Built-in pop-up flash housing and reflector window on the top plate,
+      // plus the side Effect / Wi-Fi button on the right edge.
+      rect(
+        234,
+        13,
+        52,
+        17,
+        3.5,
+        fill: Paint()..color = colors.s3,
+        stroke: detailed ? fine : line,
+      );
+      rect(
+        240,
+        16,
+        40,
+        11,
+        2,
+        stroke: Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeCap = StrokeCap.round
+          ..strokeWidth = fine.strokeWidth * .9
+          ..color = ink.withValues(alpha: .78),
+      );
+      if (detailed) {
+        final fresnel = Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = fine.strokeWidth * .7
+          ..color = ink.withValues(alpha: .45);
+        for (var x = 248.0; x <= 272; x += 8) {
+          canvas.drawLine(Offset(x, 16), Offset(x, 27), fresnel);
+        }
+      }
+      rect(295, 74, 3.5, 24, 1.4, fill: body, stroke: detailed ? fine : line);
+    }
 
     // Front dial and AF assist lamp.
     rect(38, 11.5, 40, 8, 2);
@@ -273,5 +324,6 @@ class _CameraPainter extends CustomPainter {
       old.lens40mm != lens40mm ||
       old.silverShutterButton != silverShutterButton ||
       old.blackFinish != blackFinish ||
+      old.builtInFlash != builtInFlash ||
       old.engraving != engraving;
 }

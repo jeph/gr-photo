@@ -288,7 +288,7 @@ final class CameraImages {
     await library.http.download(
       f.path,
       sink,
-      size: size,
+      size: library.wireImageSize(f, size),
       storage: f.storage,
       abort: signal.aborted,
     );

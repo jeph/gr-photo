@@ -1,4 +1,69 @@
+import 'package:gr_camera/src/platform/wifi_control.dart';
 import 'package:gr_protocol/gr_protocol.dart';
+
+/// A [BleTransport] for direct-HTTP testing environments (such as a GR II
+/// emulator reachable over loopback/LAN) where no Bluetooth radio is used.
+final class InertBleTransport implements BleTransport {
+  /// A transport that reports Bluetooth off and never connects.
+  const new();
+
+  @override
+  Future<BleAdapterState> adapterState() async => BleAdapterState.poweredOff;
+
+  @override
+  Stream<BleAdvertisement> scan({
+    List<String> serviceUuids = const [],
+    BleScanRate? rate,
+  }) => const Stream.empty();
+
+  @override
+  Future<BleConnection> connect(
+    String deviceId, {
+    Duration timeout = const Duration(seconds: 35),
+  }) => throw const BleException(
+    BleErrorCode.poweredOff,
+    'Bluetooth is not available in direct-HTTP mode',
+  );
+
+  @override
+  Future<void> close() async {}
+}
+
+/// A [WifiNetworkControl] for direct-HTTP testing environments (such as a
+/// standalone local HTTP emulator reachable over `10.0.2.2` or `127.0.0.1`
+/// without a Wi-Fi radio): validates non-empty credentials and reports joined
+/// immediately.
+final class DirectHttpWifiControl implements WifiNetworkControl {
+  /// Creates a direct-HTTP Wi-Fi control.
+  new();
+
+  String? _ssid;
+
+  @override
+  Future<void> join({
+    required String ssid,
+    required String passphrase,
+    required WifiSecurity security,
+    required Duration timeout,
+    bool approved = false,
+  }) async {
+    if (ssid.trim().isEmpty || passphrase.isEmpty) {
+      throw const WifiJoinException('invalid', 'SSID and password required');
+    }
+    _ssid = ssid;
+  }
+
+  @override
+  Future<String?> currentSsid() async => _ssid;
+
+  @override
+  Future<void> leave() async {
+    _ssid = null;
+  }
+
+  @override
+  Stream<void> get lost => const Stream.empty();
+}
 
 /// The [PhoneLocation] of an environment built without one: the app may
 /// never locate the phone, no position ever comes and no run can be held.

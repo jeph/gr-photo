@@ -1,0 +1,1 @@
+Experimentální podpora Ricoh GR II přes Wi-Fi: přidejte GR II pomocí názvu sítě a hesla, prohlížejte a stahujte fotky, foťte v živém náhledu, synchronizujte hodiny a geotagujte stažené snímky podle trasy.

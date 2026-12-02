@@ -255,6 +255,11 @@ final class CameraGeotagging extends ChangeNotifier {
   /// The phone holds a run for this session.
   bool _runHeld = false;
 
+  /// The HTTP client instance for which Wi-Fi clock sync
+  /// (`CameraFeature.httpClockSync`) has already been checked in this session;
+  /// reset when Wi-Fi disconnects.
+  GrHttpClient? _httpClockSyncedFor;
+
   /// What live geotagging is doing now.
   GeotagStatus get status => _status;
 
@@ -440,6 +445,7 @@ final class CameraGeotagging extends ChangeNotifier {
     _followCamera();
     final period = _period;
     if (period != null) _serve(period);
+    _syncHttpClock();
     _syncCameraWait();
     _syncLocating();
     _syncRun();
@@ -737,6 +743,63 @@ final class CameraGeotagging extends ChangeNotifier {
     time.second,
     time.millisecond,
   );
+
+  /// Syncs the camera clock over HTTP (`PUT /v1/params/device` `datetime=…`)
+  /// when Wi-Fi connects on cameras with [CameraFeature.httpClockSync] (GR II,
+  /// research/protocol/gr2-http-api.md §7.2). Checked once per Wi-Fi link.
+  void _syncHttpClock() {
+    final http = _session.http;
+    if (http == null || _session.phase != GrSessionPhase.connected) {
+      _httpClockSyncedFor = null;
+      return;
+    }
+    if (!_clockWanted || !_body().supports(CameraFeature.httpClockSync)) return;
+    if (identical(_httpClockSyncedFor, http)) return;
+    _httpClockSyncedFor = http;
+    unawaited(_checkHttpClock(http));
+  }
+
+  Future<void> _checkHttpClock(GrHttpClient http) async {
+    final String? cameraDatetime;
+    try {
+      cameraDatetime = (await http.ping()).datetime;
+    } on Object catch (e) {
+      _camera.event('clock.http.readFailed', {'error': '$e'});
+      return;
+    }
+    if (_closed || !identical(_session.http, http) || !_clockWanted) return;
+    final phone = clock.now().toLocal();
+    final cameraTime = cameraDatetime == null
+        ? null
+        : DateTime.tryParse(cameraDatetime);
+    final offset = cameraTime == null
+        ? null
+        : _withoutZone(cameraTime).difference(_withoutZone(phone));
+    final write = offset == null || offset.abs() >= _clockTolerance;
+    _camera.event('clock.http.offset', {
+      'camera': cameraDatetime,
+      'phone': _formatGr2Datetime(phone),
+      'offsetMs': offset?.inMilliseconds,
+      'write': write,
+    });
+    if (!write) return;
+    final target = _formatGr2Datetime(
+      clock.now().toLocal().add(const Duration(milliseconds: 500)),
+    );
+    try {
+      await http.setDeviceParams({'datetime': target});
+      _camera.event('clock.http.written', {'time': target});
+    } on Object catch (e) {
+      _camera.event('clock.http.writeFailed', {'error': '$e'});
+    }
+  }
+
+  static String _formatGr2Datetime(DateTime t) {
+    String two(int n) => n.toString().padLeft(2, '0');
+    final year = t.year.toString().padLeft(4, '0');
+    return '$year-${two(t.month)}-${two(t.day)}'
+        'T${two(t.hour)}:${two(t.minute)}:${two(t.second)}';
+  }
 
   // ------------------------------------------------------------ positions
 
@@ -1089,6 +1152,7 @@ final class CameraGeotagging extends ChangeNotifier {
     _period?.end();
     _period = null;
     _locatingFor = null;
+    _httpClockSyncedFor = null;
     _cameraWaitTimer?.cancel();
     _standbyTimer?.cancel();
     unawaited(_events.cancel());

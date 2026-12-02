@@ -129,17 +129,9 @@ class _LiveLayoutState extends State<_LiveLayout> {
   /// The `/v1/props` keys of the readouts, left to right.
   static const _readouts = ['av', 'tv', 'sv', 'xv'];
 
-  /// A setting the camera lets the app change now: it lists more than one
-  /// value (Av lists apertures, not shutter speeds), and for the mode dial
-  /// settings the camera has reported them since the dial last moved.
-  GrSetting? _editable(String key) {
-    if (!_live.modeSettled && CameraLiveView.modeSettings.contains(key)) {
-      return null;
-    }
-    final s = _live.props?.setting(key);
-    final options = s?.options;
-    return options != null && options.length > 1 ? s : null;
-  }
+  /// A setting the camera lets the app change now.
+  GrSetting? _editable(String key) =>
+      _live.isSettingEditable(key) ? _live.props?.setting(key) : null;
 
   Future<void> _set(String key, String value) async {
     final refusal = await _live.setSetting(key, value);
@@ -459,7 +451,10 @@ class _LiveLayoutState extends State<_LiveLayout> {
         padding: const EdgeInsets.only(bottom: 12),
         child: StatusBandBar(
           barHeight: CameraTopBar.height,
-          child: CameraTopBar(middle: _modeSwitch(), pages: pages),
+          child: CameraTopBar(
+            middle: _model.supportsRemote ? _modeSwitch() : null,
+            pages: pages,
+          ),
         ),
       ),
       bottom: ToastFloor(
@@ -642,22 +637,25 @@ class _LiveLayoutState extends State<_LiveLayout> {
   Widget _tableChoices() => Column(
     mainAxisSize: MainAxisSize.min,
     children: [
-      Padding(
-        // Clear of the fold above it.
-        padding: const EdgeInsets.fromLTRB(18, 12, 18, 0),
-        child: Row(
-          spacing: 8,
-          children: [
-            Expanded(
-              child: Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: _modeSwitch(),
+      if (_model.supportsRemote || !_buttonsInBar)
+        Padding(
+          // Clear of the fold above it.
+          padding: const EdgeInsets.fromLTRB(18, 12, 18, 0),
+          child: Row(
+            spacing: 8,
+            children: [
+              Expanded(
+                child: _model.supportsRemote
+                    ? Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: _modeSwitch(),
+                      )
+                    : const SizedBox.shrink(),
               ),
-            ),
-            if (!_buttonsInBar) ...[_back(), ?_exposureMode()],
-          ],
+              if (!_buttonsInBar) ...[_back(), ?_exposureMode()],
+            ],
+          ),
         ),
-      ),
       const SizedBox(height: 12),
       _chipsRow(),
     ],
@@ -742,7 +740,13 @@ class _LiveLayoutState extends State<_LiveLayout> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 12,
       children: [
-        Row(children: [_close(), const Spacer(), ?_exposureMode()]),
+        Row(
+          children: [
+            if (_model.supportsRemote) _close() else _back(),
+            const Spacer(),
+            ?_exposureMode(),
+          ],
+        ),
         const CameraPill(stacked: true),
         Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -789,10 +793,19 @@ class _LiveLayoutState extends State<_LiveLayout> {
     onTap: () => _model.mode = ShootMode.remote,
   );
 
-  /// The camera's exposure mode; null while [ShootModel.exposure] is.
+  /// The camera's exposure mode; null while neither BLE nor `/v1/props`
+  /// reports one.
   Widget? _exposureMode() {
-    final exposure = _model.exposure;
-    if (exposure == null) return null;
+    final l10n = context.l10n;
+    final String? label;
+    if (_model.exposure case final exposure?) {
+      label = exposureLabel(l10n, exposure);
+    } else if (_live.props?.exposureMode case final httpMode?) {
+      label = httpExposureLabel(l10n, httpMode);
+    } else {
+      label = null;
+    }
+    if (label == null) return null;
     final c = GrColors.of(context);
     return Container(
       key: const Key('live-exposure'),
@@ -808,7 +821,7 @@ class _LiveLayoutState extends State<_LiveLayout> {
       child: Center(
         widthFactor: 1,
         child: Text(
-          exposureLabel(context.l10n, exposure),
+          label,
           style: TextStyle(
             fontSize: 13,
             fontWeight: FontWeight.w700,
@@ -834,54 +847,65 @@ class _LiveLayoutState extends State<_LiveLayout> {
   /// stacked in three rows, or with Remote / Live view in the top bar
   /// ([switchInBar]) in two. The top bar is Remote's ([CameraTopBar]),
   /// with the exposure mode in place of Settings.
-  Widget _top({required bool switchInBar}) => Column(
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      StatusBandBar(
-        barHeight: CameraTopBar.height,
-        child: CameraTopBar(
-          leading: _back(),
-          trailing: _exposureMode(),
-          middle: switchInBar ? _modeSwitch() : null,
+  Widget _top({required bool switchInBar}) {
+    final showSwitch = _model.supportsRemote;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        StatusBandBar(
+          barHeight: CameraTopBar.height,
+          child: CameraTopBar(
+            leading: _back(),
+            trailing: _exposureMode(),
+            middle: showSwitch && switchInBar ? _modeSwitch() : null,
+          ),
         ),
-      ),
-      if (!switchInBar) ...[
-        const SizedBox(height: 14),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: _modeSwitch(),
-        ),
+        if (showSwitch && !switchInBar) ...[
+          const SizedBox(height: 14),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: _modeSwitch(),
+          ),
+        ],
+        const SizedBox(height: 12),
+        _chipsRow(),
+        const SizedBox(height: 12),
       ],
-      const SizedBox(height: 12),
-      _chipsRow(),
-      const SizedBox(height: 12),
-    ],
-  );
+    );
+  }
 
-  /// The drive, the self-timer, the metering and the Image Control.
+  /// The drive and self-timer (on BLE cameras), plus the HTTP settings:
+  /// metering, Image Control / effect, and white balance (on GR II).
   List<Widget> _chips() {
     final l10n = context.l10n;
     final split = _model.driveAndTimer;
+    final supportsWb = _live.connection.body.supports(
+      CameraFeature.whiteBalanceParam,
+    );
     return [
-      _Chip(
-        key: const Key('live-chip-drive'),
-        icon: Icons.burst_mode_outlined,
-        label: split?.$1.label(l10n) ?? '—',
-        onTap: _model.canShoot
-            ? () => unawaited(showDrivePicker(context, _model))
-            : null,
-      ),
-      _Chip(
-        key: const Key('live-chip-timer'),
-        icon: Icons.timer_outlined,
-        label: split?.$2.label(l10n) ?? '—',
-        onTap: _model.canShoot && split?.$1 != ShootDrive.continuous
-            ? () => unawaited(_pickTimer())
-            : null,
-      ),
+      if (_model.supportsRemote) ...[
+        _Chip(
+          key: const Key('live-chip-drive'),
+          icon: Icons.burst_mode_outlined,
+          label: split?.$1.label(l10n) ?? '—',
+          onTap: _model.canShoot
+              ? () => unawaited(showDrivePicker(context, _model))
+              : null,
+        ),
+        _Chip(
+          key: const Key('live-chip-timer'),
+          icon: Icons.timer_outlined,
+          label: split?.$2.label(l10n) ?? '—',
+          onTap: _model.canShoot && split?.$1 != ShootDrive.continuous
+              ? () => unawaited(_pickTimer())
+              : null,
+        ),
+      ],
       for (final (key, icon, title) in [
         ('meteringMode', Icons.filter_center_focus, l10n.liveViewMetering),
         ('effect', Icons.tune_rounded, l10n.liveViewImageControl),
+        if (supportsWb)
+          ('WBMode', Icons.wb_sunny_outlined, l10n.liveViewWhiteBalance),
       ])
         if (_live.props?.setting(key)?.current case final v?)
           _Chip(
@@ -1233,14 +1257,16 @@ class _Picture extends StatelessWidget {
               child: LayoutBuilder(
                 builder: (context, box) => GestureDetector(
                   key: const Key('live-picture'),
-                  onTapUp: (t) => unawaited(
-                    live.focusAt(
-                      Offset(
-                        t.localPosition.dx / box.maxWidth,
-                        t.localPosition.dy / box.maxHeight,
-                      ),
-                    ),
-                  ),
+                  onTapUp: live.canFocus
+                      ? (t) => unawaited(
+                          live.focusAt(
+                            Offset(
+                              t.localPosition.dx / box.maxWidth,
+                              t.localPosition.dy / box.maxHeight,
+                            ),
+                          ),
+                        )
+                      : null,
                   child: Stack(
                     fit: StackFit.expand,
                     children: [
@@ -1251,6 +1277,48 @@ class _Picture extends StatelessWidget {
                       ),
                       if (live.focus case final f?)
                         _FocusMark(mark: f, size: box.biggest),
+                      if (live.focusLocked)
+                        Positioned(
+                          left: 12,
+                          top: 12,
+                          child: GestureDetector(
+                            key: const Key('live-af-locked'),
+                            onTap: () => unawaited(live.unlockFocus()),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 4,
+                              ),
+                              decoration: BoxDecoration(
+                                color: Colors.black.withValues(alpha: .72),
+                                borderRadius: BorderRadius.circular(6),
+                                border: Border.all(
+                                  color: c.ok.withValues(alpha: .7),
+                                ),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    context.l10n.liveViewAfLocked,
+                                    style: GrFonts.monoStyle(
+                                      context,
+                                      size: 10.5,
+                                      color: c.ok,
+                                      weight: FontWeight.w600,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 4),
+                                  Icon(
+                                    Icons.close_rounded,
+                                    size: 12,
+                                    color: c.ok,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
                     ],
                   ),
                 ),

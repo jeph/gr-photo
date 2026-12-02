@@ -133,23 +133,34 @@ final class ShootModel extends ChangeNotifier {
   /// the GR III/IV table.
   (ShootDrive, ShootTimer)? get driveAndTimer => ShootDrive.split(drive?.known);
 
-  /// The camera is taking a picture (Capture Status byte 0).
-  bool get capturing => _remote?.capturing ?? false;
+  /// Whether this camera supports Bluetooth Remote shooting (GR III / GR IV).
+  /// Wi-Fi-only cameras (GR II) shoot directly in live view over Wi-Fi.
+  bool get supportsRemote => connection.body.supports(CameraFeature.bluetooth);
+
+  /// The camera is taking a picture (Capture Status byte 0 over BLE, or an
+  /// HTTP shutter release on GR II).
+  bool get capturing =>
+      supportsRemote ? (_remote?.capturing ?? false) : liveView.capturing;
 
   /// When a running self-timer fires, and its full length; null when no
   /// countdown runs (Capture Status byte 1).
   DateTime? get countdownEnds => _remote?.countdownEnds;
   Duration? get countdown => _remote?.countdown;
 
-  /// The shutter can be pressed: the camera is on in shooting mode and the
-  /// Bluetooth link is up.
-  bool get canShoot => _power == ShootPower.ready && linked;
+  /// The shutter can be pressed: on BLE cameras the camera is on in shooting
+  /// mode with Bluetooth up; on Wi-Fi-only cameras (GR II) live view is up
+  /// and ready to release the HTTP shutter.
+  bool get canShoot => supportsRemote
+      ? (_power == ShootPower.ready && linked)
+      : liveView.canShoot;
 
   /// The Bluetooth link is up ([ConnectionController.bleLinked]).
   bool get linked => connection.bleLinked;
 
-  ShootMode get mode => settings.shootMode;
+  ShootMode get mode =>
+      supportsRemote ? settings.shootMode : ShootMode.liveView;
   set mode(ShootMode value) {
+    if (!supportsRemote) return;
     if (settings.shootMode == value) return;
     settings.shootMode = value;
     // Live view was left: the pictures taken in it are those of that
@@ -185,8 +196,18 @@ final class ShootModel extends ChangeNotifier {
     _sync();
   }
 
-  /// Releases the shutter, or cancels a running self-timer.
+  /// Releases the shutter, or cancels a running self-timer. On Wi-Fi-only
+  /// cameras (GR II), sends the HTTP shutter command through [liveView].
   Future<void> shutter() async {
+    if (!supportsRemote) {
+      if (!liveView.canShoot) return;
+      try {
+        await liveView.shoot();
+      } on Object catch (e) {
+        _refuse(ShootRequest.shutter, e);
+      }
+      return;
+    }
     final remote = _remote;
     if (!canShoot || remote == null) return;
     try {
@@ -228,6 +249,11 @@ final class ShootModel extends ChangeNotifier {
     final session = connection.cameraSession;
     if (!identical(session, _session)) _attach(session);
     final remote = _remote;
+    if (!supportsRemote) {
+      _updateLiveView();
+      notifyListeners();
+      return;
+    }
     if (_power == ShootPower.ready && connection.cameraOff) {
       // Switched off with its power button, or by the session after a
       // failed Wi-Fi recovery.
@@ -252,7 +278,7 @@ final class ShootModel extends ChangeNotifier {
     _remote
       ?..removeListener(_onRemote)
       ..watching = false;
-    _remote = session?.remote;
+    _remote = supportsRemote ? session?.remote : null;
     _remote?.addListener(_onRemote);
     _power = ShootPower.idle;
     _powerFailure = null;
@@ -300,7 +326,7 @@ final class ShootModel extends ChangeNotifier {
         _visible &&
         connection.foreground &&
         mode == ShootMode.liveView &&
-        _power == ShootPower.ready;
+        (!supportsRemote || _power == ShootPower.ready);
   }
 
   @override

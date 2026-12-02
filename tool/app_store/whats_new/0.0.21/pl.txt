@@ -1,0 +1,1 @@
+Eksperymentalna obsługa Ricoh GR II przez Wi-Fi: dodaj GR II za pomocą nazwy sieci i hasła, przeglądaj i pobieraj zdjęcia, fotografuj z podglądem na żywo, synchronizuj zegar i geotaguj pobrane zdjęcia na podstawie trasy.

@@ -4,11 +4,13 @@ import 'package:clock/clock.dart';
 import 'package:gr_camera/gr_camera.dart';
 import 'package:grphoto/l10n/l10n.dart';
 import 'package:grphoto/src/app_scope.dart';
+import 'package:grphoto/src/cameras/camera_identity.dart';
 import 'package:grphoto/src/connection/connection_controller.dart';
 import 'package:grphoto/src/data/cameras.dart';
 import 'package:grphoto/src/pairing/pairing_done.dart';
 import 'package:grphoto/src/pairing/pairing_failure.dart';
 import 'package:grphoto/src/pairing/pairing_widgets.dart';
+import 'package:grphoto/src/pairing/wifi_setup_flow.dart';
 import 'package:grphoto/src/theme/tokens.dart';
 import 'package:grphoto/src/widgets/group.dart';
 import 'package:material_ui/material_ui.dart';
@@ -135,6 +137,18 @@ class _PairingFlowState extends State<PairingFlow> {
       _selected = camera;
       _page = _Page.instructions;
     });
+  }
+
+  Future<void> _openWifiSetup() async {
+    _findGeneration++;
+    _stopScanner();
+    final finished = await WifiSetupFlow.push(context);
+    if (!mounted) return;
+    if (finished == true) {
+      Navigator.of(context).pop();
+      return;
+    }
+    unawaited(_startFinding());
   }
 
   // --------------------------------------------------------------- pairing
@@ -277,6 +291,7 @@ class _PairingFlowState extends State<PairingFlow> {
         pairedSerials: {for (final c in _models.cameras.cameras) c.serial},
         onRetry: _startFinding,
         onSelect: _select,
+        onWifiSetup: () => unawaited(_openWifiSetup()),
       ),
       _Page.instructions => _InstructionsPage(
         leading: back,
@@ -423,6 +438,7 @@ class _FindPage extends StatelessWidget {
     required this.pairedSerials,
     required this.onRetry,
     required this.onSelect,
+    required this.onWifiSetup,
   });
 
   final Widget? leading;
@@ -432,9 +448,11 @@ class _FindPage extends StatelessWidget {
   final Set<String> pairedSerials;
   final VoidCallback onRetry;
   final ValueChanged<NearbyCamera> onSelect;
+  final VoidCallback onWifiSetup;
 
   @override
   Widget build(BuildContext context) {
+    final c = GrColors.of(context);
     final l10n = context.l10n;
     return _PageLayout(
       pageKey: const Key('pairing-find'),
@@ -450,9 +468,72 @@ class _FindPage extends StatelessWidget {
         ),
         PairingHeadline(
           title: l10n.pairingFindTitle,
-          body: l10n.pairingFindBody,
+          body: l10n.pairingFindBodyWithGr2,
         ),
         ..._status(context),
+        SectionLabel(l10n.pairingWifiOnlySection),
+        GroupBox(
+          children: [
+            InkWell(
+              key: const Key('pairing-add-gr2'),
+              onTap: onWifiSetup,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 56),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 10,
+                  ),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 32,
+                        height: 32,
+                        decoration: BoxDecoration(
+                          color: c.accentSoft,
+                          borderRadius: BorderRadius.circular(9),
+                        ),
+                        child: Icon(
+                          Icons.wifi_rounded,
+                          size: 18,
+                          color: c.accent,
+                        ),
+                      ),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Wrap(
+                              spacing: 8,
+                              runSpacing: 4,
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              children: [
+                                Text(
+                                  l10n.pairingGr2Title,
+                                  style: TextStyle(fontSize: 15, color: c.t1),
+                                ),
+                                const ExperimentalBadge(),
+                              ],
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              l10n.pairingGr2Subtitle,
+                              style: TextStyle(fontSize: 12.5, color: c.t2),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      Icon(Icons.chevron_right_rounded, size: 20, color: c.t3),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
         FootNote(l10n.pairingFindNotListed),
         // No model is known yet: a camera that is not listed advertised
         // nothing.

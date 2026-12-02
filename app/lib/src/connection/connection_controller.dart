@@ -301,6 +301,12 @@ final class ConnectionController extends ChangeNotifier {
     ConnectionStatus.offline || ConnectionStatus.failed => false,
   };
 
+  /// The current camera connects over Wi-Fi alone without Bluetooth (GR II).
+  bool get isWifiOnly => camera?.isWifiOnly ?? false;
+
+  /// The current camera supports a Bluetooth link (GR III / GR IV).
+  bool get supportsBluetooth => body.supports(CameraFeature.bluetooth);
+
   /// The camera is off and the session has let go of it: an off camera
   /// drops a link that does not turn it on within seconds, so the session
   /// only reads its advertisements and links it again when they say it is
@@ -309,7 +315,14 @@ final class ConnectionController extends ChangeNotifier {
 
   /// The camera can be asked to turn on: over its Bluetooth link, or, let
   /// go of while off ([parked]), by the session linking it for the wake.
-  bool get canWake => bleLinked || parked;
+  bool get canWake => supportsBluetooth && (bleLinked || parked);
+
+  /// The camera can be asked to turn off now: over Bluetooth, or over HTTP
+  /// (`POST /v1/device/finish`) while Wi-Fi is connected on a GR II.
+  bool get canPowerOff =>
+      supportsBluetooth ||
+      (_status == ConnectionStatus.connected &&
+          body.supports(CameraFeature.httpPowerOff));
 
   /// Why the last attempt failed. Set with [ConnectionStatus.failed] for
   /// Bluetooth, and next to [ConnectionStatus.bluetooth] when only the
@@ -341,7 +354,10 @@ final class ConnectionController extends ChangeNotifier {
   /// back, and only then does leaving the Wi-Fi close the pages
   /// ([leaveUnusedWifi]).
   bool get wifiNeeded =>
-      _tab == CameraTab.library || liveViewWanted || wifiBusy;
+      _tab == CameraTab.library ||
+      (_tab == CameraTab.shoot && isWifiOnly) ||
+      liveViewWanted ||
+      wifiBusy;
 
   /// The camera's Wi-Fi is up and sound, so worth keeping for the next
   /// page that needs it: not being got back after a loss, and not without
@@ -389,19 +405,49 @@ final class ConnectionController extends ChangeNotifier {
     }
   });
 
-  /// Turns [camera] off over Bluetooth, as GR WORLD's power button does,
-  /// linking it first when needed and leaving its Wi-Fi first when in use.
-  /// The session stays: it links the camera again in its off state, as
-  /// after [closeCamera] turns off a camera the app woke, and
-  /// [powerChange] lasts until then. Returns false when the camera could
-  /// not be linked or did not take the request.
-  Future<bool> powerOff() =>
-      _changePower(CameraPowerChange.off, (session) async {
-        if (session.cameraOff) return true;
-        await _leaveWifi(reason: WifiStopReason.powerOff, powerOff: false);
-        if (!identical(session, _session)) return false;
-        return await session.powerOff();
-      });
+  /// Turns [camera] off: over Bluetooth for GR III/IV, or over HTTP
+  /// (`POST /v1/device/finish`) while Wi-Fi is connected for GR II.
+  /// Returns false when the camera could not be reached or did not take the
+  /// request.
+  Future<bool> powerOff() {
+    if (isWifiOnly) return _powerOffWifiOnly();
+    return _changePower(CameraPowerChange.off, (session) async {
+      if (session.cameraOff) return true;
+      await _leaveWifi(reason: WifiStopReason.powerOff, powerOff: false);
+      if (!identical(session, _session)) return false;
+      return await session.powerOff();
+    });
+  }
+
+  Future<bool> _powerOffWifiOnly() async {
+    final session = _session;
+    if (_powerChange != null ||
+        session == null ||
+        _status != ConnectionStatus.connected) {
+      return false;
+    }
+    _powerChange = CameraPowerChange.off;
+    notifyListeners();
+    try {
+      final ok = await session.powerOff();
+      if (ok && identical(session, _session)) {
+        _generation++;
+        _wifiRun++;
+        _cancelRedial();
+        _tab = null;
+        _status = ConnectionStatus.offline;
+        _step = null;
+        _quietRejoin = false;
+        _failure = null;
+        _unusedWifiLeft = null;
+        await _endSession();
+      }
+      return ok;
+    } finally {
+      _powerChange = null;
+      if (!_disposed) notifyListeners();
+    }
+  }
 
   /// Links the camera when needed, then runs [body] on the session; one
   /// power request at a time.
@@ -472,8 +518,9 @@ final class ConnectionController extends ChangeNotifier {
   /// one. Its changes notify this controller's listeners.
   CameraStatus? get cameraStatus => _session?.status;
 
-  /// The camera network's name, once the session has read it.
-  String? get ssid => _session?.ssid;
+  /// The camera network's name, once the session has read it or as saved for
+  /// a Wi-Fi-only camera.
+  String? get ssid => _session?.ssid ?? camera?.wifiSsid;
 
   /// Emits every time the Wi-Fi link comes up, or comes back after a loss.
   Stream<void> get wifiUp => _wifiUp.stream;
@@ -491,16 +538,21 @@ final class ConnectionController extends ChangeNotifier {
     if (_redialOnResume) {
       _redialOnResume = false;
       _redials = 0;
-      unawaited(_startWifi(quiet: true));
-    } else if (_status == ConnectionStatus.failed &&
+      unawaited(
+        isWifiOnly ? _connectWifiOnly(quiet: true) : _startWifi(quiet: true),
+      );
+    } else if (!isWifiOnly &&
+        _status == ConnectionStatus.failed &&
         _failure?.kind == ConnectFailureKind.unreachable) {
       unawaited(connect());
     }
   }
 
-  /// Links [camera] over Bluetooth. Does nothing unless offline or failed.
+  /// Links [camera]: over Bluetooth for GR III/IV, or directly over Wi-Fi
+  /// for a Wi-Fi-only camera (GR II). Does nothing unless offline or failed.
   /// Completes when the attempt ends; check [status].
   Future<void> connect() {
+    if (isWifiOnly) return joinWifi();
     if (_status != ConnectionStatus.offline &&
         _status != ConnectionStatus.failed) {
       return Future.value();
@@ -517,12 +569,13 @@ final class ConnectionController extends ChangeNotifier {
   }
 
   /// Opens the camera's pages on [tab] (the camera card's buttons). The
-  /// Library joins the camera's Wi-Fi ([joinWifi]); Shoot and Looks link
-  /// Bluetooth and need nothing more.
+  /// Library (and Shoot on a Wi-Fi-only camera) joins the camera's Wi-Fi
+  /// ([joinWifi]); Shoot and Looks on a Bluetooth camera link Bluetooth and
+  /// need nothing more.
   Future<void> openCamera(CameraTab tab) {
     _tab = tab;
     notifyListeners();
-    return tab == CameraTab.library ? joinWifi() : connect();
+    return (isWifiOnly || tab == CameraTab.library) ? joinWifi() : connect();
   }
 
   /// Switches the open camera pages to [tab]. The Library joins the
@@ -533,6 +586,12 @@ final class ConnectionController extends ChangeNotifier {
     if (_tab == null || _tab == tab) return;
     _tab = tab;
     notifyListeners();
+    if (isWifiOnly) {
+      if (_status == ConnectionStatus.offline && _failure == null) {
+        unawaited(joinWifi());
+      }
+      return;
+    }
     if (tab != CameraTab.library) {
       _wifiWanted = false;
       return;
@@ -548,7 +607,8 @@ final class ConnectionController extends ChangeNotifier {
 
   /// Joins the camera's Wi-Fi for the Library or live view, or ahead of
   /// them from the camera sheet, linking Bluetooth first when needed (or
-  /// waiting for the link being made).
+  /// waiting for the link being made). On a Wi-Fi-only camera (GR II), joins
+  /// the saved access point directly.
   /// Does nothing while Wi-Fi is up or being joined, except that it cuts
   /// short the wait before a quiet rejoin. Leaving the Wi-Fi or the pages
   /// before Bluetooth is up cancels the join.
@@ -559,6 +619,12 @@ final class ConnectionController extends ChangeNotifier {
             _step == ConnectStep.wifi &&
             !waitingToRedial)) {
       return;
+    }
+    if (isWifiOnly) {
+      _wifiWanted = false;
+      _cancelRedial();
+      _redials = 0;
+      return await _connectWifiOnly(quiet: false);
     }
     final linking =
         _status == ConnectionStatus.connecting &&
@@ -647,7 +713,12 @@ final class ConnectionController extends ChangeNotifier {
         (_status == ConnectionStatus.connecting && _step == ConnectStep.wifi);
     if (session == null || !onWifi) {
       final wifiFailure = _failure?.step == ConnectStep.wifi;
-      if (wifiFailure) _failure = null;
+      if (wifiFailure) {
+        _failure = null;
+        if (_status == ConnectionStatus.failed && isWifiOnly) {
+          _status = ConnectionStatus.offline;
+        }
+      }
       if (changed || wifiFailure) notifyListeners();
       if (powerOff &&
           session != null &&
@@ -655,6 +726,20 @@ final class ConnectionController extends ChangeNotifier {
         await _stoppingWifi;
         if (identical(session, _session)) await session.powerOffIfWoken();
       }
+      return;
+    }
+    if (session.wifiOnly) {
+      _generation++;
+      _wifiRun++;
+      _cancelRedial();
+      _declineConsent();
+      _status = ConnectionStatus.offline;
+      _step = null;
+      _quietRejoin = false;
+      _failure = null;
+      _unusedWifiLeft = unused;
+      notifyListeners();
+      await _endSession();
       return;
     }
     _wifiRun++;
@@ -746,6 +831,77 @@ final class ConnectionController extends ChangeNotifier {
     if (generation != _generation) return;
     _status = ConnectionStatus.bluetooth;
     _step = null;
+    notifyListeners();
+  }
+
+  Future<void> _connectWifiOnly({required bool quiet}) async {
+    final target = camera;
+    final ssid = target?.wifiSsid;
+    final passphrase = target?.wifiPassphrase;
+    if (target == null || ssid == null || passphrase == null) return;
+    final generation = ++_generation;
+    final run = ++_wifiRun;
+    bool stale() => generation != _generation || run != _wifiRun;
+    _failure = null;
+    _unusedWifiLeft = null;
+    _quietRejoin = quiet;
+    _bleGaveUp = false;
+    _status = ConnectionStatus.connecting;
+    _step = ConnectStep.wifi;
+    notifyListeners();
+
+    await _closing;
+    if (stale()) return;
+
+    final session = CameraSession(
+      services.camera,
+      consent: WifiConsent(
+        ask: (s) => _askWifi(generation, target, s),
+        askAgain: (s) => _askWifi(generation, target, s, again: true),
+        cameraApproved: () => _wifiApproved(target),
+        joined: () => cameras.markWifiApproved(target.serial),
+      ),
+    );
+    _session = session;
+    _events = session.events.listen((e) => _onEvent(generation, e));
+    session.status.addListener(notifyListeners);
+    try {
+      await session.connectWifi(
+        ssid: ssid,
+        passphrase: passphrase,
+        serial: target.serial,
+        saved: target.body,
+      );
+    } on Object catch (e) {
+      if (stale()) return;
+      await _endSession();
+      if (stale()) return;
+      return _wifiOnlyFailed(generation, _failureFor(e, ConnectStep.wifi));
+    }
+    if (stale()) return;
+    final firmware = session.firmwareRevision;
+    if (firmware != null) {
+      unawaited(cameras.recordFirmware(target.serial, firmware));
+    }
+    _status = ConnectionStatus.connected;
+    _step = null;
+    _quietRejoin = false;
+    _redials = 0;
+    notifyListeners();
+    _wifiUp.add(null);
+  }
+
+  void _wifiOnlyFailed(int generation, ConnectFailure failure) {
+    if (generation != _generation) return;
+    final wifi =
+        failure.kind == ConnectFailureKind.wifi ||
+        failure.kind == ConnectFailureKind.wifiVpn;
+    final redial = wifi && (_quietRejoin || !_foreground);
+    if (redial && _scheduleRedial()) return;
+    _failure = failure;
+    _step = null;
+    _quietRejoin = false;
+    _status = ConnectionStatus.failed;
     notifyListeners();
   }
 
@@ -851,7 +1007,7 @@ final class ConnectionController extends ChangeNotifier {
       if (wifiNeeded) unawaited(joinWifi());
     }
     switch (e.kind) {
-      case 'ble.ready':
+      case 'ble.ready' || 'connected':
         // A firmware update shows on the next link.
         final firmware = _session?.firmwareRevision;
         final serial = camera?.serial;
@@ -910,6 +1066,7 @@ final class ConnectionController extends ChangeNotifier {
         return;
       case 'recovery.gaveUp':
         return _wifiGaveUp(
+          wifiOnly: e.fields['wifiOnly'] == true,
           noBle: e.fields['noBle'] == true,
           cameraOff: e.fields['cameraOff'] == true,
           declined: e.fields['declined'] == true,
@@ -931,6 +1088,7 @@ final class ConnectionController extends ChangeNotifier {
   /// the OS only joins camera networks for the app in front. Not one of a
   /// camera that is off, which joining would turn on.
   void _wifiGaveUp({
+    required bool wifiOnly,
     required bool noBle,
     required bool cameraOff,
     required bool declined,
@@ -941,6 +1099,25 @@ final class ConnectionController extends ChangeNotifier {
     _wifiRun++;
     _step = null;
     _quietRejoin = false;
+    if (wifiOnly) {
+      unawaited(_endSession());
+      if (!declined && !_foreground && _scheduleRedial()) return;
+      _status = ConnectionStatus.failed;
+      _failure = declined
+          ? const ConnectFailure(
+              ConnectFailureKind.wifiDeclined,
+              step: ConnectStep.wifi,
+            )
+          : ConnectFailure(
+              vpnSuspected
+                  ? ConnectFailureKind.wifiVpn
+                  : ConnectFailureKind.wifi,
+              step: ConnectStep.wifi,
+              loss: ConnectLoss.wifi,
+            );
+      notifyListeners();
+      return;
+    }
     if (noBle || _bleGaveUp) {
       _failure = const ConnectFailure(
         ConnectFailureKind.unreachable,
@@ -1044,7 +1221,9 @@ final class ConnectionController extends ChangeNotifier {
         _redialOnResume = true;
         return;
       }
-      unawaited(_startWifi(quiet: true));
+      unawaited(
+        isWifiOnly ? _connectWifiOnly(quiet: true) : _startWifi(quiet: true),
+      );
     });
     return true;
   }

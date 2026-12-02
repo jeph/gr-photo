@@ -131,6 +131,19 @@ String exposureLabel(AppLocalizations l10n, BleShootingMode mode) {
   };
 }
 
+/// Mode dial label from `/v1/props` `exposureMode` for Wi-Fi-only cameras
+/// (GR II firmware 3.00, research/protocol/gr2-http-api.md §5.1).
+String httpExposureLabel(AppLocalizations l10n, String mode) => switch (mode) {
+  'P' => 'P',
+  'AV' => 'Av',
+  'TV' => 'Tv',
+  'TAV' => 'TAv',
+  'M' => 'M',
+  'auto' => l10n.shootExposureAuto,
+  'movie' => l10n.shootExposureMovie,
+  _ => mode,
+};
+
 /// A `/v1/props` setting value as the camera shows it
 /// (remote-shooting.md §4.3; the Image Controls of the GR IV family,
 /// whose names the GR IV 1.20 firmware lists for every body,
@@ -138,9 +151,14 @@ String exposureLabel(AppLocalizations l10n, BleShootingMode mode) {
 /// data, menu names such as Spot and Positive Film as messages.
 String settingLabel(AppLocalizations l10n, String key, String value) =>
     switch (key) {
-      'av' => value == '---' ? '---' : 'f/$value',
+      'av' => value == '---' || value.isEmpty ? '---' : 'f/$value',
       'tv' => _shutterLabel(value),
-      'sv' => value == 'auto' ? 'AUTO' : value,
+      'sv' => switch (value) {
+        'auto' => 'AUTO',
+        'auto_hi' => 'AUTO-HI',
+        'off' || '' => '---',
+        _ => value,
+      },
       'xv' => _evLabel(value),
       'meteringMode' => switch (value) {
         'multi' => l10n.shootMeteringMulti,
@@ -152,18 +170,28 @@ String settingLabel(AppLocalizations l10n, String key, String value) =>
       'effect' => switch (value) {
         'off' => l10n.shootEffectStandard,
         'col_vivid' => l10n.shootEffectVivid,
+        'col_bright' => l10n.shootEffectBright,
         'efc_monochrome' => l10n.shootEffectMonotone,
+        'efc_monoToning' => l10n.shootEffectBwToning,
         'efc_softMonochrome' => l10n.shootEffectSoftMonotone,
         'efc_hardMonochrome' => l10n.shootEffectHardMonotone,
         'efc_highContrast' => l10n.shootEffectHiContrast,
         'efc_negaFilm' => l10n.looksBaseNegativeFilm,
-        'efc_posiFilm' => l10n.shootEffectPositiveFilm,
+        'efc_posiFilm' || 'efc_positiveFilm' => l10n.shootEffectPositiveFilm,
         'efc_cineYellow' => l10n.looksBaseCinemaYellow,
         'efc_cineGreen' => l10n.looksBaseCinemaGreen,
         'efc_crossProcess' => l10n.looksBaseCrossProcessing,
         'efc_bleachBypass' => l10n.shootEffectBleachBypass,
         'efc_retro' => l10n.shootEffectRetro,
-        'efc_HDRTone' => l10n.shootEffectHdrTone,
+        'efc_miniature' || 'efc_miniaturize' => l10n.shootEffectMiniaturize,
+        'efc_shiftCrop' => l10n.shootEffectShiftCrop,
+        'efc_highKey' => l10n.shootEffectHighKey,
+        'efc_HDRTone' || 'efc_hdrTone' => l10n.shootEffectHdrTone,
+        'efc_clarity' => l10n.shootEffectClarity,
+        'efc_shiny' || 'efc_brilliance' => l10n.shootEffectBrilliance,
+        'efc_slight' => l10n.shootEffectSlight,
+        'efc_vibrant' => l10n.shootEffectVibrant,
+        'efc_portrait' => l10n.shootEffectPortrait,
         'efc_monoStandard' => l10n.looksBaseMonoStandard,
         'efc_monoSoft' => l10n.looksBaseMonoSoft,
         'efc_monoHighContrast' => l10n.looksBaseMonoHighContrast,
@@ -179,18 +207,37 @@ String settingLabel(AppLocalizations l10n, String key, String value) =>
         'col_custom3' => l10n.shootEffectCustom3,
         _ => value,
       },
+      'WBMode' => switch (value) {
+        'auto' => l10n.shootWbAuto,
+        'multiAuto' => l10n.shootWbMultiAuto,
+        'daylight' => l10n.shootWbDaylight,
+        'shade' => l10n.shootWbShade,
+        'cloud' => l10n.shootWbCloudy,
+        'tungsten' => l10n.shootWbIncandescent1,
+        'warmWhiteFluorescent' => l10n.shootWbFluorescentWarm,
+        'daylightFluorescent' => l10n.shootWbFluorescentDaylight,
+        'dayWhiteFluorescent' => l10n.shootWbFluorescentNeutral,
+        'coolWhiteFluorescent' => l10n.shootWbFluorescentCool,
+        'incandescent' => l10n.shootWbIncandescent2,
+        'manual1' => l10n.shootWbManual,
+        'cte' => l10n.shootWbCte,
+        'custom' => l10n.shootWbColorTemp,
+        _ => value,
+      },
       _ => value,
     };
 
-/// `N.D` is N/D seconds: `1.320` -> `1/320`, `3.10` -> `0.3"`,
-/// `2.1` -> `2"`.
+/// `N.D` is N/D seconds: `1.320` -> `1/320`, `10.13` -> `1/1.3`,
+/// `3.10` -> `0.3"`, `2.1` -> `2"`.
 String _shutterLabel(String value) {
+  if (value.isEmpty || value == '---') return '---';
   final parts = value.split('.');
   if (parts.length != 2) return value;
   final n = int.tryParse(parts[0]);
   final d = int.tryParse(parts[1]);
   if (n == null || d == null || d == 0) return value;
   if (n == 1 && d > 1) return '1/$d';
+  if (n == 10 && d > 10) return '1/${d / 10}';
   final seconds = n / d;
   final text = seconds == seconds.roundToDouble()
       ? '${seconds.round()}'

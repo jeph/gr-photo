@@ -78,6 +78,22 @@
   "@camerasConnect": {
     "description": "Button that connects to a paired camera (other cameras list), or one of its links (Bluetooth and Wi-Fi rows on the camera sheet)."
   },
+  "camerasDetailsAdded": "Added",
+  "@camerasDetailsAdded": {
+    "description": "Row on the camera details screen showing the date a Wi-Fi-only camera (GR II) was added."
+  },
+  "camerasDetailsCameraWifi": "Camera Wi-Fi",
+  "@camerasDetailsCameraWifi": {
+    "description": "Row on the camera details screen showing the saved Wi-Fi network name of a GR II; tapping it edits the SSID and password."
+  },
+  "camerasDetailsEditWifiSave": "Save",
+  "@camerasDetailsEditWifiSave": {
+    "description": "Button in the Edit Wi-Fi dialog that saves the updated SSID and password."
+  },
+  "camerasDetailsEditWifiTitle": "Camera Wi-Fi",
+  "@camerasDetailsEditWifiTitle": {
+    "description": "Title of the dialog that edits a GR II camera's saved Wi-Fi network name and password."
+  },
   "camerasDetailsForget": "Forget camera",
   "@camerasDetailsForget": {
     "description": "Row on the camera details screen that removes the camera from GR Photo."
@@ -104,6 +120,16 @@
       }
     }
   },
+  "camerasDetailsForgetWifiOnlyHint": "Removes {cameraName}, its saved Wi-Fi details and cached previews from this phone. Downloaded photos stay where they were saved.",
+  "@camerasDetailsForgetWifiOnlyHint": {
+    "description": "Note under Forget camera on the details screen of a Wi-Fi-only camera (GR II).",
+    "placeholders": {
+      "cameraName": {
+        "type": "String",
+        "description": "The camera's name, for example GR II."
+      }
+    }
+  },
   "camerasDetailsName": "Name",
   "@camerasDetailsName": {
     "description": "Row on the camera details screen showing the camera's name; tapping it renames the camera."
@@ -123,6 +149,14 @@
   "camerasDetailsUnpairHint": "To unpair completely, also delete the camera from this phone's Bluetooth settings and delete this phone from the camera's Paired Devices.",
   "@camerasDetailsUnpairHint": {
     "description": "Note under Forget camera on the camera details screen. Paired Devices is the camera's menu entry."
+  },
+  "camerasExperimentalBadge": "Experimental",
+  "@camerasExperimentalBadge": {
+    "description": "Short pill label marking experimental camera support (GR II, verified with an emulator and not yet tested on physical hardware)."
+  },
+  "camerasExperimentalWifiOnlyBadge": "Experimental · Wi-Fi only",
+  "@camerasExperimentalWifiOnlyBadge": {
+    "description": "Pill label on the GR II setup confirmation screen indicating experimental Wi-Fi-only support."
   },
   "camerasIdentityModelSerial": "{model} · No. {serial}",
   "@camerasIdentityModelSerial": {
@@ -156,6 +190,20 @@
       }
     }
   },
+  "camerasIdentityModelSerialWifiOnly": "{model} · No. {serial} · Wi-Fi only",
+  "@camerasIdentityModelSerialWifiOnly": {
+    "description": "Identity line under a renamed Wi-Fi-only camera's name on the Cameras card.",
+    "placeholders": {
+      "model": {
+        "type": "String",
+        "description": "Camera model name, e.g. GR II."
+      },
+      "serial": {
+        "type": "String",
+        "description": "Camera serial number."
+      }
+    }
+  },
   "camerasIdentitySerial": "No. {serial}",
   "@camerasIdentitySerial": {
     "description": "Identity line under a camera's name: serial number. No. abbreviates number.",
@@ -177,6 +225,16 @@
       "firmware": {
         "type": "String",
         "description": "The camera's firmware version as the camera reports it, for example 1.20."
+      }
+    }
+  },
+  "camerasIdentitySerialWifiOnly": "No. {serial} · Wi-Fi only",
+  "@camerasIdentitySerialWifiOnly": {
+    "description": "Identity line under a Wi-Fi-only camera's name on the Cameras card when its name already matches the model.",
+    "placeholders": {
+      "serial": {
+        "type": "String",
+        "description": "Camera serial number."
       }
     }
   },
@@ -306,6 +364,16 @@
       }
     }
   },
+  "camerasPresenceWithModelWifiOnly": "{model} · Wi-Fi only",
+  "@camerasPresenceWithModelWifiOnly": {
+    "description": "Subtitle for a Wi-Fi-only camera (GR II) in the Other cameras list.",
+    "placeholders": {
+      "model": {
+        "type": "String",
+        "description": "Camera model name, e.g. GR II."
+      }
+    }
+  },
   "camerasSettings": "Settings",
   "@camerasSettings": {
     "description": "Tooltip of the Cameras screen button that opens Settings."
@@ -326,6 +394,10 @@
   "@camerasWelcomeHint": {
     "description": "Hint under Add a camera on the welcome page."
   },
+  "camerasWelcomeModelGr2": "GR II",
+  "@camerasWelcomeModelGr2": {
+    "description": "Model chip on the welcome screen for Ricoh GR II."
+  },
   "camerasWelcomeModelGr3": "GR III",
   "@camerasWelcomeModelGr3": {
     "description": "Chip on the welcome page naming a camera model GR Photo works with. Keep Ricoh's spelling of the model name; do not translate it."
@@ -345,6 +417,14 @@
   "camerasWelcomeWordmark": "GR PHOTO",
   "@camerasWelcomeWordmark": {
     "description": "Wordmark above the welcome page title: the app's name in capitals. Keep the name GR Photo; only change the capitalization if the script needs it."
+  },
+  "camerasWifiOff": "Wi-Fi off",
+  "@camerasWifiOff": {
+    "description": "Link chip label on the Cameras card when a Wi-Fi-only camera (GR II) is not connected."
+  },
+  "camerasWifiOnly": "Wi-Fi only",
+  "@camerasWifiOnly": {
+    "description": "Short label indicating a camera connects over Wi-Fi without Bluetooth."
   },
   "commonCancel": "Cancel",
   "@commonCancel": {
@@ -453,6 +533,58 @@
   "connectionFailureDetailLostWifi": "Lost the camera's Wi-Fi",
   "@connectionFailureDetailLostWifi": {
     "description": "Small technical line under a connection failure: the camera's Wi-Fi was lost."
+  },
+  "connectionFailureGr2CheckDetailsBody": "Match Setup › Wi-Fi Information",
+  "@connectionFailureGr2CheckDetailsBody": {
+    "description": "Subtitle of the check in the GR II connection failure view pointing to Setup › Wi-Fi Information on the camera."
+  },
+  "connectionFailureGr2CheckDetailsTitle": "Check Wi-Fi details",
+  "@connectionFailureGr2CheckDetailsTitle": {
+    "description": "Title of the check in the GR II connection failure view asking the user to verify the saved SSID and password."
+  },
+  "connectionFailureGr2CheckVpnBody": "A VPN can block the camera's local network.",
+  "@connectionFailureGr2CheckVpnBody": {
+    "description": "Subtitle of the VPN check in the GR II connection failure view."
+  },
+  "connectionFailureGr2CheckVpnTitle": "Turn off any VPN",
+  "@connectionFailureGr2CheckVpnTitle": {
+    "description": "Title of the VPN check in the GR II connection failure view."
+  },
+  "connectionFailureGr2CheckWifiOnBody": "Hold the Effect button until the green wireless lamp lights up.",
+  "@connectionFailureGr2CheckWifiOnBody": {
+    "description": "Subtitle of the Wi-Fi check in the GR II connection failure view."
+  },
+  "connectionFailureGr2CheckWifiOnTitle": "Turn Wi-Fi on at the camera",
+  "@connectionFailureGr2CheckWifiOnTitle": {
+    "description": "Title of the Wi-Fi check in the GR II connection failure view."
+  },
+  "connectionFailureGr2EditWifi": "Edit Wi-Fi",
+  "@connectionFailureGr2EditWifi": {
+    "description": "Button in the GR II connection failure view that opens the Edit Wi-Fi dialog."
+  },
+  "connectionFailureGr2WifiBody": "GR Photo couldn't join {ssid}. GR II doesn't turn Wi-Fi on automatically.",
+  "@connectionFailureGr2WifiBody": {
+    "description": "Explanation in the GR II connection failure view when joining the saved SSID failed.",
+    "placeholders": {
+      "ssid": {
+        "type": "String",
+        "description": "The saved camera Wi-Fi network name."
+      }
+    }
+  },
+  "connectionFailureGr2WifiBodyNoSsid": "GR Photo couldn't join the camera's Wi-Fi. GR II doesn't turn Wi-Fi on automatically.",
+  "@connectionFailureGr2WifiBodyNoSsid": {
+    "description": "Explanation in the GR II connection failure view when no SSID is available."
+  },
+  "connectionFailureGr2WifiTitle": "Couldn't reach {cameraName}",
+  "@connectionFailureGr2WifiTitle": {
+    "description": "Title of the GR II connection failure view and card chip.",
+    "placeholders": {
+      "cameraName": {
+        "type": "String",
+        "description": "The camera's name, for example GR II."
+      }
+    }
   },
   "connectionFailureJoinWifi": "Join Wi-Fi",
   "@connectionFailureJoinWifi": {
@@ -642,6 +774,28 @@
   "@connectionSheetLinkWifi": {
     "description": "Title of the camera sheet row for the camera's Wi-Fi."
   },
+  "connectionSheetPowerOffAction": "Turn off",
+  "@connectionSheetPowerOffAction": {
+    "description": "Button in the GR II camera sheet that switches the camera off over Wi-Fi."
+  },
+  "connectionSheetPowerOffSubtitle": "Switches {cameraName} off and ends Wi-Fi",
+  "@connectionSheetPowerOffSubtitle": {
+    "description": "Subtitle of the Turn camera off row in the GR II camera sheet.",
+    "placeholders": {
+      "cameraName": {
+        "type": "String",
+        "description": "The camera's name, for example GR II."
+      }
+    }
+  },
+  "connectionSheetPowerOffTitle": "Turn camera off",
+  "@connectionSheetPowerOffTitle": {
+    "description": "Title of the Turn camera off row in the GR II camera sheet."
+  },
+  "connectionSheetSectionCamera": "Camera",
+  "@connectionSheetSectionCamera": {
+    "description": "Section heading in the GR II camera sheet above the Turn camera off row."
+  },
   "connectionSheetShotsLeft": "shots left",
   "@connectionSheetShotsLeft": {
     "description": "Caption of the storage tile on the camera sheet, under the number of photos that still fit."
@@ -665,6 +819,20 @@
   "connectionSheetTurnOn": "Turn on",
   "@connectionSheetTurnOn": {
     "description": "Button of the Bluetooth row on the camera sheet while the camera is off and GR Photo waits for it to be switched on: turns the camera on, which connects Bluetooth again."
+  },
+  "connectionSheetWifiSsidState": "{ssid} · {state}",
+  "@connectionSheetWifiSsidState": {
+    "description": "Subtitle of the Wi-Fi row in the GR II camera sheet combining the camera's SSID and link state.",
+    "placeholders": {
+      "ssid": {
+        "type": "String",
+        "description": "The camera's Wi-Fi network name."
+      },
+      "state": {
+        "type": "String",
+        "description": "The Wi-Fi link state, e.g. Connected."
+      }
+    }
   },
   "connectionStepBluetoothConnected": "Connected via Bluetooth",
   "@connectionStepBluetoothConnected": {
@@ -1112,6 +1280,10 @@
   "@geotagSyncClockSubtitle": {
     "description": "Subtitle of the Sync camera clock row, the same whether the switch is on or off: what the setting does, and that the switch is on and cannot be changed while background geotagging is on for the camera, which matches photos by the time the camera wrote into them. Two short sentences."
   },
+  "geotagSyncClockWifiSubtitle": "Sets the camera's clock when Wi-Fi connects",
+  "@geotagSyncClockWifiSubtitle": {
+    "description": "Subtitle of Sync camera clock on a Wi-Fi-only camera (GR II)."
+  },
   "geotagTurnOnStoreLocationInfo": "Turn on",
   "@geotagTurnOnStoreLocationInfo": {
     "description": "Button under the Live geotagging switch on the camera's card, shown with geotagStatusOffOnCamera: turns the camera's Store Location Info setting back on."
@@ -1426,6 +1598,10 @@
   "@libraryYesterday": {
     "description": "Heading of the shots taken yesterday."
   },
+  "liveViewAfLocked": "AF LOCKED",
+  "@liveViewAfLocked": {
+    "description": "Small badge in the live view viewfinder when autofocus is locked on a GR II."
+  },
   "liveViewAperture": "Aperture",
   "@liveViewAperture": {
     "description": "Live view readout label (shown in capitals): the aperture."
@@ -1501,6 +1677,10 @@
   "liveViewTimerOff": "Self-timer off",
   "@liveViewTimerOff": {
     "description": "Live view self-timer picker: no self-timer."
+  },
+  "liveViewWhiteBalance": "White balance",
+  "@liveViewWhiteBalance": {
+    "description": "Title of the white balance picker in GR II live view."
   },
   "looksBaseBleachBypass": "Bleach Bypass",
   "@looksBaseBleachBypass": {
@@ -2484,6 +2664,10 @@
   "@pairingFindBody": {
     "description": "Explains the first pairing page, which lists cameras nearby."
   },
+  "pairingFindBodyWithGr2": "Turn on your GR III or GR IV so it appears below, or add a GR II over Wi-Fi.",
+  "@pairingFindBodyWithGr2": {
+    "description": "Subtitle on step 1 of Add a camera explaining Bluetooth discovery for GR III/IV and Wi-Fi setup for GR II."
+  },
   "pairingFindNotListed": "Not listed? On the camera, open MENU → E6 Wireless Connection → Wireless Communication and set Action Mode to On.",
   "@pairingFindNotListed": {
     "description": "Hint under the list of nearby cameras. Camera menu path; use the menu names the GR shows in this language."
@@ -2505,6 +2689,14 @@
         "description": "Short model name of the camera being paired, as the camera reports it, e.g. GR IV."
       }
     }
+  },
+  "pairingGr2Subtitle": "Connects over Wi-Fi · no Bluetooth",
+  "@pairingGr2Subtitle": {
+    "description": "Subtitle of the Ricoh GR II row on step 1 of Add a camera."
+  },
+  "pairingGr2Title": "Ricoh GR II",
+  "@pairingGr2Title": {
+    "description": "Title of the Ricoh GR II row on step 1 of Add a camera."
   },
   "pairingInstructionsBody": "MENU → E6 Wireless Connection → Wireless Communication. Set Action Mode to On, then Pairing → <b>Execute Pairing</b>. Leave that screen open and tap <b>Pair</b> below.",
   "@pairingInstructionsBody": {
@@ -2730,6 +2922,10 @@
   "pairingTryAgain": "Try again",
   "@pairingTryAgain": {
     "description": "Button that checks Bluetooth and scans again."
+  },
+  "pairingWifiOnlySection": "Wi-Fi only",
+  "@pairingWifiOnlySection": {
+    "description": "Section heading on step 1 of Add a camera above Wi-Fi-only cameras (Ricoh GR II)."
   },
   "privacyAboutSection": "About",
   "@privacyAboutSection": {
@@ -3042,6 +3238,22 @@
   "@shootEffectBleachBypass": {
     "description": "Image Control setting, as in the camera's menu: Bleach Bypass."
   },
+  "shootEffectBright": "Bright",
+  "@shootEffectBright": {
+    "description": "GR II effect: Bright."
+  },
+  "shootEffectBrilliance": "Brilliance",
+  "@shootEffectBrilliance": {
+    "description": "GR II effect: Brilliance."
+  },
+  "shootEffectBwToning": "B&W (TE)",
+  "@shootEffectBwToning": {
+    "description": "GR II effect: Black & White with toning effect."
+  },
+  "shootEffectClarity": "Clarity",
+  "@shootEffectClarity": {
+    "description": "GR II effect: Clarity."
+  },
   "shootEffectCustom1": "Custom 1",
   "@shootEffectCustom1": {
     "description": "Image Control setting, as in the camera's menu: Custom 1."
@@ -3066,9 +3278,21 @@
   "@shootEffectHiContrast": {
     "description": "Image Control setting, as in the camera's menu: Hi-Contrast B&W."
   },
+  "shootEffectHighKey": "High Key",
+  "@shootEffectHighKey": {
+    "description": "GR II effect: High Key."
+  },
+  "shootEffectMiniaturize": "Miniaturize",
+  "@shootEffectMiniaturize": {
+    "description": "GR II effect: Miniaturize."
+  },
   "shootEffectMonotone": "Monotone",
   "@shootEffectMonotone": {
     "description": "Image Control setting, as in the camera's menu: Monotone."
+  },
+  "shootEffectPortrait": "Portrait",
+  "@shootEffectPortrait": {
+    "description": "GR II effect: Portrait."
   },
   "shootEffectPositiveFilm": "Positive Film",
   "@shootEffectPositiveFilm": {
@@ -3078,6 +3302,14 @@
   "@shootEffectRetro": {
     "description": "Image Control setting, as in the camera's menu: Retro."
   },
+  "shootEffectShiftCrop": "Shift Crop",
+  "@shootEffectShiftCrop": {
+    "description": "GR II effect: Shift Crop."
+  },
+  "shootEffectSlight": "Slight",
+  "@shootEffectSlight": {
+    "description": "GR II effect: Slight."
+  },
   "shootEffectSoftMonotone": "Soft Monotone",
   "@shootEffectSoftMonotone": {
     "description": "Image Control setting, as in the camera's menu: Soft Monotone."
@@ -3085,6 +3317,10 @@
   "shootEffectStandard": "Standard",
   "@shootEffectStandard": {
     "description": "Image Control setting, as in the camera's menu: Standard."
+  },
+  "shootEffectVibrant": "Vibrant",
+  "@shootEffectVibrant": {
+    "description": "GR II effect: Vibrant."
   },
   "shootEffectVivid": "Vivid",
   "@shootEffectVivid": {
@@ -3235,6 +3471,62 @@
   "@shootTurningOnUnnamed": {
     "description": "Shoot: under the shutter while the app turns a camera whose name is unknown on in shooting mode."
   },
+  "shootWbAuto": "Auto WB",
+  "@shootWbAuto": {
+    "description": "GR II white balance: Auto."
+  },
+  "shootWbCloudy": "Cloudy",
+  "@shootWbCloudy": {
+    "description": "GR II white balance: Cloudy."
+  },
+  "shootWbColorTemp": "Color Temp",
+  "@shootWbColorTemp": {
+    "description": "GR II white balance: Color temperature."
+  },
+  "shootWbCte": "CTE",
+  "@shootWbCte": {
+    "description": "GR II white balance: Color Temperature Enhancement (CTE)."
+  },
+  "shootWbDaylight": "Outdoors",
+  "@shootWbDaylight": {
+    "description": "GR II white balance: Outdoors / Daylight."
+  },
+  "shootWbFluorescentCool": "Cool White Fluorescent",
+  "@shootWbFluorescentCool": {
+    "description": "GR II white balance: Cool white fluorescent."
+  },
+  "shootWbFluorescentDaylight": "Daylight Fluorescent",
+  "@shootWbFluorescentDaylight": {
+    "description": "GR II white balance: Daylight fluorescent."
+  },
+  "shootWbFluorescentNeutral": "Neutral White Fluorescent",
+  "@shootWbFluorescentNeutral": {
+    "description": "GR II white balance: Neutral white fluorescent."
+  },
+  "shootWbFluorescentWarm": "Warm White Fluorescent",
+  "@shootWbFluorescentWarm": {
+    "description": "GR II white balance: Warm white fluorescent."
+  },
+  "shootWbIncandescent1": "Incandescent 1",
+  "@shootWbIncandescent1": {
+    "description": "GR II white balance: Incandescent 1."
+  },
+  "shootWbIncandescent2": "Incandescent 2",
+  "@shootWbIncandescent2": {
+    "description": "GR II white balance: Incandescent 2."
+  },
+  "shootWbManual": "Manual",
+  "@shootWbManual": {
+    "description": "GR II white balance: Manual."
+  },
+  "shootWbMultiAuto": "Multi-P Auto",
+  "@shootWbMultiAuto": {
+    "description": "GR II white balance: Multi-pattern auto."
+  },
+  "shootWbShade": "Shade",
+  "@shootWbShade": {
+    "description": "GR II white balance: Shade."
+  },
   "viewerCancel": "Cancel",
   "@viewerCancel": {
     "description": "Button that stops copying the movie."
@@ -3333,5 +3625,155 @@
   "viewerTaken": "Taken",
   "@viewerTaken": {
     "description": "Label of when the shot was taken in the viewer details."
+  },
+  "wifiSetupConnect": "Connect",
+  "@wifiSetupConnect": {
+    "description": "Primary button on the GR II Wi-Fi credentials screen."
+  },
+  "wifiSetupConnecting": "Connecting…",
+  "@wifiSetupConnecting": {
+    "description": "Primary button label while GR Photo is joining and verifying a GR II."
+  },
+  "wifiSetupCredentialsBody": "Enter the network name and password shown in <b>Wi-Fi Information</b>. GR Photo saves them on this phone so it can rejoin later.",
+  "@wifiSetupCredentialsBody": {
+    "description": "Body text on step 3 of GR II Wi-Fi setup. Keep the <b> tags around the camera menu name."
+  },
+  "wifiSetupCredentialsHint": "Default names start with RICOH_ and default passwords are 8 characters. Requires GR II firmware 1.10 or later (3.00 recommended).",
+  "@wifiSetupCredentialsHint": {
+    "description": "Hint under the SSID and password fields on step 3 of GR II Wi-Fi setup."
+  },
+  "wifiSetupCredentialsTitle": "Camera Wi-Fi",
+  "@wifiSetupCredentialsTitle": {
+    "description": "Heading on step 3 of GR II Wi-Fi setup."
+  },
+  "wifiSetupDoneTitle": "{cameraName} added",
+  "@wifiSetupDoneTitle": {
+    "description": "Heading on step 4 after a GR II has been added.",
+    "placeholders": {
+      "cameraName": {
+        "type": "String",
+        "description": "The camera's name, for example GR II."
+      }
+    }
+  },
+  "wifiSetupDoneUnavailableBody": "Bluetooth remote, wake from off, Image Control Looks and live geotagging.",
+  "@wifiSetupDoneUnavailableBody": {
+    "description": "Subtitle listing features unavailable on GR II on step 4."
+  },
+  "wifiSetupDoneUnavailableTitle": "Not available on GR II",
+  "@wifiSetupDoneUnavailableTitle": {
+    "description": "Title of the unavailable features row on step 4 of GR II setup."
+  },
+  "wifiSetupDoneWhatWorksSection": "What works on GR II",
+  "@wifiSetupDoneWhatWorksSection": {
+    "description": "Section heading on step 4 of GR II setup."
+  },
+  "wifiSetupDoneWorksBody": "Browse, download, shoot over Wi-Fi, and geotag downloads from this phone's route.",
+  "@wifiSetupDoneWorksBody": {
+    "description": "Subtitle listing what works on GR II on step 4."
+  },
+  "wifiSetupDoneWorksTitle": "Library, Live view & clock sync",
+  "@wifiSetupDoneWorksTitle": {
+    "description": "Title of the supported features row on step 4 of GR II setup."
+  },
+  "wifiSetupErrorDeclined": "Wi-Fi connection was declined.",
+  "@wifiSetupErrorDeclined": {
+    "description": "Error shown during GR II Wi-Fi setup when the user declines the OS Wi-Fi prompt."
+  },
+  "wifiSetupErrorJoinFailed": "Could not join {ssid}. Check that camera Wi-Fi is on and the name and password match.",
+  "@wifiSetupErrorJoinFailed": {
+    "description": "Error shown during GR II Wi-Fi setup when joining the camera access point fails.",
+    "placeholders": {
+      "ssid": {
+        "type": "String",
+        "description": "The network name entered by the user."
+      }
+    }
+  },
+  "wifiSetupErrorNotGr2": "The camera on this network is not a Ricoh GR II.",
+  "@wifiSetupErrorNotGr2": {
+    "description": "Error shown during GR II Wi-Fi setup when another camera model answered /v1/props."
+  },
+  "wifiSetupErrorUnreachable": "Joined {ssid}, but no camera answered. Check that the camera is on and any VPN is off.",
+  "@wifiSetupErrorUnreachable": {
+    "description": "Error shown during GR II Wi-Fi setup when Wi-Fi joined but /v1/props did not answer.",
+    "placeholders": {
+      "ssid": {
+        "type": "String",
+        "description": "The network name entered by the user."
+      }
+    }
+  },
+  "wifiSetupErrorUnsupportedFirmware": "This GR II runs firmware {firmware}. Update to firmware 1.10 or later (3.00 recommended).",
+  "@wifiSetupErrorUnsupportedFirmware": {
+    "description": "Error shown during GR II Wi-Fi setup when the camera runs firmware older than 1.10.",
+    "placeholders": {
+      "firmware": {
+        "type": "String",
+        "description": "Firmware version reported by the camera."
+      }
+    }
+  },
+  "wifiSetupErrorVpn": "Could not reach the camera. A VPN may be blocking local Wi-Fi.",
+  "@wifiSetupErrorVpn": {
+    "description": "Error shown during GR II Wi-Fi setup when Android suspects a VPN blocked the local network."
+  },
+  "wifiSetupHidePassword": "Hide password",
+  "@wifiSetupHidePassword": {
+    "description": "Tooltip of the password visibility toggle when the password is shown."
+  },
+  "wifiSetupNext": "Next",
+  "@wifiSetupNext": {
+    "description": "Primary button on step 2 of GR II Wi-Fi setup."
+  },
+  "wifiSetupPasswordLabel": "Password",
+  "@wifiSetupPasswordLabel": {
+    "description": "Label of the Wi-Fi password field on GR II setup and Edit Wi-Fi."
+  },
+  "wifiSetupShowPassword": "Show password",
+  "@wifiSetupShowPassword": {
+    "description": "Tooltip of the password visibility toggle when the password is hidden."
+  },
+  "wifiSetupSsidLabel": "Network name (SSID)",
+  "@wifiSetupSsidLabel": {
+    "description": "Label of the Wi-Fi network name field on GR II setup and Edit Wi-Fi."
+  },
+  "wifiSetupStep1Body": "Hold the <b>Effect</b> button on the side until the green wireless lamp lights up.",
+  "@wifiSetupStep1Body": {
+    "description": "Step 1 instruction on GR II Wi-Fi setup. Keep the <b> tags around the camera button name."
+  },
+  "wifiSetupStep1Title": "Start the camera's Wi-Fi",
+  "@wifiSetupStep1Title": {
+    "description": "Step 1 heading on GR II Wi-Fi setup."
+  },
+  "wifiSetupStep2Body": "Open <b>Setup › Wi-Fi Information</b> on the camera to view its network name and password.",
+  "@wifiSetupStep2Body": {
+    "description": "Step 2 instruction on GR II Wi-Fi setup. Keep the <b> tags around the camera menu path."
+  },
+  "wifiSetupStep2Title": "Check Wi-Fi Information",
+  "@wifiSetupStep2Title": {
+    "description": "Step 2 heading on GR II Wi-Fi setup."
+  },
+  "wifiSetupStepChecking": "Checking camera…",
+  "@wifiSetupStepChecking": {
+    "description": "Progress step label while verifying /v1/props during GR II Wi-Fi setup."
+  },
+  "wifiSetupStepJoining": "Joining {ssid}",
+  "@wifiSetupStepJoining": {
+    "description": "Progress step label while joining the camera's Wi-Fi during GR II setup.",
+    "placeholders": {
+      "ssid": {
+        "type": "String",
+        "description": "The camera's Wi-Fi network name."
+      }
+    }
+  },
+  "wifiSetupTurnOnBody": "Start the camera's Wi-Fi access point so this phone can join it.",
+  "@wifiSetupTurnOnBody": {
+    "description": "Body text on step 2 of GR II Wi-Fi setup."
+  },
+  "wifiSetupTurnOnTitle": "Turn on Wi-Fi on your GR II",
+  "@wifiSetupTurnOnTitle": {
+    "description": "Heading on step 2 of GR II Wi-Fi setup."
   }
 }

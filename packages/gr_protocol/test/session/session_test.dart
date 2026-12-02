@@ -1812,7 +1812,7 @@ void main() {
             grRicohCompanyId: Uint8List.fromList([
               grAdvertisingMarker,
               0x01,
-              GrModel.gr4Hdf.code,
+              GrModel.gr4Hdf.code!,
               0x02,
               for (var shift = 0; shift < 32; shift += 8)
                 (1234567 >> shift) & 0xFF,

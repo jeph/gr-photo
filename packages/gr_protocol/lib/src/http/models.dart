@@ -104,6 +104,17 @@ enum GrCameraOrientation {
     }
     return null;
   }
+
+  /// Maps an EXIF orientation number (`ori` in GR II's `orientation` change:
+  /// 1, 6, 3, 8; research/protocol/gr2-http-api.md §10) to a camera
+  /// orientation.
+  static GrCameraOrientation? fromExif(int? ori) => switch (ori) {
+    1 => positive,
+    6 => verticalRight,
+    3 => reverse,
+    8 => verticalLeft,
+    _ => null,
+  };
 }
 
 /// `GET /v1/props` (also the response shape of `PUT /v1/params/camera`).
@@ -225,6 +236,19 @@ final class GrProps extends GrEnvelope {
 
   /// `[W, H]` in percent of the frame (remote-shooting.md §3.2).
   List<int>? get focusEffectiveArea => fields.ints('focusEffectiveArea');
+
+  /// Whether autofocus locked (`focused` in GR II `/v1/props`).
+  bool? get focused => fields.boolean('focused');
+
+  /// Whether focus is currently locked (`focusLocked` in GR II `/v1/props`).
+  bool? get focusLocked => fields.boolean('focusLocked');
+
+  /// `AF` or `MF` (`focusMode` in GR II `/v1/props`).
+  String? get focusMode => fields.string('focusMode');
+
+  /// Autofocus mode (`AFMode` in GR II `/v1/props`, e.g. `spot`, `multiauto`,
+  /// `tracking`).
+  String? get afMode => fields.string('AFMode');
 
   /// The setting [key] with its current value and `<key>List`, or `null` when
   /// the camera sent neither.
@@ -444,9 +468,10 @@ final class GrPhotoInfo extends GrEnvelope {
   /// Exposure compensation in the `/v1/props` `xv` notation, e.g. `+0.3`.
   String? get xv => fields.string('xv');
 
-  /// GR WORLD's model reads this key (http-api.md §1 row 5); a GR IV HDF
-  /// (firmware 1.20) sends none (http-api.md §2.2).
-  String? get latLng => fields.string('latLng');
+  /// GR WORLD's model reads `latLng` (http-api.md §1 row 5); GR II sends
+  /// lowercase `latlng` (research/protocol/gr2-http-api.md §6.5); a GR IV
+  /// HDF (firmware 1.20) sends neither (http-api.md §2.2).
+  String? get latLng => fields.string('latLng') ?? fields.string('latlng');
 
   /// The location saved with the photo, as
   /// `<latitude>,<longitude>,<altitude>,<time>,<datum>`
@@ -454,9 +479,11 @@ final class GrPhotoInfo extends GrEnvelope {
   /// a photo without one (http-api.md §2.2).
   String? get gpsInfo => fields.string('gpsInfo');
 
-  /// Where the photo was taken: the latitude and longitude of [gpsInfo].
-  /// Null when the photo has no location or [gpsInfo] is not of that form.
-  GrPhotoLocation? get location => GrPhotoLocation.tryParse(gpsInfo);
+  /// Where the photo was taken: the latitude and longitude of [gpsInfo],
+  /// falling back to [latLng] (GR II). Null when the photo has no location
+  /// or neither is of that form.
+  GrPhotoLocation? get location =>
+      GrPhotoLocation.tryParse(gpsInfo) ?? GrPhotoLocation.tryParse(latLng);
 
   /// Movie length; unit not established.
   int? get duration => fields.integer('duration');
@@ -581,9 +608,12 @@ final class GrFocusResult extends GrEnvelope {
   /// Non-empty: the final result arrives as WebSocket `lens` with this id.
   String? get captureId => fields.string('captureId');
 
-  /// Whether the autofocus locked; used when [captureId] is empty. A GR IV
-  /// HDF on fw 1.20 was observed to omit it.
+  /// Whether autofocus locked; used when [captureId] is empty. A GR IV
+  /// HDF on fw 1.20 was observed to omit it; GR II returns it directly.
   bool? get focused => fields.boolean('focused');
+
+  /// Whether focus is locked (GR II `POST /v1/lens/focus/lock`).
+  bool? get focusLocked => fields.boolean('focusLocked');
 
   /// Whether the focus search is still running; also omitted by the GR IV
   /// HDF on fw 1.20.

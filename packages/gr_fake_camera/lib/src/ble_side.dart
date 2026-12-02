@@ -180,7 +180,7 @@ extension on FakeGrCamera {
         grRicohCompanyId: Uint8List.fromList([
           grAdvertisingMarker,
           0x01,
-          model.code,
+          model.code ?? 0,
           0x02,
           serial & 0xff,
           (serial >> 8) & 0xff,

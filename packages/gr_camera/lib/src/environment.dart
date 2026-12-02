@@ -75,6 +75,28 @@ final class GrCameraEnvironment {
     );
   }
 
+  /// Direct HTTP camera at [uri] without platform Wi-Fi joining or Bluetooth
+  /// (for testing Wi-Fi-only cameras against a standalone local HTTP emulator
+  /// from an emulator or simulator over loopback/host networking).
+  factory directHttp({
+    required Uri uri,
+    required TraceSink trace,
+    PhoneLocation? location,
+    GrSessionOptions sessionOptions = const GrSessionOptions(),
+  }) => GrCameraEnvironment(
+    ble: const InertBleTransport(),
+    wifi: DirectHttpWifiControl(),
+    trace: trace,
+    location: location ?? PlatformPhoneLocation(trace: trace),
+    cameraHost: uri.host,
+    sessionOptions: sessionOptions,
+    httpFactory: (host, t) => GrHttpClient(
+      uri.host,
+      port: uri.hasPort ? uri.port : grCameraHttpPort,
+      trace: t,
+    ),
+  );
+
   /// Receives every exchange with a camera and with the phone's Bluetooth,
   /// Wi-Fi and location service on its behalf.
   final TraceSink trace;

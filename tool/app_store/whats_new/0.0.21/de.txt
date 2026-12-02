@@ -1,0 +1,1 @@
+Experimentelle Ricoh-GR-II-Unterstützung per WLAN: GR II mit Netzwerkname und Passwort hinzufügen, Fotos ansehen und herunterladen, per Live-Ansicht fotografieren, Kamerauhr synchronisieren und Downloads über die Route geotaggen.

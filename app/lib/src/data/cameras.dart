@@ -78,6 +78,18 @@ final class SavedCamera {
   /// recorded.
   bool get supportsGeotagging => body.supports(CameraFeature.geotagging);
 
+  /// Whether this camera connects over Wi-Fi alone without Bluetooth (GR II).
+  bool get isWifiOnly => paired.isWifiOnly;
+
+  /// Whether support for this camera is still experimental (GR II).
+  bool get isExperimental => body.supports(CameraFeature.experimental);
+
+  /// Saved Wi-Fi network name for Wi-Fi-only cameras; null for BLE cameras.
+  String? get wifiSsid => paired.wifiSsid;
+
+  /// Saved Wi-Fi passphrase for Wi-Fi-only cameras; null for BLE cameras.
+  String? get wifiPassphrase => paired.wifiPassphrase;
+
   String get serial => paired.serialNumber;
 
   /// The model name to show: without "RICOH", as the camera reported it at
@@ -190,6 +202,21 @@ final class CameraStore extends ChangeNotifier {
     _cameras[i] = _cameras[i].copyWith(name: name);
     return _save();
   }
+
+  /// Updates the saved Wi-Fi SSID and passphrase of a Wi-Fi-only camera.
+  Future<void> updateWifi(
+    String serial, {
+    required String ssid,
+    required String passphrase,
+  }) => _change(
+    serial,
+    (camera) => camera.copyWith(
+      paired: camera.paired.withWifiCredentials(
+        ssid: ssid.trim(),
+        passphrase: passphrase,
+      ),
+    ),
+  );
 
   Future<void> markWifiApproved(String serial) {
     final i = _cameras.indexWhere((c) => c.serial == serial);

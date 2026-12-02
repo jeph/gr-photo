@@ -1,0 +1,1 @@
+Experimentellt stöd för Ricoh GR II via Wi-Fi: lägg till en GR II med nätverksnamn och lösenord, bläddra och hämta bilder, fotografera med live view, synkronisera klockan och geotagga hämtade bilder från din rutt.
