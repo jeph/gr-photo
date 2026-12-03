@@ -10,6 +10,11 @@
 # internal testing. The release is then left as a draft on the track, to be
 # sent for review from Play Console, and only internal testers get it.
 #
+# When Play Console has a rejected submission or pending manual-review changes,
+# Play refuses automatic review on commit and asks for changesNotSentForReview.
+# The script then commits with changesNotSentForReview=true so the bundle lands
+# on the track, ready to be sent for review from Play Console.
+#
 # Adapted from scripts/upload-play-bundle.sh of Pipkin (github.com/jeph/pipkin,
 # v0.0.22, MIT License).
 #
@@ -105,12 +110,23 @@ if ! validation=$(play --request POST "$api/edits/$edit:validate" 2>&1); then
   status=draft
 fi
 
-play --request POST "$api/edits/$edit:commit" >/dev/null
+sent_for_review=true
+if ! commit_output=$(play --request POST "$api/edits/$edit:commit" 2>&1); then
+  if ! grep -q 'changesNotSentForReview' <<<"$commit_output"; then
+    printf '%s\n' "$commit_output" >&2
+    exit 1
+  fi
+  echo "Google Play requires manual review in Play Console, so the edit is committed without sending for review"
+  play --request POST "$api/edits/$edit:commit?changesNotSentForReview=true" >/dev/null
+  sent_for_review=false
+fi
 if [[ "$PLAY_TRACK" != internal ]]; then
   echo "Released $VERSION_NAME ($VERSION_CODE) on the internal track"
 fi
 if [[ "$status" == draft ]]; then
   echo "Added $VERSION_NAME ($VERSION_CODE) to the $PLAY_TRACK track as a draft; send it for review in Play Console"
+elif [[ "$sent_for_review" == false ]]; then
+  echo "Added $VERSION_NAME ($VERSION_CODE) to the $PLAY_TRACK track without sending for review; send it for review in Play Console"
 else
   echo "Released $VERSION_NAME ($VERSION_CODE) on the $PLAY_TRACK track"
 fi
