@@ -10,10 +10,12 @@ interface Props {
   locale: Locale;
   title: string;
   description: string;
+  /** Whether the page exists in every language (adds hreflang links and the root redirect). */
+  localized?: boolean;
 }
 
-const { locale, title, description } = Astro.props;
-const canonical = new URL(pagePath(locale), Astro.site);
+const { locale, title, description, localized = true } = Astro.props;
+const canonical = new URL(localized ? pagePath(locale) : Astro.url.pathname, Astro.site);
 const english = LOCALES[0];
 // For the English page's redirect: each language's page by its code.
 const paths = Object.fromEntries(LOCALES.map((other) => [other.code, pagePath(other)]));
@@ -27,8 +29,11 @@ const paths = Object.fromEntries(LOCALES.map((other) => [other.code, pagePath(ot
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
-    {LOCALES.map((other) => <link rel="alternate" hreflang={other.tag} href={new URL(pagePath(other), Astro.site)} />)}
-    {english && <link rel="alternate" hreflang="x-default" href={new URL(pagePath(english), Astro.site)} />}
+    {
+      localized &&
+        LOCALES.map((other) => <link rel="alternate" hreflang={other.tag} href={new URL(pagePath(other), Astro.site)} />)
+    }
+    {localized && english && <link rel="alternate" hreflang="x-default" href={new URL(pagePath(english), Astro.site)} />}
     <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#0a0a0b" media="(prefers-color-scheme: dark)" />
     <link rel="icon" href="/favicon.png" type="image/png" />
@@ -43,7 +48,7 @@ const paths = Object.fromEntries(LOCALES.map((other) => [other.code, pagePath(ot
     <meta property="og:locale" content={locale.tag.replace("-", "_")} />
     <script is:inline set:html={themeInit} />
     {
-      locale.path === "" && (
+      localized && locale.path === "" && (
         <script is:inline data-paths={JSON.stringify(paths)}>
           // The English page is the root, where a visitor who hasn't picked a language goes to the page in the
           // first of the browser's languages the site has, as the app follows the phone's language and falls back

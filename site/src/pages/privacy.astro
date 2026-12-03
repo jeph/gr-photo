@@ -1,0 +1,238 @@
+---
+// The privacy policy, rendered from app/assets/privacy.md in the same Markdown subset as PrivacyPolicyScreen in the
+// app (app/lib/src/settings/privacy_policy_screen.dart). The policy is the legal text and stays in English.
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import IconSelect from "../components/IconSelect.astro";
+import Base from "../layouts/Base.astro";
+import { LOCALES } from "../i18n/locales.ts";
+import { messagesFor } from "../i18n/messages.ts";
+import { THEMES } from "../themes.ts";
+
+type Block =
+  | { kind: "title"; text: string }
+  | { kind: "section"; text: string }
+  | { kind: "paragraph"; text: string }
+  | { kind: "list"; items: string[] };
+
+/** Splits [source] into blocks: `# ` and `## ` headings, `- ` bullet lists and paragraphs separated by blank lines. */
+function parsePolicy(source: string): Block[] {
+  const blocks: Block[] = [];
+  let openKind: "paragraph" | "bullet" | null = null;
+  const openLines: string[] = [];
+
+  const close = () => {
+    if (openKind === null) return;
+    const text = openLines.join(" ");
+    if (openKind === "bullet") {
+      const previous = blocks.at(-1);
+      if (previous?.kind === "list") {
+        previous.items.push(text);
+      } else {
+        blocks.push({ kind: "list", items: [text] });
+      }
+    } else {
+      blocks.push({ kind: "paragraph", text });
+    }
+    openKind = null;
+    openLines.length = 0;
+  };
+
+  for (const rawLine of source.split(/\r?\n/)) {
+    const line = rawLine.trim();
+    if (line === "") {
+      close();
+      continue;
+    }
+    if (line.startsWith("# ")) {
+      close();
+      blocks.push({ kind: "title", text: line.slice(2).trimStart() });
+      continue;
+    }
+    if (line.startsWith("## ")) {
+      close();
+      blocks.push({ kind: "section", text: line.slice(3).trimStart() });
+      continue;
+    }
+    if (line.startsWith("- ")) {
+      close();
+      openKind = "bullet";
+      openLines.push(line.slice(2).trimStart());
+      continue;
+    }
+    openKind ??= "paragraph";
+    openLines.push(line);
+  }
+  close();
+  return blocks;
+}
+
+const english = LOCALES[0];
+if (english === undefined) throw new Error("LOCALES must include English");
+
+const t = messagesFor(english);
+const repository = "https://github.com/jeph/gr-photo";
+const blocks = parsePolicy(readFileSync(resolve("../app/assets/privacy.md"), "utf8"));
+const pageTitle = blocks[0]?.kind === "title" ? blocks[0].text : `GR Photo: ${t.privacyPolicy}`;
+---
+
+<Base
+  locale={english}
+  title={pageTitle}
+  description="Privacy policy for GR Photo, the companion app for Ricoh GR cameras."
+  localized={false}
+>
+  <nav class="wrap">
+    <a class="brand" href="/"><img src="/apple-touch-icon.png" alt="" width="32" height="32" />GR Photo</a>
+    <IconSelect kind="theme" label={t.theme}>
+      <svg slot="icon" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="9"></circle>
+        <path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"></path>
+      </svg>
+      {
+        THEMES.map((theme) => (
+          <option value={theme} selected={theme === "auto"}>
+            {t.themeNames[theme]}
+          </option>
+        ))
+      }
+    </IconSelect>
+  </nav>
+
+  <main class="wrap policy">
+    {
+      blocks.map((block) => {
+        if (block.kind === "title") return <h1>{block.text}</h1>;
+        if (block.kind === "section") return <h2>{block.text}</h2>;
+        if (block.kind === "paragraph") return <p>{block.text}</p>;
+        return (
+          <ul>
+            {block.items.map((item) => (
+              <li>{item}</li>
+            ))}
+          </ul>
+        );
+      })
+    }
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <p>{t.independent}</p>
+      <div class="links">
+        <a href="/privacy/">{t.privacyPolicy}</a>
+        <a href="/licenses.txt">{t.licenses}</a>
+        <a href={repository}>{t.sourceCode}</a>
+      </div>
+    </div>
+  </footer>
+</Base>
+
+<script>
+  import "../scripts/menus.ts";
+</script>
+
+<style>
+  nav {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 72px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-right: auto;
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  .brand img {
+    border-radius: 8px;
+    box-shadow: 0 0 0 1px var(--line2);
+  }
+
+  .policy {
+    max-width: 720px;
+    padding-top: 48px;
+  }
+
+  .policy h1 {
+    margin: 0 0 12px;
+    font-size: clamp(32px, 5vw, 48px);
+    font-weight: 700;
+    line-height: 1.08;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+
+  .policy h2 {
+    margin: 40px 0 12px;
+    font-size: 22px;
+    font-weight: 600;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+  }
+
+  .policy p {
+    margin: 0 0 16px;
+    color: var(--t2);
+    line-height: 1.65;
+    text-wrap: pretty;
+  }
+
+  .policy h1 + p {
+    margin-bottom: 24px;
+    color: var(--t3);
+    font-size: 14px;
+  }
+
+  .policy ul {
+    margin: 0 0 16px;
+    padding-left: 22px;
+    color: var(--t2);
+    line-height: 1.65;
+  }
+
+  .policy li {
+    margin-bottom: 10px;
+  }
+
+  footer {
+    margin-top: 80px;
+    padding: 28px 0 56px;
+    border-top: 1px solid var(--line);
+    color: var(--t3);
+    font-size: 13.5px;
+  }
+
+  footer .wrap {
+    display: flex;
+    justify-content: space-between;
+    gap: 24px;
+  }
+
+  footer p {
+    margin: 0;
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    color: var(--t2);
+  }
+
+  @media (max-width: 860px) {
+    .policy {
+      padding-top: 32px;
+    }
+
+    footer .wrap {
+      flex-direction: column;
+    }
+  }
+</style>
