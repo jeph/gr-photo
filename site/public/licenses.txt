@@ -82,6 +82,14 @@ Marketing Hub, used under Google Play's badge guidelines
 logo are trademarks of Google LLC.
 
 
+GitHub mark
+===========
+
+The GitHub Invertocat mark is used to link to GR Photo's repository on GitHub,
+as GitHub's logos guidelines allow (https://github.com/logos). GitHub and the
+GitHub logo are trademarks of GitHub, Inc.
+
+
 Inter
 =====
 

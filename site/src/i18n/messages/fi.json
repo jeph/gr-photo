@@ -5,6 +5,7 @@
   "heroText": "Muokkaa, tallenna ja lataa Kuvansäätöjä. Lataa ja paikkamerkitse kuvasi. Kuvaa puhelimella. Nopea, ilmainen ja avointa lähdekoodia, iOS:lle ja Androidille.",
   "appStore": "Lataa App Storesta",
   "googlePlay": "Lataa Google Playsta",
+  "viewSource": "Näytä lähdekoodi GitHubissa",
   "fastTitle": "Nopea",
   "fastText": "Kuvat ja esikatselut siirtyvät kamerasta nopeasti, ja Kirjasto avautuu siitä, mikä on jo puhelimessasi.",
   "platformsTitle": "iOS ja Android",
