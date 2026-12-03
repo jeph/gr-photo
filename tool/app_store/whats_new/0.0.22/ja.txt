@@ -1,0 +1,1 @@
+メンテナンスリリースです。GR Photoのウェブサイト（https://grphoto.jeph.io）を更新し、GitHubのソースコードへのリンクを追加しました。

@@ -1,0 +1,1 @@
+Version de maintenance avec des mises à jour du site de GR Photo sur https://grphoto.jeph.io, dont un lien vers le code source sur GitHub.

@@ -1,0 +1,1 @@
+Wydanie serwisowe z aktualizacjami strony GR Photo pod adresem https://grphoto.jeph.io, w tym linkiem do kodu źródłowego na GitHubie.

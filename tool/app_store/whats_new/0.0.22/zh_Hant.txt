@@ -1,0 +1,1 @@
+維護版本，包含對 GR Photo 網站（https://grphoto.jeph.io）的更新，現已提供前往 GitHub 原始碼的連結。

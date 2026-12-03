@@ -1,0 +1,1 @@
+Ylläpitopäivitys sekä päivityksiä GR Photon verkkosivustolle osoitteessa https://grphoto.jeph.io, mukaan lukien linkki lähdekoodiin GitHubissa.

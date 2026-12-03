@@ -1,0 +1,1 @@
+Onderhoudsrelease met updates voor de website van GR Photo op https://grphoto.jeph.io, waaronder een link naar de broncode op GitHub.

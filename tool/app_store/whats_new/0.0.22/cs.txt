@@ -1,0 +1,1 @@
+Údržbové vydání s aktualizacemi webu GR Photo na https://grphoto.jeph.io, včetně odkazu na zdrojový kód na GitHubu.
