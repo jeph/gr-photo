@@ -1,0 +1,1 @@
+Vedligeholdelsesudgivelse med opdateringer til app-frameworket og afhængigheder.

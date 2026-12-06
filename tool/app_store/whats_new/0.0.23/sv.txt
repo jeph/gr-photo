@@ -1,0 +1,1 @@
+Underhållsversion med uppdateringar av appens ramverk och beroenden.

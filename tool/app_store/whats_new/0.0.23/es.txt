@@ -1,0 +1,1 @@
+Versión de mantenimiento con actualizaciones del framework de la app y sus dependencias.

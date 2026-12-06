@@ -1,0 +1,1 @@
+Uygulama çerçevesi ve bağımlılıklar için güncellemeler içeren bakım sürümü.

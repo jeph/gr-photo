@@ -1,0 +1,1 @@
+Wydanie serwisowe z aktualizacjami frameworka aplikacji i zależności.

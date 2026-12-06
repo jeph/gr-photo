@@ -1,0 +1,1 @@
+Údržbové vydání s aktualizacemi aplikačního frameworku a závislostí.

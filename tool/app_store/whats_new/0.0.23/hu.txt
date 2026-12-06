@@ -1,0 +1,1 @@
+Karbantartási kiadás az alkalmazás keretrendszerének és függőségeinek frissítéseivel.
