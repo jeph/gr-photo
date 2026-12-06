@@ -36,8 +36,17 @@ step() {
 dart_packages=(packages/gr_protocol packages/gr_fake_camera packages/gr2_emulator)
 flutter_packages=(packages/gr_camera app)
 
+# Format source directories rather than package roots so generated files under
+# `app/build/` (such as `flutter test integration_test`'s `build/test/listener_0.dart`
+# during a Gradle or Xcode build) are not checked.
+format_targets=(tool)
+for p in "${dart_packages[@]}" "${flutter_packages[@]}"; do
+  for dir in bin lib test integration_test; do
+    [[ -d "$p/$dir" ]] && format_targets+=("$p/$dir")
+  done
+done
 step "format" dart format --output=none --set-exit-if-changed \
-  "${dart_packages[@]}" "${flutter_packages[@]}" tool
+  "${format_targets[@]}"
 
 for p in "${dart_packages[@]}" "${flutter_packages[@]}"; do
   step "analyze $p" bash -c "cd '$p' && dart analyze --fatal-infos"
