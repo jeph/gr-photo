@@ -10,8 +10,8 @@
     "check": "astro check && oxlint --deny-warnings && oxfmt --check"
   },
   "dependencies": {
-    "@astrojs/sitemap": "^3.7.6",
-    "astro": "^7.4.13"
+    "@astrojs/sitemap": "^3.7.7",
+    "astro": "^7.4.14"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
@@ -22,5 +22,5 @@
   "engines": {
     "node": "24.x"
   },
-  "packageManager": "pnpm@12.25.1"
+  "packageManager": "pnpm@12.26.0"
 }

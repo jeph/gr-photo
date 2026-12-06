@@ -72,12 +72,12 @@ defaults:
 
 env:
   # tool/install_flutter.sh installs this Flutter and refuses an archive with another digest.
-  FLUTTER_VERSION: 3.50.1
-  FLUTTER_SHA256_LINUX_X64: 4ad17fc8462fbcef2ba19ff4a78c0a16b7147fde1add8578e267ea62cdb92678
-  FLUTTER_SHA256_MACOS_ARM64: 872883d49965e0cc1d8e477d2d87f2f45930d13f94b34889e53783586f04c715
+  FLUTTER_VERSION: 3.50.2
+  FLUTTER_SHA256_LINUX_X64: 7a625ddf6a3370342e36e9a8b81092150f02455457ba81a17286e1ad0fd71462
+  FLUTTER_SHA256_MACOS_ARM64: b68ccf5b6632f71ab0c8c7071e9e5017880933a311c164a51c7d03719f7d9578
   BUILD_TOOLS_VERSION: 37.0.0
   # The Xcode that GR Photo's TestFlight builds are made with.
-  DEVELOPER_DIR: /Applications/Xcode_27.1.app/Contents/Developer
+  DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
 
 jobs:
   version:
@@ -140,7 +140,7 @@ jobs:
           package_json_file: site/package.json
 
       - name: Install Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: site/package.json
 
