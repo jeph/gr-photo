@@ -129,8 +129,8 @@ GR Photo는 세 가지를 가장 중요하게 여깁니다. 사진을 빨리 볼
   이름을 바꾸거나 지울 수 있습니다.
 - **테마와 언어.** 라이트, 다크, 암실, 인화지, 사이아노타입 테마와 카메라 메뉴가 지원하는 21개
   언어를 제공합니다.
-- **개인정보 보호.** 계정, 분석, 광고, 충돌 보고가 없습니다. GR Photo는 카메라, 그리고 사진을 찍은 곳의 지도를 불러오기 위한 OpenFreeMap하고만
-  통신합니다. [개인정보 처리방침](../../app/assets/privacy.md)을 참고하세요.
+- **개인정보 보호.** 계정, 분석, 광고, 충돌 보고가 없습니다. GR Photo는 카메라에 연결하고 OpenFreeMap 지도로 촬영 위치를 보여 줍니다.
+  Android용으로 별도 배포하는 APK만 업데이트를 위해 GitHub에 연결합니다. [개인정보 처리방침](../../app/assets/privacy.md)을 참고하세요.
 
 ## 요구 사항
 
@@ -155,6 +155,10 @@ APK로 설치할 수도 있습니다. 휴대전화에서
 내려받아 엽니다. Android가 브라우저에서 받은 앱을 설치할 권한을 한 번 요청합니다. Google Play와
 APK는 같은 릴리스 키로 서명되므로, 어느 쪽으로 설치하든 다른 쪽 위에 그대로 설치되고 카메라와
 설정도 유지됩니다.
+
+기본적으로 APK 버전은 매일 GitHub에서 업데이트를 확인하고 데이터 사용량 제한이 없는 Wi-Fi에 연결되면 자동으로 다운로드합니다. **설정 › 정보 › 앱
+업데이트**에서 두 기능을 각각 끄거나 직접 업데이트를 확인하고 다운로드할 수 있습니다. 업데이트 설치를 누르고 Android에서 설치를 확인하세요. 권한 요청이 표시되면 GR
+Photo가 앱을 설치하도록 허용하세요.
 
 iOS에서는 [App Store](https://apps.apple.com/app/id6833800832)에서 GR Photo를 설치합니다. 릴리스는
 심사를 거친 뒤 App Store와 Google Play에 올라오므로, GitHub 릴리스보다 하루나 이틀 늦게 도착할 수
@@ -224,13 +228,14 @@ flutter run --dart-define=GR_DEMO=true
 cd app
 flutter run                                  # dev 빌드, 실제 카메라(Bluetooth가 있는 휴대전화 필요)
 flutter run --profile                        # 위와 같지만 릴리스 빌드의 속도로 실행
-flutter run --flavor prod --release          # 사용자가 받는 빌드
+flutter run --flavor prod --release          # Google Play / iOS
+flutter build apk --flavor standalone --release  # Android APK
 flutter run --dart-define=GR_DEMO=true       # 시뮬레이션 카메라, Android 에뮬레이터와 iOS 시뮬레이터에서 작동
 ```
 
-빌드는 두 가지입니다. `dev`(`io.jeph.grphoto.dev`, 이름은 "GR Photo Dev")는 `prod`(`io.jeph.grphoto`,
-"GR Photo")와 나란히 설치됩니다. `--flavor`를 지정하지 않으면 `flutter run`과 `flutter build`는
-`dev`를 빌드합니다.
+Android APK(`standalone`)의 앱 ID는 `prod`와 같습니다. `dev`(`io.jeph.grphoto.dev`, 이름은 "GR Photo Dev")는
+`prod`(`io.jeph.grphoto`, "GR Photo")와 나란히 설치됩니다. `--flavor`를 지정하지 않으면 `flutter run`과 `flutter
+build`는 `dev`를 빌드합니다.
 
 `flutter run`만 실행하면 디버그 빌드가 만들어지는데, 디버그 빌드는 프로파일 빌드나 릴리스 빌드보다
 각 프레임을 몇 배 느리게 그립니다(2026-11-10, Android 에뮬레이터의 라이브러리에서 3~4배). 화면이
@@ -291,7 +296,7 @@ flutter test integration_test --dart-define=GR_DEMO=true -d <simulator>
 GR Photo는 설정 > 디버그 로그 사용이 켜져 있는 동안 디버그 로그를 기록합니다. 카메라와 주고받는
 모든 내용(Bluetooth 검색, 읽기, 쓰기, 알림, 모든 HTTP 요청과 응답, WebSocket 메시지, 라이브 뷰
 프레임 크기, Wi-Fi 연결 단계), 앱이 출력하는 모든 줄, 처리되지 않은 오류, 네이티브 Wi-Fi 코드가
-출력하는 줄이 기록됩니다. 이 설정은 `dev`에서는 기본으로 켜져 있고 `prod`에서는 꺼져 있습니다. 꺼져
+출력하는 줄이 기록됩니다. 이 설정은 `dev`에서는 기본으로 켜져 있고 `prod`와 `standalone`에서는 꺼져 있습니다. 꺼져
 있는 동안에는 logcat이나 콘솔에도 아무것도 기록되지 않습니다. 단, 한 가지 예외가 있습니다. Flutter
 엔진은 처리되지 않은 오류를 여전히 그곳에 직접 보고하므로 충돌은 계속 확인할 수 있습니다.
 설정 > 디버그 로그는 공유 시트를 통해 로그를 JSON Lines 파일로 내보낸 뒤 로그를 삭제합니다. 로그는
@@ -301,7 +306,8 @@ GR Photo는 설정 > 디버그 로그 사용이 켜져 있는 동안 디버그 �
 
 `main`에 푸시할 때마다 릴리스가 만들어지며, 이 작업은
 [`.github/workflows/release.yml`](../../.github/workflows/release.yml)이 맡습니다. 이 워크플로는
-릴리스에 직전보다 하나 큰 0.0.N 번호를 붙이고, `tool/check.sh`를 실행한 뒤, 두 앱의 `prod` flavor를
+릴리스에 직전보다 하나 큰 0.0.N 번호를 붙이고, `tool/check.sh`를 실행한 뒤, Google Play와 iOS용 `prod`와 Android APK용
+`standalone`을
 릴리스 모드로 빌드합니다. Android APK는 GR Photo의 릴리스 키로 서명되어 SHA-256 체크섬, 빌드 출처
 증명(attestation), Kotlin 스택 트레이스를 해독하는 R8 매핑과 함께
 [릴리스 페이지](https://github.com/jeph/gr-photo/releases)에 게시됩니다. iOS 앱은 App Store용으로 서명되어 App Store

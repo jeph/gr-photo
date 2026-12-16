@@ -1,0 +1,1 @@
+Tietosuojakäytännössä kerrotaan nyt, miten erillinen Android-APK tarkistaa päivitykset. Sovelluskaupasta asennetut versiot päivittyvät edelleen kaupan kautta.

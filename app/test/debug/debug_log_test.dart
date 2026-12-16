@@ -63,6 +63,7 @@ void main() {
     expect(DebugLog.defaultEnabledFor('dev'), isTrue);
     expect(DebugLog.defaultEnabledFor(null), isTrue);
     expect(DebugLog.defaultEnabledFor('prod'), isFalse);
+    expect(DebugLog.defaultEnabledFor('standalone'), isFalse);
   });
 
   test("the user's choice persists and overrides the default", () async {

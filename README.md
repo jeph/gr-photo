@@ -128,9 +128,9 @@ treating Image Control looks as something worth managing.
 - **Several cameras.** Pair as many as you own and switch between them; rename or forget each one.
 - **Themes and languages.** Light, Dark, Darkroom, Paper and Cyanotype themes, and the 21 languages
   of the camera's own menus.
-- **Private.** No accounts, analytics, advertising or crash reporting. GR Photo talks only to your
-  camera and, for the map of where a photo was taken, to OpenFreeMap; see the
-  [privacy policy](app/assets/privacy.md).
+- **Private.** No accounts, analytics, advertising or crash reporting. GR Photo connects to your
+  camera and uses OpenFreeMap to show where a photo was taken. Only the standalone Android APK
+  contacts GitHub for updates. See the [privacy policy](app/assets/privacy.md).
 
 ## Requirements
 
@@ -154,6 +154,11 @@ You can also install it from an APK: download `gr-photo-v<version>.apk` from the
 Android asks once for permission to install apps from your browser. Google Play and the APK are
 signed with the same release key, so either one installs over the other and keeps your cameras and
 settings.
+
+By default, the standalone APK checks GitHub daily and downloads updates automatically over
+unmetered Wi-Fi. In **Settings › About › App updates**, you can turn off either option, check for
+updates or download one manually. Tap Install update and confirm in Android. If prompted, allow GR
+Photo to install apps.
 
 On iOS, install GR Photo from the [App Store](https://apps.apple.com/app/id6833800832). A release
 reaches the App Store and Google Play once reviewed, so it can arrive there a day or two after the
@@ -225,12 +230,14 @@ connection state in detail.
 cd app
 flutter run                                  # dev build, real camera (needs a phone with Bluetooth)
 flutter run --profile                        # the same, at the speed of a release build
-flutter run --flavor prod --release          # the build users get
+flutter run --flavor prod --release          # Google Play / iOS
+flutter build apk --flavor standalone --release  # Android APK
 flutter run --dart-define=GR_DEMO=true       # simulated camera, works on the Android emulator and iOS simulator
 ```
 
-There are two builds. `dev` (`io.jeph.grphoto.dev`, named "GR Photo Dev") installs beside `prod`
-(`io.jeph.grphoto`, "GR Photo"). Without `--flavor`, `flutter run` and `flutter build` build `dev`.
+The Android APK (`standalone`) shares its app ID with `prod`. `dev` (`io.jeph.grphoto.dev`, named
+"GR Photo Dev") installs beside `prod` (`io.jeph.grphoto`, "GR Photo"). Without `--flavor`,
+`flutter run` and `flutter build` build `dev`.
 
 `flutter run` alone makes a debug build, which builds each frame several times slower than a profile
 or release build (3 to 4 times in the Library on an Android emulator, 2026-11-10). Judge how smooth a
@@ -290,7 +297,8 @@ GR Photo keeps debug logs while Settings > Enable debug logging is on: everythin
 receives from the camera (Bluetooth scans, reads, writes and notifications, every HTTP request and
 answer, WebSocket messages, live-view frame sizes, and the Wi-Fi joining steps), every line the app
 prints, uncaught errors, and the native Wi-Fi code's lines. The setting is on by default in `dev`
-and off in `prod`. While it is off nothing is logged, not even to logcat or the console, with one
+and off in `prod` and `standalone`. While it is off nothing is logged, not even to logcat or the
+console, with one
 exception: the Flutter engine still reports uncaught errors there itself, so crashes stay visible.
 Settings > Debug log exports the log through the share sheet as JSON Lines files and clears it. The
 log keeps about 50 MB. It contains the camera's Wi-Fi password.
@@ -299,7 +307,8 @@ log keeps about 50 MB. It contains the camera's Wi-Fi password.
 
 Every push to `main` is a release, made by
 [`.github/workflows/release.yml`](.github/workflows/release.yml). It numbers the release 0.0.N, one
-more than the last, runs `tool/check.sh`, and builds the `prod` flavor of both apps in release mode.
+more than the last, runs `tool/check.sh`, and builds `prod` for Google Play and iOS and
+`standalone` for the Android APK in release mode.
 The Android APK is signed with GR Photo's release key and published on the
 [releases page](https://github.com/jeph/gr-photo/releases) with its SHA-256 checksum, a build
 provenance attestation and the R8 mapping that reads its Kotlin stack traces. The iOS app is signed

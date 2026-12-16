@@ -138,8 +138,9 @@ Beeldregeling-looks behandelen als iets wat het beheren waard is.
   andere naam of vergeet hem.
 - **Thema's en talen.** De thema's Licht, Donker, Doka, Papier en Cyanotypie, en de 21 talen van de
   menu's van de camera zelf.
-- **Privé.** Geen accounts, analyses, advertenties of crashrapportage. GR Photo communiceert alleen
-  met je camera en, voor de kaart van de plek waar een foto is gemaakt, met OpenFreeMap; zie het
+- **Privé.** Geen accounts, analyses, advertenties of crashrapportage. GR Photo maakt verbinding
+  met je camera en toont de opnamelocatie op een kaart van OpenFreeMap. Alleen de losse
+  Android-APK maakt voor updates verbinding met GitHub. Zie het
   [privacybeleid](../../app/assets/privacy.md).
 
 ## Vereisten
@@ -167,6 +168,12 @@ Je kunt de app ook installeren met een APK: download `gr-photo-v<version>.apk` u
 bestand. Android vraagt één keer om toestemming om apps vanuit je browser te installeren. Google
 Play en de APK zijn met dezelfde releasesleutel ondertekend, dus beide kunnen over elkaar heen
 worden geïnstalleerd met behoud van je camera's en instellingen.
+
+Standaard zoekt de APK-versie dagelijks op GitHub naar updates en downloadt ze automatisch via
+wifi zonder datalimiet. Onder **Instellingen › Over › App-updates** kun je de twee opties
+afzonderlijk uitschakelen of zelf updates zoeken en downloaden. Tik op Update installeren en
+bevestig de installatie in Android. Geef GR Photo toestemming om apps te installeren als Android
+daarom vraagt.
 
 Op iOS installeer je GR Photo vanuit de [App Store](https://apps.apple.com/app/id6833800832). Een
 release komt in de App Store en op Google Play zodra hij is beoordeeld, dus hij kan daar een dag of
@@ -241,13 +248,14 @@ en elke verbindingsstatus in detail.
 cd app
 flutter run                                  # dev-build, echte camera (vereist een telefoon met Bluetooth)
 flutter run --profile                        # hetzelfde, met de snelheid van een release-build
-flutter run --flavor prod --release          # de build die gebruikers krijgen
+flutter run --flavor prod --release          # Google Play / iOS
+flutter build apk --flavor standalone --release  # Android APK
 flutter run --dart-define=GR_DEMO=true       # gesimuleerde camera, werkt op de Android-emulator en de iOS-simulator
 ```
 
-Er zijn twee builds. `dev` (`io.jeph.grphoto.dev`, met de naam "GR Photo Dev") wordt naast `prod`
-(`io.jeph.grphoto`, "GR Photo") geïnstalleerd. Zonder `--flavor` bouwen `flutter run` en `flutter
-build` de `dev`-build.
+De Android-APK (`standalone`) heeft dezelfde app-ID als `prod`. `dev` (`io.jeph.grphoto.dev`, met
+de naam "GR Photo Dev") wordt naast `prod` (`io.jeph.grphoto`, "GR Photo") geïnstalleerd. Zonder
+`--flavor` bouwen `flutter run` en `flutter build` de `dev`-build.
 
 `flutter run` zonder meer maakt een debug-build, die elk frame een aantal keer trager opbouwt dan
 een profile- of release-build (3 tot 4 keer in de Bibliotheek op een Android-emulator, 2026-11-10).
@@ -310,7 +318,8 @@ GR Photo houdt debuglogs bij zolang Instellingen > Debuglog inschakelen aanstaat
 naar de camera stuurt en ervan ontvangt (Bluetooth-scans, lees- en schrijfacties en meldingen, elk
 HTTP-verzoek en -antwoord, WebSocket-berichten, de grootte van live-view-frames en de stappen van
 het verbinden met Wi-Fi), elke regel die de app afdrukt, niet-afgevangen fouten en de regels van de
-native Wi-Fi-code. De instelling staat standaard aan in `dev` en uit in `prod`. Zolang ze uit staat,
+native Wi-Fi-code. De instelling staat standaard aan in `dev` en uit in `prod` en `standalone`.
+Zolang ze uit staat,
 wordt er niets gelogd, ook niet naar logcat of de console, met één uitzondering: de Flutter-engine
 meldt niet-afgevangen fouten daar nog altijd zelf, zodat crashes zichtbaar blijven.
 Instellingen > Debuglog exporteert de log via het deelpaneel als JSON Lines-bestanden en wist hem.
@@ -320,8 +329,9 @@ De log bewaart ongeveer 50 MB. Hij bevat het Wi-Fi-wachtwoord van de camera.
 
 Elke push naar `main` is een release, gemaakt door
 [`.github/workflows/release.yml`](../../.github/workflows/release.yml). De workflow nummert de
-release 0.0.N, één hoger dan de vorige, voert `tool/check.sh` uit en bouwt de `prod`-flavor van
-beide apps in releasemodus. De Android-APK wordt ondertekend met de releasesleutel van GR Photo en
+release 0.0.N, één hoger dan de vorige, voert `tool/check.sh` uit en bouwt `prod` voor Google Play
+en iOS en `standalone` voor de Android-APK in releasemodus. De Android-APK wordt ondertekend met
+de releasesleutel van GR Photo en
 gepubliceerd op de [releasepagina](https://github.com/jeph/gr-photo/releases) met de
 SHA-256-checksum, een attestatie van de herkomst van de build en de R8-mapping waarmee je de
 Kotlin-stacktraces ervan leest. De iOS-app wordt ondertekend voor de App Store en geüpload naar App

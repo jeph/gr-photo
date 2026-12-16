@@ -1,0 +1,1 @@
+The privacy policy now explains how the standalone Android APK checks for updates. Store versions continue to update through the store.

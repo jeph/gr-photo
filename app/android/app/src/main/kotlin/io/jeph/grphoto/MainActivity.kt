@@ -4,6 +4,14 @@ import android.content.Context
 import android.content.Intent
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.plugin.common.BinaryMessenger
+
+/** Optional channels contributed by the distribution's application. */
+internal interface ActivityChannels {
+    fun attach(activity: MainActivity, messenger: BinaryMessenger)
+    fun detach(activity: MainActivity)
+    fun receive(intent: Intent)
+}
 
 /**
  * The app's screen. It shows the UI of the app's one Flutter engine
@@ -26,6 +34,12 @@ class MainActivity : FlutterActivity() {
         media = MediaChannel(this, messenger)
         downloads = DownloadChannel(this, messenger)
         cameraWifi = CameraWifiChannel(applicationContext, messenger)
+        (application as? ActivityChannels)?.attach(this, messenger)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        (application as? ActivityChannels)?.receive(intent)
     }
 
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
@@ -35,6 +49,7 @@ class MainActivity : FlutterActivity() {
         downloads = null
         cameraWifi?.dispose()
         cameraWifi = null
+        (application as? ActivityChannels)?.detach(this)
         AppEngine.detached(this)
         super.cleanUpFlutterEngine(flutterEngine)
     }

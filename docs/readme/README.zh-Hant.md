@@ -90,7 +90,7 @@ GR Photo 最看重三件事：讓你快速看到照片、不妨礙你操作，�
 - **地理標記**：GR 相機沒有 GPS。為某台相機開啟「即時地理標記」後，只要相機電源開啟，GR Photo 就會透過 Bluetooth 將手機的位置傳送給它，相機再把位置儲存到每張照片中。它會在你打開過 GR Photo 之後開始，使用其他 App 或鎖定手機時仍會繼續。「背景地理標記」是另一種省事的方式：手機會保存 90 天內到過的地點記錄，下載照片時，GR Photo 會加入記錄時間與拍攝時間最接近的地點，JPEG 和 RAW 檔案都一樣。兩者預設都是關閉的，需要你為相機逐一開啟。
 - **多台相機**：你有幾台就能配對幾台，並在它們之間切換；每一台都可以重新命名或忘記。
 - **主題與語言**：淺色、深色、暗房、相紙和藍曬主題，以及相機選單本身提供的 21 種語言。
-- **重視隱私**：沒有帳號、分析、廣告或當機回報。GR Photo 只與你的相機通訊，另外只會為了載入照片拍攝地點的地圖而連線到 OpenFreeMap；請參閱[隱私權政策](../../app/assets/privacy.md)。
+- **重視隱私**：沒有帳號、分析、廣告或當機回報。GR Photo 會連線到你的相機，並使用 OpenFreeMap 的地圖顯示照片的拍攝地點。只有單獨發佈的 Android APK 會連線到 GitHub 取得更新。請參閱[隱私權政策](../../app/assets/privacy.md)。
 
 ## 系統需求
 
@@ -105,6 +105,8 @@ GR Photo 還很年輕。硬體記錄中收錄的是以韌體 1.20 的 GR IV HDF 
 在 Android 上，請從 [Google Play](https://play.google.com/store/apps/details?id=io.jeph.grphoto) 安裝 GR Photo。
 
 你也可以透過 APK 安裝：用手機從[最新發行版本](https://github.com/jeph/gr-photo/releases/latest)下載 `gr-photo-v<version>.apk` 並打開它。Android 會請你允許一次從瀏覽器安裝 App。Google Play 與 APK 都以同一把發行金鑰簽署，因此兩者可以直接互相覆蓋安裝，同時保留你的相機和設定。
+
+依照預設，獨立 APK 版每天都會到 GitHub 檢查更新，並在連上不按流量計費的 Wi-Fi 時自動下載更新。你可以在**設定 › 關於 › 應用程式更新**中分別關閉這兩項功能，也可以手動檢查並下載更新。點一下「安裝更新」，然後在 Android 中確認安裝。如果系統提示，請允許 GR Photo 安裝 App。
 
 在 iOS 上，請從 [App Store](https://apps.apple.com/app/id6833800832) 安裝 GR Photo。發行版本須經審查後才會上架 App Store 與 Google Play，因此可能比 GitHub 發行版本晚一兩天推出。
 
@@ -153,11 +155,12 @@ GR Photo 閒置一段時間後（預設為 5 分鐘），「設定」中的「�
 cd app
 flutter run                                  # dev 版本，真實相機（需要有 Bluetooth 的手機）
 flutter run --profile                        # 同上，但速度與 release 版本相同
-flutter run --flavor prod --release          # 使用者拿到的版本
+flutter run --flavor prod --release          # Google Play / iOS
+flutter build apk --flavor standalone --release  # Android APK
 flutter run --dart-define=GR_DEMO=true       # 模擬相機，可在 Android 模擬器和 iOS 模擬器上執行
 ```
 
-共有兩種版本。`dev`（`io.jeph.grphoto.dev`，名稱為「GR Photo Dev」）可與 `prod`（`io.jeph.grphoto`，「GR Photo」）並存安裝。不加 `--flavor` 時，`flutter run` 和 `flutter build` 建置的是 `dev`。
+Android APK（`standalone`）與 `prod` 使用相同的 App ID。`dev`（`io.jeph.grphoto.dev`，名稱為「GR Photo Dev」）可與 `prod`（`io.jeph.grphoto`，「GR Photo」）並存安裝。不加 `--flavor` 時，`flutter run` 和 `flutter build` 建置的是 `dev`。
 
 單獨執行 `flutter run` 會產生除錯版本，它繪製每一個影格的速度比 profile 或 release 版本慢上數倍（2026-11-10 在 Android 模擬器的圖庫中測得為 3 到 4 倍）。請用 `--profile` 或 `--release` 來判斷畫面是否流暢。
 
@@ -199,11 +202,11 @@ flutter test integration_test --dart-define=GR_DEMO=true -d <simulator>
 
 ### 除錯記錄
 
-「設定 > 啟用除錯記錄」開啟時，GR Photo 會保留除錯記錄：它傳送給相機和從相機收到的一切（Bluetooth 掃描、讀取、寫入和通知，每一個 HTTP 請求和回應，WebSocket 訊息，即時取景的影格大小，以及加入 Wi-Fi 的各個步驟）、App 印出的每一行、未攔截的錯誤，以及原生 Wi-Fi 程式碼輸出的內容。這項設定在 `dev` 中預設開啟，在 `prod` 中預設關閉。關閉時不會記錄任何內容，連 logcat 或主控台也不會有，只有一個例外：Flutter 引擎仍會自行在那裡回報未攔截的錯誤，所以當機仍然看得到。「設定 > 除錯記錄」會透過分享表單將記錄匯出為 JSON Lines 檔案，並清除記錄。記錄大約保留 50 MB。其中包含相機的 Wi-Fi 密碼。
+「設定 > 啟用除錯記錄」開啟時，GR Photo 會保留除錯記錄：它傳送給相機和從相機收到的一切（Bluetooth 掃描、讀取、寫入和通知，每一個 HTTP 請求和回應，WebSocket 訊息，即時取景的影格大小，以及加入 Wi-Fi 的各個步驟）、App 印出的每一行、未攔截的錯誤，以及原生 Wi-Fi 程式碼輸出的內容。這項設定在 `dev` 中預設開啟，在 `prod` 和 `standalone` 中預設關閉。關閉時不會記錄任何內容，連 logcat 或主控台也不會有，只有一個例外：Flutter 引擎仍會自行在那裡回報未攔截的錯誤，所以當機仍然看得到。「設定 > 除錯記錄」會透過分享表單將記錄匯出為 JSON Lines 檔案，並清除記錄。記錄大約保留 50 MB。其中包含相機的 Wi-Fi 密碼。
 
 ### 發行版本
 
-每次推送到 `main` 都會產生一個發行版本，由 [`.github/workflows/release.yml`](../../.github/workflows/release.yml) 完成。它將發行版本編號為 0.0.N，比上一個多一，執行 `tool/check.sh`，並以 release 模式建置兩個 App 的 `prod` flavor。Android APK 以 GR Photo 的發行金鑰簽署，並連同它的 SHA-256 檢查碼、建置來源證明，以及用來解讀其 Kotlin 堆疊追蹤的 R8 對應檔，一起發佈在[發行版本頁面](https://github.com/jeph/gr-photo/releases)上。iOS App 會針對 App Store 簽署並上傳到 App Store Connect。Apple 處理完這個版本後，工作流程會把它放進新的 App Store 版本，附上該發行版本的「新功能」（What's New）並提交審查，Apple 一核准，該版本就會上架。仍在等待審查的版本會被撤出審查，由新版本取代。這個版本也會送到公開的 TestFlight 群組，這需要通過 Apple 的 Beta 版審查。金鑰保存在只有 `main` 能使用的 GitHub 環境中，而建置 App 的工作不持有其中任何一把。
+每次推送到 `main` 都會產生一個發行版本，由 [`.github/workflows/release.yml`](../../.github/workflows/release.yml) 完成。它將發行版本編號為 0.0.N，比上一個多一，執行 `tool/check.sh`，並以 release 模式建置適用於 Google Play 和 iOS 的 `prod` 版本以及適用於 Android APK 的 `standalone` 版本。Android APK 以 GR Photo 的發行金鑰簽署，並連同它的 SHA-256 檢查碼、建置來源證明，以及用來解讀其 Kotlin 堆疊追蹤的 R8 對應檔，一起發佈在[發行版本頁面](https://github.com/jeph/gr-photo/releases)上。iOS App 會針對 App Store 簽署並上傳到 App Store Connect。Apple 處理完這個版本後，工作流程會把它放進新的 App Store 版本，附上該發行版本的「新功能」（What's New）並提交審查，Apple 一核准，該版本就會上架。仍在等待審查的版本會被撤出審查，由新版本取代。這個版本也會送到公開的 TestFlight 群組，這需要通過 Apple 的 Beta 版審查。金鑰保存在只有 `main` 能使用的 GitHub 環境中，而建置 App 的工作不持有其中任何一把。
 
 每個發行版本也會建置成 Android App Bundle，以另一把 Play 上傳金鑰簽署，並在 Google Play 上由 `PLAY_TRACK` 變數指定的發布管道（track）發佈（`production`）。Google Play 會以與發行版本頁面上 APK 相同的發行金鑰為使用者簽署 App，所以任一種安裝都能更新另一種。
 

@@ -1,6 +1,6 @@
 # GR Photo privacy policy
 
-Last updated: 2 December 2026
+Last updated: 16 December 2026
 
 GR Photo is an app for Ricoh GR cameras. It pairs with your camera over Bluetooth (or connects directly over Wi-Fi for a GR II), connects to the camera's own Wi-Fi network, and lets you browse and download your photos and videos and shoot remotely. If you turn geotagging on, it also uses your phone's location to add the place to your photos (see Your location below). GR Photo has no accounts, no analytics, no advertising and no crash reporting. It sends nothing to the developer. The one thing it fetches from the internet is the map of where a photo was taken, from OpenFreeMap (see The map below).
 
@@ -15,6 +15,7 @@ GR Photo keeps the following in its own app storage on your phone:
 - Copies of what your cameras sent, so the Library opens quickly: the list of files on each camera with their date, size and orientation, thumbnails and previews, videos you played, and files that are still being downloaded. These are kept in the app's cache, which your phone may clear when it needs space. GR Photo keeps the thumbnails and previews of all your cameras to 256 MB and the videos you played to 1 GB: when they grow past that, it deletes the ones you looked at or played longest ago first, and fetches them from the camera again when you open them. It does not delete what is on screen, a video while it is open or a video still being copied.
 - Your location history, while background geotagging is on for a camera (see Your location below).
 - The parts of the map you have looked at (see The map below).
+- In the standalone Android APK, your update preferences, the last check time, details of the latest update and whether you have been told about it, the language of the update notification in the form of its text, and the downloaded update in the app's cache. GR Photo removes old update files when it finds a newer release or starts after an update.
 - The debug log, when it is on (see below).
 
 For cameras with Bluetooth (GR III and GR IV series), GR Photo reads your camera's Wi-Fi password from the camera over Bluetooth each time it connects and passes it to your phone's Wi-Fi system to join the camera's network; the password is not saved with your paired cameras. For a GR II, which has no Bluetooth, GR Photo saves the Wi-Fi network name and password you enter in its app storage on your phone so it can rejoin later, and removes them when you forget the camera. While debug logging is on, the password is written to the debug log on your phone, like the rest of the exchange with the camera (see below).
@@ -47,13 +48,16 @@ MapLibre, the open-source map software in GR Photo, keeps the pieces it fetched 
 
 ## What GR Photo sends, and to whom
 
-GR Photo communicates with your camera, and with OpenFreeMap for the map:
+GR Photo makes the following connections.
 
 - Over Bluetooth, to pair with the camera, find it nearby, wake it, turn on its Wi-Fi, read its Wi-Fi network name and password, work as a remote shutter with its shooting settings, read and write the looks in its Custom slots C1 to C3, read and set its clock and, while Live geotagging is on for the camera, send it your phone's location and turn its Store Location Info setting on or off. When pairing, GR Photo gives the camera your phone's name, which the camera shows in its list of paired devices. On Android this is the device name you set; on iOS it is the model, such as iPhone.
 - Over the camera's own Wi-Fi network, to list, preview and download your photos and videos, show the camera's live view and shoot. These requests go only to the camera, at the address 192.168.0.1 on its network.
 - Over the internet with OpenFreeMap, to fetch the map of where a photo was taken (see The map above).
+- Only in the standalone Android APK, over the internet with GitHub for app updates. The Google Play and iOS apps leave updates to the store.
 
-GR Photo makes no other network connections. It sends nothing to the developer, and nothing to third parties but those requests for the map: no analytics, no usage statistics, no crash reports, no update checks and no advertising. Its own fonts and its license texts are included in the app.
+The standalone APK checks GitHub for new releases about once a day, including in the background. It downloads updates automatically on unmetered Wi-Fi. You can turn off automatic downloads or all automatic checks under Settings › About › App updates. You can also check and download manually, which can use mobile data. GitHub and its download servers receive your IP address, the app name and, for a download, the version requested. GR Photo sends no camera information, photos, location or device identifier with these requests. GitHub describes what it keeps in its General Privacy Statement at docs.github.com.
+
+GR Photo makes no other network connections. It sends nothing to the developer. Its own fonts and license texts are included in the app.
 
 ## The debug log
 
@@ -69,12 +73,13 @@ On Android, GR Photo asks for or uses:
 
 - Nearby devices (Bluetooth scan and connect), to find, pair with and control your camera. GR Photo tells Android that it does not use Bluetooth scans to work out your location.
 - Wi-Fi and network access, to join the camera's Wi-Fi network, which Android asks you to approve, to check that the phone is on it, to send the camera's traffic over it and to send the requests for the map over your internet connection instead.
-- Internet, which Android requires for any network connection. GR Photo uses it to talk to the camera and to fetch the map.
+- Internet, which Android requires for any network connection. GR Photo uses it to talk to the camera, fetch the map and, in the standalone APK, get app updates.
+- Only in the standalone APK, permission to install apps from this source, requested when you choose to install an update. GR Photo uses it only for its own updates. Android asks you to confirm installation.
 - Location, only when you turn Live geotagging or Background geotagging on. Live geotagging needs precise location; with approximate location alone it sends nothing, because that can be kilometres off. Allowing location all the time is needed for background geotagging only; live geotagging works with location allowed while the app is in use.
-- Notifications, to show a running download with its progress and buttons to pause or cancel it while you use another app, to show that live geotagging is running, with a Stop button, and to show that your phone is on a camera's Wi-Fi, with a Disconnect button. Android asks you to allow them the first time you download or turn Live geotagging on. GR Photo sends no other notifications, and downloads and geotagging run whether or not you allow them.
+- Notifications, to show a running download with its progress and buttons to pause or cancel it while you use another app, to show that live geotagging is running, with a Stop button, and to show that your phone is on a camera's Wi-Fi, with a Disconnect button. Android asks you to allow them the first time you download a photo or turn Live geotagging on. If allowed, the standalone APK can also notify you about new versions. Downloads and geotagging run whether or not you allow notifications.
 - Running in the background and keeping the phone awake, only while downloads run or live geotagging is sending locations to a camera that is on, so that they carry on when you leave GR Photo or lock the phone.
 - Being left out of battery optimisation, which Android asks you about when you turn Live geotagging on. Some phones pause apps while the screen is off; with this allowed, GR Photo still notices the camera being switched on then. Live geotagging works either way once the screen is on.
-- Starting when the phone restarts, only while background geotagging is on for a camera, to set up the recording of the location history again. Nothing is shown and nothing is sent then.
+- Starting when the phone restarts, to set up recording of the location history again while background geotagging is on for a camera. In the standalone APK, Android can also resume scheduled update checks and downloads after a restart.
 
 Saving photos and videos to Pictures needs no permission on the Android versions GR Photo runs on. Saving to a folder you chose needs none either: choosing the folder in Android's folder picker gives GR Photo access to that folder, which it uses only to add what you download. Turning Save to a folder off, or choosing another folder, gives the access up.
 
@@ -88,7 +93,7 @@ On iOS, GR Photo asks for:
 
 On iOS, GR Photo shows two things on the Lock Screen and in the Dynamic Island while you use another app: that live geotagging is running, with the camera's name and a Stop button (iOS 17 and later), and a running download (iOS 26 and later). Neither needs a permission. You can turn Live Activities off for GR Photo in the Settings app; downloads and geotagging run either way.
 
-GR Photo does not use your phone's camera, microphone or contacts, and it uses your location only for geotagging and for the map of where a photo was taken, as described under Your location and The map. It shows notifications only on Android, and only for running downloads, for live geotagging and while it is on a camera's Wi-Fi.
+GR Photo does not use your phone's camera, microphone or contacts, and it uses your location only for geotagging and for the map of where a photo was taken, as described under Your location and The map. It shows notifications only on Android.
 
 ## Deleting your data
 
@@ -101,7 +106,7 @@ GR Photo does not use your phone's camera, microphone or contacts, and it uses y
 
 ## Children
 
-GR Photo is not directed at children. It sends no personal information about anyone, children included, to the developer, and the requests for the map described under The map are all it sends to a third party.
+GR Photo is not directed at children. It sends no personal information about anyone, children included, to the developer. The only requests to third parties are for maps and, in the standalone Android APK, app updates.
 
 ## Contact
 

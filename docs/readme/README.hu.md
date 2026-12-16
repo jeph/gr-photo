@@ -138,9 +138,10 @@ ne legyen útban, és hogy a Képvezérlés stílusait érdemes legyen benne kez
   átnevezheti vagy elfelejtetheti.
 - **Témák és nyelvek.** Világos, Sötét, Sötétkamra, Papír és Cianotípia téma, valamint a kamera
   saját menüinek 21 nyelve.
-- **Bizalmas.** Nincs fiók, analitika, hirdetés vagy összeomlás-jelentés. A GR Photo kizárólag az Ön
-  kamerájával kommunikál, valamint a fotó készítési helyének térképéhez az OpenFreeMap
-  szolgáltatással; lásd az [adatvédelmi irányelveket](../../app/assets/privacy.md).
+- **Bizalmas.** Nincs fiók, analitika, hirdetés vagy összeomlás-jelentés. A GR Photo a kamerához
+  kapcsolódik, és az OpenFreeMap térképén mutatja meg a fotó készítésének helyét. Csak az önálló
+  androidos APK kapcsolódik a GitHubhoz frissítésekért. Lásd az [adatvédelmi
+  irányelveket](../../app/assets/privacy.md).
 
 ## Követelmények
 
@@ -166,6 +167,13 @@ APK-fájlból is telepítheti: töltse le a telefonjára a `gr-photo-v<version>.
 egyszer engedélyt kér ahhoz, hogy a böngészőjéből alkalmazásokat telepíthessen. A Google Play és az
 APK ugyanazzal a kiadási kulccsal van aláírva, így bármelyik telepíthető a másikra, és megőrzi a
 kameráit és a beállításait.
+
+Az önálló APK alapértelmezés szerint naponta keres frissítéseket a GitHubon, és korlátlan
+adatforgalmú Wi-Fi-hálózaton automatikusan letölti őket. A **Beállítások › Névjegy ›
+Alkalmazásfrissítések** menüpontban külön-külön kikapcsolhatja a két funkciót, illetve kézzel is
+kereshet és letölthet frissítéseket. Koppintson a Frissítés telepítése gombra, és erősítse meg a
+telepítést az Android rendszerben. Ha a rendszer kéri, engedélyezze a GR Photo számára az
+alkalmazások telepítését.
 
 iOS-en a GR Photo az [App Store-ból](https://apps.apple.com/app/id6833800832) telepíthető. Egy
 kiadás az átvizsgálás után kerül az App Store-ba és a Google Playre, így egy-két nappal a GitHubon
@@ -241,13 +249,14 @@ működése](../behaviour.md) részletesen leírja az egyes képernyőket és mi
 cd app
 flutter run                                  # dev build, valódi kamera (Bluetooth-képes telefon kell hozzá)
 flutter run --profile                        # ugyanez, a kiadási build sebességével
-flutter run --flavor prod --release          # a felhasználóknak szánt build
+flutter run --flavor prod --release          # Google Play / iOS
+flutter build apk --flavor standalone --release  # Android APK
 flutter run --dart-define=GR_DEMO=true       # szimulált kamera, Android-emulátoron és iOS-szimulátoron is működik
 ```
 
-Két build létezik. A `dev` (`io.jeph.grphoto.dev`, a neve „GR Photo Dev”) a `prod`
-(`io.jeph.grphoto`, „GR Photo”) mellé települ. `--flavor` nélkül a `flutter run` és a `flutter
-build` a `dev` változatot fordítja.
+Az androidos APK (`standalone`) alkalmazásazonosítója megegyezik a `prod` változatéval. A `dev`
+(`io.jeph.grphoto.dev`, a neve „GR Photo Dev”) a `prod` (`io.jeph.grphoto`, „GR Photo”) mellé
+települ. `--flavor` nélkül a `flutter run` és a `flutter build` a `dev` változatot fordítja.
 
 A `flutter run` önmagában hibakeresési buildet készít, amely az egyes képkockákat többször
 lassabban állítja elő, mint a profil- vagy a kiadási build (a Könyvtárban, Android-emulátoron
@@ -314,7 +323,8 @@ beállítás be van kapcsolva: mindent, amit a kamerának küld és tőle fogad 
 olvasások, írások és értesítések, minden HTTP-kérés és -válasz, WebSocket-üzenetek, az élőkép
 képkockáinak mérete és a Wi-Fi-csatlakozás lépései), az alkalmazás által kiírt minden sort, a
 kezeletlen hibákat és a natív Wi-Fi-kód sorait. A beállítás a `dev` buildben alapértelmezés szerint
-be, a `prod` buildben ki van kapcsolva. Amíg ki van kapcsolva, semmi sem kerül naplóba, még a
+be, a `prod` és a `standalone` buildben ki van kapcsolva. Amíg ki van kapcsolva, semmi sem kerül
+naplóba, még a
 logcatbe vagy a konzolra sem, egyetlen kivétellel: a kezeletlen hibákat a Flutter-motor továbbra is
 maga jelenti ott, így az összeomlások láthatók maradnak. A Beállítások > Hibakeresési napló a
 megosztási lapon keresztül JSON Lines fájlokként exportálja a naplót, majd törli. A napló
@@ -325,7 +335,8 @@ körülbelül 50 MB-ot őriz meg. Tartalmazza a kamera Wi-Fi-jelszavát.
 A `main` ágra érkező minden push egy kiadás, amelyet a
 [`.github/workflows/release.yml`](../../.github/workflows/release.yml) készít el. A munkafolyamat a
 kiadásnak a 0.0.N számot adja, eggyel nagyobbat az előzőnél, lefuttatja a `tool/check.sh` szkriptet,
-és mindkét alkalmazás `prod` flavorját kiadási módban fordítja le. Az Android APK-t a GR Photo
+és a Google Playre és iOS-re szánt `prod` változatot, valamint az androidos APK-hoz a `standalone`
+változatot kiadási módban fordítja le. Az Android APK-t a GR Photo
 kiadási kulcsa írja alá, és a [kiadások oldalán](https://github.com/jeph/gr-photo/releases) jelenik
 meg, az SHA-256 ellenőrzőösszegével, a build eredetét igazoló tanúsítással és azzal az
 R8-leképezéssel együtt, amellyel a Kotlin-veremkiírásai olvashatók. Az iOS-alkalmazás az App Store

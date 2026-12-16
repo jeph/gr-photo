@@ -8,6 +8,7 @@ import 'package:grphoto/src/connection/idle_disconnect.dart';
 import 'package:grphoto/src/connection/wifi_consent_dialog.dart';
 import 'package:grphoto/src/downloads/download_background.dart';
 import 'package:grphoto/src/home/home_pages.dart';
+import 'package:grphoto/src/settings/app_updates.dart';
 import 'package:grphoto/src/theme/tokens.dart';
 import 'package:grphoto/src/widgets/toast.dart';
 import 'package:grphoto/src/widgets/window_layout.dart';
@@ -45,7 +46,9 @@ class GrPhotoApp extends StatelessWidget {
               child: DownloadBackground(child: ToastHost(child: child!)),
             ),
           ),
-          home: const RootScreen(),
+          home: AppModels.standalone && models.updates != null
+              ? UpdateHost(updates: models.updates!, child: const RootScreen())
+              : const RootScreen(),
         );
       },
     ),

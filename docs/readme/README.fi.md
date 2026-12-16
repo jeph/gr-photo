@@ -136,8 +136,9 @@ tieltäsi, ja Kuvansäätö-tyylejä kohdellaan asiana, jota kannattaa hallita.
   välillä; voit nimetä jokaisen uudelleen tai unohtaa sen.
 - **Teemat ja kielet.** Teemat Vaalea, Tumma, Pimiö, Paperi ja Sinikopio sekä kameran omien
   valikoiden 21 kieltä.
-- **Yksityinen.** Ei tilejä, analytiikkaa, mainoksia eikä kaatumisraportointia. GR Photo viestii
-  vain kamerasi kanssa sekä, kuvan ottopaikan karttaa varten, OpenFreeMapin kanssa; katso
+- **Yksityinen.** Ei tilejä, analytiikkaa, mainoksia eikä kaatumisraportointia. GR Photo muodostaa
+  yhteyden kameraasi ja näyttää kuvan ottopaikan OpenFreeMapin kartalla. Vain Androidin erillinen
+  APK-versio ottaa yhteyden GitHubiin päivityksiä varten. Katso
   [tietosuojakäytäntö](../../app/assets/privacy.md).
 
 ## Vaatimukset
@@ -163,6 +164,12 @@ Voit asentaa sen myös APK-tiedostosta: lataa `gr-photo-v<version>.apk` puhelime
 [uusimmasta julkaisusta](https://github.com/jeph/gr-photo/releases/latest) ja avaa se. Android kysyy
 kerran lupaa asentaa sovelluksia selaimestasi. Google Play ja APK on allekirjoitettu samalla
 julkaisuavaimella, joten kumpi tahansa asentuu toisen päälle ja säilyttää kamerasi ja asetuksesi.
+
+Oletuksena APK-versio tarkistaa päivitykset GitHubista päivittäin ja lataa ne automaattisesti
+Wi-Fi-verkossa, jossa ei ole datarajoitusta. Kohdassa **Asetukset › Tietoja ›
+Sovelluspäivitykset** voit poistaa kumman tahansa toiminnon käytöstä tai tarkistaa ja ladata
+päivitykset itse. Napauta Asenna päivitys ja vahvista asennus Androidissa. Anna pyydettäessä GR
+Photolle lupa asentaa sovelluksia.
 
 iOS:ssä GR Photo asennetaan [App Storesta](https://apps.apple.com/app/id6833800832). Julkaisu tulee
 App Storeen ja Google Playhin tarkastuksen jälkeen, joten se voi ilmestyä sinne päivän tai kaksi
@@ -237,13 +244,15 @@ ja jokaisen yhteystilan yksityiskohtaisesti.
 cd app
 flutter run                                  # dev-käännös, oikea kamera (vaatii puhelimen, jossa on Bluetooth)
 flutter run --profile                        # sama, mutta julkaisukäännöksen nopeudella
-flutter run --flavor prod --release          # käännös, jonka käyttäjät saavat
+flutter run --flavor prod --release          # Google Play / iOS
+flutter build apk --flavor standalone --release  # Android APK
 flutter run --dart-define=GR_DEMO=true       # simuloitu kamera, toimii Android-emulaattorissa ja iOS-simulaattorissa
 ```
 
-Käännöksiä on kaksi. `dev` (`io.jeph.grphoto.dev`, nimeltään ”GR Photo Dev”) asentuu
-`prod`-käännöksen (`io.jeph.grphoto`, ”GR Photo”) rinnalle. Ilman valitsinta `--flavor` komennot
-`flutter run` ja `flutter build` kääntävät `dev`-käännöksen.
+Androidin APK-versiolla (`standalone`) on sama sovellustunnus kuin `prod`-versiolla. `dev`
+(`io.jeph.grphoto.dev`, nimeltään ”GR Photo Dev”) asentuu `prod`-käännöksen (`io.jeph.grphoto`,
+”GR Photo”) rinnalle. Ilman valitsinta `--flavor` komennot `flutter run` ja `flutter build`
+kääntävät `dev`-käännöksen.
 
 Pelkkä `flutter run` tekee debug-käännöksen, joka piirtää jokaisen ruudun moninkertaisesti hitaammin
 kuin profile- tai release-käännös (3–4 kertaa hitaammin Kirjastossa Android-emulaattorilla,
@@ -308,7 +317,8 @@ kaiken, mitä se lähettää kameralle ja vastaanottaa siltä (Bluetooth-haut, l
 ilmoitukset, jokaisen HTTP-pyynnön ja ‑vastauksen, WebSocket-viestit, live-kuvan ruutujen koot ja
 Wi-Fi-verkkoon liittymisen vaiheet), jokaisen sovelluksen tulostaman rivin, sieppaamattomat virheet
 ja natiivin Wi-Fi-koodin rivit. Asetus on oletuksena päällä `dev`-käännöksessä ja pois päältä
-`prod`-käännöksessä. Kun se on pois päältä, mitään ei kirjata, ei edes logcatiin tai konsoliin, yhtä
+`prod`- ja `standalone`-käännöksessä. Kun se on pois päältä, mitään ei kirjata, ei edes logcatiin
+tai konsoliin, yhtä
 poikkeusta lukuun ottamatta: Flutter-moottori raportoi sieppaamattomat virheet sinne edelleen itse,
 joten kaatumiset pysyvät näkyvissä. Asetukset > Vianetsintäloki vie lokin jakovalikon kautta JSON
 Lines ‑tiedostoina ja tyhjentää sen. Lokia säilytetään noin 50 Mt. Se sisältää kameran
@@ -318,8 +328,9 @@ Wi-Fi-salasanan.
 
 Jokainen push `main`-haaraan on julkaisu, jonka tekee
 [`.github/workflows/release.yml`](../../.github/workflows/release.yml). Työnkulku numeroi julkaisun
-0.0.N, yhtä suuremmaksi kuin edellinen, ajaa `tool/check.sh`-skriptin ja kääntää kummankin
-sovelluksen `prod`-flavorin release-tilassa. Androidin APK allekirjoitetaan GR Photon
+0.0.N, yhtä suuremmaksi kuin edellinen, ajaa `tool/check.sh`-skriptin ja kääntää `prod`-version
+Google Playta ja iOS:ää varten sekä `standalone`-version Androidin APK-tiedostoa varten
+release-tilassa. Androidin APK allekirjoitetaan GR Photon
 julkaisuavaimella ja julkaistaan [julkaisusivulla](https://github.com/jeph/gr-photo/releases)
 SHA-256-tarkistussummansa, käännöksen alkuperätodistuksen ja sen R8-mappingin kanssa, jolla APK:n
 Kotlin-kutsupinot voi lukea. iOS-sovellus allekirjoitetaan App Storea varten ja lähetetään App Store

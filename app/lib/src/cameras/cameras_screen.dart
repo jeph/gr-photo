@@ -323,6 +323,13 @@ class _Welcome extends StatelessWidget {
                 ),
               ),
             ),
+            // The APK's update preferences apply before the first pairing.
+            if (AppModels.standalone && AppScope.of(context).updates != null)
+              const Positioned(
+                top: 12,
+                right: 16,
+                child: SafeArea(child: _SettingsButton()),
+              ),
           ],
         );
       },
@@ -463,6 +470,19 @@ class _ModelChip extends StatelessWidget {
   }
 }
 
+class _SettingsButton extends StatelessWidget {
+  const new();
+
+  @override
+  Widget build(BuildContext context) => GrIconButton(
+    key: const Key('cameras-settings'),
+    icon: Icons.settings_outlined,
+    tooltip: context.l10n.camerasSettings,
+    onPressed: () => Navigator.of(context)
+        .push(MaterialPageRoute<void>(builder: (_) => const SettingsScreen())),
+  );
+}
+
 // ----------------------------------------------------------------- list
 
 class _CameraList extends StatelessWidget {
@@ -494,18 +514,7 @@ class _CameraList extends StatelessWidget {
         children: [
           PageTitle(
             context.l10n.camerasTitle,
-            actions: [
-              GrIconButton(
-                key: const Key('cameras-settings'),
-                icon: Icons.settings_outlined,
-                tooltip: context.l10n.camerasSettings,
-                onPressed: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => const SettingsScreen(),
-                  ),
-                ),
-              ),
-            ],
+            actions: const [_SettingsButton()],
           ),
           _CameraCard(
             camera: current,

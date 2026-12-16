@@ -3539,6 +3539,88 @@
   "@shootWbShade": {
     "description": "GR II white balance: Shade."
   },
+  "updateAvailable": "GR Photo {version} is available",
+  "@updateAvailable": {
+    "description": "Announces a newer release of GR Photo.",
+    "placeholders": {
+      "version": {
+        "type": "String",
+        "description": "The available GR Photo release version, for example 0.0.42."
+      }
+    }
+  },
+  "updateCheck": "Check now",
+  "@updateCheck": {
+    "description": "Button to check for a new release immediately."
+  },
+  "updateChecking": "Checking for updates…",
+  "@updateChecking": {
+    "description": "Status while looking for a new release on GitHub."
+  },
+  "updateChecks": "Check automatically",
+  "@updateChecks": {
+    "description": "Switch for daily checks for new releases."
+  },
+  "updateCurrent": "GR Photo is up to date",
+  "@updateCurrent": {
+    "description": "Status when the installed app is already current."
+  },
+  "updateDownload": "Download update",
+  "@updateDownload": {
+    "description": "Button to start downloading the available release."
+  },
+  "updateDownloadFailed": "Couldn’t download the update. Check your connection and available space.",
+  "@updateDownloadFailed": {
+    "description": "An update download failed. Suggests checking network access and free storage."
+  },
+  "updateDownloading": "Downloading update…",
+  "@updateDownloading": {
+    "description": "Status while downloading the Android app package."
+  },
+  "updateDownloads": "Download automatically on unmetered Wi-Fi",
+  "@updateDownloads": {
+    "description": "Switch for automatic downloads on Wi-Fi networks that Android marks as unmetered."
+  },
+  "updateExplain": "GR Photo checks GitHub daily. You choose when to install each update.",
+  "@updateExplain": {
+    "description": "Explains where automatic checks look for updates and who decides when to install them."
+  },
+  "updateFailed": "Couldn’t check for updates. Try again later.",
+  "@updateFailed": {
+    "description": "A check for new releases failed."
+  },
+  "updateInstall": "Install update",
+  "@updateInstall": {
+    "description": "Button to open the Android installer for the downloaded update."
+  },
+  "updateInstallFailed": "Couldn’t open the Android installer.",
+  "@updateInstallFailed": {
+    "description": "Android could not launch the package installer."
+  },
+  "updateInvalid": "The update could not be verified. Download it again.",
+  "@updateInvalid": {
+    "description": "The downloaded package failed verification and must be downloaded again."
+  },
+  "updateLater": "Later",
+  "@updateLater": {
+    "description": "Button to dismiss the update prompt and decide later."
+  },
+  "updatePermission": "Allow GR Photo to install apps from this source, then tap Install update again.",
+  "@updatePermission": {
+    "description": "Instructions for granting Android permission to install apps from this source. Use the updateInstall button label."
+  },
+  "updateReady": "Ready to install",
+  "@updateReady": {
+    "description": "Status when the downloaded update can be installed."
+  },
+  "updateTitle": "App updates",
+  "@updateTitle": {
+    "description": "Settings › About row and title of the Android app updates screen."
+  },
+  "updateVerifying": "Verifying update…",
+  "@updateVerifying": {
+    "description": "Status while checking the integrity of the downloaded package."
+  },
   "viewerCancel": "Cancel",
   "@viewerCancel": {
     "description": "Button that stops copying the movie."

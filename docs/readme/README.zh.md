@@ -90,7 +90,7 @@ GR Photo 最看重三件事：让你尽快看到照片，不给你添麻烦，�
 - **地理标记**：GR 相机没有 GPS。为某台相机开启“实时地理标记”后，只要相机处于开机状态，GR Photo 就会通过蓝牙把手机的位置发送给它，相机再把位置保存到每张照片中。它会在你打开过 GR Photo 之后开始，使用其他应用或锁定手机时仍会继续。“后台地理标记”是另一种省事的方式：手机会保存 90 天内到过的地点记录，下载照片时，GR Photo 会添加记录时间与拍摄时间最接近的地点，JPEG 和 RAW 文件都一样。两者默认都是关闭的，需要你为相机逐一开启。
 - **多台相机**：有多少台就可以配对多少台，并在它们之间切换；每台都可以重命名或移除。
 - **主题和语言**：浅色、深色、暗房、相纸和蓝晒主题，以及相机自身菜单所提供的 21 种语言。
-- **注重隐私**：没有账户、数据分析、广告或崩溃报告。GR Photo 只与你的相机通信，另外只会为了加载照片拍摄地点的地图而连接 OpenFreeMap；参见[隐私政策](../../app/assets/privacy.md)。
+- **注重隐私**：没有账户、数据分析、广告或崩溃报告。GR Photo 会连接你的相机，并使用 OpenFreeMap 地图显示照片的拍摄地点。只有单独发布的 Android APK 会连接 GitHub 获取更新。参见[隐私政策](../../app/assets/privacy.md)。
 
 ## 使用要求
 
@@ -105,6 +105,8 @@ GR Photo 还很年轻。硬件日志记录了在固件为 1.20 的 GR IV HDF 上
 在 Android 上，请从 [Google Play](https://play.google.com/store/apps/details?id=io.jeph.grphoto) 安装 GR Photo。
 
 你也可以通过 APK 安装：用手机从[最新发行版](https://github.com/jeph/gr-photo/releases/latest)下载 `gr-photo-v<version>.apk` 并打开它。Android 会请你授予一次从浏览器安装应用的权限。Google Play 与 APK 使用同一个发行密钥签名，因此两者可以直接互相覆盖安装，并保留你的相机和设置。
+
+默认情况下，独立 APK 版每天在 GitHub 上检查更新，并在连接到非按流量计费的 Wi-Fi 时自动下载更新。你可以在**设置 › 关于 › 应用更新**中分别关闭这两项功能，也可以手动检查并下载更新。点按“安装更新”，然后在 Android 中确认安装。如果系统提示，请允许 GR Photo 安装应用。
 
 在 iOS 上，请从 [App Store](https://apps.apple.com/app/id6833800832) 安装 GR Photo。发行版经过审核后才会上架 App Store 和 Google Play，因此可能比 GitHub 发行版晚一两天到达。
 
@@ -153,11 +155,12 @@ flutter run --dart-define=GR_DEMO=true
 cd app
 flutter run                                  # dev 构建，真实相机（需要带蓝牙的手机）
 flutter run --profile                        # 同上，但速度与 release 构建相同
-flutter run --flavor prod --release          # 用户拿到的构建
+flutter run --flavor prod --release          # Google Play / iOS
+flutter build apk --flavor standalone --release  # Android APK
 flutter run --dart-define=GR_DEMO=true       # 模拟相机，可在 Android 模拟器和 iOS 模拟器上运行
 ```
 
-构建分为两种。`dev`（`io.jeph.grphoto.dev`，名为“GR Photo Dev”）可与 `prod`（`io.jeph.grphoto`，名为“GR Photo”）并存安装。不带 `--flavor` 时，`flutter run` 和 `flutter build` 构建的是 `dev`。
+Android APK（`standalone`）与 `prod` 使用相同的应用 ID。`dev`（`io.jeph.grphoto.dev`，名为“GR Photo Dev”）可与 `prod`（`io.jeph.grphoto`，名为“GR Photo”）并存安装。不带 `--flavor` 时，`flutter run` 和 `flutter build` 构建的是 `dev`。
 
 单独运行 `flutter run` 得到的是 debug 构建，它生成每一帧的耗时是 profile 或 release 构建的数倍（2026-11-10 在 Android 模拟器上的“图库”中为 3 到 4 倍）。评判某个画面是否流畅时，请使用 `--profile` 或 `--release`。
 
@@ -199,11 +202,11 @@ flutter test integration_test --dart-define=GR_DEMO=true -d <simulator>
 
 ### 调试日志
 
-只要“设置 > 启用调试日志”处于开启状态，GR Photo 就会保留调试日志：它与相机之间收发的一切（蓝牙扫描、读取、写入和通知，每一个 HTTP 请求和响应，WebSocket 消息，实时取景的帧大小，以及加入 Wi-Fi 的各个步骤）、应用输出的每一行、未捕获的错误，以及原生 Wi-Fi 代码输出的内容。该设置在 `dev` 中默认开启，在 `prod` 中默认关闭。关闭时不会记录任何内容，连 logcat 或控制台也不会写入，只有一个例外：Flutter 引擎自身仍会在那里报告未捕获的错误，因此崩溃依然看得到。“设置 > 调试日志”会通过共享表单把日志导出为 JSON Lines 文件，然后将其清除。日志大约保留 50 MB。其中包含相机的 Wi-Fi 密码。
+只要“设置 > 启用调试日志”处于开启状态，GR Photo 就会保留调试日志：它与相机之间收发的一切（蓝牙扫描、读取、写入和通知，每一个 HTTP 请求和响应，WebSocket 消息，实时取景的帧大小，以及加入 Wi-Fi 的各个步骤）、应用输出的每一行、未捕获的错误，以及原生 Wi-Fi 代码输出的内容。该设置在 `dev` 中默认开启，在 `prod` 和 `standalone` 中默认关闭。关闭时不会记录任何内容，连 logcat 或控制台也不会写入，只有一个例外：Flutter 引擎自身仍会在那里报告未捕获的错误，因此崩溃依然看得到。“设置 > 调试日志”会通过共享表单把日志导出为 JSON Lines 文件，然后将其清除。日志大约保留 50 MB。其中包含相机的 Wi-Fi 密码。
 
 ### 发行版
 
-每次推送到 `main` 都会产生一个发行版，由 [`.github/workflows/release.yml`](../../.github/workflows/release.yml) 完成。它把发行版编号为 0.0.N，比上一个大一，运行 `tool/check.sh`，并以 release 模式构建两个应用的 `prod` flavor。Android APK 使用 GR Photo 的发行密钥签名，连同它的 SHA-256 校验和、构建来源证明以及用于解读其 Kotlin 堆栈跟踪的 R8 映射文件一起发布在[发行版页面](https://github.com/jeph/gr-photo/releases)上。iOS 应用针对 App Store 签名并上传到 App Store Connect。Apple 处理完构建后，工作流会把它放进一个新的 App Store 版本，附上该发行版的“新内容”（What's New）并提交审核，Apple 一批准，该版本就会上线。仍在等待审核的版本会被撤出审核，由新版本取代。构建还会发送到公开的 TestFlight 群组，这需要通过 Apple 的 Beta 版审核。密钥保存在只有 `main` 才能使用的 GitHub 环境中，而构建应用的作业不持有其中任何一个。
+每次推送到 `main` 都会产生一个发行版，由 [`.github/workflows/release.yml`](../../.github/workflows/release.yml) 完成。它把发行版编号为 0.0.N，比上一个大一，运行 `tool/check.sh`，并以 release 模式构建适用于 Google Play 和 iOS 的 `prod` 版本以及适用于 Android APK 的 `standalone` 版本。Android APK 使用 GR Photo 的发行密钥签名，连同它的 SHA-256 校验和、构建来源证明以及用于解读其 Kotlin 堆栈跟踪的 R8 映射文件一起发布在[发行版页面](https://github.com/jeph/gr-photo/releases)上。iOS 应用针对 App Store 签名并上传到 App Store Connect。Apple 处理完构建后，工作流会把它放进一个新的 App Store 版本，附上该发行版的“新内容”（What's New）并提交审核，Apple 一批准，该版本就会上线。仍在等待审核的版本会被撤出审核，由新版本取代。构建还会发送到公开的 TestFlight 群组，这需要通过 Apple 的 Beta 版审核。密钥保存在只有 `main` 才能使用的 GitHub 环境中，而构建应用的作业不持有其中任何一个。
 
 每个发行版还会构建为 Android App Bundle，使用单独的 Play 上传密钥签名，并在 Google Play 上由 `PLAY_TRACK` 变量指定的轨道（track）发布（`production`）。Google Play 会使用与发行版页面上的 APK 相同的发行密钥为用户签名应用，因此任一种安装都可以更新另一种。
 

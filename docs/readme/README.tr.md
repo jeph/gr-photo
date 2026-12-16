@@ -137,9 +137,10 @@ Görüntü Kontrolü stillerini yönetilmeye değer bir şey olarak görmek.
   birini yeniden adlandırın ya da unutun.
 - **Temalar ve diller.** Açık, Koyu, Karanlık oda, Kâğıt ve Siyanotip temaları ile kameranın kendi
   menülerindeki 21 dil.
-- **Gizliliğinize saygılı.** Hesap, analiz, reklam veya çökme raporlaması yoktur. GR Photo yalnızca
-  kameranızla ve bir fotoğrafın çekildiği yerin haritası için OpenFreeMap ile haberleşir;
-  [gizlilik politikasına](../../app/assets/privacy.md) bakın.
+- **Gizliliğinize saygılı.** Hesap, analiz, reklam veya çökme raporlaması yoktur. GR Photo
+  kameranıza bağlanır ve fotoğrafın çekildiği yeri OpenFreeMap haritasında gösterir. Yalnızca ayrı
+  dağıtılan Android APK’sı güncellemeler için GitHub’a bağlanır. Ayrıntılar için [gizlilik
+  politikasına](../../app/assets/privacy.md) bakın.
 
 ## Gereksinimler
 
@@ -164,6 +165,12 @@ APK dosyasından da yükleyebilirsiniz: `gr-photo-v<version>.apk` dosyasını te
 [en son sürümden](https://github.com/jeph/gr-photo/releases/latest) indirin ve açın. Android,
 tarayıcınızdan uygulama kurma izni için bir kez sorar. Google Play ve APK aynı yayın anahtarıyla
 imzalanır; bu yüzden biri diğerinin üzerine kurulur ve kameralarınızı ile ayarlarınızı korur.
+
+APK sürümü varsayılan olarak her gün GitHub’da güncellemeleri denetler ve kotasız Wi-Fi bağlantısı
+üzerinden otomatik olarak indirir. **Ayarlar › Hakkında › Uygulama güncellemeleri** bölümünde iki
+seçeneği ayrı ayrı kapatabilir veya güncellemeleri elle denetleyip indirebilirsiniz. “Güncellemeyi
+yükle”ye dokunun ve Android’de yüklemeyi onaylayın. İstenirse GR Photo’nun uygulama yüklemesine
+izin verin.
 
 iOS’te GR Photo’yu [App Store](https://apps.apple.com/app/id6833800832)’dan yükleyin. Bir sürüm,
 incelendikten sonra App Store ve Google Play’e ulaşır; bu yüzden oraya GitHub sürümünden bir iki
@@ -238,13 +245,14 @@ her ekranı ve her bağlantı durumunu ayrıntılı olarak anlatır.
 cd app
 flutter run                                  # dev derlemesi, gerçek kamera (Bluetooth’lu bir telefon gerekir)
 flutter run --profile                        # aynısı, yayın derlemesinin hızında
-flutter run --flavor prod --release          # kullanıcıların aldığı derleme
+flutter run --flavor prod --release          # Google Play / iOS
+flutter build apk --flavor standalone --release  # Android APK
 flutter run --dart-define=GR_DEMO=true       # simüle edilmiş kamera, Android emülatöründe ve iOS simülatöründe çalışır
 ```
 
-İki derleme vardır. `dev` (`io.jeph.grphoto.dev`, adı “GR Photo Dev”), `prod` (`io.jeph.grphoto`,
-“GR Photo”) ile yan yana kurulur. `--flavor` verilmezse `flutter run` ve `flutter build`, `dev`
-derlemesini oluşturur.
+Android APK’sı (`standalone`) ile `prod` aynı uygulama kimliğini kullanır. `dev`
+(`io.jeph.grphoto.dev`, adı “GR Photo Dev”), `prod` (`io.jeph.grphoto`, “GR Photo”) ile yan yana
+kurulur. `--flavor` verilmezse `flutter run` ve `flutter build`, `dev` derlemesini oluşturur.
 
 `flutter run` tek başına bir hata ayıklama derlemesi oluşturur; bu derleme her kareyi profil veya
 yayın derlemesine göre birkaç kat daha yavaş üretir (Android emülatöründe Arşiv’de 3 ila 4 kat,
@@ -307,7 +315,8 @@ GR Photo, Ayarlar > Hata ayıklama günlüğünü etkinleştir açıkken hata ay
 kameraya gönderdiği ve kameradan aldığı her şey (Bluetooth taramaları, okumaları, yazmaları ve
 bildirimleri, her HTTP isteği ve yanıtı, WebSocket iletileri, canlı görüntü kare boyutları ve
 Wi-Fi’ye bağlanma adımları), uygulamanın yazdırdığı her satır, yakalanmamış hatalar ve yerel Wi-Fi
-kodunun satırları. Bu ayar `dev` derlemesinde varsayılan olarak açık, `prod` derlemesinde
+kodunun satırları. Bu ayar `dev` derlemesinde varsayılan olarak açık, `prod` ve `standalone`
+derlemesinde
 kapalıdır. Kapalıyken hiçbir şey günlüğe yazılmaz, logcat’e veya konsola bile; tek bir istisna
 vardır: Flutter motoru yakalanmamış hataları oraya yine de kendisi bildirir, böylece çökmeler
 görünür kalır. Ayarlar > Hata ayıklama günlüğü, günlüğü paylaşma sayfası üzerinden JSON Lines
@@ -319,7 +328,8 @@ Wi-Fi parolasını içerir.
 `main`’e yapılan her push bir sürümdür ve
 [`.github/workflows/release.yml`](../../.github/workflows/release.yml) tarafından oluşturulur. Bu
 iş akışı sürüme, bir öncekinden bir fazla olacak şekilde 0.0.N numarasını verir, `tool/check.sh`
-betiğini çalıştırır ve her iki uygulamanın `prod` çeşidini yayın modunda derler. Android APK’sı
+betiğini çalıştırır ve Google Play ve iOS için `prod` sürümünü, Android APK’sı için `standalone`
+sürümünü yayın modunda derler. Android APK’sı
 GR Photo’nun yayın anahtarıyla imzalanır ve SHA-256 sağlama toplamı, bir derleme kaynağı doğrulaması
 ve Kotlin yığın izlerini okunur kılan R8 eşlemesiyle birlikte
 [sürümler sayfasında](https://github.com/jeph/gr-photo/releases) yayımlanır. iOS uygulaması App

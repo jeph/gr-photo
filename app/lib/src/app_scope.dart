@@ -14,6 +14,7 @@ import 'package:grphoto/src/library/camera_link.dart';
 import 'package:grphoto/src/library/library_scope.dart';
 import 'package:grphoto/src/looks/looks_store.dart';
 import 'package:grphoto/src/services.dart';
+import 'package:grphoto/src/settings/app_updates.dart';
 
 /// App-wide models, created once in `main` and reached through
 /// [AppScope.of]. Widgets listen to the individual notifiers.
@@ -100,6 +101,11 @@ final class AppModels {
   }
 
   final AppServices services;
+
+  // Keep the updater's Flutter routes out of store builds at compile time.
+  static const standalone = appFlavor == 'standalone';
+  late final AppUpdates? updates = AppUpdates.forBuild(appFlavor);
+
   final SettingsController settings;
   final CameraStore cameras;
   final ConnectionController connection;

@@ -135,9 +135,10 @@ Ovládání obrazu jako něco, o co stojí za to se starat.
   přejmenovat nebo zapomenout.
 - **Motivy a jazyky.** Motivy Světlý, Tmavý, Temná komora, Papír a Kyanotypie a 21 jazyků, které
   nabízejí nabídky samotného fotoaparátu.
-- **Soukromí.** Žádné účty, analytika, reklama ani hlášení pádů. GR Photo komunikuje pouze s vaším
-  fotoaparátem a kvůli mapě místa, kde byla fotka pořízena, se službou OpenFreeMap; viz
-  [zásady ochrany soukromí](../../app/assets/privacy.md).
+- **Soukromí.** Žádné účty, analytika, reklama ani hlášení pádů. GR Photo se připojuje k
+  fotoaparátu a na mapě z OpenFreeMap ukazuje místo pořízení fotky. Pouze samostatné APK pro
+  Android se kvůli aktualizacím připojuje ke GitHubu. Viz [zásady ochrany
+  soukromí](../../app/assets/privacy.md).
 
 ## Požadavky
 
@@ -163,6 +164,12 @@ Můžete jej také nainstalovat z APK: v telefonu si stáhněte `gr-photo-v<vers
 jednou zeptá na oprávnění instalovat aplikace z vašeho prohlížeče. Google Play i APK jsou podepsány
 stejným klíčem pro vydání, takže kterákoli instalace se nainstaluje přes tu druhou a zachová vaše
 fotoaparáty i nastavení.
+
+Ve výchozím nastavení samostatné APK denně kontroluje aktualizace na GitHubu a automaticky je
+stahuje přes Wi-Fi bez datového limitu. V části **Nastavení › O aplikaci › Aktualizace aplikace**
+můžete každou z těchto funkcí vypnout nebo aktualizaci ručně vyhledat a stáhnout. Klepněte na
+Nainstalovat aktualizaci a potvrďte instalaci v Androidu. Pokud vás k tomu Android vyzve, povolte
+aplikaci GR Photo instalovat aplikace.
 
 V iOS si GR Photo nainstalujte z [App Storu](https://apps.apple.com/app/id6833800832). Vydání se do
 App Storu i na Google Play dostane po schválení, takže tam může dorazit o den či dva později než
@@ -234,13 +241,14 @@ podrobně popisuje každou obrazovku a každý stav připojení.
 cd app
 flutter run                                  # sestavení dev, skutečný fotoaparát (vyžaduje telefon s Bluetooth)
 flutter run --profile                        # totéž, s rychlostí sestavení release
-flutter run --flavor prod --release          # sestavení, které dostanou uživatelé
+flutter run --flavor prod --release          # Google Play / iOS
+flutter build apk --flavor standalone --release  # Android APK
 flutter run --dart-define=GR_DEMO=true       # simulovaný fotoaparát, funguje v emulátoru Androidu i v simulátoru iOS
 ```
 
-Existují dvě sestavení. `dev` (`io.jeph.grphoto.dev`, s názvem „GR Photo Dev“) se instaluje vedle
-`prod` (`io.jeph.grphoto`, „GR Photo“). Bez `--flavor` sestavují `flutter run` a `flutter build`
-variantu `dev`.
+APK pro Android (`standalone`) má stejné ID aplikace jako `prod`. `dev` (`io.jeph.grphoto.dev`, s
+názvem „GR Photo Dev“) se instaluje vedle `prod` (`io.jeph.grphoto`, „GR Photo“). Bez `--flavor`
+sestavují `flutter run` a `flutter build` variantu `dev`.
 
 Samotný `flutter run` vytvoří ladicí sestavení, které každý snímek obrazovky vykresluje několikrát
 pomaleji než sestavení profile nebo release (3krát až 4krát v Knihovně v emulátoru Androidu,
@@ -302,7 +310,8 @@ GR Photo vede protokoly ladění, dokud je zapnutá volba Nastavení > Zapnout p
 fotoaparátu posílá a co od něj přijímá (vyhledávání, čtení, zápisy a oznámení přes Bluetooth, každý
 požadavek HTTP a odpověď na něj, zprávy WebSocket, velikosti snímků živého náhledu a kroky
 připojování k Wi-Fi), každý řádek, který aplikace vypíše, nezachycené chyby a řádky nativního kódu
-pro Wi-Fi. Volba je ve výchozím stavu zapnutá v `dev` a vypnutá v `prod`. Dokud je vypnutá,
+pro Wi-Fi. Volba je ve výchozím stavu zapnutá v `dev` a vypnutá v `prod` i `standalone`. Dokud je
+vypnutá,
 nezaznamenává se nic, ani do logcatu nebo konzole, s jedinou výjimkou: nezachycené chyby tam engine
 Flutteru hlásí sám, takže pády zůstávají viditelné. Nastavení > Protokol ladění exportuje protokol
 přes list sdílení jako soubory JSON Lines a vymaže ho. Protokol uchovává asi 50 MB. Obsahuje heslo
@@ -312,7 +321,8 @@ k Wi-Fi fotoaparátu.
 
 Každý push do `main` je vydání, které vytváří
 [`.github/workflows/release.yml`](../../.github/workflows/release.yml). Workflow vydání očísluje
-0.0.N, o jedna více než to poslední, spustí `tool/check.sh` a sestaví variantu `prod` obou aplikací
+0.0.N, o jedna více než to poslední, spustí `tool/check.sh` a sestaví `prod` pro Google Play a iOS
+a `standalone` pro APK pro Android
 v režimu release. APK pro Android je podepsáno klíčem GR Photo pro vydání a zveřejněno na
 [stránce vydání](https://github.com/jeph/gr-photo/releases) s kontrolním součtem SHA-256, atestací
 původu sestavení a mapováním R8, podle kterého se čtou jeho výpisy zásobníku z Kotlinu. Aplikace pro

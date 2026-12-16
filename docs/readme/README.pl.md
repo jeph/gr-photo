@@ -135,9 +135,10 @@ użytkownikowi i traktowanie stylów Sterowania obrazem jako czegoś, czym warto
   zmienić nazwę albo go zapomnieć.
 - **Motywy i języki.** Motywy Jasny, Ciemny, Ciemnia, Papier i Cyjanotypia oraz 21 języków,
   w których dostępne jest menu samego aparatu.
-- **Prywatna.** Żadnych kont, analityki, reklam ani raportowania awarii. GR Photo komunikuje się
-  wyłącznie z Twoim aparatem oraz, aby pokazać mapę miejsca wykonania zdjęcia, z usługą OpenFreeMap;
-  zobacz [politykę prywatności](../../app/assets/privacy.md).
+- **Prywatna.** Żadnych kont, analityki, reklam ani raportowania awarii. GR Photo łączy się z
+  aparatem i pokazuje miejsce wykonania zdjęcia na mapie OpenFreeMap. Tylko wersja APK
+  udostępniana poza Google Play łączy się z serwisem GitHub w celu aktualizacji. Zobacz [politykę
+  prywatności](../../app/assets/privacy.md).
 
 ## Wymagania
 
@@ -163,6 +164,12 @@ Możesz też zainstalować aplikację z pliku APK: pobierz na telefonie `gr-phot
 raz poprosi o zgodę na instalowanie aplikacji z przeglądarki. Google Play i APK są podpisane tym
 samym kluczem wydań, więc każda z tych wersji instaluje się na drugiej i zachowuje twoje aparaty
 oraz ustawienia.
+
+Domyślnie wersja APK codziennie sprawdza dostępność aktualizacji w serwisie GitHub i pobiera je
+automatycznie przez Wi-Fi bez limitu danych. W sekcji **Ustawienia › Informacje › Aktualizacje
+aplikacji** możesz wyłączyć każdą z tych funkcji osobno lub ręcznie wyszukać i pobrać
+aktualizacje. Stuknij Zainstaluj aktualizację i potwierdź instalację w Androidzie. Jeśli system o
+to poprosi, zezwól GR Photo na instalowanie aplikacji.
 
 Na iOS zainstaluj GR Photo z [App Store](https://apps.apple.com/app/id6833800832). Wydanie trafia do
 App Store i Google Play po weryfikacji, więc może się tam pojawić dzień lub dwa po wydaniu na
@@ -235,13 +242,14 @@ opisuje każdy ekran i każdy stan połączenia.
 cd app
 flutter run                                  # kompilacja dev, prawdziwy aparat (wymaga telefonu z Bluetooth)
 flutter run --profile                        # to samo, z szybkością kompilacji release
-flutter run --flavor prod --release          # kompilacja, którą dostają użytkownicy
+flutter run --flavor prod --release          # Google Play / iOS
+flutter build apk --flavor standalone --release  # Android APK
 flutter run --dart-define=GR_DEMO=true       # symulowany aparat, działa w emulatorze Androida i symulatorze iOS
 ```
 
-Są dwie kompilacje. `dev` (`io.jeph.grphoto.dev`, o nazwie „GR Photo Dev”) instaluje się obok `prod`
-(`io.jeph.grphoto`, „GR Photo”). Bez `--flavor` polecenia `flutter run` i `flutter build` budują
-`dev`.
+Pakiet APK na Androida (`standalone`) ma ten sam identyfikator aplikacji co `prod`. `dev`
+(`io.jeph.grphoto.dev`, o nazwie „GR Photo Dev”) instaluje się obok `prod` (`io.jeph.grphoto`, „GR
+Photo”). Bez `--flavor` polecenia `flutter run` i `flutter build` budują `dev`.
 
 Samo `flutter run` tworzy kompilację debug, która buduje każdą klatkę kilka razy wolniej niż
 kompilacja profile albo release (3 do 4 razy w Bibliotece w emulatorze Androida, 2026-11-10).
@@ -306,7 +314,8 @@ debugowania: wszystko, co wysyła do aparatu i od niego odbiera (skanowania, odc
 i powiadomienia Bluetooth, każde żądanie HTTP i każda odpowiedź, wiadomości WebSocket, rozmiary
 klatek podglądu na żywo oraz kroki łączenia z Wi-Fi), każdy wiersz wypisywany przez aplikację,
 nieprzechwycone błędy oraz wiersze natywnego kodu Wi-Fi. Ustawienie jest domyślnie włączone
-w `dev` i wyłączone w `prod`. Gdy jest wyłączone, nic nie jest zapisywane, nawet w logcat ani
+w `dev` i wyłączone w `prod` i `standalone`. Gdy jest wyłączone, nic nie jest zapisywane, nawet w
+logcat ani
 w konsoli, z jednym wyjątkiem: silnik Fluttera nadal sam zgłasza tam nieprzechwycone błędy, więc
 awarie pozostają widoczne. Ustawienia > Dziennik debugowania eksportuje dziennik przez arkusz
 udostępniania jako pliki JSON Lines i go czyści. Dziennik przechowuje około 50 MB. Zawiera hasło
@@ -316,8 +325,9 @@ Wi-Fi aparatu.
 
 Każdy push do `main` jest wydaniem, które tworzy
 [`.github/workflows/release.yml`](../../.github/workflows/release.yml). Workflow nadaje wydaniu
-numer 0.0.N, o jeden większy od poprzedniego, uruchamia `tool/check.sh` i buduje wariant `prod` obu
-aplikacji w trybie release. APK na Androida jest podpisywany kluczem wydań GR Photo i publikowany na
+numer 0.0.N, o jeden większy od poprzedniego, uruchamia `tool/check.sh` i buduje wariant `prod`
+dla Google Play i iOS oraz `standalone` dla pakietu APK na Androida w trybie release. APK na
+Androida jest podpisywany kluczem wydań GR Photo i publikowany na
 [stronie wydań](https://github.com/jeph/gr-photo/releases) wraz z sumą kontrolną SHA-256, atestacją
 pochodzenia kompilacji oraz mapowaniem R8, które pozwala odczytać jego ślady stosu Kotlina.
 Aplikacja na iOS jest podpisywana dla App Store i wysyłana do App Store Connect. Gdy Apple

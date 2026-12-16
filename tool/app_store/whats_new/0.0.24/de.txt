@@ -1,0 +1,1 @@
+Die Datenschutzerklärung beschreibt jetzt, wie die eigenständige Android-APK nach Updates sucht. Store-Versionen werden weiterhin über den jeweiligen Store aktualisiert.

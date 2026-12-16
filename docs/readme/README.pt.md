@@ -137,8 +137,9 @@ estilos de Controlo de Imagem como algo que merece ser gerido.
 - **Temas e idiomas.** Temas Claro, Escuro, Câmara escura, Papel e Cianotipia, e os 21 idiomas dos
   menus da própria câmara.
 - **Privado.** Sem contas, análise de dados, publicidade nem relatórios de falhas. O GR Photo
-  comunica apenas com a sua câmara e, para o mapa do local onde uma foto foi tirada, com o
-  OpenFreeMap; consulte a [política de privacidade](../../app/assets/privacy.md).
+  liga-se à sua câmara e mostra o local onde tirou a foto num mapa do OpenFreeMap. Só o APK
+  autónomo para Android se liga ao GitHub para obter atualizações. Consulte a [política de
+  privacidade](../../app/assets/privacy.md).
 
 ## Requisitos
 
@@ -165,6 +166,12 @@ Também pode instalá-lo a partir de um APK: descarregue `gr-photo-v<version>.ap
 Android pede uma vez autorização para instalar apps a partir do navegador. O Google Play e o APK são
 assinados com a mesma chave de lançamento, pelo que qualquer um se instala por cima do outro e
 mantém as suas câmaras e definições.
+
+Por predefinição, a versão APK procura atualizações diariamente no GitHub e descarrega-as
+automaticamente por Wi-Fi sem limite de dados. Em **Definições › Acerca › Atualizações da
+aplicação**, pode desativar cada opção em separado ou procurar e descarregar atualizações
+manualmente. Toque em Instalar atualização e confirme a instalação no Android. Se lhe for pedido,
+permita que o GR Photo instale aplicações.
 
 No iOS, instale o GR Photo a partir da [App Store](https://apps.apple.com/app/id6833800832). Uma
 versão chega à App Store e ao Google Play após revisão, pelo que pode aparecer lá um ou dois dias
@@ -238,13 +245,15 @@ descreve em pormenor cada ecrã e cada estado de ligação.
 cd app
 flutter run                                  # compilação dev, câmara real (precisa de um telemóvel com Bluetooth)
 flutter run --profile                        # o mesmo, à velocidade de uma compilação de release
-flutter run --flavor prod --release          # a compilação que os utilizadores recebem
+flutter run --flavor prod --release          # Google Play / iOS
+flutter build apk --flavor standalone --release  # Android APK
 flutter run --dart-define=GR_DEMO=true       # câmara simulada, funciona no emulador de Android e no simulador de iOS
 ```
 
-Há duas compilações. A `dev` (`io.jeph.grphoto.dev`, com o nome "GR Photo Dev") instala-se ao lado
-da `prod` (`io.jeph.grphoto`, "GR Photo"). Sem `--flavor`, o `flutter run` e o `flutter build`
-compilam a `dev`.
+O APK para Android (`standalone`) tem o mesmo identificador de aplicação que a versão `prod`. A
+`dev` (`io.jeph.grphoto.dev`, com o nome "GR Photo Dev") instala-se ao lado da `prod`
+(`io.jeph.grphoto`, "GR Photo"). Sem `--flavor`, o `flutter run` e o `flutter build` compilam a
+`dev`.
 
 O `flutter run` sozinho faz uma compilação de depuração, que gera cada fotograma várias vezes mais
 devagar do que uma compilação de profile ou de release (3 a 4 vezes na Biblioteca num emulador de
@@ -307,7 +316,8 @@ ativo: tudo o que envia para a câmara e dela recebe (procuras, leituras, escrit
 Bluetooth, todos os pedidos e respostas HTTP, mensagens WebSocket, tamanhos dos fotogramas da vista
 ao vivo e os passos da ligação ao Wi-Fi), todas as linhas que a app imprime, os erros não
 capturados e as linhas do código nativo de Wi-Fi. A definição está ativa por predefinição na `dev`
-e desativada na `prod`. Enquanto estiver desativada nada é registado, nem sequer no logcat ou na
+e desativada na `prod` e na `standalone`. Enquanto estiver desativada nada é registado, nem sequer
+no logcat ou na
 consola, com uma exceção: o próprio motor do Flutter continua a comunicar aí os erros não
 capturados, pelo que as falhas continuam visíveis. Definições > Registo de depuração exporta o
 registo através da folha de partilha, em ficheiros JSON Lines, e limpa-o. O registo guarda cerca de
@@ -317,7 +327,8 @@ registo através da folha de partilha, em ficheiros JSON Lines, e limpa-o. O reg
 
 Cada push para `main` é uma versão, feita pelo
 [`.github/workflows/release.yml`](../../.github/workflows/release.yml). O workflow numera a versão
-0.0.N, mais um do que a anterior, executa o `tool/check.sh` e compila o flavor `prod` das duas apps
+0.0.N, mais um do que a anterior, executa o `tool/check.sh` e compila `prod` para o Google Play e
+iOS e `standalone` para o APK de Android
 em modo de release. O APK de Android é assinado com a chave de lançamento do GR Photo e publicado na
 [página de versões](https://github.com/jeph/gr-photo/releases) com a sua soma de verificação
 SHA-256, um atestado de proveniência da compilação e o mapeamento do R8 que permite ler os seus

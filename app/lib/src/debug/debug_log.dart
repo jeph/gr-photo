@@ -91,9 +91,10 @@ final class DebugLog extends ChangeNotifier {
   }
 
   /// Logging is on by default in dev builds (and when no flavor is set, as
-  /// in `flutter test`), off in prod builds. Pass `appFlavor` from
+  /// in `flutter test`), off in both releases. Pass `appFlavor` from
   /// `package:flutter/services.dart`.
-  static bool defaultEnabledFor(String? flavor) => flavor != 'prod';
+  static bool defaultEnabledFor(String? flavor) =>
+      flavor == null || flavor == 'dev';
 
   /// Where the log lives on this phone: on Android the app's external files
   /// directory, so `adb pull /sdcard/Android/data/<appId>/files/debug-log`

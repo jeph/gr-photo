@@ -291,7 +291,7 @@ final class DownloadEngine extends ChangeNotifier {
   /// installed next to it. An unflavored build (`flutter test`) counts as
   /// dev. Pass `appFlavor` from `package:flutter/services.dart`.
   static String albumFor(String? flavor) =>
-      flavor == 'prod' ? 'GR Photo' : 'GR Photo Dev';
+      flavor == null || flavor == 'dev' ? 'GR Photo Dev' : 'GR Photo';
 
   /// After a network error, how long to wait for the connection to report
   /// it lost before the job counts as failed instead of paused.

@@ -178,22 +178,23 @@ jobs:
       - name: Build
         working-directory: app
         run: >-
-          flutter build apk --flavor prod --release
+          flutter build apk --flavor standalone --release
           --build-name "$VERSION_NAME"
           --build-number "$VERSION_CODE"
 
       - name: Verify APK
         run: |
           mkdir dist
-          cp app/build/app/outputs/flutter-apk/app-prod-release.apk dist/gr-photo-built.apk
+          cp app/build/app/outputs/flutter-apk/app-standalone-release.apk dist/gr-photo-built.apk
           # R8 writes the mapping, so a build it did not shrink has none to copy.
-          gzip -9c app/build/app/outputs/mapping/prodRelease/mapping.txt > "dist/gr-photo-v$VERSION_NAME-mapping.txt.gz"
+          gzip -9c app/build/app/outputs/mapping/standaloneRelease/mapping.txt > "dist/gr-photo-v$VERSION_NAME-mapping.txt.gz"
           badging=$("$ANDROID_HOME/build-tools/$BUILD_TOOLS_VERSION/aapt2" dump badging dist/gr-photo-built.apk)
           package="package: name='io.jeph.grphoto' versionCode='$VERSION_CODE' versionName='$VERSION_NAME'"
           if ! grep -q "^$package" <<< "$badging"; then
             echo "The APK isn't io.jeph.grphoto $VERSION_NAME ($VERSION_CODE)" >&2
             exit 1
           fi
+          grep -Fq 'android.permission.REQUEST_INSTALL_PACKAGES' <<< "$badging"
           if grep -q '^application-debuggable' <<< "$badging"; then
             echo "The APK is debuggable" >&2
             exit 1
@@ -228,7 +229,11 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-      # The same release build as an app bundle for Google Play, which makes each phone an APK holding only the code
+      - name: Test standalone updates
+        working-directory: app/android
+        run: ./gradlew :app:testStandaloneDebugUnitTest
+
+      # The prod flavor excludes the updater. Google Play makes each phone an APK holding only the code
       # for its processor. Gradle signs it with the debug key too; play-sign replaces that with the upload key's.
       - name: Build app bundle
         working-directory: app
@@ -241,6 +246,17 @@ jobs:
         run: |
           cp app/build/app/outputs/bundle/prodRelease/app-prod-release.aab dist/gr-photo-built.aab
           files=$(unzip -Z1 dist/gr-photo-built.aab)
+          # A bundle manifest is protobuf with UTF-8 strings.
+          unzip -p dist/gr-photo-built.aab base/manifest/AndroidManifest.xml > "$RUNNER_TEMP/play-manifest.pb"
+          if grep -aEq 'REQUEST_INSTALL_PACKAGES|grphoto\.updates' "$RUNNER_TEMP/play-manifest.pb"; then
+            echo "The Play bundle contains the standalone updater" >&2
+            exit 1
+          fi
+          unzip -p dist/gr-photo-built.aab base/lib/arm64-v8a/libapp.so > "$RUNNER_TEMP/play-dart.so"
+          if grep -aFq 'io.jeph.grphoto/updates' "$RUNNER_TEMP/play-dart.so"; then
+            echo "The Play bundle contains the standalone update channel" >&2
+            exit 1
+          fi
           for abi in arm64-v8a armeabi-v7a x86_64; do
             if ! grep -q "^base/lib/$abi/libapp\.so$" <<< "$files"; then
               echo "The app bundle lacks the compiled Dart code for $abi" >&2

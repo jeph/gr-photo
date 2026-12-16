@@ -32,7 +32,8 @@ configure<ApplicationExtension> {
     }
 
     // `dev` installs beside `prod` (own application ID and name) and logs
-    // camera traffic by default; `prod` is the release users get.
+    // camera traffic by default. The GitHub APK and Play bundle share an
+    // application ID, but only the APK includes src/standalone.
     // BuildConfig carries the version name that Settings shows.
     buildFeatures {
         buildConfig = true
@@ -46,6 +47,10 @@ configure<ApplicationExtension> {
             resValue("string", "app_name", "GR Photo Dev")
         }
         create("prod") {
+            dimension = "variant"
+            resValue("string", "app_name", "GR Photo")
+        }
+        create("standalone") {
             dimension = "variant"
             resValue("string", "app_name", "GR Photo")
         }
@@ -80,6 +85,14 @@ dependencies {
     // ones the plugin's build.gradle has.
     compileOnly("org.maplibre.gl:android-sdk-opengl:13.7.1")
     compileOnly("com.squareup.okhttp3:okhttp:5.4.0")
+
+    // JVM tests only. Android supplies org.json on the device.
+    testImplementation("org.testng:testng:7.11.0")
+    testImplementation("org.json:json:20250517")
+}
+
+tasks.withType<Test>().configureEach {
+    if (name.startsWith("testStandalone")) useTestNG()
 }
 
 // Every build first runs the workspace's static checks (format, analyzer,

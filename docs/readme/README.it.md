@@ -137,9 +137,10 @@ trattare gli stili di Controllo immagine come qualcosa che vale la pena gestire.
   rinominarle o dimenticarle una per una.
 - **Temi e lingue.** I temi Chiaro, Scuro, Camera oscura, Carta e Cianotipia, e le 21 lingue dei
   menu della fotocamera.
-- **Riservata.** Niente account, analisi dei dati, pubblicità o segnalazione degli arresti anomali.
-  GR Photo comunica soltanto con la tua fotocamera e, per la mappa del luogo in cui è stata scattata
-  una foto, con OpenFreeMap; consulta l'[informativa sulla privacy](../../app/assets/privacy.md).
+- **Riservata.** Niente account, analisi dei dati, pubblicità o segnalazione degli arresti
+  anomali. GR Photo si collega alla fotocamera e mostra il luogo dello scatto su una mappa di
+  OpenFreeMap. Solo l’APK autonomo per Android contatta GitHub per gli aggiornamenti. Consulta
+  l’[informativa sulla privacy](../../app/assets/privacy.md).
 
 ## Requisiti
 
@@ -166,6 +167,12 @@ dall'[ultima versione](https://github.com/jeph/gr-photo/releases/latest) sul tel
 Android chiede una sola volta l'autorizzazione a installare app dal browser. Google Play e l'APK
 sono firmati con la stessa chiave di rilascio, quindi ciascuno si installa sopra l'altro e conserva
 fotocamere e impostazioni.
+
+Per impostazione predefinita, la versione APK cerca ogni giorno gli aggiornamenti su GitHub e li
+scarica automaticamente tramite Wi-Fi senza limiti di dati. In **Impostazioni › Informazioni ›
+Aggiornamenti dell’app** puoi disattivare le due opzioni separatamente o cercare e scaricare gli
+aggiornamenti a mano. Tocca Installa aggiornamento e conferma su Android. Se richiesto, autorizza
+GR Photo a installare app.
 
 Su iOS, installa GR Photo dall'[App Store](https://apps.apple.com/app/id6833800832). Una versione
 arriva sull'App Store e su Google Play dopo la revisione, quindi può comparire un giorno o due dopo
@@ -241,13 +248,14 @@ connessione.
 cd app
 flutter run                                  # build dev, fotocamera reale (serve un telefono con Bluetooth)
 flutter run --profile                        # la stessa, alla velocità di una build release
-flutter run --flavor prod --release          # la build che ricevono gli utenti
+flutter run --flavor prod --release          # Google Play / iOS
+flutter build apk --flavor standalone --release  # Android APK
 flutter run --dart-define=GR_DEMO=true       # fotocamera simulata, funziona sull'emulatore Android e sul simulatore iOS
 ```
 
-Le build sono due. `dev` (`io.jeph.grphoto.dev`, chiamata "GR Photo Dev") si installa accanto a
-`prod` (`io.jeph.grphoto`, "GR Photo"). Senza `--flavor`, `flutter run` e `flutter build` compilano
-`dev`.
+L’APK Android (`standalone`) ha lo stesso ID applicazione di `prod`. `dev` (`io.jeph.grphoto.dev`,
+chiamata "GR Photo Dev") si installa accanto a `prod` (`io.jeph.grphoto`, "GR Photo"). Senza
+`--flavor`, `flutter run` e `flutter build` compilano `dev`.
 
 `flutter run` da solo produce una build di debug, che genera ogni fotogramma con una lentezza di
 diverse volte superiore rispetto a una build profile o release (da 3 a 4 volte nella Libreria su un
@@ -311,7 +319,8 @@ invia alla fotocamera e riceve da essa (scansioni, letture, scritture e notifich
 richiesta e risposta HTTP, i messaggi WebSocket, le dimensioni dei fotogrammi del live view e i
 passaggi della connessione al Wi-Fi), ogni riga stampata dall'app, gli errori non gestiti e le righe
 del codice Wi-Fi nativo. L'impostazione è attiva per impostazione predefinita in `dev` e disattivata
-in `prod`. Finché è disattivata non viene registrato nulla, nemmeno su logcat o sulla console, con
+in `prod` e `standalone`. Finché è disattivata non viene registrato nulla, nemmeno su logcat o
+sulla console, con
 una sola eccezione: il motore di Flutter continua a segnalarvi da sé gli errori non gestiti, così
 gli arresti anomali restano visibili. Impostazioni > Log di debug esporta il log tramite il foglio
 di condivisione sotto forma di file JSON Lines e lo cancella. Il log conserva circa 50 MB. Contiene
@@ -321,8 +330,9 @@ la password del Wi-Fi della fotocamera.
 
 Ogni push su `main` è una versione, creata da
 [`.github/workflows/release.yml`](../../.github/workflows/release.yml). Il workflow numera la
-versione 0.0.N, uno in più della precedente, esegue `tool/check.sh` e compila il flavor `prod` di
-entrambe le app in modalità release. L'APK Android viene firmato con la chiave di rilascio di
+versione 0.0.N, uno in più della precedente, esegue `tool/check.sh` e compila `prod` per Google
+Play e iOS e `standalone` per l’APK Android in modalità release. L'APK Android viene firmato con
+la chiave di rilascio di
 GR Photo e pubblicato nella [pagina delle versioni](https://github.com/jeph/gr-photo/releases) con
 il suo checksum SHA-256, un'attestazione di provenienza della build e il mapping R8 che permette di
 leggerne gli stack trace Kotlin. L'app iOS viene firmata per l'App Store e caricata su App Store

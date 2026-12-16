@@ -1,0 +1,1 @@
+Integritetspolicyn förklarar nu hur den fristående Android-APK:n söker efter uppdateringar. Versioner från en appbutik uppdateras fortfarande via butiken.

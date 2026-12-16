@@ -10,6 +10,7 @@ void main() {
     expect(DownloadEngine.albumFor('dev'), 'GR Photo Dev');
     expect(DownloadEngine.albumFor(null), 'GR Photo Dev');
     expect(DownloadEngine.albumFor('prod'), 'GR Photo');
+    expect(DownloadEngine.albumFor('standalone'), 'GR Photo');
   });
 
   testWidgets('the app starts when the debug log folder cannot be opened', (

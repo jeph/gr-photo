@@ -135,7 +135,8 @@ att stilar för Bildkontroll är något värt att hålla ordning på.
 - **Teman och språk.** Temana Ljust, Mörkt, Mörkrum, Papper och Cyanotypi, och de 21 språken i
   kamerans egna menyer.
 - **Privat.** Inga konton, ingen analys, ingen reklam och ingen kraschrapportering. GR Photo
-  kommunicerar bara med din kamera och, för kartan över var en bild togs, med OpenFreeMap; se
+  ansluter till din kamera och visar var bilden togs på en karta från OpenFreeMap. Bara den
+  fristående APK-versionen för Android kontaktar GitHub för uppdateringar. Se
   [integritetspolicyn](../../app/assets/privacy.md).
 
 ## Krav
@@ -162,6 +163,12 @@ Du kan också installera appen från en APK: ladda ned `gr-photo-v<version>.apk`
 Android ber en gång om tillåtelse att installera appar från din webbläsare. Google Play och APK:n är
 signerade med samma releasenyckel, så den ena installeras över den andra och behåller dina kameror
 och inställningar.
+
+Som standard söker APK-versionen efter uppdateringar på GitHub varje dag och hämtar dem
+automatiskt via wifi utan datagräns. Under **Inställningar › Om › Appuppdateringar** kan du stänga
+av funktionerna var för sig eller söka efter och hämta uppdateringar manuellt. Tryck på Installera
+uppdatering och bekräfta i Android. Ge GR Photo tillåtelse att installera appar om du blir ombedd
+att göra det.
 
 På iOS installerar du GR Photo från [App Store](https://apps.apple.com/app/id6833800832). En utgåva
 når App Store och Google Play efter granskning, så den kan komma dit en dag eller två efter
@@ -233,13 +240,14 @@ varje skärm och varje anslutningstillstånd i detalj.
 cd app
 flutter run                                  # dev-bygge, riktig kamera (kräver en telefon med Bluetooth)
 flutter run --profile                        # samma sak, med ett release-bygges hastighet
-flutter run --flavor prod --release          # bygget som användarna får
+flutter run --flavor prod --release          # Google Play / iOS
+flutter build apk --flavor standalone --release  # Android APK
 flutter run --dart-define=GR_DEMO=true       # simulerad kamera, fungerar i Android-emulatorn och iOS-simulatorn
 ```
 
-Det finns två byggen. `dev` (`io.jeph.grphoto.dev`, med namnet ”GR Photo Dev”) installeras bredvid
-`prod` (`io.jeph.grphoto`, ”GR Photo”). Utan `--flavor` bygger `flutter run` och `flutter build`
-`dev`.
+Android-APK:n (`standalone`) har samma app-id som `prod`. `dev` (`io.jeph.grphoto.dev`, med namnet
+”GR Photo Dev”) installeras bredvid `prod` (`io.jeph.grphoto`, ”GR Photo”). Utan `--flavor` bygger
+`flutter run` och `flutter build` `dev`.
 
 Enbart `flutter run` ger ett debug-bygge, som bygger varje bildruta flera gånger långsammare än ett
 profile- eller release-bygge (3 till 4 gånger i Bibliotek i en Android-emulator, 2026-11-10). Bedöm
@@ -301,7 +309,8 @@ GR Photo för felsökningsloggar så länge Inställningar > Aktivera felsöknin
 appen skickar till och tar emot från kameran (Bluetooth-sökningar, läsningar, skrivningar och
 notifieringar, varje HTTP-förfrågan och svar, WebSocket-meddelanden, bildrutornas storlek i
 livevisningen och stegen i Wi-Fi-anslutningen), varje rad som appen skriver ut, ohanterade fel och
-raderna från den inbyggda Wi-Fi-koden. Inställningen är på som standard i `dev` och av i `prod`.
+raderna från den inbyggda Wi-Fi-koden. Inställningen är på som standard i `dev` och av i `prod`
+och `standalone`.
 När den är av loggas ingenting, inte ens till logcat eller konsolen, med ett undantag:
 Flutter-motorn rapporterar fortfarande själv ohanterade fel där, så krascher syns ändå.
 Inställningar > Felsökningslogg exporterar loggen via delningsbladet som JSON Lines-filer och rensar
@@ -311,7 +320,8 @@ den. Loggen rymmer ungefär 50 MB. Den innehåller kamerans Wi-Fi-lösenord.
 
 Varje push till `main` är en utgåva, som görs av
 [`.github/workflows/release.yml`](../../.github/workflows/release.yml). Arbetsflödet ger utgåvan
-numret 0.0.N, ett högre än den förra, kör `tool/check.sh` och bygger flavor `prod` av båda apparna i
+numret 0.0.N, ett högre än den förra, kör `tool/check.sh` och bygger `prod` för Google Play och
+iOS samt `standalone` för Android-APK:n i
 release-läge. Android-APK:n signeras med releasenyckeln för GR Photo och publiceras på
 [sidan med utgåvor](https://github.com/jeph/gr-photo/releases) med sin SHA-256-kontrollsumma, ett
 intyg om byggets ursprung och den R8-mappning som gör dess stackspår i Kotlin läsbara. iOS-appen

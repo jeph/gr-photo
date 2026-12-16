@@ -90,7 +90,7 @@ GR Photoが何より大切にしているのは、写真にすばやくたどり
 - **ジオタグ**：GRにはGPSがありません。カメラの「リアルタイムジオタグ」をオンにしておくと、カメラの電源が入っている間、GR Photoがスマートフォンの位置情報をBluetoothでカメラに送り、カメラがそれを写真ごとに記録します。GR Photoを一度開くと開始し、ほかのアプリを使っている間やスマートフォンをロックしている間も続きます。「バックグラウンドジオタグ」は、手間のかからないもうひとつの方法です。スマートフォンが移動した場所の履歴を90日間保存し、写真をダウンロードするときに、撮影時刻に最も近い時点で記録された場所をGR Photoが追加します。JPEGにもRAWにも追加されます。どちらも、カメラごとにオンにするまではオフです。
 - **複数のカメラ**：お持ちのカメラを何台でもペアリングして切り替えられます。カメラごとに名前の変更や登録の解除ができます。
 - **テーマと言語**：テーマはライト、ダーク、暗室、印画紙、サイアノタイプの5種類。言語は、カメラ本体のメニューと同じ21言語に対応しています。
-- **プライバシー**：アカウント、アクセス解析、広告、クラッシュレポートはありません。GR Photoが通信する相手は、お使いのカメラと、写真の撮影場所の地図を取得するためのOpenFreeMapだけです。詳しくは[プライバシーポリシー](../../app/assets/privacy.md)をご覧ください。
+- **プライバシー**：アカウント、アクセス解析、広告、クラッシュレポートはありません。GR Photoはカメラに接続し、撮影場所の表示にはOpenFreeMapの地図を使います。更新のためにGitHubに接続するのはAndroidの単体配布版APKだけです。詳しくは[プライバシーポリシー](../../app/assets/privacy.md)をご覧ください。
 
 ## 動作要件
 
@@ -105,6 +105,8 @@ GR Photoはまだ新しいアプリです。実機ログに記録されている
 Androidでは、[Google Play](https://play.google.com/store/apps/details?id=io.jeph.grphoto)からGR Photoをインストールします。
 
 APKからインストールすることもできます。スマートフォンで[最新のリリース](https://github.com/jeph/gr-photo/releases/latest)から`gr-photo-v<version>.apk`をダウンロードして開きます。Androidから、ブラウザーからのアプリのインストールを許可するよう一度だけ求められます。Google PlayとAPKは同じリリース用キーで署名されているため、どちらからでも上書きでインストールでき、カメラと設定はそのまま残ります。
+
+単体配布版APKは、初期設定では毎日GitHubで更新を確認し、従量制ではないWi-Fiに接続中に自動でダウンロードします。**設定 › このアプリについて › アプリの更新**でそれぞれの機能をオフにしたり、手動で更新を確認してダウンロードしたりできます。「更新をインストール」をタップし、Androidの確認画面でインストールを承認してください。許可を求められたら、GR Photoからのアプリのインストールを許可してください。
 
 iOSでは、[App Store](https://apps.apple.com/app/id6833800832)からGR Photoをインストールします。リリースは審査を経てからApp StoreとGoogle Playに並ぶため、GitHubのリリースより1〜2日遅れて届くことがあります。
 
@@ -153,11 +155,12 @@ flutter run --dart-define=GR_DEMO=true
 cd app
 flutter run                                  # devビルド、実機のカメラ（Bluetooth対応のスマートフォンが必要）
 flutter run --profile                        # 同じ構成で、リリースビルド並みの速度
-flutter run --flavor prod --release          # ユーザーに届くビルド
+flutter run --flavor prod --release          # Google Play / iOS
+flutter build apk --flavor standalone --release  # Android APK
 flutter run --dart-define=GR_DEMO=true       # シミュレートされたカメラ。AndroidエミュレーターとiOSシミュレーターで動作
 ```
 
-ビルドは2種類あります。`dev`（`io.jeph.grphoto.dev`、名前は「GR Photo Dev」）は、`prod`（`io.jeph.grphoto`、「GR Photo」）と並べてインストールできます。`--flavor`を付けない場合、`flutter run`と`flutter build`は`dev`をビルドします。
+AndroidのAPK（`standalone`）のアプリIDは`prod`と同じです。`dev`（`io.jeph.grphoto.dev`、名前は「GR Photo Dev」）は、`prod`（`io.jeph.grphoto`、「GR Photo」）と並べてインストールできます。`--flavor`を付けない場合、`flutter run`と`flutter build`は`dev`をビルドします。
 
 `flutter run`だけではデバッグビルドになり、各フレームの描画がプロファイルビルドやリリースビルドより数倍遅くなります（Androidエミュレーター上のライブラリで3〜4倍、2026-11-10時点）。画面の滑らかさは`--profile`か`--release`で判断してください。
 
@@ -199,11 +202,11 @@ flutter test integration_test --dart-define=GR_DEMO=true -d <simulator>
 
 ### デバッグログ
 
-GR Photoは、設定 > 「デバッグログを有効にする」がオンの間、デバッグログを記録します。記録されるのは、カメラとの間で送受信するすべての内容（Bluetoothのスキャン、読み取り、書き込み、通知、すべてのHTTPリクエストと応答、WebSocketのメッセージ、ライブビューのフレームサイズ、Wi-Fi接続の各ステップ）、アプリが出力するすべての行、捕捉されなかったエラー、ネイティブのWi-Fiコードが出力する行です。この設定は`dev`では初期状態でオン、`prod`ではオフです。オフの間は、logcatにもコンソールにも何も記録されません。ただし例外がひとつあり、捕捉されなかったエラーはFlutterエンジン自身がそこに出力するため、クラッシュは引き続き確認できます。設定 > 「デバッグログ」では、ログをJSON Lines形式のファイルとして共有シートから書き出し、消去できます。ログは約50 MBまで保持されます。ログにはカメラのWi-Fiパスワードが含まれます。
+GR Photoは、設定 > 「デバッグログを有効にする」がオンの間、デバッグログを記録します。記録されるのは、カメラとの間で送受信するすべての内容（Bluetoothのスキャン、読み取り、書き込み、通知、すべてのHTTPリクエストと応答、WebSocketのメッセージ、ライブビューのフレームサイズ、Wi-Fi接続の各ステップ）、アプリが出力するすべての行、捕捉されなかったエラー、ネイティブのWi-Fiコードが出力する行です。この設定は`dev`では初期状態でオン、`prod`と`standalone`ではオフです。オフの間は、logcatにもコンソールにも何も記録されません。ただし例外がひとつあり、捕捉されなかったエラーはFlutterエンジン自身がそこに出力するため、クラッシュは引き続き確認できます。設定 > 「デバッグログ」では、ログをJSON Lines形式のファイルとして共有シートから書き出し、消去できます。ログは約50 MBまで保持されます。ログにはカメラのWi-Fiパスワードが含まれます。
 
 ### リリース
 
-`main`へのプッシュはすべてリリースになり、[`.github/workflows/release.yml`](../../.github/workflows/release.yml)がそれを作成します。このワークフローは、リリースに前回より1つ大きい0.0.Nという番号を付け、`tool/check.sh`を実行し、両方のアプリの`prod`フレーバーをリリースモードでビルドします。AndroidのAPKはGR Photoのリリース用キーで署名され、SHA-256チェックサム、ビルドの来歴証明（アテステーション）、Kotlinのスタックトレースを読み解くためのR8マッピングとともに[リリースページ](https://github.com/jeph/gr-photo/releases)で公開されます。iOSアプリはApp Store向けに署名され、App Store Connectにアップロードされます。Appleがビルドの処理を終えると、ワークフローはそのビルドをリリースの「新機能」（What's New）とともに新しいApp Storeバージョンに入れて審査に提出し、Appleが承認するとすぐにそのバージョンが公開されます。まだ審査待ちのバージョンは審査から取り下げられ、新しいバージョンに置き換えられます。ビルドは公開のTestFlightグループにも配信され、これにはAppleのベータ版審査が必要です。キーは`main`だけが使えるGitHubの環境（Environment）に保管されており、アプリをビルドするジョブはどのキーも持ちません。
+`main`へのプッシュはすべてリリースになり、[`.github/workflows/release.yml`](../../.github/workflows/release.yml)がそれを作成します。このワークフローは、リリースに前回より1つ大きい0.0.Nという番号を付け、`tool/check.sh`を実行し、Google PlayとiOS向けの`prod`とAndroidのAPK向けの`standalone`をリリースモードでビルドします。AndroidのAPKはGR Photoのリリース用キーで署名され、SHA-256チェックサム、ビルドの来歴証明（アテステーション）、Kotlinのスタックトレースを読み解くためのR8マッピングとともに[リリースページ](https://github.com/jeph/gr-photo/releases)で公開されます。iOSアプリはApp Store向けに署名され、App Store Connectにアップロードされます。Appleがビルドの処理を終えると、ワークフローはそのビルドをリリースの「新機能」（What's New）とともに新しいApp Storeバージョンに入れて審査に提出し、Appleが承認するとすぐにそのバージョンが公開されます。まだ審査待ちのバージョンは審査から取り下げられ、新しいバージョンに置き換えられます。ビルドは公開のTestFlightグループにも配信され、これにはAppleのベータ版審査が必要です。キーは`main`だけが使えるGitHubの環境（Environment）に保管されており、アプリをビルドするジョブはどのキーも持ちません。
 
 各リリースはAndroid App Bundleとしてもビルドされ、別のPlayアップロード用キーで署名されて、`PLAY_TRACK`変数が指定するGoogle Playのトラック（`production`）でリリースされます。Google PlayはリリースページのAPKと同じリリース用キーでユーザー向けのアプリに署名するため、どちらからインストールしても、もう一方で更新できます。
 

@@ -1,0 +1,1 @@
+Privatlivspolitikken forklarer nu, hvordan den separate Android-APK søger efter opdateringer. Versioner fra en appbutik opdateres fortsat via butikken.

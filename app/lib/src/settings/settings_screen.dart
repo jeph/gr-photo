@@ -99,6 +99,13 @@ class SettingsScreen extends StatelessWidget {
             SectionLabel(context.l10n.privacyAboutSection),
             GroupBox(
               children: [
+                if (AppModels.standalone && models.updates != null)
+                  GroupRow(
+                    icon: Icons.system_update_rounded,
+                    title: l10n.updateTitle,
+                    chevron: true,
+                    onTap: () => unawaited(models.updates!.show(context)),
+                  ),
                 GroupRow(
                   icon: Icons.info_outline_rounded,
                   title: context.l10n.privacyLicensesRow,
