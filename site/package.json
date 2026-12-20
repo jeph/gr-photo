@@ -10,17 +10,17 @@
     "check": "astro check && oxlint --deny-warnings && oxfmt --check"
   },
   "dependencies": {
-    "@astrojs/sitemap": "^3.7.7",
-    "astro": "^7.4.14"
+    "@astrojs/sitemap": "^3.7.8",
+    "astro": "^7.5.2"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
-    "oxfmt": "^0.81.0",
-    "oxlint": "^1.96.0",
+    "oxfmt": "^0.83.0",
+    "oxlint": "^1.98.0",
     "typescript": "^6.0.3"
   },
   "engines": {
     "node": "24.x"
   },
-  "packageManager": "pnpm@12.26.0"
+  "packageManager": "pnpm@12.30.1"
 }

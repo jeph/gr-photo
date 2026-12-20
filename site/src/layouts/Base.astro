@@ -29,11 +29,11 @@ const paths = Object.fromEntries(LOCALES.map((other) => [other.code, pagePath(ot
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
-    {
-      localized &&
-        LOCALES.map((other) => <link rel="alternate" hreflang={other.tag} href={new URL(pagePath(other), Astro.site)} />)
-    }
-    {localized && english && <link rel="alternate" hreflang="x-default" href={new URL(pagePath(english), Astro.site)} />}
+    {localized &&
+      LOCALES.map((other) => <link rel="alternate" hreflang={other.tag} href={new URL(pagePath(other), Astro.site)} />)}
+    {localized && english && (
+      <link rel="alternate" hreflang="x-default" href={new URL(pagePath(english), Astro.site)} />
+    )}
     <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#0a0a0b" media="(prefers-color-scheme: dark)" />
     <link rel="icon" href="/favicon.png" type="image/png" />
@@ -47,38 +47,36 @@ const paths = Object.fromEntries(LOCALES.map((other) => [other.code, pagePath(ot
     <meta property="og:url" content={canonical} />
     <meta property="og:locale" content={locale.tag.replace("-", "_")} />
     <script is:inline set:html={themeInit} />
-    {
-      localized && locale.path === "" && (
-        <script is:inline data-paths={JSON.stringify(paths)}>
-          // The English page is the root, where a visitor who hasn't picked a language goes to the page in the
-          // first of the browser's languages the site has, as the app follows the phone's language and falls back
-          // to English (resolveAppLocale in app/lib/l10n/l10n.dart, which reads Chinese the same way).
-          (() => {
-            const paths = JSON.parse(document.currentScript.dataset.paths);
-            try {
-              if (localStorage.getItem("gr-photo-language") !== null) return;
-            } catch {
-              // Without storage a picked English could not be remembered, so the browser's language isn't followed.
-              return;
+    {localized && locale.path === "" && (
+      <script is:inline data-paths={JSON.stringify(paths)}>
+        // The English page is the root, where a visitor who hasn't picked a language goes to the page in the
+        // first of the browser's languages the site has, as the app follows the phone's language and falls back
+        // to English (resolveAppLocale in app/lib/l10n/l10n.dart, which reads Chinese the same way).
+        (() => {
+          const paths = JSON.parse(document.currentScript.dataset.paths);
+          try {
+            if (localStorage.getItem("gr-photo-language") !== null) return;
+          } catch {
+            // Without storage a picked English could not be remembered, so the browser's language isn't followed.
+            return;
+          }
+          for (const tag of navigator.languages) {
+            const [language, ...subtags] = tag.toLowerCase().split("-");
+            let code = language;
+            if (code === "zh") {
+              const traditional =
+                subtags.includes("hant") ||
+                (!subtags.includes("hans") && subtags.some((subtag) => ["tw", "hk", "mo"].includes(subtag)));
+              code = traditional ? "zh_Hant" : "zh";
             }
-            for (const tag of navigator.languages) {
-              const [language, ...subtags] = tag.toLowerCase().split("-");
-              let code = language;
-              if (code === "zh") {
-                const traditional =
-                  subtags.includes("hant") ||
-                  (!subtags.includes("hans") && subtags.some((subtag) => ["tw", "hk", "mo"].includes(subtag)));
-                code = traditional ? "zh_Hant" : "zh";
-              }
-              const path = paths[code];
-              if (path === undefined) continue;
-              if (path !== "/") location.replace(path);
-              return;
-            }
-          })();
-        </script>
-      )
-    }
+            const path = paths[code];
+            if (path === undefined) continue;
+            if (path !== "/") location.replace(path);
+            return;
+          }
+        })();
+      </script>
+    )}
   </head>
   <body>
     <slot />

@@ -83,37 +83,36 @@ const pageTitle = blocks[0]?.kind === "title" ? blocks[0].text : `GR Photo: ${t.
   localized={false}
 >
   <nav class="wrap">
-    <a class="brand" href="/"><img src="/apple-touch-icon.png" alt="" width="32" height="32" />GR Photo</a>
+    <a class="brand" href="/">
+      <img src="/apple-touch-icon.png" alt="" width="32" height="32" />
+      GR Photo
+    </a>
     <IconSelect kind="theme" label={t.theme}>
       <svg slot="icon" viewBox="0 0 24 24" aria-hidden="true">
         <circle cx="12" cy="12" r="9"></circle>
         <path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"></path>
       </svg>
-      {
-        THEMES.map((theme) => (
-          <option value={theme} selected={theme === "auto"}>
-            {t.themeNames[theme]}
-          </option>
-        ))
-      }
+      {THEMES.map((theme) => (
+        <option value={theme} selected={theme === "auto"}>
+          {t.themeNames[theme]}
+        </option>
+      ))}
     </IconSelect>
   </nav>
 
   <main class="wrap policy">
-    {
-      blocks.map((block) => {
-        if (block.kind === "title") return <h1>{block.text}</h1>;
-        if (block.kind === "section") return <h2>{block.text}</h2>;
-        if (block.kind === "paragraph") return <p>{block.text}</p>;
-        return (
-          <ul>
-            {block.items.map((item) => (
-              <li>{item}</li>
-            ))}
-          </ul>
-        );
-      })
-    }
+    {blocks.map((block) => {
+      if (block.kind === "title") return <h1>{block.text}</h1>;
+      if (block.kind === "section") return <h2>{block.text}</h2>;
+      if (block.kind === "paragraph") return <p>{block.text}</p>;
+      return (
+        <ul>
+          {block.items.map((item) => (
+            <li>{item}</li>
+          ))}
+        </ul>
+      );
+    })}
   </main>
 
   <footer>

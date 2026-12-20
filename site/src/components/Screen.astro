@@ -20,19 +20,17 @@ const { locale, name, alt, class: className } = Astro.props;
 
 <figure class:list={["phone", className]}>
   <div class="screen">
-    {
-      THEMES.map((theme) => (
-        <img
-          class={theme}
-          src={`/screens/${locale.code}/${theme}/${name}.webp`}
-          alt={alt}
-          width="600"
-          height="1304"
-          loading="lazy"
-          decoding="async"
-        />
-      ))
-    }
+    {THEMES.map((theme) => (
+      <img
+        class={theme}
+        src={`/screens/${locale.code}/${theme}/${name}.webp`}
+        alt={alt}
+        width="600"
+        height="1304"
+        loading="lazy"
+        decoding="async"
+      />
+    ))}
     <span class="island"></span>
   </div>
 </figure>
