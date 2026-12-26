@@ -3,10 +3,10 @@ import 'dart:async';
 import 'package:clock/clock.dart';
 import 'package:flutter/foundation.dart';
 import 'package:gr_camera/gr_camera.dart';
-import 'package:grphoto/l10n/l10n.dart';
 import 'package:grphoto/src/connection/domain/camera_wifi_service.dart';
 import 'package:grphoto/src/connection/domain/connection_controller.dart';
 import 'package:grphoto/src/settings/domain/settings.dart';
+import 'package:grphoto/src/settings/presentation/settings_l10n.dart';
 
 /// Leaves the camera's Wi-Fi ([ConnectionController.leaveUnusedWifi])
 /// after [SettingsController.autoDisconnect] without use, keeping
@@ -243,17 +243,11 @@ final class IdleDisconnect {
         ),
       );
 
-  /// What the phone shows of the camera's Wi-Fi, in the app's language:
-  /// what `MaterialApp` resolves, without a widget to ask. Auto-disconnect
-  /// counts from the moment the Wi-Fi is up, so a join shows no countdown.
+  /// What the phone shows of the camera's Wi-Fi, in the app's language.
+  /// Auto-disconnect counts from the moment the Wi-Fi is up, so a join
+  /// shows no countdown.
   CameraWifiNotice _notice() {
-    final l10n = lookupAppLocalizations(
-      settings.language ??
-          resolveAppLocale(
-            PlatformDispatcher.instance.locales,
-            AppLocalizations.supportedLocales,
-          ),
-    );
+    final l10n = settingsL10n(settings);
     final countdown = _connected ? settings.autoDisconnect.after : null;
     return CameraWifiNotice(
       title: _connected

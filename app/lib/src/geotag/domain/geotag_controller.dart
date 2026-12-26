@@ -3,7 +3,6 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:gr_camera/gr_camera.dart';
-import 'package:grphoto/l10n/l10n.dart';
 import 'package:grphoto/src/cameras/domain/cameras.dart';
 import 'package:grphoto/src/connection/domain/connection_controller.dart';
 import 'package:grphoto/src/geotag/data/location_history.dart';
@@ -11,6 +10,7 @@ import 'package:grphoto/src/geotag/domain/download_geotagger.dart';
 import 'package:grphoto/src/geotag/domain/geotag_need.dart';
 import 'package:grphoto/src/geotag/presentation/geotag_text.dart';
 import 'package:grphoto/src/settings/domain/settings.dart';
+import 'package:grphoto/src/settings/presentation/settings_l10n.dart';
 
 /// Geotagging as the app runs it, with no widget involved: live geotagging
 /// carries on with the app not on screen, so everything here is driven by
@@ -461,7 +461,7 @@ final class GeotagController extends ChangeNotifier {
       syncClock: camera.keepsClock,
       pending: camera.storeLocationInfoPending,
       name: camera.name,
-      language: _l10n.localeName,
+      language: settingsL10n(settings).localeName,
     );
     if (configured == _configured) return;
     _configured = configured;
@@ -487,7 +487,7 @@ final class GeotagController extends ChangeNotifier {
     String cameraName,
     GeotagStatus status,
   ) {
-    final l10n = _l10n;
+    final l10n = settingsL10n(settings);
     return LocationRunNotice(
       run: serial,
       title: l10n.geotagNoticeTitle(cameraName),
@@ -496,16 +496,6 @@ final class GeotagController extends ChangeNotifier {
       channel: l10n.geotagNoticeChannel,
     );
   }
-
-  /// The app's messages in the language chosen in Settings, or else the
-  /// phone's: what `MaterialApp` resolves, without a widget to ask.
-  AppLocalizations get _l10n => lookupAppLocalizations(
-    settings.language ??
-        resolveAppLocale(
-          PlatformDispatcher.instance.locales,
-          AppLocalizations.supportedLocales,
-        ),
-  );
 
   void _onStoreLocationInfoWritten(bool written) {
     final serial = _sessionSerial;
