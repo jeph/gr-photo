@@ -68,6 +68,7 @@ final class FakeGrCamera {
             'not a GR model string',
           )),
       executePairingOpen = config.executePairingOpen,
+      _inRange = !config.unreachable,
       _poweredOn = config.poweredOn,
       _hostAsleep = !config.poweredOn,
       _apGone = !config.poweredOn,
@@ -116,6 +117,7 @@ final class FakeGrCamera {
   Completer<void>? propsGate;
 
   bool _poweredOn;
+  bool _inRange;
 
   /// Off, and no link has been opened since: the next one wakes the
   /// camera's host ([FakeCameraConfig.firstOffLinkDrop]).
@@ -222,6 +224,23 @@ final class FakeGrCamera {
     }
   }
 
+  /// The camera's Bluetooth is running: always while it is on, and while it
+  /// is off unless [powerOffFully] turned it off.
+  bool get bluetoothOn => !_bluetoothOff;
+
+  /// The phone is near enough to reach the camera. Out of range it hears no
+  /// advertisements, its links and its Wi-Fi association are lost, connects
+  /// time out, and joins and HTTP requests fail; the camera itself carries
+  /// on, its access point included.
+  bool get inRange => _inRange;
+  set inRange(bool value) {
+    if (value == _inRange) return;
+    _inRange = value;
+    if (value) return;
+    dropBluetooth();
+    _loseWifi();
+  }
+
   /// The user switches the camera on and it keeps its open Bluetooth
   /// links, reporting Camera Power on over them, instead of dropping them
   /// as [poweredOn] does. What a link that is up sees when the power
@@ -280,6 +299,10 @@ final class FakeGrCamera {
 
   /// Mode-dial position (BLE Shooting Mode byte 0).
   BleExposureMode get exposureMode => _exposureMode;
+
+  /// The mode dial as `/v1/props` `exposureMode` names it: `AV`, or `U1`
+  /// for a user mode.
+  String get exposureModeText => _exposureModeText;
 
   /// Pictures the storage this camera saves to still has room for.
   int get remainingPictures => _remaining;
@@ -416,6 +439,13 @@ final class FakeGrCamera {
     _apDown();
   }
 
+  /// The user turns the camera's Wi-Fi on: its access point comes up after
+  /// [FakeCameraConfig.wlanOnDelay], as after a WLAN-on write over BLE.
+  /// Does nothing while the camera is off.
+  void turnOnWifi() {
+    if (_poweredOn && !_wlanBroken) _enableWlan();
+  }
+
   /// Storages whose listing answers `errCode` 500, as GR IV webapid does
   /// for a storage it cannot read at that moment
   /// (research/protocol/http-api.md "Storage values"); `/v1/props` still
@@ -437,9 +467,11 @@ final class FakeGrCamera {
     }
   }
 
-  /// Serves the camera HTTP API and `/v1/changes` on 127.0.0.1; returns
-  /// the port. Calling it again returns the same port.
-  Future<int> startHttp() => _startHttp();
+  /// Serves the camera HTTP API and `/v1/changes` on [address], loopback
+  /// when null, and [port], a free one when 0; returns the port. Calling it
+  /// again returns the same port.
+  Future<int> startHttp({InternetAddress? address, int port = 0}) =>
+      _startHttp(address, port);
 
   /// Port of the running HTTP server, if [startHttp] has completed.
   int? get httpPort => _server?.port;
@@ -455,6 +487,17 @@ final class FakeGrCamera {
       port: server.port,
       trace: trace,
     );
+  }
+
+  /// The user takes a picture with the camera's own shutter button: it is
+  /// on the card at once, as the newest file, and announced over BLE and the
+  /// WebSocket. Null when the camera is off or has no room for it.
+  FakePhoto? takePicture() {
+    if (!_poweredOn || _remaining <= 0) return null;
+    final photo = _saveNewPhoto();
+    _notify(GrBleCatalog.storageInformation, _storageInformation());
+    _pushStorage('add', photo);
+    return photo;
   }
 
   /// Adds [photo] to the card and pushes a `storage` `add` change, as the
@@ -506,7 +549,11 @@ final class FakeGrCamera {
   String get _passphrase => utf8.decode(_values[GrBleCatalog.passphrase.uuid]!);
 
   bool get _httpReachable =>
-      !_closed && !config.unreachable && _poweredOn && !_apGone;
+      !_closed &&
+      _inRange &&
+      _poweredOn &&
+      !_apGone &&
+      (_joined || !config.httpNeedsWifi);
 
   static const _manufacturer = 'RICOH IMAGING COMPANY, LTD.';
   static const _bluetoothMac = '00:00:5E:00:53:A9';
@@ -610,15 +657,24 @@ final class FakeGrCamera {
     final wasOn = _wlanEnabled;
     _wlanEnabled = false;
     _apReady = false;
-    if (_joined && config.reportsWifiLoss) _wifiLost.add(null);
-    _joined = false;
     _apGone = true;
     final waiting = _apUp;
     _apUp = null;
     if (waiting != null && !waiting.isCompleted) waiting.complete(false);
+    _loseWifi();
+    if (wasOn) _notify(GrBleCatalog.networkType, [BleNetworkType.off.wire]);
+  }
+
+  /// The phone's association with the access point breaks off.
+  void _loseWifi() {
+    if (_joined && config.reportsWifiLoss) _wifiLost.add(null);
+    _joined = false;
+    _endHttpStreams();
+  }
+
+  void _endHttpStreams() {
     dropChangeSockets();
     _endLiveViews();
-    if (wasOn) _notify(GrBleCatalog.networkType, [BleNetworkType.off.wire]);
   }
 
   FakePhoto? _find(String storage, String dir, String file) {

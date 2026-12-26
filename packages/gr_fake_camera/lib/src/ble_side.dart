@@ -71,9 +71,21 @@ final class _FakeLink implements BleConnection {
     _listeners.clear();
   }
 
-  Future<void> _ready() async {
+  /// Waits until the camera answers an operation; a camera that is
+  /// restarting lets it run into [timeout] or the end of the link.
+  Future<void> _ready([Duration? timeout]) async {
     await Future<void>.delayed(_camera.config.bleLatency);
-    if (_booting && _open) await _down.future;
+    if (_booting && _open) {
+      await (timeout == null
+          ? _down.future
+          : _down.future.timeout(
+              timeout,
+              onTimeout: () => throw const BleException(
+                BleErrorCode.timeout,
+                'the camera did not answer',
+              ),
+            ));
+    }
     if (!_open) {
       throw const BleException(BleErrorCode.notConnected, 'link is down');
     }
@@ -91,7 +103,7 @@ final class _FakeLink implements BleConnection {
     String characteristicUuid, {
     Duration? timeout,
   }) async {
-    await _ready();
+    await _ready(timeout);
     final c = _camera._characteristic(serviceUuid, characteristicUuid);
     if (!c.readable) {
       throw BleException(BleErrorCode.gatt, '${c.key}: read not permitted');
@@ -113,7 +125,7 @@ final class _FakeLink implements BleConnection {
     bool withResponse = true,
     Duration? timeout,
   }) async {
-    await _ready();
+    await _ready(timeout);
     final c = _camera._characteristic(serviceUuid, characteristicUuid);
     if (!c.writable) {
       throw BleException(BleErrorCode.gatt, '${c.key}: write not permitted');
@@ -207,7 +219,7 @@ extension on FakeGrCamera {
     late final StreamController<BleAdvertisement> controller;
     void advertise() {
       if (_closed ||
-          config.unreachable ||
+          !_inRange ||
           _bluetoothOff ||
           adapterState != BleAdapterState.poweredOn) {
         return;
@@ -254,22 +266,26 @@ extension on FakeGrCamera {
   }
 
   Future<BleConnection> _connect(String deviceId, Duration timeout) async {
-    if (adapterState != BleAdapterState.poweredOn) {
-      throw BleException(
-        BleErrorCode.poweredOff,
-        'Bluetooth is ${adapterState.name}',
-      );
+    bool answers() {
+      if (adapterState != BleAdapterState.poweredOn) {
+        throw BleException(
+          BleErrorCode.poweredOff,
+          'Bluetooth is ${adapterState.name}',
+        );
+      }
+      return !_closed &&
+          _inRange &&
+          !_bluetoothOff &&
+          deviceId == config.deviceId;
     }
-    if (_closed ||
-        config.unreachable ||
-        _bluetoothOff ||
-        deviceId != config.deviceId) {
-      await Future<void>.delayed(
-        timeout < _unreachableGiveUp ? timeout : _unreachableGiveUp,
-      );
+
+    final present = answers();
+    final needed = present ? config.connectDelay : _unreachableGiveUp;
+    await Future<void>.delayed(timeout < needed ? timeout : needed);
+    // The camera may have gone, or the phone's Bluetooth, while it connected.
+    if (!present || !answers() || timeout < needed) {
       throw BleException(BleErrorCode.timeout, 'no answer from $deviceId');
     }
-    await Future<void>.delayed(config.connectDelay);
     final link = _FakeLink(this, deviceId);
     _links.add(link);
     final drop = config.firstOffLinkDrop;

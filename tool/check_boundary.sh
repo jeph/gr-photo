@@ -86,7 +86,8 @@ for member in ${members[@]+"${members[@]}"}; do
 done
 if ((${#shipped[@]})); then
   scan "the GR II emulator is a standalone tool; nothing the app ships may use it" \
-    "gr2_emulator" -- "${shipped[@]}"
+    "package:gr2_emulator/|^[[:space:]]+gr2_emulator:|['\"](\.\./)+(packages/)?gr2_emulator/" \
+    -- "${shipped[@]}"
 fi
 
 list_member "$emulator"

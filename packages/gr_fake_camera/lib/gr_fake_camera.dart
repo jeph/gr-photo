@@ -8,3 +8,5 @@ export 'src/fake_camera.dart';
 export 'src/fake_phone_location.dart';
 export 'src/media.dart';
 export 'src/remote/remote_camera.dart';
+export 'src/remote/virtual_camera_control.dart';
+export 'src/remote/virtual_camera_server.dart';

@@ -397,6 +397,7 @@ final class FakeCameraConfig {
     this.absent = const {},
     this.dropWifiAfter,
     this.unreachable = false,
+    this.httpNeedsWifi = false,
     this.reportsWifiLoss = true,
     this.cutDownloadsAfterBytes,
     this.previewFailures = 0,
@@ -526,9 +527,12 @@ final class FakeCameraConfig {
   /// successful join (once). A WLAN-on write brings it back.
   final Duration? dropWifiAfter;
 
-  /// Out of range: no advertisements, connects time out, Wi-Fi absent and
-  /// HTTP connections are dropped.
+  /// The camera starts out of range ([FakeGrCamera.inRange]).
   final bool unreachable;
+
+  /// The HTTP API answers only while the phone has joined the access point
+  /// through [FakeGrCamera.wifi]. False lets tests use HTTP without Wi-Fi.
+  final bool httpNeedsWifi;
 
   /// The phone side reports a joined access point going down at once
   /// ([WifiNetworkControl.lost]), as Android does; false leaves the loss

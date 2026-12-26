@@ -4,12 +4,15 @@ part of 'fake_camera.dart';
 const _json = JsonEncoder.withIndent('    ');
 
 extension on FakeGrCamera {
-  Future<int> _startHttp() async {
+  Future<int> _startHttp(InternetAddress? address, int port) async {
     final running = _server;
     if (running != null) return running.port;
     if (_closed) throw StateError('FakeGrCamera is closed');
     _httpZone = Zone.current;
-    final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+    final server = await HttpServer.bind(
+      address ?? InternetAddress.loopbackIPv4,
+      port,
+    );
     _server = server;
     server.listen((request) => unawaited(_handle(request)));
     return server.port;

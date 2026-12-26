@@ -20,6 +20,7 @@ final class _FakeWifi implements WifiNetworkControl {
   @override
   Future<void> leave() async {
     _camera._joined = false;
+    if (_camera.config.httpNeedsWifi) _camera._endHttpStreams();
   }
 
   @override
@@ -32,7 +33,7 @@ extension on FakeGrCamera {
   /// platform join APIs do.
   Future<void> _join(String ssid, String passphrase, Duration timeout) async {
     await Future<void>.delayed(config.bleLatency);
-    if (_closed || config.unreachable || !_wlanEnabled || ssid != _ssid) {
+    if (_closed || !_inRange || !_wlanEnabled || ssid != _ssid) {
       throw FakeWifiException('network "$ssid" not found');
     }
     if (!_apReady) {
@@ -43,7 +44,9 @@ extension on FakeGrCamera {
       if (!up) throw FakeWifiException('network "$ssid" not found');
     }
     await Future<void>.delayed(config.joinDelay);
-    if (!_apReady) throw FakeWifiException('association with "$ssid" lost');
+    if (!_apReady || !_inRange) {
+      throw FakeWifiException('association with "$ssid" lost');
+    }
     if (passphrase != _passphrase) {
       throw FakeWifiException('authentication failed for "$ssid"');
     }

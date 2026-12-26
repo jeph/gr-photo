@@ -1,5 +1,5 @@
 name: gr_fake_camera
-description: Simulated Ricoh GR camera (BLE GATT, Wi-Fi join, HTTP API) for tests and the app's demo mode.
+description: Simulated Ricoh GR camera (BLE GATT, Wi-Fi join, HTTP API) for tests, the app's demo mode and, as a standalone program, emulators and simulators.
 publish_to: none
 
 environment:
@@ -8,6 +8,7 @@ environment:
 resolution: workspace
 
 dependencies:
+  args: ^2.7.0
   clock: ^1.1.3
   gr_protocol:
     path: ../gr_protocol

@@ -260,9 +260,7 @@ extension on FakeGrCamera {
   /// `cameraDirect` (remote-shooting.md §2.3; whether a GR IV sends the
   /// last two is \[unknown\]).
   void _finishCapture(String id) {
-    final photo = _newPhoto();
-    _photos.add(photo);
-    if (_remaining > 0) _remaining--;
+    final photo = _saveNewPhoto();
     _capturing = false;
     _notify(GrBleCatalog.storageInformation, _storageInformation());
     _notify(GrBleCatalog.captureStatus, _captureStatus);
@@ -274,6 +272,14 @@ extension on FakeGrCamera {
       'result': true,
     });
     _pushCameraDirect();
+  }
+
+  /// Puts [_newPhoto] on the card, which has room for one fewer then.
+  FakePhoto _saveNewPhoto() {
+    final photo = _newPhoto();
+    _photos.add(photo);
+    if (_remaining > 0) _remaining--;
+    return photo;
   }
 
   /// Cancels a running self-timer countdown (BLE Self Timer, HTTP
