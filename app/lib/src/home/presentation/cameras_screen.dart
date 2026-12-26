@@ -17,6 +17,7 @@ import 'package:grphoto/src/connection/presentation/camera_sheet.dart';
 import 'package:grphoto/src/connection/presentation/connect_failure_view.dart';
 import 'package:grphoto/src/connection/presentation/link_label_text.dart';
 import 'package:grphoto/src/geotag/presentation/live_geotag_switch.dart';
+import 'package:grphoto/src/home/domain/cameras_scan.dart';
 import 'package:grphoto/src/home/presentation/camera_details.dart';
 import 'package:grphoto/src/navigation/presentation/camera_tab_bar.dart';
 import 'package:grphoto/src/navigation/presentation/camera_top_bar.dart';
@@ -58,26 +59,12 @@ class _CamerasScreenState extends State<CamerasScreen> with RouteAware {
   late final CameraStore _cameras = Provided.of(context);
   late final ConnectionController _connection = Provided.of(context);
   late final RouteObserver<ModalRoute<void>> _routes;
-  late final GrCameraEnvironment _environment = Provided.of(context);
-  late final CameraPresence _presence = CameraPresence(_environment);
+  late final CamerasScan _scan;
   ModalRoute<void>? _route;
-
-  /// Another route (pairing, details, settings) is on top.
-  bool _covered = false;
-
-  /// The app is visible: `inactive` still draws it (a system sheet over
-  /// it), so only hiding it stops the scan.
-  bool _visible = _isVisible(WidgetsBinding.instance.lifecycleState);
   late final AppLifecycleListener _lifecycle;
 
-  /// The Bluetooth permission's last answer; null until asked, and again
-  /// once a denial may have changed in the system settings: when the app
-  /// is hidden or another route covers the screen. Asked again when the
-  /// screen is back in front.
-  bool? _permission;
-  bool _askingPermission = false;
-  bool _autoConnected = false;
-
+  /// `inactive` still draws the app (a system sheet over it), so only
+  /// hiding it stops the scan.
   static bool _isVisible(AppLifecycleState? state) =>
       state == null ||
       state == AppLifecycleState.resumed ||
@@ -87,19 +74,18 @@ class _CamerasScreenState extends State<CamerasScreen> with RouteAware {
   void initState() {
     super.initState();
     _routes = Provided.of(context);
-    _cameras.addListener(_update);
-    _connection.addListener(_update);
-    _presence.addListener(_onPresence);
-    _lifecycle = AppLifecycleListener(
-      onStateChange: (state) {
-        final visible = _isVisible(state);
-        if (visible == _visible) return;
-        _visible = visible;
-        if (!visible) _forgetDenial();
-        _update();
-      },
+    _scan = CamerasScan(
+      environment: Provided.of(context),
+      cameras: _cameras,
+      connection: _connection,
+      visible: _isVisible(WidgetsBinding.instance.lifecycleState),
+      shown: widget.shown,
+      autoConnect: widget.autoConnect,
     );
-    WidgetsBinding.instance.addPostFrameCallback((_) => _update());
+    _lifecycle = AppLifecycleListener(
+      onStateChange: (state) => _scan.visible = _isVisible(state),
+    );
+    WidgetsBinding.instance.addPostFrameCallback((_) => _scan.update());
   }
 
   @override
@@ -117,99 +103,27 @@ class _CamerasScreenState extends State<CamerasScreen> with RouteAware {
   void dispose() {
     _lifecycle.dispose();
     _routes.unsubscribe(this);
-    _cameras.removeListener(_update);
-    _connection.removeListener(_update);
-    _presence
-      ..removeListener(_onPresence)
-      ..dispose();
+    _scan.dispose();
     super.dispose();
   }
 
   @override
-  void didPushNext() {
-    _covered = true;
-    _forgetDenial();
-    _update();
-  }
+  void didPushNext() => _scan.covered = true;
 
   @override
-  void didPopNext() {
-    _covered = false;
-    _update();
-  }
+  void didPopNext() => _scan.covered = false;
 
   @override
   void didUpdateWidget(CamerasScreen old) {
     super.didUpdateWidget(old);
-    if (widget.shown == old.shown) return;
-    if (!widget.shown) _forgetDenial();
-    _update();
-  }
-
-  /// Shown on the home dock, with no other route over it.
-  bool get _inFront => widget.shown && !_covered;
-
-  /// Scans while the screen is in front and the app visible, a Bluetooth
-  /// camera is paired and no connection attempt needs Bluetooth for itself.
-  void _update() {
-    if (!mounted) return;
-    final hasBleCamera = _cameras.cameras.any((c) => !c.isWifiOnly);
-    final want =
-        _visible &&
-        _inFront &&
-        hasBleCamera &&
-        _connection.status != ConnectionStatus.connecting;
-    if (!want) {
-      if (_presence.scanning) unawaited(_presence.stop());
-      return;
-    }
-    switch (_permission) {
-      case null when !_askingPermission:
-        unawaited(_askPermission());
-      case true when !_presence.scanning:
-        _presence.start();
-      case _:
-        break;
-    }
-  }
-
-  Future<void> _askPermission() async {
-    _askingPermission = true;
-    final granted = await _environment.requestBluetoothPermission();
-    _askingPermission = false;
-    if (!mounted) return;
-    _permission = granted;
-    _update();
-  }
-
-  /// The user may grant a denied permission in the system settings, or on
-  /// another route (pairing), while this screen is not in front.
-  void _forgetDenial() {
-    if (_permission == false) _permission = null;
-  }
-
-  void _onPresence() {
-    final current = _cameras.current;
-    if (widget.autoConnect &&
-        !_autoConnected &&
-        _inFront &&
-        current != null &&
-        _connection.status == ConnectionStatus.offline &&
-        _presence.of(current) != Presence.away) {
-      _autoConnected = true;
-      unawaited(_connect(current.serial));
-    }
-  }
-
-  /// Stops this screen's scan before the connection starts its own.
-  Future<void> _connect(String serial) async {
-    await _presence.stop();
-    await _connection.connectTo(serial);
+    _scan
+      ..autoConnect = widget.autoConnect
+      ..shown = widget.shown;
   }
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
-    listenable: Listenable.merge([_cameras, _connection, _presence]),
+    listenable: Listenable.merge([_cameras, _connection, _scan.presence]),
     builder: (context, _) {
       final cameras = _cameras.cameras;
       return Scaffold(
@@ -217,9 +131,9 @@ class _CamerasScreenState extends State<CamerasScreen> with RouteAware {
             ? const _Welcome()
             : _CameraList(
                 cameras: cameras,
-                presence: _presence,
+                presence: _scan.presence,
                 connection: _connection,
-                onConnect: (serial) => unawaited(_connect(serial)),
+                onConnect: (serial) => unawaited(_scan.connect(serial)),
               ),
       );
     },
