@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:io';
 import 'dart:math';
 
 import 'package:flutter/foundation.dart';
@@ -19,6 +18,7 @@ import 'package:grphoto/src/library/presentation/movie_scrubber.dart';
 import 'package:grphoto/src/library/presentation/shot_cell.dart';
 import 'package:grphoto/src/library/presentation/shot_format_label.dart';
 import 'package:grphoto/src/library/presentation/shot_over_details.dart';
+import 'package:grphoto/src/looks/domain/look_save_exception.dart';
 import 'package:grphoto/src/looks/domain/looks_store.dart';
 import 'package:grphoto/src/looks/presentation/look_photo.dart';
 import 'package:grphoto/src/looks/presentation/look_spec.dart';
@@ -2271,7 +2271,7 @@ class _ImageControlRowState extends State<_ImageControlRow> {
       toasts.done(l10n.looksSaved(name));
     } on LookConflict catch (conflict) {
       if (mounted) unawaited(showLookConflict(context, conflict));
-    } on FileSystemException {
+    } on LookSaveException {
       toasts.failed(l10n.looksSaveFailed(name));
     }
     if (mounted) setState(() => _saving = false);
