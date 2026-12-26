@@ -734,6 +734,7 @@
   "wifiSetupErrorDeclined": "Подключение к Wi-Fi отклонено.",
   "wifiSetupErrorJoinFailed": "Не удалось подключиться к {ssid}. Проверьте, включён ли Wi-Fi на камере и верны ли имя сети и пароль.",
   "wifiSetupErrorNotGr2": "Камера в этой сети — не Ricoh GR II.",
+  "wifiSetupErrorSaveFailed": "Не удалось сохранить камеру на этом телефоне. Проверьте, есть ли на телефоне свободное место, и повторите попытку.",
   "wifiSetupErrorUnreachable": "Подключено к {ssid}, но камера не отвечает. Проверьте, включена ли камера и отключён ли VPN.",
   "wifiSetupErrorUnsupportedFirmware": "На этой GR II установлена прошивка {firmware}. Обновите до версии 1.10 или новее (рекомендуется 3.00).",
   "wifiSetupErrorVpn": "Не удалось связаться с камерой. Возможно, локальный Wi-Fi блокирует VPN.",

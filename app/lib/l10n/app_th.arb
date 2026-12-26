@@ -734,6 +734,7 @@
   "wifiSetupErrorDeclined": "การเชื่อมต่อ Wi-Fi ถูกปฏิเสธ",
   "wifiSetupErrorJoinFailed": "ไม่สามารถเชื่อมต่อ {ssid} โปรดตรวจสอบว่าเปิด Wi-Fi ของกล้องแล้วและชื่อกับรหัสผ่านถูกต้อง",
   "wifiSetupErrorNotGr2": "กล้องบนเครือข่ายนี้ไม่ใช่ Ricoh GR II",
+  "wifiSetupErrorSaveFailed": "บันทึกกล้องลงโทรศัพท์เครื่องนี้ไม่ได้ โปรดตรวจสอบว่าโทรศัพท์มีพื้นที่ว่าง แล้วลองอีกครั้ง",
   "wifiSetupErrorUnreachable": "เชื่อมต่อ {ssid} แล้ว แต่ไม่มีกล้องตอบกลับ โปรดตรวจสอบว่ากล้องเปิดอยู่และปิด VPN แล้ว",
   "wifiSetupErrorUnsupportedFirmware": "GR II นี้ใช้เฟิร์มแวร์ {firmware} โปรดอัปเดตเป็น 1.10 ขึ้นไป (แนะนำ 3.00)",
   "wifiSetupErrorVpn": "ไม่สามารถติดต่อกล้องได้ VPN อาจกำลังบล็อก Wi-Fi ภายใน",

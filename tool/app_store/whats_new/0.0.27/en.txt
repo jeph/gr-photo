@@ -1,0 +1,1 @@
+Fixed adding a GR II sometimes getting stuck while connecting.

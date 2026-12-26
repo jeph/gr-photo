@@ -115,6 +115,7 @@ class _WifiSetupFlowState extends State<WifiSetupFlow> {
         onToggleObscure: () => setState(() => _obscurePass = !_obscurePass),
         stage: _setup.stage,
         error: _setup.error,
+        saveFailed: _setup.saveFailed,
         onConnect: _connect,
       ),
       WifiSetupPage.done => _DonePage(
@@ -367,6 +368,7 @@ class _CredentialsPage extends StatelessWidget {
     required this.onToggleObscure,
     required this.stage,
     required this.error,
+    required this.saveFailed,
     required this.onConnect,
   });
 
@@ -378,6 +380,7 @@ class _CredentialsPage extends StatelessWidget {
   final VoidCallback onToggleObscure;
   final WifiSetupStage? stage;
   final WifiSetupException? error;
+  final bool saveFailed;
   final VoidCallback onConnect;
 
   bool get _busy => stage != null;
@@ -510,41 +513,15 @@ class _CredentialsPage extends StatelessWidget {
                         ),
                       ),
                     ),
-                  if (error case final err?)
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 18, 16, 0),
-                      child: Container(
-                        key: Key('wifi-setup-error-${err.reason.name}'),
-                        padding: const EdgeInsets.all(14),
-                        decoration: BoxDecoration(
-                          color: c.danger.withValues(alpha: .12),
-                          borderRadius: BorderRadius.circular(GrRadii.md),
-                          border: Border.all(
-                            color: c.danger.withValues(alpha: .34),
-                          ),
-                        ),
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Icon(
-                              Icons.error_outline_rounded,
-                              size: 18,
-                              color: c.danger,
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: Text(
-                                _errorMessage(l10n, err, ssidText),
-                                style: TextStyle(
-                                  fontSize: 13.5,
-                                  height: 1.4,
-                                  color: c.t1,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
+                  if (error case final error?)
+                    _ErrorBox(
+                      key: Key('wifi-setup-error-${error.reason.name}'),
+                      message: _errorMessage(l10n, error, ssidText),
+                    ),
+                  if (saveFailed)
+                    _ErrorBox(
+                      key: const Key('wifi-setup-error-saveFailed'),
+                      message: l10n.wifiSetupErrorSaveFailed,
                     ),
                 ],
               ),
@@ -593,6 +570,41 @@ class _CredentialsPage extends StatelessWidget {
     WifiSetupFailure.unsupportedFirmware =>
       l10n.wifiSetupErrorUnsupportedFirmware(err.firmwareVersion ?? '—'),
   };
+}
+
+class _ErrorBox extends StatelessWidget {
+  const new({required this.message, super.key});
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = GrColors.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 18, 16, 0),
+      child: Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: c.danger.withValues(alpha: .12),
+          borderRadius: BorderRadius.circular(GrRadii.md),
+          border: Border.all(color: c.danger.withValues(alpha: .34)),
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(Icons.error_outline_rounded, size: 18, color: c.danger),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                message,
+                style: TextStyle(fontSize: 13.5, height: 1.4, color: c.t1),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 class _DonePage extends StatelessWidget {

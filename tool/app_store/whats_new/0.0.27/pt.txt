@@ -1,0 +1,1 @@
+Corrigido: ao adicionar uma GR II, a ligação às vezes ficava bloqueada.

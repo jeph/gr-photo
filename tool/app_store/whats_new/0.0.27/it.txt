@@ -1,0 +1,1 @@
+Corretto: l'aggiunta di una GR II a volte si bloccava durante la connessione.

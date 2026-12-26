@@ -609,57 +609,70 @@ void main() {
     },
   );
 
-  testWidgets('Wi-Fi setup reports wrong model and unsupported firmware', (
-    tester,
-  ) async {
-    final h = await _Gr2TestHarness.create(tester);
-    try {
-      await h.pumpApp(tester);
-      await pumpUntilFound(tester, find.byKey(const Key('cameras-welcome')));
-      await tapWhenReady(tester, find.byKey(const Key('cameras-add')));
-      await pumpUntilFound(tester, find.byKey(const Key('pairing-add-gr2')));
-      await tester.pump(const Duration(milliseconds: 400));
-      await tester.ensureVisible(find.byKey(const Key('pairing-add-gr2')));
-      await tester.pump();
-      await tapWhenReady(tester, find.byKey(const Key('pairing-add-gr2')));
-      await pumpUntilFound(tester, find.byKey(const Key('wifi-setup-next')));
-      await tester.pump(const Duration(milliseconds: 400));
-      await tapWhenReady(tester, find.byKey(const Key('wifi-setup-next')));
-      await pumpUntilFound(
-        tester,
-        find.byKey(const Key('wifi-setup-credentials')),
-      );
+  testWidgets(
+    'Wi-Fi setup reports a wrong model, old firmware and a failed save',
+    (tester) async {
+      final h = await _Gr2TestHarness.create(tester);
+      try {
+        await h.pumpApp(tester);
+        await pumpUntilFound(tester, find.byKey(const Key('cameras-welcome')));
+        await tapWhenReady(tester, find.byKey(const Key('cameras-add')));
+        await pumpUntilFound(tester, find.byKey(const Key('pairing-add-gr2')));
+        await tester.pump(const Duration(milliseconds: 400));
+        await tester.ensureVisible(find.byKey(const Key('pairing-add-gr2')));
+        await tester.pump();
+        await tapWhenReady(tester, find.byKey(const Key('pairing-add-gr2')));
+        await pumpUntilFound(tester, find.byKey(const Key('wifi-setup-next')));
+        await tester.pump(const Duration(milliseconds: 400));
+        await tapWhenReady(tester, find.byKey(const Key('wifi-setup-next')));
+        await pumpUntilFound(
+          tester,
+          find.byKey(const Key('wifi-setup-credentials')),
+        );
 
-      await tester.enterText(
-        find.byKey(const Key('wifi-setup-ssid')),
-        'RICOH_005301',
-      );
-      await tester.enterText(
-        find.byKey(const Key('wifi-setup-password')),
-        '5E005301',
-      );
-      await tester.pump();
+        await tester.enterText(
+          find.byKey(const Key('wifi-setup-ssid')),
+          'RICOH_005301',
+        );
+        await tester.enterText(
+          find.byKey(const Key('wifi-setup-password')),
+          '5E005301',
+        );
+        await tester.pump();
 
-      // Wrong model.
-      h.server.model = 'RICOH GR IV';
-      await tapWhenReady(tester, find.byKey(const Key('wifi-setup-connect')));
-      await pumpUntilFound(
-        tester,
-        find.byKey(const Key('wifi-setup-error-notGr2')),
-      );
+        // Wrong model.
+        h.server.model = 'RICOH GR IV';
+        await tapWhenReady(tester, find.byKey(const Key('wifi-setup-connect')));
+        await pumpUntilFound(
+          tester,
+          find.byKey(const Key('wifi-setup-error-notGr2')),
+        );
 
-      // Firmware older than 1.10.
-      h.server.model = 'GR II';
-      h.server.firmwareVersion = '01.00';
-      await tapWhenReady(tester, find.byKey(const Key('wifi-setup-connect')));
-      await pumpUntilFound(
-        tester,
-        find.byKey(const Key('wifi-setup-error-unsupportedFirmware')),
-      );
-    } finally {
-      await h.dispose(tester);
-    }
-  });
+        // Firmware older than 1.10.
+        h.server.model = 'GR II';
+        h.server.firmwareVersion = '01.00';
+        await tapWhenReady(tester, find.byKey(const Key('wifi-setup-connect')));
+        await pumpUntilFound(
+          tester,
+          find.byKey(const Key('wifi-setup-error-unsupportedFirmware')),
+        );
+
+        // A camera that answers but cannot be saved: a folder takes the place
+        // of cameras.json.
+        h.server.firmwareVersion = '03.00';
+        Directory('${h.models.services.dataDir.path}/cameras.json')
+            .createSync();
+        await tapWhenReady(tester, find.byKey(const Key('wifi-setup-connect')));
+        await pumpUntilFound(
+          tester,
+          find.byKey(const Key('wifi-setup-error-saveFailed')),
+        );
+        expect(find.byKey(const Key('wifi-setup-progress')), findsNothing);
+      } finally {
+        await h.dispose(tester);
+      }
+    },
+  );
 
   testWidgets('GR II card, sheet power-off, failure view, details Edit Wi-Fi, '
       'Library and Live view', (tester) async {

@@ -1,0 +1,1 @@
+Opgelost: het toevoegen van een GR II bleef soms hangen tijdens het verbinden.

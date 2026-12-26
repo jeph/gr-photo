@@ -734,6 +734,7 @@
   "wifiSetupErrorDeclined": "A Wi-Fi kapcsolat elutasítva.",
   "wifiSetupErrorJoinFailed": "Nem sikerült csatlakozni a(z) {ssid} hálózathoz. Ellenőrizd, hogy a kamera Wi-Fije be van-e kapcsolva, és helyes-e a név és jelszó.",
   "wifiSetupErrorNotGr2": "A hálózaton lévő kamera nem Ricoh GR II.",
+  "wifiSetupErrorSaveFailed": "A kamera mentése a telefonra nem sikerült. Ellenőrizd, hogy van-e szabad hely a telefonon, majd próbáld újra.",
   "wifiSetupErrorUnreachable": "Csatlakozva a(z) {ssid} hálózathoz, de nem válaszolt kamera. Ellenőrizd, hogy be van-e kapcsolva, és a VPN ki van-e kapcsolva.",
   "wifiSetupErrorUnsupportedFirmware": "Ez a GR II a(z) {firmware} firmware-t futtatja. Frissíts 1.10-es vagy újabb verzióra (3.00 ajánlott).",
   "wifiSetupErrorVpn": "Nem érhető el a kamera. Egy VPN blokkolhatja a helyi Wi-Fit.",

@@ -1,0 +1,1 @@
+Opraveno: přidávání fotoaparátu GR II se někdy zaseklo při připojování.

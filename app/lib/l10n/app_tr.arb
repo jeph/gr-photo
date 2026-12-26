@@ -734,6 +734,7 @@
   "wifiSetupErrorDeclined": "Wi-Fi bağlantısı reddedildi.",
   "wifiSetupErrorJoinFailed": "{ssid} ağına katılınamadı. Kamera Wi-Fi'sinin açık olduğunu ve ad ile parolanın eşleştiğini kontrol edin.",
   "wifiSetupErrorNotGr2": "Bu ağdaki kamera bir Ricoh GR II değil.",
+  "wifiSetupErrorSaveFailed": "Kamera bu telefona kaydedilemedi. Telefonda boş alan olduğundan emin olup tekrar deneyin.",
   "wifiSetupErrorUnreachable": "{ssid} ağına katılındı ancak kamera yanıt vermedi. Kameranın açık ve VPN'in kapalı olduğundan emin olun.",
   "wifiSetupErrorUnsupportedFirmware": "Bu GR II, {firmware} yazılımını kullanıyor. 1.10 veya üzeri sürüme güncelleyin (3.00 önerilir).",
   "wifiSetupErrorVpn": "Kameraya ulaşılamadı. Bir VPN yerel Wi-Fi'yi engelliyor olabilir.",

@@ -1,0 +1,1 @@
+Düzeltildi: GR II eklenirken bağlantı bazen takılıp kalıyordu.

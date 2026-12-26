@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gr_camera/gr_camera.dart';
@@ -139,6 +140,73 @@ void main() {
     });
   }
 
+  test('Connect does nothing while an attempt closes the old session or '
+      'joins', () async {
+    await start(withOther: true);
+    addTearDown(() => setup.dispose());
+    await _until(
+      () => app.models.connection.cameraSession != null,
+      'the session',
+    );
+    final first = connect();
+    expect(setup.stage, WifiSetupStage.joining);
+    wifi.hold = true;
+    await connect();
+    await _until(() => wifi.joining, 'the join');
+    await connect();
+    expect(wifi.joins, 1);
+
+    await setup.cancel();
+    await first;
+    expect(saved(), ['1111111']);
+  });
+
+  test('Back and Connect again while the old session closes waits for it, '
+      'and joins once', () async {
+    await start(withOther: true);
+    addTearDown(() => setup.dispose());
+    await _until(
+      () => app.models.connection.cameraSession != null,
+      'the session',
+    );
+    final first = connect();
+    var closed = false;
+    unawaited(
+      app.models.connection.disconnect().whenComplete(() => closed = true),
+    );
+    bool? closedAtJoin;
+    wifi.onJoin = () => closedAtJoin ??= closed;
+    setup
+      ..showTurnOn()
+      ..showCredentials();
+    await Future.wait([first, connect()]);
+    expect(closedAtJoin, isTrue);
+    expect(wifi.joins, 1);
+    expect(setup.page, WifiSetupPage.done);
+  });
+
+  test('a camera that cannot be saved says so and leaves the Wi-Fi, and the '
+      'next attempt adds it', () async {
+    await start();
+    addTearDown(() => setup.dispose());
+    // A folder where cameras.json goes: the write cannot replace it.
+    final blocker = Directory(
+      '${app.models.services.dataDir.path}/cameras.json',
+    )..createSync();
+    await connect();
+    expect(
+      (setup.page, setup.stage, setup.error, setup.saveFailed),
+      (WifiSetupPage.credentials, null, null, true),
+    );
+    expect(wifi.joined, isFalse);
+
+    blocker.deleteSync();
+    await connect();
+    expect(setup.saveFailed, isFalse);
+    expect(setup.page, WifiSetupPage.done);
+    expect(saved(), ['1234567']);
+  });
+
   test('leaving without an attempt leaves the session alone', () async {
     await start(withOther: true);
     await setup.connect(networkName: '  ', passphrase: _passphrase);
@@ -163,6 +231,8 @@ final class _ScriptedWifi implements WifiNetworkControl {
   Exception? failure;
 
   bool joined = false;
+  int joins = 0;
+  void Function()? onJoin;
   Completer<void>? _held;
 
   bool get joining => _held != null;
@@ -175,6 +245,8 @@ final class _ScriptedWifi implements WifiNetworkControl {
     required Duration timeout,
     bool approved = false,
   }) async {
+    joins++;
+    onJoin?.call();
     if (hold) await (_held = Completer<void>()).future;
     if (failure case final failure?) throw failure;
     joined = true;

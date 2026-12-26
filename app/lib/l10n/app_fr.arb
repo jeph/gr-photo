@@ -734,6 +734,7 @@
   "wifiSetupErrorDeclined": "La connexion Wi-Fi a été refusée.",
   "wifiSetupErrorJoinFailed": "Impossible de rejoindre {ssid}. Vérifiez que le Wi-Fi de l'appareil est activé et que le nom et le mot de passe correspondent.",
   "wifiSetupErrorNotGr2": "L'appareil sur ce réseau n'est pas un Ricoh GR II.",
+  "wifiSetupErrorSaveFailed": "Impossible d'enregistrer l'appareil photo sur ce téléphone. Vérifiez que le téléphone dispose d'espace libre, puis réessayez.",
   "wifiSetupErrorUnreachable": "Connecté à {ssid}, mais aucun appareil n'a répondu. Vérifiez que l'appareil est allumé et qu'aucun VPN n'est actif.",
   "wifiSetupErrorUnsupportedFirmware": "Ce GR II utilise le firmware {firmware}. Mettez-le à jour vers la version 1.10 ou ultérieure (3.00 recommandée).",
   "wifiSetupErrorVpn": "Impossible de joindre l'appareil. Un VPN bloque peut-être le Wi-Fi local.",

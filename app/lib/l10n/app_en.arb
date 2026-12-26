@@ -3788,6 +3788,10 @@
   "@wifiSetupErrorNotGr2": {
     "description": "Error shown during GR II Wi-Fi setup when another camera model answered /v1/props."
   },
+  "wifiSetupErrorSaveFailed": "Couldn't save the camera on this phone. Check that the phone has free space, then try again.",
+  "@wifiSetupErrorSaveFailed": {
+    "description": "Wi-Fi setup error when the camera answered but GR Photo could not write it to the phone's storage."
+  },
   "wifiSetupErrorUnreachable": "Joined {ssid}, but no camera answered. Check that the camera is on and any VPN is off.",
   "@wifiSetupErrorUnreachable": {
     "description": "Error shown during GR II Wi-Fi setup when Wi-Fi joined but /v1/props did not answer.",

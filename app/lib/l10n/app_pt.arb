@@ -734,6 +734,7 @@
   "wifiSetupErrorDeclined": "A conexão Wi-Fi foi recusada.",
   "wifiSetupErrorJoinFailed": "Não foi possível conectar a {ssid}. Verifique se o Wi-Fi da câmera está ligado e se nome e senha conferem.",
   "wifiSetupErrorNotGr2": "A câmera nesta rede não é uma Ricoh GR II.",
+  "wifiSetupErrorSaveFailed": "Não foi possível guardar a câmara neste telemóvel. Verifique se o telemóvel tem espaço livre e tente novamente.",
   "wifiSetupErrorUnreachable": "Conectado a {ssid}, mas nenhuma câmera respondeu. Verifique se a câmera está ligada e sem VPN.",
   "wifiSetupErrorUnsupportedFirmware": "Esta GR II usa o firmware {firmware}. Atualize para o firmware 1.10 ou posterior (3.00 recomendado).",
   "wifiSetupErrorVpn": "Não foi possível alcançar a câmera. Uma VPN pode estar bloqueando o Wi-Fi local.",

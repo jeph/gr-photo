@@ -734,6 +734,7 @@
   "wifiSetupErrorDeclined": "Połączenie Wi-Fi zostało odrzucone.",
   "wifiSetupErrorJoinFailed": "Nie udało się połączyć z {ssid}. Sprawdź, czy Wi-Fi aparatu jest włączone oraz czy nazwa i hasło się zgadzają.",
   "wifiSetupErrorNotGr2": "Aparat w tej sieci to nie Ricoh GR II.",
+  "wifiSetupErrorSaveFailed": "Nie udało się zapisać aparatu w tym telefonie. Sprawdź, czy w telefonie jest wolne miejsce, i spróbuj ponownie.",
   "wifiSetupErrorUnreachable": "Połączono z {ssid}, ale aparat nie odpowiedział. Sprawdź, czy aparat jest włączony, a VPN wyłączony.",
   "wifiSetupErrorUnsupportedFirmware": "Ten GR II ma oprogramowanie {firmware}. Zaktualizuj do wersji 1.10 lub nowszej (zalecana 3.00).",
   "wifiSetupErrorVpn": "Nie można połączyć z aparatem. VPN może blokować lokalne Wi-Fi.",

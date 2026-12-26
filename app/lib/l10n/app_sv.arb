@@ -734,6 +734,7 @@
   "wifiSetupErrorDeclined": "Wi-Fi-anslutningen avböjdes.",
   "wifiSetupErrorJoinFailed": "Kunde inte ansluta till {ssid}. Kontrollera att kamerans Wi-Fi är på och att namn och lösenord stämmer.",
   "wifiSetupErrorNotGr2": "Kameran på det här nätverket är inte en Ricoh GR II.",
+  "wifiSetupErrorSaveFailed": "Kunde inte spara kameran på telefonen. Kontrollera att telefonen har ledigt utrymme och försök igen.",
   "wifiSetupErrorUnreachable": "Ansluten till {ssid}, men ingen kamera svarade. Kontrollera att kameran är på och att VPN är avstängd.",
   "wifiSetupErrorUnsupportedFirmware": "Denna GR II har firmware {firmware}. Uppdatera till firmware 1.10 eller senare (3.00 rekommenderas).",
   "wifiSetupErrorVpn": "Kunde inte nå kameran. En VPN kan blockera lokalt Wi-Fi.",

@@ -1,0 +1,1 @@
+Behoben: Beim Hinzufügen einer GR II blieb das Verbinden manchmal hängen.

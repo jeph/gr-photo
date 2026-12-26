@@ -734,6 +734,7 @@
   "wifiSetupErrorDeclined": "Wifi-verbinding is geweigerd.",
   "wifiSetupErrorJoinFailed": "Kan niet verbinden met {ssid}. Controleer of camera-wifi aan staat en of naam en wachtwoord kloppen.",
   "wifiSetupErrorNotGr2": "De camera op dit netwerk is geen Ricoh GR II.",
+  "wifiSetupErrorSaveFailed": "Kan de camera niet op deze telefoon opslaan. Controleer of de telefoon vrije ruimte heeft en probeer het opnieuw.",
   "wifiSetupErrorUnreachable": "Verbonden met {ssid}, maar geen camera antwoordde. Controleer of de camera aan staat en een VPN uit is.",
   "wifiSetupErrorUnsupportedFirmware": "Deze GR II heeft firmware {firmware}. Werk bij naar firmware 1.10 of nieuwer (3.00 aanbevolen).",
   "wifiSetupErrorVpn": "Kan de camera niet bereiken. Een VPN blokkeert mogelijk het lokale wifi-netwerk.",

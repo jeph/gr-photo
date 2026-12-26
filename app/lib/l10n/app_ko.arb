@@ -734,6 +734,7 @@
   "wifiSetupErrorDeclined": "Wi-Fi 연결이 거부되었습니다.",
   "wifiSetupErrorJoinFailed": "{ssid}에 연결할 수 없습니다. 카메라 Wi-Fi가 켜져 있고 이름과 비밀번호가 일치하는지 확인하세요.",
   "wifiSetupErrorNotGr2": "이 네트워크의 카메라는 Ricoh GR II가 아닙니다.",
+  "wifiSetupErrorSaveFailed": "카메라를 이 휴대전화에 저장하지 못했습니다. 휴대전화에 여유 공간이 있는지 확인한 후 다시 시도하세요.",
   "wifiSetupErrorUnreachable": "{ssid}에 연결되었지만 카메라 응답이 없습니다. 카메라가 켜져 있고 VPN이 꺼져 있는지 확인하세요.",
   "wifiSetupErrorUnsupportedFirmware": "이 GR II의 펌웨어는 {firmware}입니다. 1.10 이상으로 업데이트하세요(3.00 권장).",
   "wifiSetupErrorVpn": "카메라에 연결할 수 없습니다. VPN이 로컬 Wi-Fi를 차단하고 있을 수 있습니다.",

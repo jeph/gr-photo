@@ -1,0 +1,1 @@
+Correction : l'ajout d'un GR II restait parfois bloqué pendant la connexion.

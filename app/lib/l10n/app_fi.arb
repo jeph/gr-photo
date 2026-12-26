@@ -734,6 +734,7 @@
   "wifiSetupErrorDeclined": "Wi-Fi-yhteys hylättiin.",
   "wifiSetupErrorJoinFailed": "Yhdistäminen verkkoon {ssid} epäonnistui. Tarkista, että kameran Wi-Fi on päällä ja nimi sekä salasana ovat oikein.",
   "wifiSetupErrorNotGr2": "Tässä verkossa oleva kamera ei ole Ricoh GR II.",
+  "wifiSetupErrorSaveFailed": "Kameraa ei voitu tallentaa tähän puhelimeen. Tarkista, että puhelimessa on vapaata tilaa, ja yritä uudelleen.",
   "wifiSetupErrorUnreachable": "Yhdistetty verkkoon {ssid}, mutta kamera ei vastannut. Tarkista, että kamera on päällä ja VPN on pois päältä.",
   "wifiSetupErrorUnsupportedFirmware": "Tässä GR II:ssa on laiteohjelmisto {firmware}. Päivitä versioon 1.10 tai uudempaan (3.00 suositeltu).",
   "wifiSetupErrorVpn": "Kameraan ei saatu yhteyttä. VPN saattaa estää paikallisen Wi-Fi-verkon.",

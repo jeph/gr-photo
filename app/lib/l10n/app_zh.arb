@@ -734,6 +734,7 @@
   "wifiSetupErrorDeclined": "已拒绝 Wi-Fi 连接。",
   "wifiSetupErrorJoinFailed": "无法加入 {ssid}。请检查相机 Wi-Fi 是否已开启且名称和密码无误。",
   "wifiSetupErrorNotGr2": "此网络上的相机不是 Ricoh GR II。",
+  "wifiSetupErrorSaveFailed": "无法在这部手机上保存相机。请检查手机是否有可用空间，然后重试。",
   "wifiSetupErrorUnreachable": "已加入 {ssid}，但没有相机响应。请检查相机是否已开机且已关闭 VPN。",
   "wifiSetupErrorUnsupportedFirmware": "此 GR II 运行固件 {firmware}。请更新至 1.10 或更高版本（推荐 3.00）。",
   "wifiSetupErrorVpn": "无法连接相机。VPN 可能正在拦截本地 Wi-Fi。",

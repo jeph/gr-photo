@@ -734,6 +734,7 @@
   "wifiSetupErrorDeclined": "Připojení k Wi-Fi bylo odmítnuto.",
   "wifiSetupErrorJoinFailed": "Nepodařilo se připojit k {ssid}. Zkontrolujte, zda je Wi-Fi fotoaparátu zapnuté a název s heslem odpovídají.",
   "wifiSetupErrorNotGr2": "Fotoaparát v této síti není Ricoh GR II.",
+  "wifiSetupErrorSaveFailed": "Fotoaparát se nepodařilo do tohoto telefonu uložit. Zkontrolujte, zda je v telefonu volné místo, a zkuste to znovu.",
   "wifiSetupErrorUnreachable": "Připojeno k {ssid}, ale žádný fotoaparát neodpověděl. Zkontrolujte, zda je zapnutý a zda je vypnutá VPN.",
   "wifiSetupErrorUnsupportedFirmware": "Tento GR II má firmware {firmware}. Aktualizujte na firmware 1.10 nebo novější (doporučeno 3.00).",
   "wifiSetupErrorVpn": "Nepodařilo se spojit s fotoaparátem. Místní Wi-Fi může blokovat VPN.",

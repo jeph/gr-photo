@@ -28,6 +28,7 @@ final class WifiSetupController extends ChangeNotifier {
   WifiCameraSetup? _run;
   WifiSetupStage? _stage;
   WifiSetupException? _error;
+  bool _saveFailed = false;
   String? _addedSerial;
 
   /// Connecting dropped the session to the current camera, so leaving
@@ -42,6 +43,10 @@ final class WifiSetupController extends ChangeNotifier {
 
   WifiSetupException? get error => _error;
 
+  /// Whether the last attempt reached the camera but could not save it on
+  /// this phone.
+  bool get saveFailed => _saveFailed;
+
   /// Set on [WifiSetupPage.done].
   String? get addedSerial => _addedSerial;
 
@@ -55,6 +60,7 @@ final class WifiSetupController extends ChangeNotifier {
     unawaited(cancel());
     _page = WifiSetupPage.turnOn;
     _error = null;
+    _saveFailed = false;
     notifyListeners();
   }
 
@@ -75,15 +81,9 @@ final class WifiSetupController extends ChangeNotifier {
     required String networkName,
     required String passphrase,
   }) async {
-    if (_run != null) return;
+    if (_stage != null) return;
     final ssid = networkName.trim();
     if (ssid.isEmpty || passphrase.isEmpty) return;
-
-    if (_connection.status != ConnectionStatus.offline) {
-      _droppedSession = true;
-      await _connection.disconnect();
-      if (_disposed) return;
-    }
 
     final run = WifiCameraSetup(
       _environment,
@@ -93,7 +93,13 @@ final class WifiSetupController extends ChangeNotifier {
     _run = run;
     _stage = WifiSetupStage.joining;
     _error = null;
+    _saveFailed = false;
     notifyListeners();
+
+    if (_connection.status != ConnectionStatus.offline) _droppedSession = true;
+    // Offline too: the status says so while a session still closes.
+    await _connection.disconnect();
+    if (_disposed || !identical(_run, run)) return;
 
     try {
       final paired = await run.start(
@@ -111,7 +117,18 @@ final class WifiSetupController extends ChangeNotifier {
         pairedAt: clock.now(),
         wifiApproved: true,
       );
-      await _cameras.add(saved);
+      try {
+        await _cameras.add(saved);
+      } on Exception {
+        if (_disposed) return;
+        // The next attempt joins again.
+        await run.cancel();
+        if (_disposed) return;
+        _stage = null;
+        _saveFailed = true;
+        notifyListeners();
+        return;
+      }
       if (_disposed) return;
       _addedSerial = saved.serial;
       // Adopt the live Wi-Fi connection without prompting the user again.

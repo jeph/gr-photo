@@ -1,0 +1,1 @@
+Javítva: a GR II hozzáadása néha elakadt csatlakozás közben.
