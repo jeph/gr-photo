@@ -10,9 +10,10 @@ GR Photo talks to Ricoh GR cameras over a protocol that was reverse-engineered, 
 | `packages/gr_camera` | The camera layer: the only code that talks to cameras or to the phone's Bluetooth and Wi-Fi. Platform adapters, native Wi-Fi code, session lifecycle, pairing, scanning, Library, Shoot and live view |
 | `packages/gr_fake_camera` | Simulated GR IV for tests and demo mode |
 | `packages/gr2_emulator` | Standalone GR II firmware 3.00 network emulator; development/testing only, never an app or demo dependency |
-| `app` | Flutter UI: widgets, navigation, presentation state, app data, saving to the photo library |
+| `app` | The Flutter app, one directory per feature: screens, state, stored data, saving to the photo library; see Architecture |
 | `site` | The website: GR Photo's landing page, in Astro; see Builds |
-| `tool/check.sh` | Every code-quality check; see below |
+| `tool/check.sh` | Every code-quality check; see Checks |
+| `.agents/skills` | Guides for writing Dart, Kotlin, Swift and tests; see Skills |
 | `research` | Protocol research: how each route and characteristic was found, firmware evidence, hardware results, what is still unknown. `research/README.md` indexes it |
 
 ## Branches and worktrees
@@ -54,13 +55,67 @@ Before committing, search the change for the values in the traces you worked fro
 - Mark every fact as observed (on hardware, with date, body and firmware), found in code (with its source), inferred or unknown, as the files already do.
 - Paths such as `firmware/evidence/…`, `work/…` and `apk/…` refer to the local research workspace (`../gr`), which holds Ricoh's APKs, their decompilation and the extracted firmware. Those are Ricoh's copyrighted files: never add them, or large excerpts of decompiled code, to this repository.
 
+## Skills
+
+Read the matching guide in `.agents/skills` before you write or change code:
+
+- `dart-best-practices`: any Dart code.
+- `kotlin-best-practices`: the native Android code in `app/android` and `packages/gr_camera/android`.
+- `swift-best-practices`: the native iOS code in `app/ios` and `packages/gr_camera/ios`.
+- `testing-best-practices`: any test, together with the guide for its language.
+
+Where a guide and this file disagree, this file wins.
+
+## Architecture
+
+`app/lib/src` is organized by feature, and each feature keeps its logic apart from the phone and the screen (hexagonal architecture, or ports and adapters):
+
+| Path | Holds |
+|---|---|
+| `app/` | The composition root and the app's shell: `app_models.dart` builds every object and connects them |
+| `demo/` | The composition root of demo mode |
+| `shared/<capability>/` | What several features use: `theme`, `widgets`, `window`, `storage`, `format`. Named for what it does, never `utils` |
+| `<feature>/domain/` | State, rules and the ports the feature needs |
+| `<feature>/data/` | Adapters that implement the ports with files, plugins or platform channels |
+| `<feature>/presentation/` | Screens, widgets and the formatting of what they show |
+
+The features are `cameras`, `connection`, `pairing`, `library`, `downloads`, `shoot`, `looks`, `geotag`, `settings`, `updates`, `debug_log`, `map`, `navigation` and `home`. A feature has only the layers it needs. Tests mirror the layout under `app/test`.
+
+- **Ports and adapters:** a port is an `abstract interface class` in the domain that uses it, named for the capability (`CameraRepository`) and written in domain types. Its adapter in `data` is named for the technology (`JsonCameraRepository`). Add a port when the domain needs something it may not import, not for its own sake: no wrapper classes that only pass calls on, and no barrel files.
+- **State:** state holders are `ChangeNotifier`s in `domain`. They report failures as typed values and never build text for the user. When a platform notice needs words, the domain takes a port that supplies them.
+- **Dependency injection:** a class takes what it needs through its constructor, and only that: a port, a delay, the `GrCameraEnvironment`, never the whole `AppServices`. Concrete adapters are created only in `app/` and `demo/`; nothing reaches for a global or a singleton.
+- **Models in widgets:** the root installs `Provided<T>` widgets (`shared/scope.dart`), and a widget finds a model with `Provided.of<T>(context)`. That doesn't subscribe the widget to changes; it listens to the model itself.
+- **Camera types:** the public types of `package:gr_camera/gr_camera.dart` are domain vocabulary in every feature. Use them directly instead of wrapping or mapping them.
+- **Behaviour across features**, such as forgetting a camera, is a small class in the domain of the feature it belongs to, put together at the root.
+
+`tool/check_layers.dart` enforces the layers:
+
+- Every file is in `app/`, `demo/`, `shared/` or a feature's `domain`, `data` or `presentation`.
+- `domain` imports only other domains, `package:gr_camera/gr_camera.dart`, `package:flutter/foundation.dart`, `package:clock`, `package:collection`, `package:meta`, the `dart:` libraries `async`, `collection`, `convert`, `math` and `typed_data`, and shared files that keep to the same list themselves. So no `dart:io`, `dart:ui`, widgets, translations, plugins or platform channels.
+- `data` imports domains, `shared` and any package, but never `presentation`, translations or another feature's `data`.
+- `presentation` imports domains, `shared`, translations and other features' `presentation`, but never `data`. It imports `dart:io` only as `import 'dart:io' show File;`, to show a file.
+- `shared` imports no feature. Only `main.dart`, tests and the two roots themselves import `app/` or `demo/`.
+- The dependencies between the layers of all features (`<feature>/<layer>`) have no cycles.
+
+To add a feature, create `app/lib/src/<feature>/domain` with its state and rules, and declare ports for what it needs from outside. Implement them in `data`, build the screens in `presentation`, and connect it all in `app/app_models.dart`, and in `demo/` when demo mode needs something else. Test the domain with fakes of its ports.
+
+### Shared values and code
+
+Define each shared value once, in the feature or package that owns it, and refer to it everywhere else: timeouts, limits, retry delays, file names, channel names, defaults. Extract code when several places follow the same rule, so that a change to the rule is made in one place. Leave code apart that only looks alike. Tests are the exception: repeat setup and expected values there when it makes a test readable by itself.
+
+## Saved data
+
+People have GR Photo's data on their phones, and an update must load all of it: `cameras.json`, `settings.json`, `looks.json` with the photos in `looks/`, `downloads.json`, `location-history/`, the debug log, the caches and what the native code stores. File names and places, JSON keys and the names of enum values written to disk are part of the format, so renaming one in the code must not rename it on disk.
+
+A change to a stored format needs a reader for the old one, for as long as phones may still have it, and a test in `app/test/storage` that loads a file as the released version wrote it. Don't change the expected files there to make a test pass.
+
 ## Camera layer
 
-- UI code never talks to a camera. Widgets and their view-models call `package:gr_camera/gr_camera.dart`, and nothing else in `app/lib` imports `gr_protocol`, `universal_ble`, `gr_camera/src/` or the native Wi-Fi channel.
+- UI code never talks to a camera. The app's features call `package:gr_camera/gr_camera.dart`, and nothing in `app/lib` imports `gr_protocol`, `universal_ble`, `gr_camera/src/` or the native Wi-Fi channel.
 - Only `app/lib/src/demo` may use `gr_fake_camera`, to build the demo environment.
 - New camera behaviour (a route, a characteristic, a retry, a timing rule) goes into `gr_camera` or `gr_protocol`, with an API the UI calls. If the UI needs something the layer does not offer, add it to the layer.
 - Behaviour that differs by camera model or firmware version is decided in one place: the minimum-firmware table in `packages/gr_camera/lib/src/camera_features.dart`, which lists, for each `CameraFeature`, the oldest firmware of each model that has it (`0.00` for any version; a model left out never has it). Code asks `CameraBody.supports(CameraFeature.…)` instead of comparing models, families or versions; when new behaviour depends on them, add a feature there with the evidence for its rows. `GrModel` (`packages/gr_protocol/lib/src/ble/model.dart`) is the only code that tells models apart: `fromCode` for the advertised model code, `fromModelString` for the Camera Information model name and `/v1/props` `model`. The app reads the camera's model and firmware from `CameraSession.body`, which fills whatever a link did not read from the saved camera passed to `connectBluetooth` (`SavedCamera.body`), so the UI and the camera layer judge the same camera. Adapting to the characteristics a camera exposes (`GrBleClient.isPresent`) is protocol code, not a feature gate.
-- `tool/check_boundary.sh` enforces the import rules.
+- `tool/check_boundary.sh` enforces these import rules.
 
 ## Log every exchange with the camera
 
@@ -81,17 +136,34 @@ Many routes and characteristics were reverse-engineered, so what the camera actu
 
 Leave code you change better than you found it, and limit the cleanup to that code: don't refactor whole files or unrelated parts of the codebase. Where a change touches a function or block, flatten its nesting where you can, using early returns and guards and reordering conditions so the common path reads straight down, and simplify what's there. Some nesting is unavoidable; keep it when flattening would make the code harder to follow. Rename variables, properties and functions in that code whose names no longer match what they hold or do, or could say it more precisely.
 
+## Comments
+
+Prefer names, types and structure to a comment. Write one for what the code can't say: a reason, an invariant, a rule about order or timing, a quirk of a platform or camera, a unit, or what a port or public API promises beyond its signature.
+
+- Facts about the camera and its protocol keep their evidence tag and their `research/` citation (see Tests).
+- Don't restate a name or signature, narrate steps, tell what changed or how the code used to be, or address the reader.
+- One or two sentences are usually enough. Longer reasoning belongs in `research/` or `docs/`, with a citation in the code.
+- In `packages/`, the `public_member_api_docs` lint requires a doc comment on every public member; it is off in `app`. Where the lint asks for one and the name already says nearly everything, keep it to one short sentence that adds what it can, such as the unit or what null means.
+- Update or remove a comment in the change that makes it wrong.
+
 ## iOS and Android
 
 GR Photo ships on iOS and Android, and every change has to work on both. A fix or feature aimed at one platform must not break or degrade the other, and shared Dart code must suit both platforms' native paths: for example, Android joins the camera network with a `WifiNetworkSpecifier` request and iOS with an `NEHotspotConfiguration`, and they differ in approval prompts, timing and errors. Keep platform differences inside the platform adapters and native code in `gr_camera`, behind one API for the UI. When one platform can't do what the other does, give it the closest equivalent and say why in the code and in `research/`. Before finishing, check what the change does on the other platform; test it on both where you can, and say in your summary which platforms you verified and which you couldn't.
 
 ## Checks
 
-Run `tool/check.sh` before considering any change done. It runs the formatter, the analyzer with `very_good_analysis` on every package and on `tool/` (infos are fatal), the camera layer boundary check, the translated-text and translations checks and every test suite. The Android and iOS builds run `tool/check.sh --static` and refuse to build when it fails.
+Run `tool/check.sh` before considering any change done. It runs the formatter, the analyzer with `very_good_analysis` on every package and on `tool/` (infos are fatal), the camera layer boundary check, the app's layer check (`tool/check_layers.dart`), the translated-text and translations checks and every test suite. The Android and iOS builds run `tool/check.sh --static` and refuse to build when it fails.
 
 - Every check must pass, whether or not a finding looks important, including failures in code you didn't change: fix them rather than leaving them for later. Fix the code, not the check.
 - Do not disable a lint, add `// ignore`, relax `analysis_options.yaml`, add a baseline, skip a test or bypass the build gate to get past a finding. Needing an escape hatch usually means you are taking a shortcut, and avoiding that shortcut is the point of this rule. An escape hatch is a last resort, only when a finding truly cannot be fixed (for example a false positive or a third-party API you cannot change). It must be as narrow as possible (one line, one rule, never a whole file) and carry a comment saying why the rule doesn't fit there.
 - Kotlin and Swift warnings are errors too.
+
+## Review
+
+Once per request, when the work is finished and before you push it, have one read-only subagent check the change against this file. Skip this for changes to documentation only.
+
+- It looks only at the code the change adds or modifies, and reports only clear violations of high or critical severity, without nits. Tell it that finding nothing is fine.
+- Fix the findings that are genuine, then run the affected checks again. Don't start a second review for the same request.
 
 ## Standalone GR II emulator
 
@@ -155,4 +227,4 @@ Before adding a dependency, whether a Dart or Flutter package in a `pubspec.yaml
 
 When you copy or adapt code, icons or other assets from another project, keep a header in the copied file naming the source, version and license.
 
-The app has to show the license of everything third-party that it ships, in Settings › About › Licenses. Flutter adds the licenses of Dart and Flutter packages itself. Anything else it ships, such as fonts, photos, copied assets, or native libraries from Gradle or Swift packages, needs its license file in `app/assets/` and an entry in the list in `app/lib/src/settings/bundled_licenses.dart`, as the Inter and JetBrains Mono fonts and the sample photos (`app/assets/photo-credits.txt`) have. A photo or video added to `app/assets/` gets its credit in that file in the same change.
+The app has to show the license of everything third-party that it ships, in Settings › About › Licenses. Flutter adds the licenses of Dart and Flutter packages itself. Anything else it ships, such as fonts, photos, copied assets, or native libraries from Gradle or Swift packages, needs its license file in `app/assets/` and an entry in the list in `app/lib/src/settings/presentation/bundled_licenses.dart`, as the Inter and JetBrains Mono fonts and the sample photos (`app/assets/photo-credits.txt`) have. A photo or video added to `app/assets/` gets its credit in that file in the same change.
