@@ -9,8 +9,7 @@ import 'package:gr_protocol/src/trace.dart';
 /// passed since the last success.
 ///
 /// Image Sync compares `> 40000 ms`; this uses `>=` as the docs' summary
-/// states "≥40 s" (§2.4). Time comes from the caller, so the rule is
-/// deterministic.
+/// states "≥40 s" (§2.4).
 final class LivenessTracker {
   /// Tracker whose loss clock starts at [start].
   new({
@@ -108,22 +107,21 @@ final class LivenessPoll {
 }
 
 /// Probes the camera with a fixed delay between probes and applies the
-/// [LivenessTracker] rule. The rule and the timeouts (1 s connect, 10 s
-/// read) are Image Sync's, which polls `GET /v1/props` every 500 ms
-/// (connection-imagesync.md §2.2). Its poll also refreshes its settings;
-/// this one only asks whether the camera still answers, so it probes
-/// `GET /v1/ping` every 5 s \[design\]: GR III/IV firmware answers a ping
-/// from the camera clock alone, where `/v1/props` gathers its status,
-/// parameters, device, lens and supported-value lists
-/// (firmware-protocol-inventory.md "Additional-route verification",
-/// remote-shooting.md §4.2). A GR IV HDF (fw 1.20, 2026-11-11) answered
-/// every ping within 75 ms (hardware-validation.md §4); no GR III has been
-/// tried. This is a liveness probe, not a proven keep-awake mechanism
-/// (connection-lifecycle.md §9).
+/// [LivenessTracker] rule.
 ///
-/// With 5 s between probes the rule finds a loss 40 to 45 s after the
-/// last answer (45 s when each probe runs into the read timeout), against
-/// 40 to 42 s at 500 ms.
+/// The rule and the timeouts (1 s connect, 10 s read) are Image Sync's,
+/// which polls `GET /v1/props` every 500 ms, also to refresh its settings
+/// (connection-imagesync.md §2.2). This probes `GET /v1/ping` every 5 s
+/// instead \[design\]: GR III/IV firmware answers it from the camera clock
+/// alone, where `/v1/props` gathers status, parameters, device, lens and
+/// supported-value lists (firmware-protocol-inventory.md "Additional-route
+/// verification", remote-shooting.md §4.2). A GR IV HDF (fw 1.20,
+/// 2026-11-11) answered every ping within 75 ms (hardware-validation.md §4);
+/// no GR III has been tried. This is a liveness probe, not a proven
+/// keep-awake mechanism (connection-lifecycle.md §9).
+///
+/// At 5 s a loss is found 40 to 45 s after the last answer (45 s when each
+/// probe runs into the read timeout), against 40 to 42 s at 500 ms.
 final class LivenessMonitor {
   /// Monitor probing [client]'s `/v1/ping` with [connectTimeout] and
   /// [readTimeout]. An answer that is an error, or is not a JSON object,

@@ -11,8 +11,8 @@ final class LocationFix {
     this.altitude,
   });
 
-  /// Reads the record [toJson] writes; null when a field is missing or of
-  /// the wrong type.
+  /// Reads the record [toJson] writes; null when `lat`, `lon` or `t` is
+  /// missing or of the wrong type.
   static LocationFix? fromJson(Map<Object?, Object?> json) {
     final latitude = json['lat'];
     final longitude = json['lon'];
@@ -68,8 +68,8 @@ enum LocationPermission {
   denied,
 
   /// Allowed while the app is in use: on screen, or carrying on from there
-  /// with what the platform shows for it (Android's foreground service
-  /// notification, the iOS location indicator).
+  /// under Android's foreground service notification or the iOS location
+  /// indicator.
   whileInUse,
 
   /// Allowed at all times ("Allow all the time" on Android, "Always" on
@@ -159,8 +159,7 @@ enum LocationSettingsPage {
 /// What the platform shows while a [PhoneLocation.holdRun] is held; the
 /// texts are the app's, already in the user's language.
 final class LocationRunNotice {
-  /// A notice of the run [run], titled [title] with [text] under it and a
-  /// [stopLabel] button, in the notification category named [channel].
+  /// A notice of the run [run].
   const new({
     required this.run,
     required this.title,
@@ -183,8 +182,8 @@ final class LocationRunNotice {
   /// Label of the button that ends the run.
   final String stopLabel;
 
-  /// Name of the category the platform lists the notice under in its own
-  /// notification settings (Android's notification channel).
+  /// Name of the category (Android's notification channel) the platform's
+  /// settings list the notice under.
   final String channel;
 
   /// `run`, `title`, `text`, `stopLabel` and `channel`.
@@ -230,15 +229,9 @@ final class LocationRunException implements Exception {
 /// The phone's location service, implemented outside this package (native
 /// code in the Flutter app, a simulated phone in tests and the demo).
 ///
-/// Three uses, independent of each other:
-///
-/// - [updates] and [current] give precise positions for a camera that is on
-///   (live geotagging).
-/// - [holdRun] keeps the app going with its screen off while live
-///   geotagging runs or waits for the camera.
-/// - [setHistory] has the platform record where the phone is in the cheapest
-///   way it has, with the app closed too, and [takeHistory] hands those
-///   positions over.
+/// Live geotagging takes positions from [updates] and [current] and stays
+/// alive off screen with [holdRun]. The history ([setHistory],
+/// [takeHistory]) is independent of both.
 abstract interface class PhoneLocation {
   /// What the app may do now. Never prompts.
   Future<LocationAccess> access();
@@ -252,29 +245,28 @@ abstract interface class PhoneLocation {
   /// platform that no longer asks returns the unchanged access at once.
   Future<LocationAccess> requestWhileInUse();
 
-  /// Asks the user for location at all times. Call it only once
+  /// Asks the user for location at all times; returns the access when the
+  /// user is back in the app. Call it only once
   /// [LocationPermission.whileInUse] is held: both platforms refuse it
-  /// before. Android shows the app's location settings page for it
-  /// ([alwaysSettingsChoice]), or the app's own settings page once the
-  /// user left that one twice without allowing and Android stopped
-  /// showing it; iOS shows a prompt once and nothing after that. Returns
-  /// the access when the user is back in the app.
+  /// before. Android shows the app's location settings page
+  /// ([alwaysSettingsChoice]), or the app's own settings page once the user
+  /// has left that one twice without allowing. iOS prompts once and shows
+  /// nothing after that.
   Future<LocationAccess> requestAlways();
 
   /// The choice that allows location at all times on the settings page
-  /// [requestAlways] opens, as the phone words it there ("Allow all the
-  /// time" on an Android set to English); null where [requestAlways] asks
-  /// with a prompt over the app (iOS). The settings page says nothing
-  /// about why it opened, so an app that gets a choice here tells the user
-  /// why and names the choice before it calls [requestAlways].
+  /// [requestAlways] opens, as the phone words it ("Allow all the time" on
+  /// an Android set to English); null where [requestAlways] prompts over the
+  /// app (iOS). The page doesn't say why it opened, so tell the user why and
+  /// name this choice before calling [requestAlways].
   Future<String?> alwaysSettingsChoice();
 
   /// Opens [page] of the phone's settings.
   Future<void> openSettings(LocationSettingsPage page);
 
-  /// Precise positions, as often as the phone has them, for as long as the
-  /// stream has a listener; the phone is located for nothing else. Emits
-  /// nothing while access is missing: watch [accessChanges] for that.
+  /// Precise positions, as often as the phone has them; it is located only
+  /// while the stream has a listener. Emits nothing while access is missing:
+  /// watch [accessChanges] for that.
   Stream<LocationFix> get updates;
 
   /// One newly taken position, or null when the phone got none within
@@ -294,16 +286,16 @@ abstract interface class PhoneLocation {
   Future<void> releaseRun();
 
   /// Emits when the user pressed Stop on the platform's notice. The notice
-  /// is gone, and the run stays held until [releaseRun]: a platform may end
-  /// the app with the run (Android, once the app's window is closed), so
-  /// what Stop means is saved before the run is released.
+  /// is gone, but the run stays held until [releaseRun]. Save what Stop means
+  /// before releasing it: Android may end the app with the run once the app's
+  /// window is closed.
   Stream<void> get runStops;
 
   /// The [LocationRunNotice.run] of a notice whose Stop was pressed while
   /// the app held no such run, and forgets it; null when there is none.
   /// Only a notice that outlives the app has one: a Live Activity stays up
-  /// when iOS ends the app while it is suspended, and its Stop then starts
-  /// the app in the background. Android's notification goes with the app.
+  /// when iOS ends the suspended app, and its Stop then starts the app in the
+  /// background. Android's notification goes with the app.
   Future<String?> takeRunStop();
 
   /// Emits when [takeRunStop] has something to hand over while the app
@@ -321,10 +313,10 @@ abstract interface class PhoneLocation {
   /// afterwards.
   Future<bool> requestBackgroundUnrestricted();
 
-  /// Turns the platform's own recording of the phone's position on or off.
-  /// It goes on with the app closed and after the phone restarts, and
-  /// needs [LocationPermission.always]; without that it records nothing
-  /// until the permission is back.
+  /// Turns the platform's own recording of the phone's position, in the
+  /// cheapest way it has, on or off. It goes on with the app closed and after
+  /// the phone restarts. Without [LocationPermission.always] it records
+  /// nothing until the permission is back.
   Future<void> setHistory({required bool enabled});
 
   /// The positions recorded since the last call, oldest first; the

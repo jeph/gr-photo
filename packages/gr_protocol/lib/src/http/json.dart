@@ -17,9 +17,8 @@ final RegExp _gr2UnclosedKey = RegExp(
 /// fields) becomes `-2147483648` so it fits a signed 32-bit int
 /// (research/protocol/remote-shooting.md §0 item 3, `RestCameraClient.java:110`).
 ///
-/// Image Sync replaces the substring blindly; this version only replaces it
-/// where it is not part of a longer number, which is the same for every
-/// well-formed numeric token.
+/// Image Sync replaces the substring blindly; this leaves it alone inside a
+/// longer number.
 String applyUint32Quirk(String text) => text.contains('4294967295')
     ? text.replaceAll(_uint32Max, '-2147483648')
     : text;
@@ -35,8 +34,8 @@ String repairGr2UnclosedKey(String text) => text.contains('"key"')
 final class CameraJson {
   const new _(this.text, this.value, this.issue);
 
-  /// Body text after UTF-8 decoding (malformed sequences replaced) and the
-  /// `4294967295` quirk.
+  /// Body text after UTF-8 decoding (malformed sequences replaced),
+  /// [applyUint32Quirk] and [repairGr2UnclosedKey].
   final String text;
 
   /// Parsed JSON value, or `null` when [issue] is set.
@@ -50,7 +49,7 @@ final class CameraJson {
       value is Map<String, Object?> ? value! as Map<String, Object?> : null;
 }
 
-/// Decodes a camera response body (bytes) as JSON with the Image Sync quirk.
+/// [decodeCameraJson] for a UTF-8 body; malformed sequences are replaced.
 CameraJson decodeCameraJsonBytes(List<int> body) =>
     decodeCameraJson(utf8.decode(body, allowMalformed: true));
 

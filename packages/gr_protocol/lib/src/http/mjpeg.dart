@@ -49,11 +49,10 @@ enum _S { seek, expectFF, markerCode, lenHi, lenLo, skip, entropy }
 /// The firmware declares `boundary=--boundary` but delimits parts with
 /// `--boundary`, and sends no per-part Content-Length, so a strict multipart
 /// parser fails (research/protocol/remote-shooting.md §1.2). Like Image Sync's
-/// `MjpegInputStream`, this ignores the multipart framing entirely and finds
-/// frames by JPEG markers. Unlike Image Sync's blind `FF D9` search it walks
-/// the JPEG segment structure (length-prefixed headers, byte-stuffed entropy
-/// data), so an `FF D9` inside an embedded EXIF thumbnail does not end the
-/// frame early, and it never appends the next part's header to a frame.
+/// `MjpegInputStream`, this ignores the multipart framing and finds frames by
+/// JPEG markers. Unlike its blind `FF D9` search, this walks the JPEG segment
+/// structure, so an `FF D9` inside an embedded EXIF thumbnail does not end
+/// the frame early, and never appends the next part's header to a frame.
 ///
 /// Bytes outside frames (part headers, boundaries, garbage) are counted in
 /// [interFrameBytes]. Input may be split anywhere. Never throws.

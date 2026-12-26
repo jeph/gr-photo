@@ -32,9 +32,8 @@ enum GrContentType {
 /// URL-encoding, so `xv=+0.3` keeps its literal `+`
 /// (research/protocol/remote-shooting.md §0 item 2, `ItemCaptureParams.java:267-282`).
 ///
-/// Because nothing is escaped, a key containing `=` or `&` or a value
-/// containing `&` cannot be represented; those, empty keys and CR/LF are
-/// rejected with [ArgumentError] rather than silently mangled.
+/// Because nothing is escaped, `=` or `&` in a key, `&` in a value, empty
+/// keys and CR/LF are rejected with [ArgumentError].
 String encodeKeyValueBody(Map<String, String> pairs) {
   final parts = <String>[];
   pairs.forEach((key, value) {
@@ -118,7 +117,7 @@ final class GrPhotoPath {
   /// Parses a camera-supplied `filepath` (transfer list, WebSocket `storage`
   /// events). The transfer list may append `?xs` to request the reduced size;
   /// both apps strip it (http-api.md §2.5 step 3, connection-imagesync.md §4).
-  /// Returns `null` when the text is not a `dir/file` pair; never throws.
+  /// Returns `null` when the text is not a `dir/file` pair.
   static GrPhotoPath? tryParseCamera(String filepath) {
     final path = filepath.replaceAll('?xs', '');
     final trimmed = path.startsWith('/') ? path.substring(1) : path;

@@ -107,14 +107,10 @@ const grWorldPhotoPageSize = 3000;
 /// uses a raw socket.
 ///
 /// Every exchange emits [TraceEvent]s on [TraceChannel.http] when a sink is
-/// given: method, URL and all headers of each request and response, JSON
-/// and text bodies in full, and for binary bodies (images, DNG, movies)
-/// only their type, length and headers.
+/// given: method, URL, all headers and text bodies in full, but binary
+/// bodies (images, DNG, movies) only by type and length.
 final class GrHttpClient {
   /// Client for the camera at [host]; nothing connects until a request.
-  /// Set [closeConnections] to send `Connection: close` on every request
-  /// (required for GR II firmware 3.00's 6-slot server,
-  /// research/protocol/gr2-http-api.md §2.1).
   new(
     this.host, {
     this.port = grCameraHttpPort,
@@ -136,10 +132,9 @@ final class GrHttpClient {
   /// Per-route deadlines.
   final GrHttpTimeouts timeouts;
 
-  /// When true, sets `persistentConnection = false` (`Connection: close`)
-  /// on every request. GR II firmware 3.00 expects one connection per
-  /// request and has only six server slots
-  /// (research/protocol/gr2-http-api.md §2.1).
+  /// Whether every request sends `Connection: close`. GR II firmware 3.00
+  /// requires it: it expects one connection per request and has only six
+  /// server slots (research/protocol/gr2-http-api.md §2.1).
   bool closeConnections;
   final HttpClient _http;
   final bool _ownsHttp;
@@ -148,8 +143,6 @@ final class GrHttpClient {
 
   /// The underlying client (for WebSockets sharing its connection settings).
   HttpClient get httpClient => _http;
-
-  // ---------------------------------------------------------------- identity
 
   /// `GET /v1/props` (http-api.md §1 row 1, remote-shooting.md §4.1).
   /// Image Sync uses 7 s connect / 10 s read, its liveness checker 1 s / 10 s.
@@ -183,8 +176,6 @@ final class GrHttpClient {
   /// connection-lifecycle.md §9).
   Future<GrDeviceStatus> deviceStatus() async =>
       GrDeviceStatus(await _json('GET', _uri(['status', 'device'])));
-
-  // ------------------------------------------------------------------ photos
 
   /// One `GET /v1/photos[?storage=][&limit=][&after=dir/file]` page
   /// (http-api.md §2.1; `limit` is Image Sync's, connection-imagesync.md §4).
@@ -229,8 +220,8 @@ final class GrHttpClient {
   }
 
   /// `GET /v1/photos/<dir>/<file>/info[?storage=]` (http-api.md §2.2).
-  /// Once [abort] completes, the request stops and its connection is closed
-  /// at once, and [photoInfo] throws the value [abort] completed with.
+  /// Once [abort] completes, the connection is closed at once and this
+  /// throws the value [abort] completed with.
   Future<GrPhotoInfo> photoInfo(
     GrPhotoPath path, {
     String? storage,
@@ -294,8 +285,8 @@ final class GrHttpClient {
   /// silence longer than [GrHttpTimeouts.downloadIdle], in the image or in
   /// an error answer, raises [TimeoutException].
   ///
-  /// Once [abort] completes, the transfer stops and its connection is
-  /// closed at once, and [download] throws the value [abort] completed with.
+  /// Once [abort] completes, the connection is closed at once and this
+  /// throws the value [abort] completed with.
   Future<GrDownloadResult> download(
     GrPhotoPath path,
     StreamSink<List<int>> sink, {
@@ -342,8 +333,7 @@ final class GrHttpClient {
             if (chunk[0] == 0x7B) jsonBody = BytesBuilder();
           }
           if (jsonBody case final json?) {
-            // Kept whole for the error and the trace, within the bound every
-            // other response has.
+            // Kept whole for the error and the trace.
             if (json.length + chunk.length > _maxBodyBytes) {
               throw GrMalformedResponseException(
                 route: route,
@@ -474,8 +464,6 @@ final class GrHttpClient {
     return reply.body;
   }
 
-  // --------------------------------------------------------------- transfers
-
   /// `GET /v1/transfers?status=untransferred[&limit=][&storage=][&after=]`
   /// (http-api.md §2.5; `limit`/`after=<index>` from Image Sync,
   /// connection-imagesync.md §4).
@@ -529,8 +517,6 @@ final class GrHttpClient {
         );
     }
   }
-
-  // ------------------------------------------------------------------ params
 
   /// `PUT /v1/params/camera` with `key=value&…` (remote-shooting.md §4.2).
   /// The response is props-shaped. Only values in the camera's `<key>List`
@@ -590,8 +576,6 @@ final class GrHttpClient {
     }),
     contentType: GrContentType.jsonLabelled,
   );
-
-  // ---------------------------------------------------------------- shooting
 
   /// `POST /v1/camera/shoot` (remote-shooting.md §2.1): body `""` (Image Sync
   /// "no AF" while live view runs), `af=on`, or `af=on&pos=X,Y`. On GR III/IV
@@ -718,8 +702,6 @@ final class GrHttpClient {
     trace: _trace,
   );
 
-  // ------------------------------------------------------------ device power
-
   /// `POST /v1/device/finish`: powers the camera off. Sent as GR WORLD sends
   /// it: empty body, no Content-Type, success is HTTP 200
   /// (http-api.md §1 row 3, §4.5). An explicit JSON errCode ≠ 200 still
@@ -736,8 +718,6 @@ final class GrHttpClient {
     body: const [],
     contentType: GrContentType.textPlain,
   );
-
-  // ------------------------------------------------------------ diagnostics
 
   /// `GET /v1/debug/revisions`: firmware runs `cat /etc/revisions/*` and
   /// returns its output or `failed to get revisions.`
@@ -782,8 +762,6 @@ final class GrHttpClient {
       ),
     );
   }
-
-  // ---------------------------------------------------------------- firmware
 
   /// `POST /v1/configs/firmware/prepare`, form body `filesize=<bytes>`
   /// (http-api.md §7 step 2). Rejections carry
@@ -866,8 +844,6 @@ final class GrHttpClient {
   void close({bool force = false}) {
     if (_ownsHttp) _http.close(force: force);
   }
-
-  // ---------------------------------------------------------------- plumbing
 
   Uri _uri(List<String> segments, [Map<String, String>? query]) => Uri(
     scheme: 'http',
@@ -1045,8 +1021,8 @@ final class GrHttpClient {
     unawaited(
       abort?.then((reason) {
         aborted = reason;
-        // Abort ends the request only until the response has arrived; the
-        // body is closed through [stop].
+        // Has no effect once the response has arrived; [stop] closes the
+        // body then.
         request.abort(reason);
         if (!stop.isCompleted) stop.complete(reason);
       }),
@@ -1149,7 +1125,6 @@ final class GrHttpClient {
   /// Largest response body read into memory (images stream instead).
   static const int _maxBodyBytes = 32 * 1024 * 1024;
 
-  /// The whole body of [response], read as [_consume] reads it.
   Future<Uint8List> _readBody(
     HttpClientResponse response,
     String route, {
@@ -1176,12 +1151,11 @@ final class GrHttpClient {
     return builder.takeBytes();
   }
 
-  /// Hands [response]'s body to [onChunk] through a subscription of its
-  /// own, so that a deadline can end it: once the response has arrived,
-  /// `HttpClientRequest.abort` has no effect, and cancelling the body's
-  /// subscription is what closes the connection. Fails with what [onChunk]
-  /// throws, with [TimeoutException] after [idle] without data, or with the
-  /// value [stop] completes with; each of those closes the connection.
+  /// Hands [response]'s body to [onChunk]. Once the response has arrived,
+  /// `HttpClientRequest.abort` has no effect and only cancelling the body's
+  /// subscription closes the connection. Fails with what [onChunk] throws,
+  /// with [TimeoutException] after [idle] without data, or with the value
+  /// [stop] completes with; each of those closes the connection.
   static Future<void> _consume(
     HttpClientResponse response,
     String route,
@@ -1234,8 +1208,8 @@ final class GrHttpClient {
     return done.future;
   }
 
-  /// Traces [request] once its headers are final, with [body] in full when
-  /// it is text; a file upload is traced by its length ([fileLength]).
+  /// Call once [request]'s headers are final. A file upload is traced only by
+  /// its length ([fileLength]).
   void _traceRequest(
     HttpClientRequest request,
     List<int>? body,
@@ -1261,15 +1235,14 @@ final class GrHttpClient {
     );
   }
 
-  /// Every header, repeated values joined as HTTP joins them.
   static Map<String, String> _headerMap(HttpHeaders headers) {
     final map = <String, String>{};
     headers.forEach((name, values) => map[name] = values.join(', '));
     return map;
   }
 
-  /// A JSON, form or text body as `body` text, in full. Binary bodies
-  /// (images, DNG, movies) are left out: their type and length say enough.
+  /// A JSON, form or text body in full; empty for a binary body, whose type
+  /// and length say enough.
   static Map<String, Object?> _bodyField(String? contentType, List<int> body) {
     if (body.isEmpty) return const {};
     final type = contentType ?? '';

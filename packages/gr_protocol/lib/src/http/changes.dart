@@ -391,8 +391,8 @@ final class GrChangesSocket {
   final DateTime Function() _now;
 
   // Synchronous so every event reaches listeners before a later status
-  // (e.g. `disconnected`) on the separate async [statuses] stream; listeners
-  // cannot re-enter [_onMessage].
+  // (e.g. `disconnected`) on the async [statuses]; listeners cannot re-enter
+  // [_onMessage].
   final StreamController<GrChangeEvent> _events = StreamController.broadcast(
     sync: true,
   );
@@ -422,12 +422,11 @@ final class GrChangesSocket {
   /// Current lifecycle state.
   GrSocketStatus get status => _status;
 
-  /// Opens the socket, or joins the open already in progress; a reconnect
-  /// waiting to run is dropped in favour of this open. Throws the handshake
-  /// failure (or [TimeoutException]) of the attempt, after which the
-  /// reconnect policy retries as after a drop: Image Sync reopens the
-  /// channel on any failure (connection-imagesync.md §2.2), so a refused
-  /// first upgrade is not final.
+  /// Opens the socket at once, replacing a waiting reconnect, or joins the
+  /// open in progress. Throws the attempt's handshake failure or
+  /// [TimeoutException]; the reconnect policy then retries as after a drop,
+  /// because Image Sync reopens the channel on any failure
+  /// (connection-imagesync.md §2.2).
   Future<void> connect() async {
     if (_closed) throw StateError('GrChangesSocket is closed');
     if (_socket != null) return;
@@ -454,8 +453,6 @@ final class GrChangesSocket {
     }
   }
 
-  /// One open ([_opening] while it runs); a failure goes to the reconnect
-  /// policy.
   Future<void> _openOrRetry() async {
     try {
       await _open();
@@ -521,8 +518,8 @@ final class GrChangesSocket {
     if (!_events.isClosed) _events.add(event);
   }
 
-  /// [ws] closed. Only the current socket's end clears it and reconnects;
-  /// one [close] already let go of is just traced.
+  /// Only the current socket's end reconnects; one [close] already let go of
+  /// is just traced.
   void _onDone(WebSocket ws) {
     _emitTrace(TraceDirection.inbound, 'closed', {
       'closeCode': ws.closeCode,

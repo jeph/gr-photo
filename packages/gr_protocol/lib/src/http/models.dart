@@ -479,9 +479,8 @@ final class GrPhotoInfo extends GrEnvelope {
   /// a photo without one (http-api.md §2.2).
   String? get gpsInfo => fields.string('gpsInfo');
 
-  /// Where the photo was taken: the latitude and longitude of [gpsInfo],
-  /// falling back to [latLng] (GR II). Null when the photo has no location
-  /// or neither is of that form.
+  /// The latitude and longitude of [gpsInfo], falling back to [latLng]
+  /// (GR II). Null when neither holds a location.
   GrPhotoLocation? get location =>
       GrPhotoLocation.tryParse(gpsInfo) ?? GrPhotoLocation.tryParse(latLng);
 
@@ -507,10 +506,9 @@ final class GrPhotoLocation {
   /// Degrees east of Greenwich.
   final double longitude;
 
-  /// The place a `gpsInfo` text names (http-api.md §2.2): its first two
-  /// comma-separated values, decimal degrees. Null when [gpsInfo] is null
-  /// or empty (no location), has fewer values, or they are not a latitude
-  /// and a longitude on Earth.
+  /// Reads the first two comma-separated values of [gpsInfo], in decimal
+  /// degrees (http-api.md §2.2). Null when it is empty (no location) or they
+  /// are not a latitude and a longitude in range.
   static GrPhotoLocation? tryParse(String? gpsInfo) {
     if (gpsInfo == null) return null;
     final values = gpsInfo.split(',');
@@ -518,7 +516,7 @@ final class GrPhotoLocation {
     final latitude = double.tryParse(values[0].trim());
     final longitude = double.tryParse(values[1].trim());
     if (latitude == null || longitude == null) return null;
-    // Also false for a NaN, which compares false with everything.
+    // Written so that a NaN is rejected too.
     if (!(latitude.abs() <= 90 && longitude.abs() <= 180)) return null;
     return GrPhotoLocation(latitude, longitude);
   }

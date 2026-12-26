@@ -497,8 +497,8 @@ final class LiveViewStream {
     _frames.add(frame);
   }
 
-  /// The most of a non-200 body kept, as for every other HTTP response; the
-  /// body is traced in full up to this.
+  /// The most of a non-200 body kept and traced, as for every other HTTP
+  /// response.
   static const int _maxErrorBodyBytes = 32 * 1024 * 1024;
 
   void _addErrorBody(Uint8List data) {
