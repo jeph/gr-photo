@@ -138,3 +138,7 @@ For the network (§5), once a Mac can join the camera:
 3. What do common VPNs do to the camera's traffic, and does binding to the interface get past them?
 
 GR III and GR IIIx pairing from a Mac is untested.
+
+## 8. Testing in a virtual machine
+
+A macOS build can be tested in a Tart VM against the virtual camera (`AGENTS.md`, Virtual camera). Pairing, the override and joining the camera's Wi-Fi need a real Mac: in a macOS 27.2 VM under Tart 2.43.0, the Bluetooth controller is an Apple virtual one that is off and has no address, and the only network ports are Ethernet (observed, 2026-12-26). The VM's address was `192.168.64.x` and the host's on that network `192.168.64.1`, so the camera program on the host needs `--bind 0.0.0.0`; a connection from the VM to it has not been tried.

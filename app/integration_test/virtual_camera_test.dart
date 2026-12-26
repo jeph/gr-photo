@@ -14,95 +14,101 @@ import 'package:material_ui/material_ui.dart';
 /// camera turned off and on, and the camera out of range and back.
 ///
 /// Run with `tool/virtual_camera_test.sh <device>`, which starts the
-/// program.
+/// program. Skipped without it, when all integration tests run.
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets('pair, download, and come back after each loss', (tester) async {
-    const control = String.fromEnvironment('GR_VIRTUAL_CAMERA_CONTROL');
-    expect(control, isNotEmpty, reason: 'run tool/virtual_camera_test.sh');
-    final camera = _CameraControl(Uri.parse(control));
-    addTearDown(camera.close);
+  testWidgets(
+    'pair, download, and come back after each loss',
+    (tester) async {
+      const control = String.fromEnvironment('GR_VIRTUAL_CAMERA_CONTROL');
+      final camera = _CameraControl(Uri.parse(control));
+      addTearDown(camera.close);
 
-    // Start from a first run: no saved camera, downloads or caches.
-    final dirs = await appDirectories();
-    for (final d in [dirs.data, dirs.cache]) {
-      final folder = Directory('${d.path}/virtual-camera');
-      if (folder.existsSync()) await folder.delete(recursive: true);
-    }
-    await app.main();
+      // Start from a first run: no saved camera, downloads or caches.
+      final dirs = await appDirectories();
+      for (final d in [dirs.data, dirs.cache]) {
+        final folder = Directory('${d.path}/virtual-camera');
+        if (folder.existsSync()) await folder.delete(recursive: true);
+      }
+      await app.main();
 
-    // Pairing, with the camera's own steps done at the camera.
-    await _tapWhenShown(tester, const Key('cameras-add'));
-    await camera.act('pairing', {'do': 'open'});
-    await _tapWhenShown(tester, const Key('pair-add-1234567'));
-    await _tapWhenShown(tester, const Key('pair-start'));
-    await _waitForCamera(tester, camera, 'pairing', 'pending');
-    await camera.act('pairing', {'do': 'confirm'});
-    await _tapWhenShown(tester, const Key('pairing-done-button'));
+      // Pairing, with the camera's own steps done at the camera.
+      await _tapWhenShown(tester, const Key('cameras-add'));
+      await camera.act('pairing', {'do': 'open'});
+      await _tapWhenShown(tester, const Key('pair-add-1234567'));
+      await _tapWhenShown(tester, const Key('pair-start'));
+      await _waitForCamera(tester, camera, 'pairing', 'pending');
+      await camera.act('pairing', {'do': 'confirm'});
+      await _tapWhenShown(tester, const Key('pairing-done-button'));
 
-    // The Library joins the camera's Wi-Fi; Android asks the first time.
-    await _tapWhenShown(tester, const Key('camera-card-library'));
-    if (Platform.isAndroid) {
-      await _tapWhenShown(tester, const Key('wifi-consent-join'));
-    }
-    await _waitForPill(tester, 'Wi-Fi');
-    final cells = find.byType(ShotCell);
-    await _pumpUntil(
-      tester,
-      () => cells.evaluate().isNotEmpty,
-      reason: 'the shots in the Library',
-    );
-
-    // The newest shots are a JPEG and a DNG: each kind has its own action.
-    for (final (index, kind) in [(0, 'jpeg'), (1, 'raw')]) {
-      await tester.longPress(cells.at(index));
-      await _tapWhenShown(tester, ValueKey('selection-download:$kind'));
+      // The Library joins the camera's Wi-Fi; Android asks the first time.
+      await _tapWhenShown(tester, const Key('camera-card-library'));
+      if (Platform.isAndroid) {
+        await _tapWhenShown(tester, const Key('wifi-consent-join'));
+      }
+      await _waitForPill(tester, 'Wi-Fi');
+      final cells = find.byType(ShotCell);
       await _pumpUntil(
         tester,
-        () =>
-            tester.widget<ShotCell>(cells.at(index)).mark ==
-            CellMark.downloaded,
-        timeout: const Duration(seconds: 90),
-        reason: 'the $kind shot saved to the photo library',
+        () => cells.evaluate().isNotEmpty,
+        reason: 'the shots in the Library',
       );
-    }
 
-    // The camera's Wi-Fi drops, and the app gets it back by itself.
-    await camera.act('wifi', {'on': false});
-    await _waitForPill(tester, 'Reconnecting…');
-    await _waitForPill(tester, 'Wi-Fi');
+      // The newest shots are a JPEG and a DNG: each kind has its own action.
+      for (final (index, kind) in [(0, 'jpeg'), (1, 'raw')]) {
+        await tester.longPress(cells.at(index));
+        await _tapWhenShown(tester, ValueKey('selection-download:$kind'));
+        await _pumpUntil(
+          tester,
+          () =>
+              tester.widget<ShotCell>(cells.at(index)).mark ==
+              CellMark.downloaded,
+          timeout: const Duration(seconds: 90),
+          reason: 'the $kind shot saved to the photo library',
+        );
+      }
 
-    // A shot taken at the camera shows up without a refresh.
-    String newest() => tester.widget<ShotCell>(cells.first).shot.key;
-    final before = newest();
-    await camera.act('add-picture');
-    await _pumpUntil(
-      tester,
-      () => newest() != before,
-      reason: 'the new shot in the Library',
-    );
+      // The camera's Wi-Fi drops, and the app gets it back by itself.
+      await camera.act('wifi', {'on': false});
+      await _waitForPill(tester, 'Reconnecting…');
+      await _waitForPill(tester, 'Wi-Fi');
 
-    // Turned off, the camera is left off; turned on, its Wi-Fi is joined.
-    await camera.act('power-off');
-    await _waitForPill(tester, 'Camera off');
-    await camera.act('power-on');
-    await _waitForPill(tester, 'Wi-Fi');
+      // A shot taken at the camera shows up without a refresh.
+      String newest() => tester.widget<ShotCell>(cells.first).shot.key;
+      final before = newest();
+      await camera.act('add-picture');
+      await _pumpUntil(
+        tester,
+        () => newest() != before,
+        reason: 'the new shot in the Library',
+      );
 
-    // Out of range the pages close; back in range the Library opens again.
-    await camera.act('range', {'on': false});
-    final library = find.byKey(const Key('camera-card-library')).hitTestable();
-    await _pumpUntil(
-      tester,
-      () => library.evaluate().isNotEmpty,
-      timeout: const Duration(minutes: 3),
-      reason: 'the Library to close with the camera out of range',
-    );
-    await camera.act('range', {'on': true});
-    await tester.tap(library);
-    await _waitForPill(tester, 'Wi-Fi');
-    expect(cells, findsWidgets);
-  }, timeout: const Timeout(Duration(minutes: 10)));
+      // Turned off, the camera is left off; turned on, its Wi-Fi is joined.
+      await camera.act('power-off');
+      await _waitForPill(tester, 'Camera off');
+      await camera.act('power-on');
+      await _waitForPill(tester, 'Wi-Fi');
+
+      // Out of range the pages close; back in range the Library opens again.
+      await camera.act('range', {'on': false});
+      final library = find
+          .byKey(const Key('camera-card-library'))
+          .hitTestable();
+      await _pumpUntil(
+        tester,
+        () => library.evaluate().isNotEmpty,
+        timeout: const Duration(minutes: 3),
+        reason: 'the Library to close with the camera out of range',
+      );
+      await camera.act('range', {'on': true});
+      await tester.tap(library);
+      await _waitForPill(tester, 'Wi-Fi');
+      expect(cells, findsWidgets);
+    },
+    skip: !const bool.hasEnvironment('GR_VIRTUAL_CAMERA_CONTROL'),
+    timeout: const Timeout(Duration(minutes: 10)),
+  );
 }
 
 /// The virtual camera program's control API.

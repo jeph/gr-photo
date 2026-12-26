@@ -8,7 +8,7 @@ GR Photo talks to Ricoh GR cameras over a protocol that was reverse-engineered, 
 |---|---|
 | `packages/gr_protocol` | Wire format and protocol primitives in pure Dart: BLE catalog and codecs, HTTP client, change WebSocket, live view, session, tracing types |
 | `packages/gr_camera` | The camera layer: the only code that talks to cameras or to the phone's Bluetooth and Wi-Fi. Platform adapters, native Wi-Fi code, session lifecycle, pairing, scanning, Library, Shoot and live view |
-| `packages/gr_fake_camera` | Simulated GR IV for tests and demo mode |
+|`packages/gr_fake_camera`|Simulated GR III and GR IV cameras for tests and demo mode, and the virtual camera: the same simulation as a program of its own; see Virtual camera|
 | `packages/gr2_emulator` | Standalone GR II firmware 3.00 network emulator; development/testing only, never an app or demo dependency |
 | `app` | The Flutter app, one directory per feature: screens, state, stored data, saving to the photo library; see Architecture |
 | `site` | The website: GR Photo's landing page, in Astro; see Builds |
@@ -176,6 +176,17 @@ Once per request, when the work is finished and before you push it, have one rea
 
 - It looks only at the code the change adds or modifies, and reports only clear violations of high or critical severity, without nits. Tell it that finding nothing is fine.
 - Fix the findings that are genuine, then run the affected checks again. Don't start a second review for the same request.
+
+## Virtual camera
+
+The virtual camera is a simulated GR III or GR IV that runs as its own program on the computer, so the app can be tested on an emulator or simulator without a camera and a test can act as the person holding it. The app reaches it over the network: Bluetooth and joining the Wi-Fi go through a WebSocket link, and the camera's HTTP API is served as it is.
+
+- Run it with `cd packages/gr_fake_camera && dart run gr_fake_camera:virtual_camera` (`--help` lists the options: model, firmware, already paired, switched off, ports). It prints the `flutter run` command for each kind of device; the app needs `--dart-define=GR_VIRTUAL_CAMERA=ws://10.0.2.2:8090` on an Android emulator and `ws://127.0.0.1:8090` on an iOS simulator. Start it before the app, which stops at its launch screen without it. The app keeps its data apart from real and demo cameras. Several agents run it at once, so give each its own ports; `0` picks a free one.
+- Act on the camera with `curl http://127.0.0.1:8092/state` and `curl -d '{"on":false}' http://127.0.0.1:8092/actions/range`. The actions are power, Wi-Fi, range, dropped Bluetooth, pairing, new and deleted pictures, battery, orientation, mode dial and the phone's own Bluetooth (`virtual_camera_control.dart`). The GR II emulator's control API has the same shape, and the same name for an action both have.
+- `tool/virtual_camera_test.sh <device id>` starts a virtual camera, runs `app/integration_test/virtual_camera_test.dart` on an emulator or simulator and stops the camera. Run it when a change touches pairing, connecting, reconnecting or downloading.
+- Another machine, such as a phone or later a macOS app in a Tart VM, needs `--bind 0.0.0.0` and this computer's address. The control API stays on loopback unless `--control-bind` says otherwise.
+- It is an approximation: it proves the app matches our idea of the camera, not the camera. It doesn't cover the native Bluetooth and Wi-Fi code, the phone's own pairing and Wi-Fi prompts, or real radio timing; those still need a real camera, and the summary of a change says so. When a real camera turns out to behave differently, or a bug gets past it, make `gr_fake_camera` do what the camera does in the same change and record the finding in `research/`. Keep it simple: add realism that catches bugs we could plausibly have, not every detail of the camera.
+- Store builds contain none of it: `main.dart` picks it with a compile-time constant, so a build without the define drops the code.
 
 ## Standalone GR II emulator
 
