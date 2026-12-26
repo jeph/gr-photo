@@ -7,6 +7,8 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// Until an APK is built, `flutter run` takes the app's ID from the namespace
+// it finds after the text "android {", so that text has to stay here.
 configure<ApplicationExtension> {
     namespace = "io.jeph.grphoto"
     compileSdk = flutter.compileSdkVersion
