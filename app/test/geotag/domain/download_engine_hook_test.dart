@@ -306,10 +306,7 @@ void main() {
         enabled: (serial) => serial == _serial,
         log: lines.add,
       );
-      final engine = h.engine(
-        media,
-        beforeSave: geotagger.tag,
-      );
+      final engine = h.engine(media, beforeSave: geotagger.tag);
 
       await engine.enqueue(_serial, [h.shot('R0000001'), h.shot('R0000002')]);
       await engine.whenIdle();
