@@ -211,6 +211,33 @@ Future<void> _pushFlow(WidgetTester tester, TestApp app) async {
 }
 
 void main() {
+  testWidgets('changing the theme or the language during the Wi-Fi setup '
+      'leaves the page under it alone, and it finds cameras again on Back', (
+    tester,
+  ) async {
+    final phone = tester.platformDispatcher;
+    addTearDown(phone.clearPlatformBrightnessTestValue);
+    addTearDown(phone.clearLocalesTestValue);
+    final app = await _start(tester);
+    await pumpUntilFound(tester, find.byKey(_add));
+
+    await tapWhenReady(tester, find.byKey(const Key('pairing-add-gr2')));
+    await pumpUntilFound(tester, find.byKey(const Key('wifi-setup-next')));
+    await tester.pump(const Duration(milliseconds: 400));
+    phone.platformBrightnessTestValue = Brightness.dark;
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(tester.takeException(), isNull);
+    phone.localesTestValue = const [Locale('fr', 'FR')];
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(tester.takeException(), isNull);
+
+    await tapWhenReady(tester, find.byKey(const Key('wifi-setup-back')));
+    await pumpUntilFound(tester, find.byKey(_add));
+    await app.dispose();
+  });
+
   testWidgets('pairs a nearby camera and hands over to the Cameras screen, '
       'linked over Bluetooth', (tester) async {
     final app = await _start(tester);

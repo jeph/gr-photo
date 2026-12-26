@@ -123,6 +123,8 @@ final class PairingController extends ChangeNotifier {
   void stopFinding() {
     _findGeneration++;
     _stopScanner();
+    // The find page may still rebuild under the other page.
+    _bluetooth = PairingBluetooth.checking;
   }
 
   void select(NearbyCamera camera) {
