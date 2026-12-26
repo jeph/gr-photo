@@ -85,9 +85,33 @@ The flow is needed again for a second camera, after the pairing is deleted on ei
 - **Join with `networksetup -setairportnetwork`**, which worked in our prototype (observed) and in the reported runs. `CWInterface.associate` failed with error -3900 on a camera set to WPA3 on 5 GHz (reported); whether WPA3 or missing Location access is the cause is unknown.
 - `networksetup` reports a failed join on stdout with exit status 0, so read its output. The passphrase is visible in the process list while it runs (reported).
 - **Start the first attempt about 5 s after the Wi-Fi-on write.** An attempt scans for about 10 s before it joins; started at 5 s it joined about 16 s after the write (reported). Keep retrying, as on other platforms.
-- **On Wi-Fi alone the Mac is off its own network while joined.** With Ethernet connected, the default route stays on Ethernet and only the camera's traffic uses Wi-Fi (observed; also reported). Tell the user before joining.
+- **On Wi-Fi alone the Mac is off its own network while joined**, because its one Wi-Fi radio holds one network at a time. Tell the user before joining. With Ethernet it stays online: see below.
 - When finished, write Wi-Fi off over Bluetooth. macOS then rejoins its own network by itself within seconds (reported).
 - A Mac set to require an administrator password for network changes might ask for one at each join (inferred).
+
+### Ethernet and the camera's Wi-Fi together
+
+**A Mac on Ethernet stays online while it uses the camera** (observed 2026-11-07: the default route stayed on Ethernet and `192.168.0.1` went over Wi-Fi; also reported, through a whole download). Neither connection has to win, because macOS picks a route by destination before it looks at priority:
+
+| Traffic | Goes over | Why |
+|---|---|---|
+| The camera, `192.168.0.1` | Wi-Fi | The Mac has an address on the camera's own network, `192.168.0.0/24`, and the most specific route wins |
+| Everything else | Ethernet | Only the default route matches, and the service order in System Settings › Network decides whose default route is used |
+
+- Ethernet above Wi-Fi in the service order therefore does not get in the way of the camera (observed).
+- Wi-Fi above Ethernet should work too (inferred, untested): the camera's DHCP configuration names no router or DNS server ([network configuration §3](firmware-network-config.md#3-addressing-and-dhcp-duration)), so its network offers no default route to prefer.
+- Any second connection to the internet should do the same as Ethernet, such as a phone tethered over USB (inferred).
+
+Two cases can break it:
+
+- **The other network also uses `192.168.0.x`** (inferred). Many home routers do, often at `192.168.0.1` itself. Two interfaces then claim the camera's address, and requests can go to the router. This only happens with a second connection: on Wi-Fi alone the Mac has left that network.
+- **A VPN** that sends all traffic through itself, or blocks the local network, can take the camera's traffic too. Untested on a Mac; what it did on Android is in [connection lifecycle §8](protocol/connection-lifecycle.md).
+
+What GR Photo does about it (design):
+
+- **Tie the camera's connections to the Wi-Fi interface** instead of leaving the choice to macOS. HTTP, the change WebSocket and live view's raw socket all need it. `GrHttpClient` accepts an `HttpClient` with its own `connectionFactory` and a `socketConnector` for live view, but nothing uses them yet: Android binds the whole process to the camera's network instead, which macOS has no equivalent for. This needs native code or a bound source address (§7).
+- **Check that the answer comes from the camera**: compare the serial number in `/v1/props` with the paired camera's before using anything else. An address in `192.168.0.x` does not prove the Mac is on the camera's network.
+- **Say whether the Mac stays online.** While joined, the sidebar says either that the Mac is offline until it disconnects, or that it is still online over Ethernet. With Ethernet there is nothing to warn about, so joining should not need a question first.
 
 ## 6. Distribution (design)
 
@@ -106,5 +130,11 @@ Prototype the root step before anything else, since both our run and the reporte
 3. Do headphones, a keyboard and a mouse paired beforehand all come back after both restarts and keep working?
 4. How can the app tell that the override took effect before it pairs? `bluetoothd` logs "Overriding initiator keys to 0x1" when it starts (observed).
 5. Does our own GR IV HDF still reconnect after the override is removed and after the Mac restarts? The first is reported on another body and firmware; the second is unknown.
+
+For the network (§5), once a Mac can join the camera:
+
+1. With Ethernet on a `192.168.0.x` network whose router is `192.168.0.1`, does a connection bound to the Wi-Fi interface reach the camera? Is binding the source address from Dart enough, or does it take the interface option from native code?
+2. Does the Mac stay online with Wi-Fi above Ethernet in the service order?
+3. What do common VPNs do to the camera's traffic, and does binding to the interface get past them?
 
 GR III and GR IIIx pairing from a Mac is untested.
