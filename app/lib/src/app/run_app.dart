@@ -3,7 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:grphoto/src/app/app.dart';
 import 'package:grphoto/src/app/app_models.dart';
 import 'package:grphoto/src/app/app_services.dart';
-import 'package:grphoto/src/debug_log/data/debug_log.dart';
+import 'package:grphoto/src/debug_log/domain/debug_log.dart';
 import 'package:grphoto/src/settings/presentation/bundled_licenses.dart';
 
 /// Runs the app on the services [buildServices] makes.

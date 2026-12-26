@@ -4,7 +4,8 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gr_camera/gr_camera.dart';
-import 'package:grphoto/src/debug_log/data/debug_log.dart';
+import 'package:grphoto/src/debug_log/data/file_debug_log.dart';
+import 'package:grphoto/src/debug_log/domain/debug_log.dart';
 import 'package:grphoto/src/settings/domain/settings.dart';
 
 import '../../support/settings.dart';
@@ -26,11 +27,11 @@ void main() {
 
   tearDown(() => temp.delete(recursive: true));
 
-  Future<DebugLog> open({
+  Future<FileDebugLog> open({
     bool defaultEnabled = true,
     int maxFileBytes = 1 << 20,
     int maxFiles = 10,
-  }) => DebugLog.open(
+  }) => FileDebugLog.open(
     dir: logDir,
     defaultEnabled: defaultEnabled,
     settings: settings,
@@ -153,7 +154,7 @@ void main() {
   test('runWithDebugLog: console before the log opens, then log and console '
       'while on, nowhere while off', () async {
     final console = <String>[];
-    DebugLog? current;
+    FileDebugLog? current;
     void say(String line) => runZoned(
       () => runWithDebugLog(() => current, () => Zone.current.print(line)),
       zoneSpecification: ZoneSpecification(

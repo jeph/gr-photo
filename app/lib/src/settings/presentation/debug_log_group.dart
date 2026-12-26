@@ -1,7 +1,8 @@
 import 'dart:async';
+import 'dart:math' show Rectangle;
 
 import 'package:grphoto/l10n/l10n.dart';
-import 'package:grphoto/src/debug_log/data/debug_log.dart';
+import 'package:grphoto/src/debug_log/domain/debug_log.dart';
 import 'package:grphoto/src/shared/widgets/gr_dialog.dart';
 import 'package:grphoto/src/shared/widgets/group.dart';
 import 'package:grphoto/src/shared/widgets/toast.dart';
@@ -64,9 +65,11 @@ class DebugLogGroup extends StatelessWidget {
     final l10n = context.l10n;
     // The iPad share sheet points at the row it came from.
     final box = context.findRenderObject() as RenderBox?;
-    final origin = box == null
-        ? null
-        : box.localToGlobal(Offset.zero) & box.size;
+    Rectangle<double>? origin;
+    if (box != null) {
+      final corner = box.localToGlobal(Offset.zero);
+      origin = Rectangle(corner.dx, corner.dy, box.size.width, box.size.height);
+    }
     final bool exported;
     try {
       exported = await log.export(origin: origin);

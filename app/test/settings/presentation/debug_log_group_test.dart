@@ -3,7 +3,8 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gr_camera/gr_camera.dart';
 import 'package:grphoto/l10n/l10n.dart';
-import 'package:grphoto/src/debug_log/data/debug_log.dart';
+import 'package:grphoto/src/debug_log/data/file_debug_log.dart';
+import 'package:grphoto/src/debug_log/domain/debug_log.dart';
 import 'package:grphoto/src/settings/presentation/debug_log_group.dart';
 import 'package:grphoto/src/shared/theme/tokens.dart';
 import 'package:grphoto/src/shared/widgets/toast.dart';
@@ -20,10 +21,10 @@ void main() {
 
   tearDown(() => temp.delete(recursive: true));
 
-  Future<DebugLog> open(WidgetTester tester, ShareLogFiles share) async =>
+  Future<FileDebugLog> open(WidgetTester tester, ShareLogFiles share) async =>
       (await tester.runAsync(() async {
         final settings = await loadSettings(temp);
-        return await DebugLog.open(
+        return await FileDebugLog.open(
           dir: Directory('${temp.path}/debug-log'),
           defaultEnabled: true,
           settings: settings,

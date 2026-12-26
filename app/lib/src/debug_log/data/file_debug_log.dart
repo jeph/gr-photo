@@ -1,11 +1,13 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math' show Rectangle;
 import 'dart:typed_data';
 import 'dart:ui' show Rect;
 
 import 'package:flutter/foundation.dart';
 import 'package:gr_camera/gr_camera.dart' show TraceEvent, TraceSink;
+import 'package:grphoto/src/debug_log/domain/debug_log.dart';
 import 'package:grphoto/src/settings/domain/settings.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
@@ -14,23 +16,13 @@ import 'package:share_plus/share_plus.dart';
 /// iPad; phones ignore it.
 typedef ShareLogFiles = Future<void> Function(List<File> files, Rect? origin);
 
-/// The app's debug log, kept on the phone as JSON Lines so a bug report can
-/// carry exactly what happened: every exchange with the camera (what was
-/// sent and received, through [sink]), every line the app printed
-/// ([recordPrint], which `runWithDebugLog` feeds with `print`, `debugPrint`
-/// and Flutter's error reports) and errors nothing caught
-/// ([onUncaughtError]). The native code's lines come in with the camera
-/// traffic.
+/// The [DebugLog] as JSON Lines.
 ///
 /// Events go to rotating files `trace-000001.jsonl`, `trace-000002.jsonl`, …;
 /// when the newest reaches [maxFileBytes] a new one starts and the oldest
 /// beyond [maxFiles] is deleted, so the log never grows past roughly
 /// `maxFileBytes × maxFiles`. Files are appended across app restarts.
-///
-/// The exported log holds everything, including the camera's Wi-Fi
-/// passphrase as read over Bluetooth; that is intended (see the camera layer
-/// design, "Tracing contract").
-final class DebugLog extends ChangeNotifier {
+final class FileDebugLog extends ChangeNotifier implements DebugLog {
   new _({
     required this.dir,
     required this.defaultEnabled,
@@ -47,7 +39,7 @@ final class DebugLog extends ChangeNotifier {
   /// run. [settings] holds the user's choice, which overrides
   /// [defaultEnabled]. Never fails: when [dir] cannot be opened, the log
   /// is not [available] and records nothing.
-  static Future<DebugLog> open({
+  static Future<FileDebugLog> open({
     required Directory dir,
     required bool defaultEnabled,
     required SettingsController settings,
@@ -59,7 +51,7 @@ final class DebugLog extends ChangeNotifier {
       maxFileBytes > 0 && maxFiles > 0,
       'log size limits must be positive',
     );
-    final log = DebugLog._(
+    final log = FileDebugLog._(
       dir: dir,
       defaultEnabled: defaultEnabled,
       settings: settings,
@@ -89,12 +81,6 @@ final class DebugLog extends ChangeNotifier {
     }
     return log;
   }
-
-  /// Logging is on by default in dev builds (and when no flavor is set, as
-  /// in `flutter test`), off in both releases. Pass `appFlavor` from
-  /// `package:flutter/services.dart`.
-  static bool defaultEnabledFor(String? flavor) =>
-      flavor == null || flavor == 'dev';
 
   /// Where the log lives on this phone: on Android the app's external files
   /// directory, so `adb pull /sdcard/Android/data/<appId>/files/debug-log`
@@ -145,33 +131,25 @@ final class DebugLog extends ChangeNotifier {
   int _sharing = 0;
   int _snapshotCount = 0;
 
-  /// Whether debug logs are kept now (Settings, "Enable debug logging"):
-  /// the user's choice in the settings, else [defaultEnabled]. While off,
-  /// nothing is recorded and `runWithDebugLog` keeps app prints off the
-  /// console too; only the engine's own report of uncaught errors still
-  /// reaches it ([onUncaughtError]).
+  @override
   bool get enabled => _settings.debugLogging ?? defaultEnabled;
 
-  /// Persists the user's choice; it wins over [defaultEnabled] from now on.
+  @override
   set enabled(bool value) {
     if (_settings.debugLogging == value) return;
     _settings.debugLogging = value;
   }
 
-  /// False when the log's folder could not be opened at start-up: nothing
-  /// is recorded this run, whatever [enabled] says (Settings tells the
-  /// user).
+  @override
   bool get available => _available;
 
-  /// Bytes on disk across all log files, as of the last finished write.
+  @override
   int get sizeBytes => _closedBytes + _currentBytes;
 
-  /// Give this to the camera layer. Returns at once when logging is off;
-  /// otherwise encodes the event and queues the write, so callers on the UI
-  /// isolate never wait for the disk.
+  @override
   TraceSink get sink => _record;
 
-  /// Records a line the app printed.
+  @override
   void recordPrint(String line) => _recordJson({
     'time': DateTime.now().toUtc().toIso8601String(),
     'channel': 'app',
@@ -180,10 +158,7 @@ final class DebugLog extends ChangeNotifier {
     'fields': {'message': line},
   });
 
-  /// For `PlatformDispatcher.onError`: records an error nothing caught
-  /// (only while [enabled]). Returns false, so the engine still reports it
-  /// as unhandled to logcat or the console whether or not debug logging is
-  /// on; crashes stay visible.
+  @override
   bool onUncaughtError(Object error, StackTrace stack) {
     _recordJson({
       'time': DateTime.now().toUtc().toIso8601String(),
@@ -220,20 +195,24 @@ final class DebugLog extends ChangeNotifier {
   /// Completes when every event recorded so far is on disk.
   Future<void> flush() => _ops;
 
-  /// Shares every log file oldest first. Returns false without opening the
-  /// share sheet when the log is empty.
+  /// Shares every log file oldest first.
   ///
   /// The files shared are copies taken after every event recorded so far is
   /// written: recording carries on while the sheet is open (and the
   /// receiving app may read the files later), and rotation or [clear] must
   /// not delete or change a file it was handed.
-  Future<bool> export({Rect? origin}) async {
+  @override
+  Future<bool> export({Rectangle<double>? origin}) async {
     var copies = const <File>[];
     await _enqueue(() async => copies = await _snapshot());
     if (copies.isEmpty) return false;
     _sharing++;
     try {
-      await _share(copies, origin);
+      await _share(copies, switch (origin) {
+        null => null,
+        Rectangle(:final left, :final top, :final width, :final height) =>
+          Rect.fromLTWH(left, top, width, height),
+      });
     } finally {
       _sharing--;
     }
@@ -242,6 +221,7 @@ final class DebugLog extends ChangeNotifier {
 
   /// Deletes every log file, including events still waiting to be written,
   /// and earlier export copies unless a share is still in progress.
+  @override
   Future<void> clear() {
     _pending.clear();
     return _enqueue(() async {
@@ -415,21 +395,3 @@ final class DebugLog extends ChangeNotifier {
     );
   }
 }
-
-/// Runs [body] in a zone whose `print` goes to the debug log returned by
-/// [log], and so does everything printed through it: `debugPrint` and
-/// Flutter's reports of framework errors. While debug logging is off those
-/// lines go nowhere, the console included. Until [log] returns a log (at
-/// start-up, before it is open) they reach the console as usual.
-R runWithDebugLog<R>(DebugLog? Function() log, R Function() body) => runZoned(
-  body,
-  zoneSpecification: ZoneSpecification(
-    print: (self, parent, zone, line) {
-      final current = log();
-      if (current == null) return parent.print(zone, line);
-      if (!current.enabled) return;
-      current.recordPrint(line);
-      parent.print(zone, line);
-    },
-  ),
-);

@@ -12,7 +12,8 @@ import 'package:grphoto/src/connection/domain/camera_link.dart';
 import 'package:grphoto/src/connection/domain/connection_controller.dart';
 import 'package:grphoto/src/connection/domain/idle_disconnect.dart';
 import 'package:grphoto/src/connection/presentation/idle_input.dart';
-import 'package:grphoto/src/debug_log/data/debug_log.dart';
+import 'package:grphoto/src/debug_log/data/file_debug_log.dart';
+import 'package:grphoto/src/debug_log/domain/debug_log.dart';
 import 'package:grphoto/src/downloads/domain/download_engine.dart';
 import 'package:grphoto/src/downloads/domain/save_destination.dart';
 import 'package:grphoto/src/geotag/domain/geotag_controller.dart';
@@ -51,7 +52,7 @@ final class AppModels {
       JsonCameraRepository(services.dataDir),
     );
     final looks = await LooksStore.load(services.dataDir);
-    final debugLog = await DebugLog.open(
+    final debugLog = await FileDebugLog.open(
       dir: services.debugLogDir,
       defaultEnabled: DebugLog.defaultEnabledFor(appFlavor),
       settings: settings,
@@ -174,7 +175,7 @@ final class AppModels {
 
   /// The app's debug log, camera traffic included, for bug reports
   /// (Settings).
-  final DebugLog debugLog;
+  final FileDebugLog debugLog;
 
   /// The user's saved Image Control looks.
   final LooksStore looks;

@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:grphoto/src/app/app_models.dart';
+import 'package:grphoto/src/debug_log/domain/debug_log.dart';
 import 'package:grphoto/src/shared/app_info.dart';
 import 'package:grphoto/src/shared/scope.dart';
 import 'package:grphoto/src/updates/presentation/app_updates.dart';
@@ -29,7 +30,7 @@ class AppScope extends StatelessWidget {
     provide(models.forgetCamera);
     provide(models.connection);
     provide(models.idle);
-    provide(models.debugLog);
+    provide<DebugLog>(models.debugLog);
     provide(models.looks);
     provide(models.geotag);
     provide(models.downloads);
