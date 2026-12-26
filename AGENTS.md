@@ -81,7 +81,7 @@ Where a guide and this file disagree, this file wins.
 
 The features are `cameras`, `connection`, `pairing`, `library`, `downloads`, `shoot`, `looks`, `geotag`, `settings`, `updates`, `debug_log`, `map`, `navigation` and `home`. A feature has only the layers it needs. Tests mirror the layout under `app/test`.
 
-- **Ports and adapters:** a port is an `abstract interface class` in the domain that uses it, named for the capability (`CameraRepository`) and written in domain types. Its adapter in `data` is named for the technology (`JsonCameraRepository`). Add a port when the domain needs something it may not import, not for its own sake: no wrapper classes that only pass calls on, and no barrel files.
+- **Ports and adapters:** a port is an `abstract interface class` in the domain that uses it, named for the capability (`CameraRepository`) and written in domain types. Its adapter, normally in `data`, is named for the technology (`JsonCameraRepository`). Add a port when the domain needs something it may not import, not for its own sake: no wrapper classes that only pass calls on, and no barrel files.
 - **State:** state holders are `ChangeNotifier`s in `domain`. They report failures as typed values and never build text for the user. When a platform notice needs words, the domain takes a port that supplies them.
 - **Dependency injection:** a class takes what it needs through its constructor, and only that: a port, a delay, the `GrCameraEnvironment`, never the whole `AppServices`. Concrete adapters are created only in `app/` and `demo/`; nothing reaches for a global or a singleton.
 - **Models in widgets:** the root installs `Provided<T>` widgets (`shared/scope.dart`), and a widget finds a model with `Provided.of<T>(context)`. That doesn't subscribe the widget to changes; it listens to the model itself.
@@ -98,6 +98,18 @@ The features are `cameras`, `connection`, `pairing`, `library`, `downloads`, `sh
 - The dependencies between the layers of all features (`<feature>/<layer>`) have no cycles.
 
 To add a feature, create `app/lib/src/<feature>/domain` with its state and rules, and declare ports for what it needs from outside. Implement them in `data`, build the screens in `presentation`, and connect it all in `app/app_models.dart`, and in `demo/` when demo mode needs something else. Test the domain with fakes of its ports.
+
+### Where we stop on purpose
+
+The structure keeps logic testable and platform code replaceable. It isn't followed further than that pays off, so the following is deliberate. Don't "fix" it as part of other work, and don't report it in a review:
+
+- **State holders are `ChangeNotifier`s in the domain,** from `package:flutter/foundation.dart`. There are no use-case classes, no separate state objects for every screen, and no state management or dependency injection framework.
+- **`gr_camera` types are used as they are,** `GrCameraEnvironment` included, in every layer. `gr_camera` is already the port to the camera, so the app adds no second interface or copied types over it. The Shoot page even calls `live.cameraLiveView?.focusAt(…)` itself, because that method takes a `dart:ui` `Offset`, which the domain may not import.
+- **An adapter that needs the translations lives in `presentation`,** such as `LocalizedGeotagNotice`, because `data` may not import them.
+- **`packages/` keep their own structure.** The feature layout and `tool/check_layers.dart` cover `app/lib` only; the packages answer to the Camera layer section and `tool/check_boundary.sh`.
+- **Large screens stay in one file,** such as `viewer.dart` and `live_view_page.dart`. Length alone is no reason to split one. Move logic out of it when that logic needs a test or a second user.
+
+Go further when there is a concrete need, such as a second platform or a bug that couldn't be tested, and update this list in the same change.
 
 ### Shared values and code
 
