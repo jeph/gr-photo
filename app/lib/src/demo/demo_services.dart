@@ -1,17 +1,9 @@
-import 'dart:io';
-
 import 'package:flutter/services.dart';
 import 'package:gr_camera/gr_camera.dart';
 import 'package:gr_fake_camera/gr_fake_camera.dart';
-import 'package:grphoto/src/app/app_dirs.dart';
 import 'package:grphoto/src/app/app_services.dart';
-import 'package:grphoto/src/app/device_services.dart';
 import 'package:grphoto/src/cameras/data/json_camera_repository.dart';
-import 'package:grphoto/src/connection/data/camera_wifi_service.dart';
-import 'package:grphoto/src/debug_log/domain/trace_relay.dart';
-import 'package:grphoto/src/downloads/data/background_downloads.dart';
-import 'package:grphoto/src/downloads/data/media_saver.dart';
-import 'package:grphoto/src/shared/window/window_pose.dart';
+import 'package:grphoto/src/demo/simulated_camera_services.dart';
 
 /// Services backed by a simulated GR IV (`--dart-define=GR_DEMO=true`).
 ///
@@ -25,14 +17,9 @@ import 'package:grphoto/src/shared/window/window_pose.dart';
 /// The phone's location is the real one ([devicePhoneLocation]), so
 /// geotagging can be tried with its permission prompts.
 Future<AppServices> buildDemoServices() async {
-  final dirs = await appDirectories();
-  final data = Directory('${dirs.data.path}/demo');
-  final cache = Directory('${dirs.cache.path}/demo');
-  await data.create(recursive: true);
-  await cache.create(recursive: true);
-
+  final dirs = await simulatedCameraDirectories('demo');
   final deviceId = const FakeCameraConfig().deviceId;
-  final saved = await JsonCameraRepository(data).load();
+  final saved = await JsonCameraRepository(dirs.data).load();
   final bonded = saved.any((c) => c.paired.deviceId == deviceId);
   final now = DateTime.now();
 
@@ -44,7 +31,7 @@ Future<AppServices> buildDemoServices() async {
       autoConfirmPairing: const Duration(seconds: 2),
       photos: FakePhoto.defaultCard(
         lastDay: DateTime(now.year, now.month, now.day - 1),
-        videoLengths: const [_clipLength],
+        videoLengths: const [demoClipLength],
       ),
       advertisingInterval: const Duration(milliseconds: 200),
       connectDelay: const Duration(milliseconds: 400),
@@ -55,69 +42,23 @@ Future<AppServices> buildDemoServices() async {
       httpLatency: const Duration(milliseconds: 120),
       downloadBytesPerSecond: 400 * 1024,
     ),
-    media: _bundledMedia(rootBundle),
+    media: demoMedia(_asset),
   );
   await camera.startHttp();
 
-  final trace = TraceRelay();
-  return AppServices(
-    camera: GrCameraEnvironment(
+  return await simulatedCameraServices(
+    camera: (trace) => GrCameraEnvironment(
       ble: camera.transport,
       wifi: camera.wifi,
-      trace: trace.call,
+      trace: trace,
       httpFactory: camera.httpClient,
-      location: devicePhoneLocation(trace: trace.call),
+      location: devicePhoneLocation(trace: trace),
     ),
-    trace: trace,
-    media: PlatformMediaSaver(),
-    background: PlatformBackgroundDownloads(),
-    cameraWifi: PlatformCameraWifiService(),
-    clientName: 'GR Photo',
-    appVersion: await appVersion(),
-    dataDir: data,
-    cacheDir: cache,
-    debugLogDir: Directory('${data.path}/debug-log'),
-    // As with a real camera, so the demo shows the same first join.
-    askBeforeWifiJoin: Platform.isAndroid,
-    windowPose: PlatformWindowPose(),
+    dirs: dirs,
   );
 }
 
-/// Length of `assets/demo/clip.mov`, which every demo movie plays.
-const _clipLength = Duration(seconds: 3);
-
-/// Twelve scenes (nine landscape, three portrait), each as a ~160 px
-/// thumbnail, a ~1280 px view and a ~2000 px full JPEG, plus one movie.
-/// Both halves of a RAW+JPEG pair map to the same scene.
-///
-/// Portrait scenes are stored as a GR stores them (see
-/// [FakePhoto.orientation]): landscape pixels, with the Orientation tag
-/// only in the full JPEG. `tall01` and `tall02` are held for orientation 6,
-/// `tall03` for orientation 8.
-FakeMediaSource _bundledMedia(AssetBundle bundle) {
-  final loaded = <String, Future<Uint8List>>{};
-  Future<Uint8List> load(String name) => loaded[name] ??= bundle
-      .load('assets/demo/$name')
-      .then((d) => d.buffer.asUint8List(d.offsetInBytes, d.lengthInBytes));
-
-  return (photo, size) {
-    final variant = switch (size) {
-      GrImageSize.thumb => 'thumb',
-      GrImageSize.full => 'full',
-      GrImageSize.view || GrImageSize.xs => 'view',
-    };
-    if (photo.isVideo) {
-      return load(variant == 'full' ? 'clip.mov' : 'clip_$variant.jpg');
-    }
-    final number =
-        int.tryParse(photo.baseName.replaceAll(RegExp(r'\D'), '')) ?? 0;
-    final scene = switch (photo.orientation) {
-      6 => 'tall${(number % 2 + 1).toString().padLeft(2, '0')}',
-      8 => 'tall03',
-      _ => 'land${(number % 9 + 1).toString().padLeft(2, '0')}',
-    };
-    // Demo only: a DNG's full download is its scene's JPEG bytes. A real
-    // DNG is a 20+ MB raw file that no bundled asset should stand in for.
-    return load('${scene}_$variant.jpg');
-  };
+Future<Uint8List> _asset(String name) async {
+  final data = await rootBundle.load('assets/demo/$name');
+  return data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes);
 }
