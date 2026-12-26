@@ -20,6 +20,7 @@ import 'package:grphoto/src/geotag/data/exif_photo_location.dart';
 import 'package:grphoto/src/geotag/data/file_location_history.dart';
 import 'package:grphoto/src/geotag/domain/geotag_controller.dart';
 import 'package:grphoto/src/geotag/presentation/localized_geotag_notice.dart';
+import 'package:grphoto/src/library/data/json_listing_repository.dart';
 import 'package:grphoto/src/library/domain/library_model.dart';
 import 'package:grphoto/src/library/presentation/library_context.dart';
 import 'package:grphoto/src/looks/data/json_look_repository.dart';
@@ -159,7 +160,7 @@ final class AppModels {
       idle: idle,
       link: link,
       model: LibraryModel(
-        cacheDir: cacheDir,
+        listings: JsonListingRepository(cacheDir),
         cameras: cameras,
         link: link,
         queue: queue,

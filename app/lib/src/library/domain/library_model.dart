@@ -1,11 +1,11 @@
 import 'dart:async';
-import 'dart:io';
 import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 import 'package:gr_camera/gr_camera.dart';
 
 import 'package:grphoto/src/cameras/domain/camera_store.dart';
+import 'package:grphoto/src/library/domain/listing_repository.dart';
 import 'package:grphoto/src/library/domain/shot.dart';
 
 enum LibraryFilter { all, jpeg, raw, video, notDownloaded }
@@ -43,9 +43,9 @@ abstract interface class FileCopies {
 }
 
 /// The current camera's ([CameraStore.current]) photos as shots, kept per
-/// camera serial in `<cacheDir>/<serial>/library.json` so the grid appears
-/// at once and offline. Refreshes whenever the camera connects and when its
-/// listing may have changed ([CameraLibrary.listingChanges]).
+/// camera serial in [listings] so the grid appears at once and offline.
+/// Refreshes whenever the camera connects and when its listing may have
+/// changed ([CameraLibrary.listingChanges]).
 ///
 /// A camera path can come back with another file (a card swapped, a shot
 /// deleted and taken again), and the listing gives names only. So on each
@@ -61,7 +61,7 @@ abstract interface class FileCopies {
 /// refreshes).
 final class LibraryModel extends ChangeNotifier {
   new({
-    required this.cacheDir,
+    required this.listings,
     required this.cameras,
     required this.link,
     required this.queue,
@@ -79,7 +79,8 @@ final class LibraryModel extends ChangeNotifier {
   /// is gone or replaced.
   final FileCopies? copies;
 
-  final Directory cacheDir;
+  /// Where the listings are kept between runs.
+  final ListingRepository listings;
 
   /// The paired cameras; the model shows the current one's library.
   final CameraStore cameras;
@@ -431,7 +432,7 @@ final class LibraryModel extends ChangeNotifier {
   }
 
   Future<void> _readCache(String serial, int generation) async {
-    final cached = await readCachedListing(cacheDir, serial);
+    final cached = await listings.read(serial);
     if (cached == null || generation != _generation) return;
     _info.addAll(cached.info);
     _files = cached.files;
@@ -460,7 +461,7 @@ final class LibraryModel extends ChangeNotifier {
       listedAt: _listedAt,
     );
     _saving = _saving
-        .then((_) => writeCachedListing(cacheDir, serial, listing))
+        .then((_) => listings.write(serial, listing))
         .catchError((_) {});
   }
 

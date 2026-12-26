@@ -13,6 +13,7 @@ import 'package:grphoto/src/cameras/domain/camera_store.dart';
 import 'package:grphoto/src/cameras/domain/saved_camera.dart';
 import 'package:grphoto/src/downloads/domain/download_engine.dart';
 import 'package:grphoto/src/downloads/domain/save_destination.dart';
+import 'package:grphoto/src/library/data/json_listing_repository.dart';
 import 'package:grphoto/src/library/domain/library_model.dart';
 import 'package:grphoto/src/library/domain/shot.dart';
 import 'package:grphoto/src/library/presentation/library_context.dart';
@@ -88,7 +89,7 @@ void main() {
     );
     if (current != null) await cameras.add(saved(current));
     final m = LibraryModel(
-      cacheDir: cache,
+      listings: JsonListingRepository(cache),
       cameras: cameras,
       link: link,
       queue: queue,
