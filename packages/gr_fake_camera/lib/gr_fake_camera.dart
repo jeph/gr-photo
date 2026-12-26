@@ -3,6 +3,8 @@
 library;
 
 export 'src/config.dart';
+export 'src/demo_media.dart';
 export 'src/fake_camera.dart';
 export 'src/fake_phone_location.dart';
 export 'src/media.dart';
+export 'src/remote/remote_camera.dart';
