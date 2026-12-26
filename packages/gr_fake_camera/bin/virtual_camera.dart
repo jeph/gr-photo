@@ -88,6 +88,12 @@ const _usage =
     'A simulated Ricoh GR for GR Photo on an emulator or simulator.\n'
     'dart run gr_fake_camera:virtual_camera [options]\n';
 
+/// The cameras this can be.
+final String _models = GrModel.values
+    .where((model) => model != GrModel.gr2)
+    .map((model) => model.modelString)
+    .join(', ');
+
 ArgParser _parser() {
   const camera = FakeCameraConfig();
   return ArgParser()
@@ -112,9 +118,13 @@ ArgParser _parser() {
       defaultsTo: '127.0.0.1',
       help: 'Address of the control API, which anyone who reaches it can use.',
     )
-    ..addOption('model', defaultsTo: camera.model)
+    ..addOption('model', defaultsTo: camera.model, help: '$_models.')
     ..addOption('firmware', defaultsTo: camera.firmware)
-    ..addOption('serial', defaultsTo: camera.serial)
+    ..addOption(
+      'serial',
+      defaultsTo: camera.serial,
+      help: 'Another one is another camera, with its own addresses and names.',
+    )
     ..addFlag('off', negatable: false, help: 'Start switched off.')
     ..addFlag(
       'bonded',
@@ -213,16 +223,18 @@ final class _Options {
       );
     }
     if (model == null) {
-      final known = GrModel.values
-          .where((m) => m != GrModel.gr2)
-          .map((m) => m.modelString);
-      throw FormatException('--model must be one of ${known.join(', ')}');
+      throw FormatException('--model must be one of $_models');
     }
     final serial = args.option('serial')!;
     // Advertised as 32 bits.
     if (!RegExp(r'^\d+$').hasMatch(serial) || int.parse(serial) > 0xffffffff) {
       throw const FormatException('--serial must be a number of 32 bits');
     }
+    // The app knows a camera by its Bluetooth address, so another serial
+    // number has another one, next to its Wi-Fi address as on a camera.
+    final wifiByte = int.parse(serial) % 128 * 2;
+    String hex(int byte) =>
+        byte.toRadixString(16).padLeft(2, '0').toUpperCase();
 
     const normal = FakeCameraConfig();
     final fast = args.flag('fast');
@@ -234,6 +246,10 @@ final class _Options {
       model: model.modelString,
       firmware: args.option('firmware')!,
       serial: serial,
+      deviceId: '00:00:5E:00:53:${hex(wifiByte + 1)}',
+      bluetoothName: 'GR_H0053${hex(wifiByte + 1)}',
+      wifiAddress: '00:00:5E:00:53:${hex(wifiByte)}',
+      ssid: 'GR_H0053${hex(wifiByte)}',
       poweredOn: !args.flag('off'),
       bonded: args.flag('bonded'),
       openExecutePairingOnScan: autoPair,

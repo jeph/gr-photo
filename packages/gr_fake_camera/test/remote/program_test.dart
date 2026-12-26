@@ -24,6 +24,8 @@ void main() {
       ],
       '--model',
       'RICOH GR IIIx',
+      '--serial',
+      '7654321',
       '--off',
     ]);
     addTearDown(process.kill);
@@ -59,6 +61,11 @@ void main() {
         containsPair('clientConnected', true),
       ),
     );
+
+    // Another serial number is another camera to the app.
+    final advert = await phone.transport.scan().first;
+    expect(advert.deviceId, '00:00:5E:00:53:63');
+    expect(advert.name, 'GR_H005363');
 
     process.kill();
     expect(await process.exitCode.timeout(const Duration(seconds: 10)), 0);

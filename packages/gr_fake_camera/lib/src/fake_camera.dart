@@ -511,12 +511,18 @@ final class FakeGrCamera {
   }
 
   /// Removes the file at [path] on [storage] and pushes a `storage`
-  /// `delete` change. Returns false when it was not on the card.
+  /// `delete` change; its storage has room for one more then, which BLE
+  /// Storage Information announces as after a capture \[inferred\]. Returns
+  /// false when it was not on the card.
   bool removePhoto(GrPhotoPath path, {String storage = GrStorageId.sd}) {
     final photo = _find(storage, path.dir, path.file);
     if (photo == null) return false;
     _photos.remove(photo);
     _fullSizes.remove(photo);
+    if (storage == _defaultStorage) {
+      _remaining++;
+      _notify(GrBleCatalog.storageInformation, _storageInformation());
+    }
     _pushStorage('delete', photo);
     return true;
   }
@@ -556,8 +562,6 @@ final class FakeGrCamera {
       (_joined || !config.httpNeedsWifi);
 
   static const _manufacturer = 'RICOH IMAGING COMPANY, LTD.';
-  static const _bluetoothMac = '00:00:5E:00:53:A9';
-  static const _wifiMac = '00:00:5E:00:53:A8';
 
   void _initValues() {
     void text(GrBleCharacteristic<Object> c, String v) =>
@@ -574,7 +578,7 @@ final class FakeGrCamera {
     text(GrBleCatalog.serialNumber, config.serial);
     text(GrBleCatalog.firmwareRevision, config.firmware);
     text(GrBleCatalog.bluetoothDeviceName, config.bluetoothName);
-    text(GrBleCatalog.bluetoothMacAddress, _bluetoothMac);
+    text(GrBleCatalog.bluetoothMacAddress, config.deviceId);
     text(GrBleCatalog.ssid, config.ssid);
     text(GrBleCatalog.passphrase, config.passphrase);
     text(GrBleCatalog.cameraName, 'MY ${model.shortName}');

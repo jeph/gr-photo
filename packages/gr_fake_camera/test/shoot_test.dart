@@ -74,6 +74,13 @@ void main() {
       info.entries.singleWhere((e) => e.type.known == BleStorageType.sdSlot1);
 
   group('BLE shutter', () {
+    test('a deleted photo leaves room for one more', () async {
+      final ble = await remote();
+      final storage = ble.watch(GrBleCatalog.storageInformation).first;
+      expect(camera.removePhoto(camera.photos.last.path), isTrue);
+      expect(sdEntry((await storage).decoded.value!).remainingPictures, 1235);
+    });
+
     test('without a self-timer: capturing, then a new photo on the card, one '
         'picture fewer, and storage and capture changes', () async {
       final ble = await remote();

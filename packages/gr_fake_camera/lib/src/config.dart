@@ -369,6 +369,7 @@ final class FakeCameraConfig {
     this.model = 'RICOH GR IV',
     this.serial = '1234567',
     this.firmware = '1.20',
+    this.wifiAddress = '00:00:5E:00:53:A8',
     this.ssid = 'GR_H0053A8',
     this.passphrase = 'abcd1234',
     this.bluetoothName = 'GR_H0053A9',
@@ -425,7 +426,11 @@ final class FakeCameraConfig {
   /// revision.
   final String firmware;
 
-  /// SSID of the camera's Wi-Fi access point.
+  /// `/v1/props` `macAddress`.
+  final String wifiAddress;
+
+  /// SSID of the camera's Wi-Fi access point, which a camera builds from
+  /// the end of [wifiAddress].
   final String ssid;
 
   /// WPA2 passphrase of the camera's access point.
@@ -435,7 +440,7 @@ final class FakeCameraConfig {
   final String bluetoothName;
 
   /// Platform peripheral id the camera advertises under (an Android-style
-  /// MAC from the documentation range).
+  /// MAC from the documentation range), and its Bluetooth address.
   final String deviceId;
 
   /// Initial power state; off is the BT-only state that advertises power

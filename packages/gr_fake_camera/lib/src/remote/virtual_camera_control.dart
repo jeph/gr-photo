@@ -53,6 +53,8 @@ final class VirtualCameraControl {
     'battery': _camera.battery,
     'mode': _camera.exposureModeText,
     'pictures': _camera.photos.length,
+    // The path `delete-picture` takes.
+    'newestPicture': _camera.photos.lastOrNull?.path.toString(),
     'liveViewStreams': _camera.liveViewStreams,
     'clientConnected': _link.clientConnected,
   };

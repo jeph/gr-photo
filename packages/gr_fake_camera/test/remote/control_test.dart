@@ -87,6 +87,7 @@ void main() {
       'battery': 82,
       'mode': 'AV',
       'pictures': camera.photos.length,
+      'newestPicture': '${camera.photos.last.path}',
       'liveViewStreams': 0,
       'clientConnected': false,
     });
@@ -293,6 +294,10 @@ void main() {
       final added = camera.photos.last;
       expect(added.extension, 'JPG');
       expect(
+        (await send('GET', '/state')).$2,
+        containsPair('newestPicture', '${added.path}'),
+      );
+      expect(
         camera.photos.where((p) => p.dateTime.isAfter(added.dateTime)),
         isEmpty,
       );
@@ -308,6 +313,7 @@ void main() {
     await start();
     final photo = camera.photos.first;
     final before = camera.photos.length;
+    final left = camera.remainingPictures;
     await expectAction(
       'delete-picture',
       {'path': '${photo.path}'},
@@ -315,6 +321,7 @@ void main() {
       state: {'pictures': before - 1},
     );
     expect(camera.photos, isNot(contains(photo)));
+    expect(camera.remainingPictures, left + 1);
     await expectAction('delete-picture', {
       'path': '${photo.path}',
     }, accepted: false);

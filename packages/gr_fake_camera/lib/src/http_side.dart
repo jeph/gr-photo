@@ -128,7 +128,7 @@ extension on FakeGrCamera {
     'model': config.model,
     'serialNo': config.serial,
     'firmwareVersion': config.firmware,
-    'macAddress': FakeGrCamera._wifiMac,
+    'macAddress': config.wifiAddress,
     'hot': false,
     'battery': _battery,
     'operationModeList': ['capture', 'playback'],
