@@ -87,8 +87,8 @@ dependencies {
     compileOnly("com.squareup.okhttp3:okhttp:5.4.0")
 
     // JVM tests only. Android supplies org.json on the device.
-    testImplementation("org.testng:testng:7.11.0")
-    testImplementation("org.json:json:20250517")
+    testImplementation("org.testng:testng:7.12.0")
+    testImplementation("org.json:json:20261213")
 }
 
 tasks.withType<Test>().configureEach {
