@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gr_camera/gr_camera.dart';
 import 'package:grphoto/src/geotag/data/exif_photo_location.dart';
+import 'package:grphoto/src/geotag/domain/photo_location.dart';
 
 import '../photo_files.dart';
 
@@ -60,6 +61,14 @@ const _fixShapes = <int, List<int>>{
 };
 
 final _captured = DateTime(2026, 11, 5, 10, 15, 30);
+
+const _photos = ExifPhotoLocation();
+
+Future<DateTime?> readCaptureTime(File file) =>
+    _photos.readCaptureTime(file.path);
+
+Future<PhotoLocationOutcome> writeLocation(File file, LocationFix fix) =>
+    _photos.writeLocation(file.path, fix);
 
 String _order(Endian endian) =>
     endian == Endian.little ? 'little-endian' : 'big-endian';

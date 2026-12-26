@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:clock/clock.dart';
 import 'package:flutter/foundation.dart';
 import 'package:gr_camera/gr_camera.dart';
+import 'package:grphoto/src/geotag/domain/location_history.dart';
 
 /// Where the phone has been, kept for 90 days. One writer: this class.
 ///
@@ -22,16 +23,16 @@ import 'package:gr_camera/gr_camera.dart';
 /// Its calls run one after the other, in the order they were made, so two
 /// of them never write a file at once. The positions never reach the debug
 /// log; a file that cannot be written or deleted is reported there by name.
-final class LocationHistory {
+final class FileLocationHistory implements LocationHistory {
   new _(this._dir, this._keep);
 
   /// Opens the history in [dir], creating the directory when it is missing
   /// and deleting the days that ended more than [keep] ago.
-  static Future<LocationHistory> open(
+  static Future<FileLocationHistory> open(
     Directory dir, {
     Duration keep = const Duration(days: 90),
   }) async {
-    final history = LocationHistory._(dir, keep);
+    final history = FileLocationHistory._(dir, keep);
     await history._queued(history._load);
     return history;
   }
@@ -74,6 +75,7 @@ final class LocationHistory {
   /// ago is left out, and so is one that repeats the position added just
   /// before it in every value. Days that ended more than the kept time ago
   /// are deleted. Never throws: positions that cannot be written are lost.
+  @override
   Future<void> add(Iterable<LocationFix> fixes) {
     // Read now: the caller may change its list before this call's turn.
     final added = List.of(fixes);
@@ -96,16 +98,7 @@ final class LocationHistory {
     });
   }
 
-  /// The recorded position nearest in time to [capturedAt], whether the
-  /// phone took it before or after; positions are compared by the time
-  /// they were taken, not by when they were added. Null when the history
-  /// has none for a photo taken then:
-  ///
-  /// - a photo taken more than the kept time ago gets none;
-  /// - a photo with no position at or before it takes the next one only
-  ///   when that came within 10 minutes of it.
-  ///
-  /// Never throws: a day that cannot be read counts as empty.
+  @override
   Future<LocationFix?> nearest(DateTime capturedAt) => _queued(() async {
     final oldest = clock.now().subtract(_keep);
     if (capturedAt.isBefore(oldest)) return null;
@@ -150,6 +143,7 @@ final class LocationHistory {
 
   /// Deletes every recorded position. Throws a [FileSystemException] when
   /// a day could not be deleted; the history still holds that day then.
+  @override
   Future<void> clear() => _queued(() async {
     _loaded.clear();
     _lastLine = null;
@@ -167,7 +161,7 @@ final class LocationHistory {
     _days.clear();
   });
 
-  /// No position is recorded, or every one has run out.
+  @override
   Future<bool> get isEmpty => _queued(() async {
     final oldest = clock.now().subtract(_keep);
     for (final day in _days.toList().reversed) {

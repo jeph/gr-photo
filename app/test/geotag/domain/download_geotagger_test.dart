@@ -4,8 +4,10 @@ import 'dart:typed_data';
 import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gr_camera/gr_camera.dart';
+import 'package:grphoto/src/geotag/data/exif_photo_location.dart';
 import 'package:grphoto/src/geotag/data/file_location_history.dart';
 import 'package:grphoto/src/geotag/domain/download_geotagger.dart';
+import 'package:grphoto/src/geotag/domain/location_history.dart';
 
 import '../photo_files.dart';
 
@@ -48,7 +50,9 @@ void main() {
     test(
       description,
       () => withClock(dayAfter, () async {
-        history = await LocationHistory.open(Directory('${temp.path}/history'));
+        history = await FileLocationHistory.open(
+          Directory('${temp.path}/history'),
+        );
         await body();
       }),
     );
@@ -63,6 +67,7 @@ void main() {
     void Function(String line)? log,
   }) => DownloadGeotagger(
     history: history,
+    photos: const ExifPhotoLocation(),
     enabled: enabled ?? (serial) => serial == _serial,
     beforeMatch: beforeMatch,
     log: log ?? lines.add,
@@ -124,7 +129,7 @@ void main() {
       await put('R0000004.JPG', plain),
     ];
 
-    await geotagger().tag(_serial, files);
+    await geotagger().tag(_serial, [for (final file in files) file.path]);
 
     expect(lines, [
       'Geotag R0000001.JPG: written',
@@ -161,7 +166,7 @@ void main() {
     await geotagger(
       enabled: (_) => false,
       beforeMatch: () async => prepared++,
-    ).tag(_serial, [file]);
+    ).tag(_serial, [file.path]);
 
     expect(await file.readAsBytes(), bytes);
     expect(prepared, 0);
@@ -181,12 +186,12 @@ void main() {
       },
     );
 
-    await tagger.tag('7654321', [file]);
+    await tagger.tag('7654321', [file.path]);
     expect(asked, ['7654321']);
     expect(await file.readAsBytes(), bytes);
     expect(lines, isEmpty);
 
-    await tagger.tag(_serial, [file]);
+    await tagger.tag(_serial, [file.path]);
     expect(asked, ['7654321', _serial]);
     expect(lines, ['Geotag R0000001.DNG: written']);
   });
@@ -197,10 +202,10 @@ void main() {
     var on = false;
     final tagger = geotagger(enabled: (_) => on);
 
-    await tagger.tag(_serial, [file]);
+    await tagger.tag(_serial, [file.path]);
     expect(lines, isEmpty);
     on = true;
-    await tagger.tag(_serial, [file]);
+    await tagger.tag(_serial, [file.path]);
     expect(lines, ['Geotag R0000001.DNG: written']);
   });
 
@@ -221,17 +226,17 @@ void main() {
     );
     final movie = await put('R0000002.MOV', _movie);
 
-    await tagger.tag(_serial, [jpeg, raw]);
+    await tagger.tag(_serial, [jpeg.path, raw.path]);
     expect(prepared, 1);
     expect(lines, [
       'Geotag R0000001.JPG: written',
       'Geotag R0000001.DNG: written',
     ]);
 
-    await tagger.tag(_serial, [movie]);
+    await tagger.tag(_serial, [movie.path]);
     expect(prepared, 1);
 
-    await tagger.tag(_serial, [movie, raw]);
+    await tagger.tag(_serial, [movie.path, raw.path]);
     expect(prepared, 2);
     expect(lines.last, 'Geotag R0000001.DNG: alreadyLocated');
   });
@@ -243,7 +248,7 @@ void main() {
     final bytes = testTiff();
     final file = await put('R0000001.DNG', bytes);
 
-    await geotagger().tag(_serial, [file]);
+    await geotagger().tag(_serial, [file.path]);
 
     expect(lines, ['Geotag R0000001.DNG: no position in the history']);
     expect(await file.readAsBytes(), bytes);
@@ -266,7 +271,7 @@ void main() {
       await put('R0000004.DNG', tiff),
     ];
 
-    await geotagger().tag(_serial, files);
+    await geotagger().tag(_serial, [for (final file in files) file.path]);
 
     expect(lines, [
       'Geotag R0000001.DNG: failed',
@@ -286,16 +291,16 @@ void main() {
     // What prepares the history fails: the photo is matched against what
     // the history has.
     await geotagger(beforeMatch: () async => throw StateError('no phone'))
-        .tag(_serial, [file]);
+        .tag(_serial, [file.path]);
     expect(lines, [
       'Geotag: preparing the history failed (StateError)',
       'Geotag R0000001.DNG: written',
     ]);
 
     await geotagger(enabled: (_) => throw StateError('no settings'))
-        .tag(_serial, [file]);
+        .tag(_serial, [file.path]);
     await geotagger(log: (line) => throw StateError('no log'))
-        .tag(_serial, [file]);
+        .tag(_serial, [file.path]);
     await geotagger().tag(_serial, const []);
   });
 }

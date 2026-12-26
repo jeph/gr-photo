@@ -1,17 +1,16 @@
 import 'dart:async';
-import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:gr_camera/gr_camera.dart';
 import 'package:grphoto/src/cameras/domain/camera_store.dart';
 import 'package:grphoto/src/cameras/domain/saved_camera.dart';
 import 'package:grphoto/src/connection/domain/connection_controller.dart';
-import 'package:grphoto/src/geotag/data/file_location_history.dart';
 import 'package:grphoto/src/geotag/domain/download_geotagger.dart';
 import 'package:grphoto/src/geotag/domain/geotag_need.dart';
-import 'package:grphoto/src/geotag/presentation/geotag_text.dart';
+import 'package:grphoto/src/geotag/domain/geotag_notice_text.dart';
+import 'package:grphoto/src/geotag/domain/location_history.dart';
+import 'package:grphoto/src/geotag/domain/photo_location.dart';
 import 'package:grphoto/src/settings/domain/settings.dart';
-import 'package:grphoto/src/settings/presentation/settings_l10n.dart';
 
 /// Geotagging as the app runs it, with no widget involved: live geotagging
 /// carries on with the app not on screen, so everything here is driven by
@@ -41,33 +40,20 @@ import 'package:grphoto/src/settings/presentation/settings_l10n.dart';
 /// the phone's time while the user wants it, and always with background
 /// geotagging, which matches photos by the time the camera wrote.
 final class GeotagController extends ChangeNotifier {
-  new _({
+  /// Follows the connection, the paired cameras, the settings and the phone
+  /// from now on. [start] then puts the phone in line with the cameras'
+  /// settings.
+  new({
     required this.connection,
     required this.cameras,
     required this.settings,
     required this.history,
+    required this._photos,
     required this._location,
-  });
-
-  /// Opens the location history under [dataDir] and follows
-  /// the connection, the paired cameras, the settings and the phone from
-  /// now on. [start] then puts the phone in line with the cameras'
-  /// settings.
-  static Future<GeotagController> open({
-    required Directory dataDir,
-    required PhoneLocation location,
-    required ConnectionController connection,
-    required CameraStore cameras,
-    required SettingsController settings,
-  }) async => GeotagController._(
-    connection: connection,
-    cameras: cameras,
-    settings: settings,
-    history: await LocationHistory.open(
-      Directory('${dataDir.path}/location-history'),
-    ),
-    location: location,
-  ).._listen();
+    required this._noticeText,
+  }) {
+    _listen();
+  }
 
   /// How long a recorded position is kept: a photo downloaded later than
   /// this after it was taken gets no location from the history. \[design\]
@@ -79,13 +65,15 @@ final class GeotagController extends ChangeNotifier {
   /// The paired cameras, with each one's geotagging settings.
   final CameraStore cameras;
 
-  /// Holds the app's language, for the phone's notice.
+  /// Followed for the app's language, for the phone's notice.
   final SettingsController settings;
 
   /// Where the phone has been, for background geotagging.
   final LocationHistory history;
 
+  final PhotoLocation _photos;
   final PhoneLocation _location;
+  final GeotagNoticeText _noticeText;
 
   /// Gives the photos downloaded from a camera with background geotagging
   /// on a location from the [history]; the download engine runs
@@ -93,6 +81,7 @@ final class GeotagController extends ChangeNotifier {
   /// recorded meanwhile are taken over first.
   late final DownloadGeotagger geotagger = DownloadGeotagger(
     history: history,
+    photos: _photos,
     enabled: (serial) => _camera(serial)?.backgroundGeotagging ?? false,
     beforeMatch: drainHistory,
     log: (line) => debugPrint(line),
@@ -462,7 +451,7 @@ final class GeotagController extends ChangeNotifier {
       syncClock: camera.keepsClock,
       pending: camera.storeLocationInfoPending,
       name: camera.name,
-      language: settingsL10n(settings).localeName,
+      language: _noticeText.language,
     );
     if (configured == _configured) return;
     _configured = configured;
@@ -473,28 +462,14 @@ final class GeotagController extends ChangeNotifier {
         storeLocationInfoPending: camera.storeLocationInfoPending,
       ),
       // Asked for each time the notice changes, so it follows a new name.
-      notice: (status) =>
-          _notice(serial, _camera(serial)?.name ?? camera.name, status),
+      notice: (status) => _noticeText.notice(
+        serial: serial,
+        cameraName: _camera(serial)?.name ?? camera.name,
+        status: status,
+      ),
       // Stop on the phone's notice turns it off as the switch does, until
       // the user turns it on again. Done once that is saved.
       onStopped: () => turnLiveOff(serial),
-    );
-  }
-
-  /// What the phone shows while live geotagging runs with GR Photo not on
-  /// screen, in the app's language.
-  LocationRunNotice _notice(
-    String serial,
-    String cameraName,
-    GeotagStatus status,
-  ) {
-    final l10n = settingsL10n(settings);
-    return LocationRunNotice(
-      run: serial,
-      title: l10n.geotagNoticeTitle(cameraName),
-      text: geotagStatusText(l10n, status),
-      stopLabel: l10n.geotagNoticeStop,
-      channel: l10n.geotagNoticeChannel,
     );
   }
 
@@ -588,7 +563,7 @@ final class GeotagController extends ChangeNotifier {
   Future<void> _saved(Future<void> write) async {
     try {
       await write;
-    } on FileSystemException {
+    } on Exception {
       return;
     }
   }

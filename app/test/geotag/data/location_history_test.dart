@@ -59,7 +59,7 @@ void main() {
       File('${dir.path}/${_dayFile(day)}').readAsLinesSync();
 
   historyTest('a new history is an empty directory', () async {
-    final history = await LocationHistory.open(dir);
+    final history = await FileLocationHistory.open(dir);
     expect(dir.existsSync(), isTrue);
     expect(namesIn(dir), isEmpty);
     expect(await history.isEmpty, isTrue);
@@ -68,7 +68,7 @@ void main() {
 
   historyTest('nearest is the position nearest in time, before or '
       'after', () async {
-    final history = await LocationHistory.open(dir);
+    final history = await FileLocationHistory.open(dir);
     await history.add([
       _at(_noon.subtract(_minute * 10), latitude: 1),
       _at(_noon.add(_minute * 4), latitude: 2),
@@ -92,7 +92,7 @@ void main() {
 
   historyTest('positions are matched by their own time, not by when they '
       'arrived', () async {
-    final history = await LocationHistory.open(dir);
+    final history = await FileLocationHistory.open(dir);
     await history.add([_at(_noon.add(_minute * 2), latitude: 3)]);
     await history.add([_at(_noon.subtract(_minute * 20), latitude: 1)]);
     await history.add([_at(_noon.subtract(_minute), latitude: 2)]);
@@ -109,7 +109,7 @@ void main() {
 
   historyTest('a photo with no position before it takes the next one only '
       'within 10 minutes', () async {
-    final history = await LocationHistory.open(dir);
+    final history = await FileLocationHistory.open(dir);
     final first = _noon.add(_minute * 10);
     await history.add([_at(first)]);
 
@@ -122,7 +122,7 @@ void main() {
   });
 
   historyTest('the position before or after can be in another day', () async {
-    final history = await LocationHistory.open(dir);
+    final history = await FileLocationHistory.open(dir);
     final midnight = DateTime.utc(2026, 11, 12);
     await history.add([
       _at(midnight.subtract(_day * 5).add(_minute), latitude: 1),
@@ -146,7 +146,7 @@ void main() {
   });
 
   historyTest('a photo taken more than 90 days ago gets none', () async {
-    final history = await LocationHistory.open(dir);
+    final history = await FileLocationHistory.open(dir);
     await history.add([_at(_noon)]);
     expect(await history.nearest(_noon), isNotNull);
 
@@ -158,7 +158,7 @@ void main() {
 
   historyTest('a position older than 90 days in a day still on disk is '
       'passed over', () async {
-    final history = await LocationHistory.open(dir);
+    final history = await FileLocationHistory.open(dir);
     await history.add([_at(_noon)]);
 
     // The position is 90 days and an hour old; its day has not ended 90
@@ -172,7 +172,7 @@ void main() {
 
   historyTest('adding deletes the days that ended more than 90 days '
       'ago', () async {
-    final history = await LocationHistory.open(dir);
+    final history = await FileLocationHistory.open(dir);
     await history.add([_at(_noon), _at(_noon.add(_day))]);
     expect(namesIn(dir), ['2026-11-12.txt', '2026-11-13.txt']);
 
@@ -184,19 +184,19 @@ void main() {
 
   historyTest('opening deletes the days that ended more than 90 days '
       'ago', () async {
-    final history = await LocationHistory.open(dir);
+    final history = await FileLocationHistory.open(dir);
     await history.add([_at(_noon), _at(_noon.add(_day))]);
     await File('${dir.path}/notes.txt').writeAsString('not a day');
 
     now = _noon.add(_day * 91).add(_minute);
-    final reopened = await LocationHistory.open(dir);
+    final reopened = await FileLocationHistory.open(dir);
     expect(namesIn(dir), ['2026-11-13.txt', 'notes.txt']);
     // The position left is 90 days and a minute old by now.
     expect(await reopened.isEmpty, isTrue);
   });
 
   historyTest('the time kept can be chosen', () async {
-    final history = await LocationHistory.open(dir, keep: _day * 2);
+    final history = await FileLocationHistory.open(dir, keep: _day * 2);
     await history.add([
       _at(now.subtract(_day * 3), latitude: 1),
       _at(now.subtract(_day), latitude: 2),
@@ -207,7 +207,7 @@ void main() {
   });
 
   historyTest('a position older than 90 days is not added', () async {
-    final history = await LocationHistory.open(dir);
+    final history = await FileLocationHistory.open(dir);
     await history.add([
       _at(now.subtract(_day * 90).subtract(_minute), latitude: 1),
       _at(now.subtract(_day * 89), latitude: 2),
@@ -218,7 +218,7 @@ void main() {
 
   historyTest('a position that repeats the one added last is left '
       'out', () async {
-    final history = await LocationHistory.open(dir);
+    final history = await FileLocationHistory.open(dir);
     final first = _at(_noon, latitude: 1, altitude: 20);
     final second = _at(_noon.add(_minute), latitude: 2);
     await history.add([first, first]);
@@ -229,7 +229,7 @@ void main() {
     await history.add([second, first]);
     expect(lines(_noon), hasLength(3));
 
-    final reopened = await LocationHistory.open(dir);
+    final reopened = await FileLocationHistory.open(dir);
     await reopened.add([first]);
     expect(lines(_noon), hasLength(3));
     // Another accuracy is another position.
@@ -239,7 +239,7 @@ void main() {
 
   historyTest('a day is one text file of its UTC day, a line per '
       'position', () async {
-    final history = await LocationHistory.open(dir);
+    final history = await FileLocationHistory.open(dir);
     final lastOfDay = DateTime.utc(2026, 11, 11, 23, 59, 59, 999);
     final firstOfDay = DateTime.utc(2026, 11, 12);
     await history.add([
@@ -268,7 +268,7 @@ void main() {
       '${firstOfDay.millisecondsSinceEpoch},-35.5,139.25,,\n',
     );
 
-    final reopened = await LocationHistory.open(dir);
+    final reopened = await FileLocationHistory.open(dir);
     final evening = (await reopened.nearest(lastOfDay))!;
     expect(evening.time, lastOfDay);
     expect(evening.time.isUtc, isTrue);
@@ -284,7 +284,7 @@ void main() {
   });
 
   historyTest('a position that is no place on Earth is not added', () async {
-    final history = await LocationHistory.open(dir);
+    final history = await FileLocationHistory.open(dir);
     await history.add([
       _at(_noon, latitude: 90.5),
       _at(_noon, latitude: double.nan),
@@ -294,7 +294,7 @@ void main() {
   });
 
   historyTest('clear deletes every day and nothing else', () async {
-    final history = await LocationHistory.open(dir);
+    final history = await FileLocationHistory.open(dir);
     final last = _at(_noon);
     await history.add([_at(_noon.subtract(_day)), last]);
     await File('${dir.path}/notes.txt').writeAsString('not a day');
@@ -309,7 +309,7 @@ void main() {
     await history.add([last]);
     expect(namesIn(dir), [_dayFile(_noon), 'notes.txt']);
     expect((await history.nearest(_noon))?.time, _noon);
-    expect(await (await LocationHistory.open(dir)).isEmpty, isFalse);
+    expect(await (await FileLocationHistory.open(dir)).isEmpty, isFalse);
   });
 
   historyTest('a malformed line is skipped, and a line cut short neither '
@@ -335,7 +335,7 @@ void main() {
       ...'${at(1)},7.0,139.0,10.0,7'.codeUnits,
     ]);
 
-    final history = await LocationHistory.open(dir);
+    final history = await FileLocationHistory.open(dir);
     expect(await history.isEmpty, isFalse);
     expect((await history.nearest(_noon))?.latitude, 1);
 
@@ -348,7 +348,7 @@ void main() {
       String.fromCharCodes(file.readAsBytesSync()),
       endsWith('${at(1)},7.0,139.0,10.0,7#\n${at(2)},9.0,139.0,10.0,\n'),
     );
-    final reopened = await LocationHistory.open(dir);
+    final reopened = await FileLocationHistory.open(dir);
     expect((await reopened.nearest(_noon))?.latitude, 9);
     // And nothing was rewritten.
     expect(String.fromCharCodes(file.readAsBytesSync()), startsWith('garbage'));
@@ -357,13 +357,13 @@ void main() {
   historyTest('a day with only malformed lines counts as empty', () async {
     await dir.create(recursive: true);
     await File('${dir.path}/${_dayFile(_noon)}').writeAsString('garbage\n');
-    final history = await LocationHistory.open(dir);
+    final history = await FileLocationHistory.open(dir);
     expect(await history.isEmpty, isTrue);
     expect(await history.nearest(_noon), isNull);
   });
 
   historyTest('calls made at once run one after the other', () async {
-    final history = await LocationHistory.open(dir);
+    final history = await FileLocationHistory.open(dir);
     final adds = <Future<void>>[];
     final found = <Future<LocationFix?>>[];
     for (var i = 0; i < 40; i++) {
@@ -405,7 +405,7 @@ void main() {
     debugPrint = (message, {wrapWidth}) => printed.add(message ?? '');
     addTearDown(() => debugPrint = original);
 
-    final history = await LocationHistory.open(dir);
+    final history = await FileLocationHistory.open(dir);
     await dir.delete(recursive: true);
     await history.add([_at(_noon, latitude: 12.5)]);
 

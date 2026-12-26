@@ -3,103 +3,96 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:gr_camera/gr_camera.dart';
+import 'package:grphoto/src/geotag/domain/photo_location.dart';
 
-/// What [writeLocation] did with a file.
-enum PhotoLocationOutcome {
-  /// The file has the location now.
-  written,
+/// Reads and writes the EXIF of JPEG and DNG files.
+final class ExifPhotoLocation implements PhotoLocation {
+  const new();
 
-  /// The file had a location already (the camera wrote one); it was left
-  /// as it was.
-  alreadyLocated,
-
-  /// Not a file that can take a location: a movie, a JPEG without EXIF or
-  /// with no room left in its EXIF segment, a BigTIFF. Left as it was.
-  unsupported,
-
-  /// The file could not be read, does not hold together as a JPEG or TIFF
-  /// (something in it points outside it, or it was cut short), or could
-  /// not be written. Left as it was.
-  failed,
-}
-
-/// The capture time in the file (EXIF DateTimeOriginal: the camera's local
-/// time, no zone), as a local DateTime in the phone's current zone; null
-/// when the file has none or is not a JPEG/DNG.
-///
-/// A file without a readable DateTimeOriginal gives its DateTime (the tag
-/// of the first directory) instead, which a camera sets to the same moment.
-/// Never throws.
-Future<DateTime?> readCaptureTime(File file) async {
-  try {
-    final source = await file.open();
+  /// The capture time in the file (EXIF DateTimeOriginal: the camera's local
+  /// time, no zone), as a local DateTime in the phone's current zone; null
+  /// when the file has none or is not a JPEG/DNG.
+  ///
+  /// A file without a readable DateTimeOriginal gives its DateTime (the tag
+  /// of the first directory) instead, which a camera sets to the same moment.
+  /// Never throws.
+  @override
+  Future<DateTime?> readCaptureTime(String path) async {
     try {
-      final length = await source.length();
-      final tiff = switch (await _kindOf(source)) {
-        _Kind.tiff => await _Tiff.open(source, base: 0, length: length),
-        _Kind.jpeg => switch (await _findExif(source, length)) {
-          null => null,
-          final exif => await _Tiff.open(
-            source,
-            base: exif.tiffAt,
-            length: exif.end - exif.tiffAt,
-          ),
-        },
-        _Kind.other => null,
-      };
-      return tiff == null ? null : await _captureTime(tiff);
-    } finally {
-      await source.close();
+      final source = await File(path).open();
+      try {
+        final length = await source.length();
+        final tiff = switch (await _kindOf(source)) {
+          _Kind.tiff => await _Tiff.open(source, base: 0, length: length),
+          _Kind.jpeg => switch (await _findExif(source, length)) {
+            null => null,
+            final exif => await _Tiff.open(
+              source,
+              base: exif.tiffAt,
+              length: exif.end - exif.tiffAt,
+            ),
+          },
+          _Kind.other => null,
+        };
+        return tiff == null ? null : await _captureTime(tiff);
+      } finally {
+        await source.close();
+      }
+    } on _Malformed {
+      return null;
+    } on FileSystemException {
+      return null;
     }
-  } on _Malformed {
-    return null;
-  } on FileSystemException {
-    return null;
   }
-}
 
-/// Writes [fix] into the file's GPS directory in place. Never throws.
-///
-/// A JPEG (EXIF in its APP1 segment) or a DNG (any classic TIFF) gets a new
-/// GPS directory with GPSVersionID (2.3.0.0), GPSLatitudeRef, GPSLatitude,
-/// GPSLongitudeRef, GPSLongitude, GPSAltitudeRef and GPSAltitude (when
-/// [fix] has an altitude), GPSTimeStamp and GPSDateStamp (when the phone
-/// took [fix], UTC, so the photo shows how old its position is) and
-/// GPSMapDatum (WGS-84). A file whose GPS directory has a GPSLatitude
-/// already is left alone ([PhotoLocationOutcome.alreadyLocated]); other
-/// tags of a directory without one are carried over.
-///
-/// Nothing in the file moves \[design\]: the new directory goes after the
-/// end of the TIFF data, and the only bytes changed are the four of the
-/// pointer to it (the value of the first directory's GPS tag or, when that
-/// directory has no GPS tag, the header's offset of the first directory,
-/// which then points to a copy of it that has the tag). In a JPEG the TIFF
-/// data is the EXIF segment, which grows by the new directory; the
-/// segments and image data after it are the same bytes further on.
-///
-/// A file is changed only when it holds together: every directory its
-/// TIFF data leads to, the values of their entries and the image data
-/// they give the place of are inside it, and a JPEG goes on through its
-/// segments and image data to its end marker. The changed file is written
-/// beside [file] and takes its place only once it is complete, so whatever
-/// the outcome but [PhotoLocationOutcome.written], [file] is as it was.
-Future<PhotoLocationOutcome> writeLocation(File file, LocationFix fix) async {
-  final copy = File('${file.path}.${_copies++}.tmp');
-  try {
-    final outcome = await _writeLocated(file, copy, fix);
-    if (outcome == PhotoLocationOutcome.written) await copy.rename(file.path);
-    return outcome;
-  } on Object {
-    // Whatever went wrong, the photo is still the one that came from the
-    // camera, and its download goes on without a location.
-    _discard(copy);
-    return PhotoLocationOutcome.failed;
+  /// Writes [fix] into the file's GPS directory in place. Never throws.
+  ///
+  /// A JPEG (EXIF in its APP1 segment) or a DNG (any classic TIFF) gets a new
+  /// GPS directory with GPSVersionID (2.3.0.0), GPSLatitudeRef, GPSLatitude,
+  /// GPSLongitudeRef, GPSLongitude, GPSAltitudeRef and GPSAltitude (when
+  /// [fix] has an altitude), GPSTimeStamp and GPSDateStamp (when the phone
+  /// took [fix], UTC, so the photo shows how old its position is) and
+  /// GPSMapDatum (WGS-84). A file whose GPS directory has a GPSLatitude
+  /// already is left alone ([PhotoLocationOutcome.alreadyLocated]); other
+  /// tags of a directory without one are carried over.
+  ///
+  /// Nothing in the file moves \[design\]: the new directory goes after the
+  /// end of the TIFF data, and the only bytes changed are the four of the
+  /// pointer to it (the value of the first directory's GPS tag or, when that
+  /// directory has no GPS tag, the header's offset of the first directory,
+  /// which then points to a copy of it that has the tag). In a JPEG the TIFF
+  /// data is the EXIF segment, which grows by the new directory; the
+  /// segments and image data after it are the same bytes further on.
+  ///
+  /// A file is changed only when it holds together: every directory its
+  /// TIFF data leads to, the values of their entries and the image data
+  /// they give the place of are inside it, and a JPEG goes on through its
+  /// segments and image data to its end marker. The changed file is written
+  /// beside the one at [path] and takes its place only once it is complete,
+  /// so whatever the outcome but [PhotoLocationOutcome.written], the file is
+  /// as it was.
+  @override
+  Future<PhotoLocationOutcome> writeLocation(
+    String path,
+    LocationFix fix,
+  ) async {
+    final copy = File('$path.${_copies++}.tmp');
+    try {
+      final outcome = await _writeLocated(File(path), copy, fix);
+      if (outcome == PhotoLocationOutcome.written) await copy.rename(path);
+      return outcome;
+    } on Object {
+      // Whatever went wrong, the photo is still the one that came from the
+      // camera, and its download goes on without a location.
+      _discard(copy);
+      return PhotoLocationOutcome.failed;
+    }
   }
-}
 
-/// Numbers each [writeLocation]'s copy, so two of them on one file never
-/// write into the same one.
-int _copies = 0;
+  /// Numbers each [writeLocation]'s copy, so two of them on one file never
+  /// write into the same one.
+  static int _copies = 0;
+}
 
 const _tagDateTime = 0x0132;
 const _tagExifDirectory = 0x8769;

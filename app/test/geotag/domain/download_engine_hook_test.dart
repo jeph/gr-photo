@@ -10,6 +10,7 @@ import 'package:gr_protocol/gr_protocol.dart' show GrHttpClient;
 import 'package:grphoto/src/downloads/domain/download_engine.dart';
 import 'package:grphoto/src/downloads/domain/media_saver.dart';
 import 'package:grphoto/src/downloads/domain/save_destination.dart';
+import 'package:grphoto/src/geotag/data/exif_photo_location.dart';
 import 'package:grphoto/src/geotag/data/file_location_history.dart';
 import 'package:grphoto/src/geotag/domain/download_geotagger.dart';
 import 'package:grphoto/src/library/domain/shot.dart';
@@ -281,7 +282,7 @@ void main() {
       'photo library with its location and a movie as it was', () {
     final dayAfter = Clock.fixed(_captured.add(const Duration(days: 1)));
     return withClock(dayAfter, () async {
-      final history = await LocationHistory.open(
+      final history = await FileLocationHistory.open(
         Directory('${h.root.path}/data/location-history'),
       );
       await history.add([
@@ -294,13 +295,16 @@ void main() {
       ]);
       final lines = <String>[];
       final media = _KeepingSaver();
+      final geotagger = DownloadGeotagger(
+        history: history,
+        photos: const ExifPhotoLocation(),
+        enabled: (serial) => serial == _serial,
+        log: lines.add,
+      );
       final engine = h.engine(
         media,
-        beforeSave: DownloadGeotagger(
-          history: history,
-          enabled: (serial) => serial == _serial,
-          log: lines.add,
-        ).tag,
+        beforeSave: (serial, files) =>
+            geotagger.tag(serial, [for (final file in files) file.path]),
       );
 
       await engine.enqueue(_serial, [h.shot('R0000001'), h.shot('R0000002')]);

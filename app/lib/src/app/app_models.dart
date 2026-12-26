@@ -16,7 +16,10 @@ import 'package:grphoto/src/debug_log/data/file_debug_log.dart';
 import 'package:grphoto/src/debug_log/domain/debug_log.dart';
 import 'package:grphoto/src/downloads/domain/download_engine.dart';
 import 'package:grphoto/src/downloads/domain/save_destination.dart';
+import 'package:grphoto/src/geotag/data/exif_photo_location.dart';
+import 'package:grphoto/src/geotag/data/file_location_history.dart';
 import 'package:grphoto/src/geotag/domain/geotag_controller.dart';
+import 'package:grphoto/src/geotag/presentation/localized_geotag_notice.dart';
 import 'package:grphoto/src/library/domain/library_model.dart';
 import 'package:grphoto/src/library/presentation/library_context.dart';
 import 'package:grphoto/src/looks/data/json_look_repository.dart';
@@ -85,12 +88,16 @@ final class AppModels {
       service: services.cameraWifi,
       continued: services.background.continued,
     );
-    final geotag = await GeotagController.open(
-      dataDir: services.dataDir,
-      location: services.camera.location,
+    final geotag = GeotagController(
       connection: connection,
       cameras: cameras,
       settings: settings,
+      history: await FileLocationHistory.open(
+        Directory('${services.dataDir.path}/location-history'),
+      ),
+      photos: const ExifPhotoLocation(),
+      location: services.camera.location,
+      noticeText: LocalizedGeotagNotice(settings),
     );
     // One link for the app: the Library and the download engine see the
     // same camera library.
@@ -107,7 +114,8 @@ final class AppModels {
       destination: () => settings.saveFolder ?? SaveToAlbum(downloadAlbum.name),
       // Background geotagging: a photo the camera gave no location gets
       // one from the phone's history before it is saved.
-      beforeSave: geotag.geotagger.tag,
+      beforeSave: (serial, files) =>
+          geotag.geotagger.tag(serial, [for (final file in files) file.path]),
     );
     final library = _library(
       cacheDir: services.cacheDir,
