@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
 import 'package:gr_camera/gr_camera.dart';
@@ -168,11 +167,9 @@ final class LiveViewController extends ChangeNotifier {
     unawaited(connection.joinWifi());
   }
 
-  /// Focuses on [at] (0..1 of the frame as the camera sends it); see
-  /// [CameraLiveView.focusAt].
-  Future<void> focusAt(Offset at) async {
-    await _live?.focusAt(at);
-  }
+  /// The session's live view, for the page to focus where the picture is
+  /// tapped ([CameraLiveView.focusAt]); null without a session.
+  CameraLiveView? get cameraLiveView => _live;
 
   /// Sets an exposure setting to one of the values its list offers. The
   /// readouts show [value] at once and go back if the camera refuses it;

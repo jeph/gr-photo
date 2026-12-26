@@ -1254,7 +1254,7 @@ class _Picture extends StatelessWidget {
                   key: const Key('live-picture'),
                   onTapUp: live.canFocus
                       ? (t) => unawaited(
-                          live.focusAt(
+                          live.cameraLiveView?.focusAt(
                             Offset(
                               t.localPosition.dx / box.maxWidth,
                               t.localPosition.dy / box.maxHeight,
