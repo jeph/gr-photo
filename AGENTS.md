@@ -8,7 +8,7 @@ GR Photo talks to Ricoh GR cameras over a protocol that was reverse-engineered, 
 |---|---|
 | `packages/gr_protocol` | Wire format and protocol primitives in pure Dart: BLE catalog and codecs, HTTP client, change WebSocket, live view, session, tracing types |
 | `packages/gr_camera` | The camera layer: the only code that talks to cameras or to the phone's Bluetooth and Wi-Fi. Platform adapters, native Wi-Fi code, session lifecycle, pairing, scanning, Library, Shoot and live view |
-|`packages/gr_fake_camera`|Simulated GR III and GR IV cameras for tests and demo mode, and the virtual camera: the same simulation as a program of its own; see Virtual camera|
+| `packages/gr_fake_camera` | Simulated GR III and GR IV cameras for tests and demo mode, and the virtual camera: the same simulation as a program of its own; see Virtual camera |
 | `packages/gr2_emulator` | Standalone GR II firmware 3.00 network emulator; development/testing only, never an app or demo dependency |
 | `app` | The Flutter app, one directory per feature: screens, state, stored data, saving to the photo library; see Architecture |
 | `site` | The website: GR Photo's landing page, in Astro; see Builds |

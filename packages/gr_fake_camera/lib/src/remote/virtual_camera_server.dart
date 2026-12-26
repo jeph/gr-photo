@@ -131,6 +131,9 @@ final class _Client {
   }
 
   Future<void> _receive(Object? data) async {
+    // What a replaced phone sent before it knew must not reach the camera,
+    // which is the new phone's by now.
+    if (_gone) return;
     final LinkMessage request;
     final int id;
     final String op;

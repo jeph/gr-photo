@@ -310,6 +310,28 @@ void main() {
     expect(await first.transport.adapterState(), BleAdapterState.poweredOff);
   });
 
+  test('a replaced phone that has not noticed yet changes nothing', () async {
+    final program = await startProgram(fastConfig());
+    final old = await WebSocket.connect('${program.address}');
+    final gone = Completer<void>();
+    // Reads nothing, so it doesn't learn that it was replaced.
+    final reading = old.listen((_) {}, onDone: gone.complete)..pause();
+    addTearDown(reading.cancel);
+    final phone = await link(program.address);
+    final connection = await connect(phone);
+    program.camera.turnOnWifi();
+    await join(phone);
+
+    old
+      ..add(jsonEncode({'id': 1, 'op': 'leave'}))
+      ..add(jsonEncode({'id': 2, 'op': 'close'}));
+    reading.resume();
+    await gone.future;
+    await connection.discover();
+    expect(program.camera.wifiJoined, isTrue);
+    expect(program.camera.linkCount, 1);
+  });
+
   test('no program: connecting throws', () async {
     final server = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
     final port = server.port;
@@ -367,6 +389,27 @@ void main() {
             contains('version 2'),
           ),
         ),
+      );
+    });
+
+    test('closed while it links again, the phone stays away', () async {
+      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      addTearDown(() => server.close(force: true));
+      final sockets = StreamIterator(server.transform(WebSocketTransformer()));
+      final connecting = link(Uri.parse('ws://127.0.0.1:${server.port}'));
+      await sockets.moveNext();
+      sockets.current.add(jsonEncode(hello));
+      final phone = await connecting;
+      await sockets.current.close();
+
+      await sockets.moveNext();
+      await phone.close();
+      final late = sockets.current..add(jsonEncode(hello));
+      await late.drain<void>();
+      // It would try after a second.
+      await expectLater(
+        sockets.moveNext().timeout(const Duration(milliseconds: 1500)),
+        throwsA(isA<TimeoutException>()),
       );
     });
 

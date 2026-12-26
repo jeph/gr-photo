@@ -128,7 +128,8 @@ final class RemoteFakeCamera {
           );
         } else if (identical(_socket, socket)) {
           _down();
-          if (socket.closeCode != linkReplacedCode) _reconnectLater();
+          final replaced = socket.closeCode == linkReplacedCode;
+          if (!_closed && !replaced) _reconnectLater();
         }
       },
     );
