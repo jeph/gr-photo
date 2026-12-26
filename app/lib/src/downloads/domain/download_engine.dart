@@ -661,24 +661,26 @@ final class DownloadEngine extends ChangeNotifier {
     if (!_disposed) progress.value = value;
   }
 
+  Future<void> _load() async {
+    final found = await repository.load(
+      onJob: _restore,
+      onRecords: (serial, records) => _downloaded[serial] = records,
+    );
+    if (found) _downloadedRevision++;
+  }
+
   /// A job saved while [DownloadJob.saving] comes back failed with
   /// [DownloadSaveInterrupted]: the platforms give no way to ask the photo
   /// library whether the save happened, so the user decides instead of the
   /// shot being saved twice.
-  Future<void> _load() async {
-    final saved = await repository.load();
-    if (saved == null) return;
-    for (final job in saved.jobs) {
-      if (job.saving) {
-        job
-          ..saving = false
-          ..state = DownloadState.failed
-          ..failure = const DownloadSaveInterrupted();
-      }
-      _jobs.add(job);
+  void _restore(DownloadJob job) {
+    if (job.saving) {
+      job
+        ..saving = false
+        ..state = DownloadState.failed
+        ..failure = const DownloadSaveInterrupted();
     }
-    _downloaded.addAll(saved.downloaded);
-    _downloadedRevision++;
+    _jobs.add(job);
   }
 
   /// Writes the state as it is when the write runs, after loading, so an

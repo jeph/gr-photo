@@ -17,22 +17,24 @@ final class JsonDownloadRepository implements DownloadRepository {
   final JsonFile _file;
 
   @override
-  Future<SavedDownloads?> load() async {
+  Future<bool> load({
+    required void Function(DownloadJob job) onJob,
+    required void Function(String serial, Map<String, FileInfo?> records)
+    onRecords,
+  }) async {
     final json = await _file.read();
-    if (json == null) return null;
-    return (
-      jobs: switch (json['jobs']) {
-        final List<Object?> jobs => [for (final e in jobs) ?_jobFromJson(e)],
-        _ => <DownloadJob>[],
-      },
-      downloaded: switch (json['downloaded']) {
-        final Map<String, Object?> cameras => {
-          for (final MapEntry(key: serial, :value) in cameras.entries)
-            serial: _recordsFromJson(value),
-        },
-        _ => <String, Map<String, FileInfo?>>{},
-      },
-    );
+    if (json == null) return false;
+    if (json['jobs'] case final List<Object?> jobs) {
+      for (final e in jobs) {
+        if (_jobFromJson(e) case final job?) onJob(job);
+      }
+    }
+    if (json['downloaded'] case final Map<String, Object?> downloaded) {
+      for (final MapEntry(key: serial, :value) in downloaded.entries) {
+        onRecords(serial, _recordsFromJson(value));
+      }
+    }
+    return true;
   }
 
   @override

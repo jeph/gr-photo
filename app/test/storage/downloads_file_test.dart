@@ -1,15 +1,20 @@
 import 'dart:async';
-import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gr_camera/gr_camera.dart';
 import 'package:gr_fake_camera/gr_fake_camera.dart';
 import 'package:grphoto/src/connection/domain/connection_controller.dart';
+import 'package:grphoto/src/downloads/data/cache_download_staging.dart';
+import 'package:grphoto/src/downloads/data/json_download_repository.dart';
+import 'package:grphoto/src/downloads/domain/download_engine.dart';
 import 'package:grphoto/src/downloads/domain/download_failure.dart';
 import 'package:grphoto/src/downloads/domain/download_job.dart';
 import 'package:grphoto/src/downloads/domain/media_saver.dart';
+import 'package:grphoto/src/downloads/domain/save_destination.dart';
 import 'package:grphoto/src/library/domain/shot.dart';
 
+import '../support/test_app.dart' show RecordingMediaSaver;
 import 'saved_files.dart';
 
 const _serial = '1234567';
@@ -281,6 +286,74 @@ void main() {
       ],
       'downloaded': <String, Object?>{},
     });
+  });
+
+  test('a damaged record stops the loading there: the jobs and the records '
+      'before it show, and nothing is saved over the file', () async {
+    final before = CameraFile('sd1', GrPhotoPath('100RICOH', 'R0000003.JPG'));
+    final damaged = CameraFile('sd1', GrPhotoPath('100RICOH', 'R0000004.JPG'));
+    final json = {
+      'version': 2,
+      'jobs': [_job('R0000001', 'queued'), _job('R0000002', 'saving')],
+      'downloaded': {
+        '1234568': {
+          before.key: {'t': '2026-11-05T14:03:22.000', 'z': 12345678},
+        },
+        _serial: {
+          // The size as text.
+          damaged.key: {'t': '2026-11-05T14:03:22.000', 'z': '12345678'},
+        },
+      },
+    };
+    await files.writeJson('data/downloads.json', json);
+
+    Future<Object?> errorOf(Future<void> future) =>
+        future.then<Object?>((_) => null, onError: (Object e) => e);
+    final uncaught = <Object>[];
+    // The queue's own failure to start is uncaught, so the engine runs in a
+    // zone that keeps it from the test. No error leaves that zone, so what
+    // is seen there is checked outside.
+    final seen = await runZonedGuarded(() async {
+      final link = ValueNotifier<CameraLibrary?>(null);
+      final engine = DownloadEngine(
+        repository: JsonDownloadRepository(files.data),
+        staging: CacheDownloadStaging(files.cache),
+        media: RecordingMediaSaver(),
+        link: link,
+        destination: () => const SaveToAlbum('GR Photo'),
+      );
+      var shown = <(String, DownloadState)>[];
+      engine.addListener(
+        () => shown = [for (final job in engine.jobs) (job.id, job.state)],
+      );
+      final loading = await errorOf(engine.ready);
+      await pumpEventQueue();
+      final shownAfterLoading = shown;
+      final marks = (
+        before: engine.isFileDownloaded('1234568', before),
+        damaged: engine.isFileDownloaded(_serial, damaged),
+      );
+      engine.cancelAll();
+      final saving = await errorOf(engine.flush());
+      engine.dispose();
+      link.dispose();
+      return (
+        loading: loading,
+        shown: shownAfterLoading,
+        marks: marks,
+        saving: saving,
+      );
+    }, (e, _) => uncaught.add(e))!;
+
+    expect(seen.loading, isA<TypeError>());
+    expect(seen.shown, [
+      ('R0000001', DownloadState.queued),
+      ('R0000002', DownloadState.failed),
+    ]);
+    expect(seen.marks, (before: true, damaged: false));
+    expect(seen.saving, isA<TypeError>());
+    expect(uncaught, everyElement(isA<TypeError>()));
+    expect(await saved(), json);
   });
 
   test('version 1, with only the names of the downloaded files and the '
