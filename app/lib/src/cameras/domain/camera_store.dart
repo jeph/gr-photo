@@ -1,33 +1,17 @@
-import 'dart:io';
-
 import 'package:flutter/foundation.dart';
+import 'package:grphoto/src/cameras/domain/camera_repository.dart';
 import 'package:grphoto/src/cameras/domain/saved_camera.dart';
-import 'package:grphoto/src/shared/storage/json_file.dart';
 
-/// Paired cameras, the one used last first, persisted as `cameras.json`.
+/// Paired cameras, the one used last first, kept in a [CameraRepository].
 /// The first one is the camera the app connects to.
 final class CameraStore extends ChangeNotifier {
-  new _(this._file);
+  new _(this._repository, this._cameras);
 
-  static Future<CameraStore> load(Directory dataDir) async {
-    final s = CameraStore._(JsonFile(File('${dataDir.path}/cameras.json')));
-    final json = await s._file.read();
-    final list = json?['cameras'];
-    if (list is List<Object?>) {
-      for (final e in list) {
-        if (e is! Map<String, Object?>) continue;
-        try {
-          s._cameras.add(SavedCamera.fromJson(e));
-        } on Object {
-          // Skip entries written by an incompatible build.
-        }
-      }
-    }
-    return s;
-  }
+  static Future<CameraStore> load(CameraRepository repository) async =>
+      CameraStore._(repository, [...await repository.load()]);
 
-  final JsonFile _file;
-  final List<SavedCamera> _cameras = [];
+  final CameraRepository _repository;
+  final List<SavedCamera> _cameras;
 
   List<SavedCamera> get cameras => List.unmodifiable(_cameras);
   SavedCamera? get current => _cameras.isEmpty ? null : _cameras.first;
@@ -152,9 +136,6 @@ final class CameraStore extends ChangeNotifier {
   /// log); the next change writes every camera again.
   Future<void> _save() {
     notifyListeners();
-    final snapshot = {
-      'cameras': [for (final c in _cameras) c.toJson()],
-    };
-    return _file.save(() => snapshot);
+    return _repository.save(cameras);
   }
 }

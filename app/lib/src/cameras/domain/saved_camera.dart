@@ -15,23 +15,6 @@ final class SavedCamera {
     this.storeLocationInfoPending,
   });
 
-  /// Reads what [toJson] writes. The geotagging fields are missing from
-  /// files written before GR Photo had geotagging, and take their defaults
-  /// then.
-  factory fromJson(Map<String, Object?> json) {
-    final pending = json['storeLocationInfoPending'];
-    return SavedCamera(
-      paired: GrPairedCamera.fromJson(json['paired']! as Map<String, Object?>),
-      name: json['name']! as String,
-      pairedAt: DateTime.parse(json['pairedAt']! as String),
-      wifiApproved: json['wifiApproved'] == true,
-      liveGeotagging: json['liveGeotagging'] == true,
-      backgroundGeotagging: json['backgroundGeotagging'] == true,
-      syncClock: json['syncClock'] != false,
-      storeLocationInfoPending: pending is bool ? pending : null,
-    );
-  }
-
   final GrPairedCamera paired;
 
   /// Shown in the camera pill; defaults to the model without "RICOH".
@@ -130,17 +113,6 @@ final class SavedCamera {
         ? this.storeLocationInfoPending
         : storeLocationInfoPending(),
   );
-
-  Map<String, Object?> toJson() => {
-    'paired': paired.toJson(),
-    'name': name,
-    'pairedAt': pairedAt.toUtc().toIso8601String(),
-    if (wifiApproved) 'wifiApproved': true,
-    if (liveGeotagging) 'liveGeotagging': true,
-    if (backgroundGeotagging) 'backgroundGeotagging': true,
-    if (!syncClock) 'syncClock': false,
-    'storeLocationInfoPending': ?storeLocationInfoPending,
-  };
 }
 
 extension on String {

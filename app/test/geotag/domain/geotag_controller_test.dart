@@ -7,6 +7,7 @@ import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gr_camera/gr_camera.dart';
 import 'package:gr_fake_camera/gr_fake_camera.dart';
+import 'package:grphoto/src/cameras/data/json_camera_repository.dart';
 import 'package:grphoto/src/cameras/domain/camera_store.dart';
 import 'package:grphoto/src/cameras/domain/saved_camera.dart';
 import 'package:grphoto/src/geotag/domain/geotag_need.dart';
@@ -93,7 +94,8 @@ Future<TestApp> _app({
 
 /// The paired camera as the file on disk has it.
 Future<SavedCamera> _onDisk(TestApp app) async =>
-    (await CameraStore.load(app.models.services.dataDir)).current!;
+    (await CameraStore.load(JsonCameraRepository(app.models.services.dataDir)))
+        .current!;
 
 /// The saved camera with [serial].
 SavedCamera _saved(TestApp app, [String serial = _serial]) =>
@@ -294,7 +296,7 @@ void main() {
       await _until(() => onDiskAtRelease != null);
 
       final saved = jsonDecode(onDiskAtRelease!) as Map<String, Object?>;
-      final camera = SavedCamera.fromJson(
+      final camera = savedCameraFromJson(
         (saved['cameras']! as List<Object?>).single! as Map<String, Object?>,
       );
       expect(camera.liveGeotagging, isFalse);

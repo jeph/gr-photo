@@ -8,6 +8,7 @@ import 'package:gr_camera/gr_camera.dart';
 import 'package:gr_fake_camera/gr_fake_camera.dart';
 import 'package:gr_protocol/gr_protocol.dart'
     show GrChangesSocket, GrHttpClient;
+import 'package:grphoto/src/cameras/data/json_camera_repository.dart';
 import 'package:grphoto/src/cameras/domain/camera_store.dart';
 import 'package:grphoto/src/cameras/domain/saved_camera.dart';
 import 'package:grphoto/src/downloads/domain/download_engine.dart';
@@ -82,7 +83,9 @@ void main() {
     Duration infoTimeout = const Duration(seconds: 10),
     FileCopies? copies,
   ]) async {
-    final cameras = await CameraStore.load(await data.createTemp());
+    final cameras = await CameraStore.load(
+      JsonCameraRepository(await data.createTemp()),
+    );
     if (current != null) await cameras.add(saved(current));
     final m = LibraryModel(
       cacheDir: cache,

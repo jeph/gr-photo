@@ -19,6 +19,7 @@ import 'package:grphoto/src/app/app.dart';
 import 'package:grphoto/src/app/app_models.dart';
 import 'package:grphoto/src/app/app_scope.dart';
 import 'package:grphoto/src/app/app_services.dart';
+import 'package:grphoto/src/cameras/data/json_camera_repository.dart';
 import 'package:grphoto/src/cameras/domain/camera_store.dart';
 import 'package:grphoto/src/cameras/domain/saved_camera.dart';
 import 'package:grphoto/src/connection/domain/camera_wifi_service.dart';
@@ -244,7 +245,7 @@ Future<TestApp> createTestApp({
       firmwareRevision: config.firmware,
       bluetoothDeviceName: config.bluetoothName,
     );
-    final store = await CameraStore.load(data);
+    final store = await CameraStore.load(JsonCameraRepository(data));
     await store.add(
       SavedCamera(
         paired: paired,

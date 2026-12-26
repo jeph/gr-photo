@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:gr_camera/gr_camera.dart';
 import 'package:grphoto/src/app/app_services.dart';
+import 'package:grphoto/src/cameras/data/json_camera_repository.dart';
 import 'package:grphoto/src/cameras/domain/camera_store.dart';
 import 'package:grphoto/src/cameras/domain/forget_camera.dart';
 import 'package:grphoto/src/connection/domain/camera_link.dart';
@@ -42,7 +43,9 @@ final class AppModels {
 
   static Future<AppModels> load(AppServices services) async {
     final settings = await SettingsController.load(services.dataDir);
-    final cameras = await CameraStore.load(services.dataDir);
+    final cameras = await CameraStore.load(
+      JsonCameraRepository(services.dataDir),
+    );
     final looks = await LooksStore.load(services.dataDir);
     final debugLog = await DebugLog.open(
       dir: services.debugLogDir,

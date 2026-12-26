@@ -6,7 +6,7 @@ import 'package:gr_fake_camera/gr_fake_camera.dart';
 import 'package:grphoto/src/app/app_dirs.dart';
 import 'package:grphoto/src/app/app_services.dart';
 import 'package:grphoto/src/app/device_services.dart';
-import 'package:grphoto/src/cameras/domain/camera_store.dart';
+import 'package:grphoto/src/cameras/data/json_camera_repository.dart';
 import 'package:grphoto/src/connection/data/camera_wifi_service.dart';
 import 'package:grphoto/src/debug_log/domain/trace_relay.dart';
 import 'package:grphoto/src/downloads/data/background_downloads.dart';
@@ -34,8 +34,8 @@ Future<AppServices> buildDemoServices() async {
   await cache.create(recursive: true);
 
   final deviceId = const FakeCameraConfig().deviceId;
-  final saved = await CameraStore.load(data);
-  final bonded = saved.cameras.any((c) => c.paired.deviceId == deviceId);
+  final saved = await JsonCameraRepository(data).load();
+  final bonded = saved.any((c) => c.paired.deviceId == deviceId);
   final now = DateTime.now();
 
   final camera = FakeGrCamera(

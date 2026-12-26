@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gr_camera/gr_camera.dart';
+import 'package:grphoto/src/cameras/data/json_camera_repository.dart';
 import 'package:grphoto/src/cameras/domain/camera_store.dart';
 import 'package:grphoto/src/cameras/domain/saved_camera.dart';
 
@@ -35,7 +36,7 @@ void main() {
 
   test('a failed write fails its change and is reported; later changes are '
       'saved with the one it lost', () async {
-    final store = await CameraStore.load(temp);
+    final store = await CameraStore.load(JsonCameraRepository(temp));
     await store.add(_camera('1234567'));
     // A folder where cameras.json goes: the write cannot replace it.
     final file = File('${temp.path}/cameras.json');
@@ -50,7 +51,7 @@ void main() {
     await blocker.delete();
     await store.rename('7654321', 'Street');
 
-    final reloaded = await CameraStore.load(temp);
+    final reloaded = await CameraStore.load(JsonCameraRepository(temp));
     expect(
       [for (final c in reloaded.cameras) (c.serial, c.name)],
       [('1234567', 'GR IV'), ('7654321', 'Street')],
@@ -61,7 +62,7 @@ void main() {
   });
 
   test('geotagging choices are saved with the camera and load again', () async {
-    final store = await CameraStore.load(temp);
+    final store = await CameraStore.load(JsonCameraRepository(temp));
     await store.add(_camera('1234567'));
     expect(store.current!.liveGeotagging, isFalse);
     expect(store.current!.backgroundGeotagging, isFalse);
@@ -71,7 +72,8 @@ void main() {
 
     await store.setLiveGeotagging('1234567', on: true);
     await store.setSyncClock('1234567', on: false);
-    var reloaded = (await CameraStore.load(temp)).current!;
+    var reloaded = (await CameraStore.load(JsonCameraRepository(temp)))
+        .current!;
     expect(reloaded.liveGeotagging, isTrue);
     expect(reloaded.backgroundGeotagging, isFalse);
     expect(reloaded.syncClock, isFalse);
@@ -86,21 +88,21 @@ void main() {
     expect(store.current!.storeLocationInfoPending, isNull);
 
     await store.setLiveGeotagging('1234567', on: false);
-    reloaded = (await CameraStore.load(temp)).current!;
+    reloaded = (await CameraStore.load(JsonCameraRepository(temp))).current!;
     expect(reloaded.liveGeotagging, isFalse);
     expect(reloaded.storeLocationInfoPending, isFalse);
   });
 
   test('background geotagging is saved for each camera, and keeps that '
       "camera's clock in sync whatever its clock switch says", () async {
-    final store = await CameraStore.load(temp);
+    final store = await CameraStore.load(JsonCameraRepository(temp));
     await store.add(_camera('1234567'));
     await store.add(_camera('7654321'));
     await store.setSyncClock('1234567', on: false);
     await store.setSyncClock('7654321', on: false);
     await store.setBackgroundGeotagging('1234567', on: true);
 
-    var reloaded = (await CameraStore.load(temp)).cameras;
+    var reloaded = (await CameraStore.load(JsonCameraRepository(temp))).cameras;
     SavedCamera of(String serial) =>
         reloaded.singleWhere((camera) => camera.serial == serial);
     expect(of('1234567').backgroundGeotagging, isTrue);
@@ -112,7 +114,7 @@ void main() {
     expect(of('7654321').keepsClock, isFalse);
 
     await store.setBackgroundGeotagging('1234567', on: false);
-    reloaded = (await CameraStore.load(temp)).cameras;
+    reloaded = (await CameraStore.load(JsonCameraRepository(temp))).cameras;
     expect(of('1234567').backgroundGeotagging, isFalse);
     // The user's own choice is what is left.
     expect(of('1234567').keepsClock, isFalse);
@@ -120,7 +122,7 @@ void main() {
 
   test('a camera saved before GR Photo had geotagging loads with both '
       'kinds of geotagging off and its clock kept in sync', () async {
-    final store = await CameraStore.load(temp);
+    final store = await CameraStore.load(JsonCameraRepository(temp));
     await store.add(_camera('1234567'));
     final file = File('${temp.path}/cameras.json');
     final saved = jsonDecode(await file.readAsString()) as Map<String, Object?>;
@@ -130,7 +132,8 @@ void main() {
       unorderedEquals(['paired', 'name', 'pairedAt']),
     );
 
-    final loaded = (await CameraStore.load(temp)).current!;
+    final loaded = (await CameraStore.load(JsonCameraRepository(temp)))
+        .current!;
     expect(loaded.serial, '1234567');
     expect(loaded.liveGeotagging, isFalse);
     expect(loaded.backgroundGeotagging, isFalse);
