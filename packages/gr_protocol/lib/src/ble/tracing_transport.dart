@@ -6,10 +6,7 @@ import 'package:gr_protocol/src/ble/transport.dart';
 import 'package:gr_protocol/src/trace.dart';
 
 /// A [BleTransport] that reports everything crossing the platform Bluetooth
-/// boundary to a [TraceSink] on [TraceChannel.ble]: adapter state, scans and
-/// every advertisement, connects, discovery, every read, write,
-/// subscription and notification with its bytes, pairing, disconnects and
-/// every error.
+/// boundary, errors included, to a [TraceSink] on [TraceChannel.ble].
 ///
 /// Sits below `GrBleClient`'s own decoded trace, so a log shows what the
 /// phone's stack actually sent and received even where the client gave up
@@ -94,7 +91,6 @@ final class TracingBleTransport implements BleTransport {
     }
     _emit(TraceDirection.inbound, 'connect.done', {
       'deviceId': deviceId,
-      // The write limit the negotiated MTU allows, when the platform says.
       'maximumWriteLength': connection.maximumWriteLength,
     });
     return _TracingConnection(connection, this);

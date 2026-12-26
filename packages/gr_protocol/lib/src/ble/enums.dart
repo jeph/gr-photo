@@ -19,7 +19,6 @@ enum BleOperationCode implements BleWireEnum {
 
   new(this.wire);
 
-  /// Byte value on the wire.
   @override
   final int wire;
   @override
@@ -40,7 +39,6 @@ enum BleOperationParameter implements BleWireEnum {
 
   new(this.wire);
 
-  /// Byte value on the wire.
   @override
   final int wire;
   @override
@@ -251,7 +249,6 @@ enum BleDriveMode implements BleWireEnum {
 
   new(this.wire);
 
-  /// Byte value on the wire.
   @override
   final int wire;
   @override
@@ -359,7 +356,6 @@ enum BleExposureMode implements BleWireEnum {
 
   new(this.wire);
 
-  /// Byte value on the wire.
   @override
   final int wire;
   @override
@@ -388,7 +384,6 @@ enum BleUserMode implements BleWireEnum {
 
   new(this.wire);
 
-  /// Byte value on the wire.
   @override
   final int wire;
   @override
@@ -409,7 +404,6 @@ enum BleShootingModeOption implements BleWireEnum {
 
   new(this.wire);
 
-  /// Byte value on the wire.
   @override
   final int wire;
   @override
@@ -426,7 +420,6 @@ enum BleCaptureMode implements BleWireEnum {
 
   new(this.wire);
 
-  /// Byte value on the wire.
   @override
   final int wire;
   @override
@@ -443,7 +436,6 @@ enum BleCapturing implements BleWireEnum {
 
   new(this.wire);
 
-  /// Byte value on the wire.
   @override
   final int wire;
   @override
@@ -463,7 +455,6 @@ enum BleCountdown implements BleWireEnum {
 
   new(this.wire);
 
-  /// Byte value on the wire.
   @override
   final int wire;
   @override
@@ -492,7 +483,6 @@ enum BleStillCaptureState implements BleWireEnum {
 
   new(this.wire);
 
-  /// Byte value on the wire.
   @override
   final int wire;
   @override
@@ -509,7 +499,6 @@ enum BleMovieCaptureState implements BleWireEnum {
 
   new(this.wire);
 
-  /// Byte value on the wire.
   @override
   final int wire;
   @override
@@ -529,7 +518,6 @@ enum BleType3CaptureState implements BleWireEnum {
 
   new(this.wire);
 
-  /// Byte value on the wire.
   @override
   final int wire;
   @override
@@ -549,7 +537,6 @@ enum BleType3PreCaptureResult implements BleWireEnum {
 
   new(this.wire);
 
-  /// Byte value on the wire.
   @override
   final int wire;
   @override
@@ -566,7 +553,6 @@ enum BleCountdownCancel implements BleWireEnum {
 
   new(this.wire);
 
-  /// Byte value on the wire.
   @override
   final int wire;
   @override
@@ -583,7 +569,6 @@ enum BleRemocon implements BleWireEnum {
 
   new(this.wire);
 
-  /// Byte value on the wire.
   @override
   final int wire;
   @override
@@ -654,7 +639,6 @@ enum BleWhiteBalance implements BleWireEnum {
 
   new(this.wire);
 
-  /// Byte value on the wire.
   @override
   final int wire;
   @override
@@ -677,7 +661,6 @@ enum BleMeteringMode implements BleWireEnum {
 
   new(this.wire);
 
-  /// Byte value on the wire.
   @override
   final int wire;
   @override
@@ -703,7 +686,6 @@ enum BleStillFileType implements BleWireEnum {
 
   new(this.wire);
 
-  /// Byte value on the wire.
   @override
   final int wire;
   @override
@@ -720,7 +702,6 @@ enum BleRawType implements BleWireEnum {
 
   new(this.wire);
 
-  /// Byte value on the wire.
   @override
   final int wire;
   @override
@@ -737,7 +718,6 @@ enum BleCardSlot implements BleWireEnum {
 
   new(this.wire);
 
-  /// Byte value on the wire.
   @override
   final int wire;
   @override
@@ -757,7 +737,6 @@ enum BleSlotMode implements BleWireEnum {
 
   new(this.wire);
 
-  /// Byte value on the wire.
   @override
   final int wire;
   @override
@@ -804,7 +783,6 @@ enum BleJpegSize implements BleWireEnum {
 
   new(this.wire);
 
-  /// Byte value on the wire.
   @override
   final int wire;
   @override
@@ -834,7 +812,6 @@ enum BleMovieConfiguration implements BleWireEnum {
 
   new(this.wire);
 
-  /// Byte value on the wire.
   @override
   final int wire;
   @override
@@ -851,7 +828,6 @@ enum BleFocusMode implements BleWireEnum {
 
   new(this.wire);
 
-  /// Byte value on the wire.
   @override
   final int wire;
   @override
@@ -895,7 +871,6 @@ enum BleFocusSetting implements BleWireEnum {
 
   new(this.wire);
 
-  /// Byte value on the wire.
   @override
   final int wire;
   @override
@@ -912,7 +887,6 @@ enum BleAfRunning implements BleWireEnum {
 
   new(this.wire);
 
-  /// Byte value on the wire.
   @override
   final int wire;
   @override
@@ -929,7 +903,6 @@ enum BleAfInFocus implements BleWireEnum {
 
   new(this.wire);
 
-  /// Byte value on the wire.
   @override
   final int wire;
   @override
@@ -950,7 +923,6 @@ enum BleCameraPower implements BleWireEnum {
 
   new(this.wire);
 
-  /// Byte value on the wire.
   @override
   final int wire;
   @override
@@ -968,7 +940,6 @@ enum BlePowerSource implements BleWireEnum {
 
   new(this.wire);
 
-  /// Byte value on the wire.
   @override
   final int wire;
   @override
@@ -995,7 +966,6 @@ enum BleOperationMode implements BleWireEnum {
 
   new(this.wire);
 
-  /// Byte value on the wire.
   @override
   final int wire;
   @override
@@ -1015,7 +985,6 @@ enum BleStorageType implements BleWireEnum {
 
   new(this.wire);
 
-  /// Byte value on the wire.
   @override
   final int wire;
   @override
@@ -1033,7 +1002,6 @@ enum BleTransferPowerOffBehavior implements BleWireEnum {
 
   new(this.wire);
 
-  /// Byte value on the wire.
   @override
   final int wire;
   @override
@@ -1063,7 +1031,6 @@ enum BleGradNd implements BleWireEnum {
 
   new(this.wire);
 
-  /// Byte value on the wire.
   @override
   final int wire;
   @override
@@ -1080,7 +1047,6 @@ enum BleNetworkType implements BleWireEnum {
 
   new(this.wire);
 
-  /// Byte value on the wire.
   @override
   final int wire;
   @override
@@ -1097,7 +1063,6 @@ enum BleWlanFrequency implements BleWireEnum {
 
   new(this.wire);
 
-  /// Byte value on the wire.
   @override
   final int wire;
   @override
@@ -1117,7 +1082,6 @@ enum BleWlanSecurity implements BleWireEnum {
 
   new(this.wire);
 
-  /// Byte value on the wire.
   @override
   final int wire;
   @override
@@ -1178,7 +1142,6 @@ enum BleWlanChannel implements BleWireEnum {
 
   new(this.wire);
 
-  /// Byte value on the wire.
   @override
   final int wire;
   @override
@@ -1200,7 +1163,6 @@ enum BleEnableCondition implements BleWireEnum {
 
   new(this.wire);
 
-  /// Byte value on the wire.
   @override
   final int wire;
   @override
@@ -1214,7 +1176,6 @@ enum BleGpsDatum implements BleWireEnum {
 
   new(this.wire);
 
-  /// Byte value on the wire.
   @override
   final int wire;
   @override
@@ -1234,7 +1195,6 @@ enum BleFirmwareUpdateResult implements BleWireEnum {
 
   new(this.wire);
 
-  /// Byte value on the wire.
   @override
   final int wire;
   @override
@@ -1251,7 +1211,6 @@ enum BleAggregateInclude implements BleWireEnum {
 
   new(this.wire);
 
-  /// Byte value on the wire.
   @override
   final int wire;
   @override
@@ -1331,7 +1290,6 @@ enum BleImageControlBase implements BleWireEnum {
 
   new(this.wire);
 
-  /// Byte value on the wire.
   @override
   final int wire;
   @override
@@ -1451,7 +1409,6 @@ enum BleImageControlParameter implements BleWireEnum {
 
   new(this.wire);
 
-  /// Byte value on the wire.
   @override
   final int wire;
   @override

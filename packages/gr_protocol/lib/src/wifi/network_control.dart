@@ -1,6 +1,5 @@
 /// Security requested when joining the camera access point; chosen from the
-/// camera's BLE `security` characteristic where present (0 WPA2, 1 WPA3,
-/// 2 WPA2/WPA3 transition).
+/// camera's BLE `security` characteristic where present.
 enum WifiSecurity {
   /// WPA2-Personal (wire value 0).
   wpa2,
@@ -29,10 +28,9 @@ final class WifiJoinDeclined implements Exception {
 /// Thrown by [WifiNetworkControl.join] when the phone joined the camera
 /// network but the OS would not route the app's traffic over it while a VPN
 /// carries that traffic. A VPN that apps cannot bypass blocks every other
-/// network, but apps cannot ask whether a VPN is bypassable, and a network
-/// that dropped just before the routing step fails the same way: so this is
-/// a suspicion \[inferred\], and sessions retry it like any failed join.
-/// `GrSessionException.wifiVpnSuspected` reports a join that ended on it.
+/// network, but this is only a suspicion \[inferred\]: apps cannot ask
+/// whether a VPN is bypassable, and a network that dropped just before the
+/// routing step fails the same way. Sessions retry it like any failed join.
 final class WifiJoinVpnSuspected implements Exception {
   /// Suspected VPN interference, with the platform's [message].
   const new(this.message);
@@ -52,7 +50,7 @@ abstract interface class WifiNetworkControl {
   /// [approved]: the user already approved this network for the app (the
   /// app knows; the session does not), so the platform may look for it
   /// harder without asking again. Android then repeats its request while
-  /// the network has not been found (see the app's `WifiChannel`).
+  /// the network has not been found (see `WifiChannel` in `gr_camera`).
   Future<void> join({
     required String ssid,
     required String passphrase,

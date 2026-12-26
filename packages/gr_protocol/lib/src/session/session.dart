@@ -111,9 +111,8 @@ final class GrSessionException implements Exception {
   /// (an explicit connect) can continue.
   bool get wifiDeclined => cause is WifiJoinDeclined;
 
-  /// The join ended with the OS refusing the camera network while a VPN
-  /// carried the app's traffic: a VPN may be blocking it
-  /// ([WifiJoinVpnSuspected]).
+  /// The join ended on [WifiJoinVpnSuspected]: a VPN may be blocking the
+  /// camera network.
   bool get wifiVpnSuspected => cause is WifiJoinVpnSuspected;
 
   @override
@@ -173,10 +172,9 @@ final class GrSessionOptions {
   /// Pause between BLE connect attempts (GR WORLD: 50 ms).
   final Duration bleConnectRetryDelay;
 
-  /// How long after a wake the session watches for the link to drop. A
-  /// drop is linked again; either way WLAN-on is then written once more
-  /// unless the join is through. Design choice: links to an off camera drop
-  /// ~5.5-8 s after they open.
+  /// How long after a wake the session watches for the link to drop, to
+  /// link again. Design choice: links to an off camera drop ~5.5-8 s after
+  /// they open.
   final Duration wakeSettle;
 
   /// How long after the camera powered off the session waits before it
@@ -205,11 +203,9 @@ final class GrSessionOptions {
 
   /// Pause between liveness probes (`/v1/ping`, [LivenessMonitor])
   /// \[design\]. Image Sync polls `/v1/props` every 500 ms, but its poll
-  /// also refreshes its settings (connection-imagesync.md §2.2); here a
-  /// probe only tells whether the camera still answers. With Image Sync's
-  /// rule (3 consecutive failures and 40 s without success) probes 5 s
-  /// apart find a loss 40 to 45 s after the last answer, 45 s when each
-  /// probe runs into its 10 s read timeout, against 40 to 42 s.
+  /// also refreshes its settings (connection-imagesync.md §2.2). With its
+  /// loss rule (3 consecutive failures and 40 s without success), probes 5 s
+  /// apart find a loss 40 to 45 s after the last answer, against 40 to 42 s.
   final Duration livenessInterval;
 
   /// Consecutive failed polls before loss can be declared (Image Sync: 3).
@@ -232,19 +228,17 @@ final class GrSessionOptions {
   final int maxBleReconnectAttempts;
 
   /// How long a lost Bluetooth link may stay down before the camera counts
-  /// as gone (switched off with its Bluetooth, or out of range): the BLE
-  /// reconnect stops then unless the camera's Wi-Fi is in use, and Wi-Fi
-  /// recovery waits this long for the link to come back. Design choice: a
-  /// GR IV that was switched off links again ~15 s after the drop (GR IV
-  /// HDF, 2026-11-08).
+  /// as gone: the BLE reconnect stops then unless the camera's Wi-Fi is in
+  /// use, and Wi-Fi recovery waits this long for the link to come back.
+  /// Design choice: a GR IV that was switched off links again ~15 s after
+  /// the drop (GR IV HDF, 2026-11-08).
   final Duration bleLostAfter;
 
   /// How long the scan for a camera the session let go of ([GrSession.parked])
   /// listens all the time ([BleScanRate.full]) before it drops to
   /// [BleScanRate.balanced]. Design choice: a camera switched off between
-  /// two pictures is switched on again within minutes, and is to be linked
-  /// as soon as it advertises; a scan that lasts longer is one for a camera
-  /// put away, which a second more does not matter for.
+  /// two pictures is on again within minutes and should link at once; for
+  /// one put away longer, a second more does not matter.
   final Duration parkWatchFullRate;
 }
 
@@ -327,9 +321,8 @@ final class GrSession {
   bool _relinking = false;
 
   /// The phone joined, or is joining, the camera's network for this
-  /// session. Tracked apart from the phase, which a failed start resets to
-  /// [GrSessionPhase.bluetooth]: the phone's request is a resource of its
-  /// own (connection-lifecycle.md §6), released by [_leaveWifi].
+  /// session; released by [_leaveWifi]. Tracked apart from the phase: the
+  /// phone's request is a resource of its own (connection-lifecycle.md §6).
   bool _wifiJoined = false;
 
   /// Completed by [stopWifi] and [close] to cut the Wi-Fi start's or
@@ -360,11 +353,9 @@ final class GrSession {
   /// [GrSessionOptions.powerOffGuard] from then.
   DateTime? _poweredOffAt;
 
-  /// The link of a camera that is on dropped without the session turning
-  /// it off, and the session is getting it back ([bleReconnecting]).
+  /// See [bleReconnecting].
   bool _bleLostUnexpectedly = false;
 
-  /// The session let go of a camera that is off ([parked]).
   bool _parked = false;
 
   /// The scan a parked session reads the camera's advertisements from, how
@@ -416,9 +407,9 @@ final class GrSession {
   StreamSubscription<GrChangeEvent>? _changesSub;
 
   /// The change socket a `/v1/props` read is running for, and whether
-  /// another change came since that read started. A read for a socket the
-  /// session has let go of (a Wi-Fi loss) does not count: it may stay
-  /// unanswered long after the next socket is open.
+  /// another change came since that read started. Kept per socket because a
+  /// read from before a Wi-Fi loss may stay unanswered long after the next
+  /// socket is open.
   GrChangesSocket? _propsRefreshingFor;
   bool _propsStale = false;
   StreamSubscription<Object?>? _powerSub;
@@ -441,22 +432,19 @@ final class GrSession {
 
   /// The link of a camera that is on dropped on its own and the session is
   /// linking again; false once it is back, or when the reconnect gave up.
-  /// A drop while the session turns the camera off ([turningOff]) or while
-  /// the camera is off ([cameraOff]) does not count: the camera swaps its
-  /// radio's firmware when it turns off, and the first link to it in its
-  /// BT-only state drops while its host wakes
+  /// Drops during [turningOff] or [cameraOff] do not count: the camera
+  /// swaps its radio's firmware when it turns off, and the first link to it
+  /// in its BT-only state drops while its host wakes
   /// (research/protocol/firmware-bonding.md §6); whether a later link to
   /// an off camera holds is \[unknown\].
   bool get bleReconnecting => _ble == null && _bleLostUnexpectedly;
 
-  /// The session turned the camera off ([powerOff], [powerOffIfWoken],
-  /// `stopWifi(powerOffIfWoken: true)`) and the camera has not settled:
-  /// from the Camera Power write until the camera is linked again in its
-  /// BT-only state (`power.offSettled`). Every link drop until then is
-  /// expected (`ble.lost` with `afterPowerOff`). Also ends when the
-  /// reconnect gives up, when a [wake] or [startWifi] turns the camera on
-  /// again, and, for a camera that neither drops the link nor reads off,
-  /// after [GrSessionOptions.bleLostAfter] and
+  /// The session turned the camera off and the camera has not settled: from
+  /// the Camera Power write until it is linked again in its BT-only state
+  /// (`power.offSettled`). Link drops until then are expected (`ble.lost`
+  /// with `afterPowerOff`). Also ends when the reconnect gives up, on
+  /// [wake] or [startWifi], and, for a camera that neither drops the link
+  /// nor reads off, after [GrSessionOptions.bleLostAfter] plus
   /// [GrSessionOptions.powerOffGuard] (`power.offUnsettled`) \[design\].
   bool get turningOff => _turningOff;
 
@@ -474,15 +462,14 @@ final class GrSession {
   bool get parked => _parked;
 
   /// The camera's Wi-Fi was lost and is being got back: from `wifi.lost`
-  /// until `recovery.done` or `recovery.gaveUp`, through every phase the
-  /// recovery passes (WLAN-on, joining).
+  /// until `recovery.done` or `recovery.gaveUp`, in whatever phase.
   bool get wifiRecovering => _wifiRecovering;
 
   /// Model, serial and other identity read over BLE at connect.
   GrBleIdentity? get identity => _identity;
 
-  /// Camera Wi-Fi SSID and passphrase read over BLE; `null` before the
-  /// first Wi-Fi start.
+  /// Camera Wi-Fi SSID and passphrase, read over BLE or passed to
+  /// [connectWifi]; `null` before the first Wi-Fi start.
   GrWifiCredentials? get credentials => _credentials;
 
   /// The advertisement the scan found; `null` when connected by device id.
@@ -493,11 +480,9 @@ final class GrSession {
   /// does: Wi-Fi recovery leaves it off.
   bool get cameraOff => _cameraOff;
 
-  /// This session turned the camera on ([wake], or a Wi-Fi start). Stays
-  /// set until the session turns the camera off again ([powerOffIfWoken],
-  /// `stopWifi(powerOffIfWoken: true)`, `close`), or the camera turns off
-  /// without the session asking (its power button, or by itself): nothing
-  /// is left to turn off then.
+  /// This session turned the camera on ([wake], or a Wi-Fi start) and may
+  /// turn it off again. Cleared once the camera turns off, whether by the
+  /// session, its power button or itself, and by [powerOn].
   bool get wokeCamera => _wokeCamera;
 
   /// The camera HTTP client; non-null from [GrSessionPhase.verifying] on.
@@ -506,9 +491,9 @@ final class GrSession {
   /// This session connects over Wi-Fi alone without Bluetooth (GR II).
   bool get wifiOnly => _wifiOnly;
 
-  /// The newest `/v1/props` the session read: the identity check, then
-  /// every liveness poll while Wi-Fi services run. Kept after the Wi-Fi
-  /// goes, as the last reading.
+  /// The newest `/v1/props` reading: from an identity check, after a
+  /// battery or storage change, or through [recordProps]. Kept after the
+  /// Wi-Fi goes.
   GrProps? get props => _props;
 
   /// Every `/v1/props` reading [props] takes (broadcast).
@@ -621,10 +606,11 @@ final class GrSession {
   /// `/v1/props`, then opens the change WebSocket and starts liveness
   /// polling. On failure, or when [stopWifi] cuts it short, the phone's
   /// join is released and the session is back in
-  /// [GrSessionPhase.bluetooth]. Also accepted while a [wake] started from
-  /// [GrSessionPhase.bluetooth] runs: the start first waits for it to end,
-  /// either way, and then goes on as from bluetooth. A call while a start
-  /// runs returns that start; one while [stopWifi] is ending Wi-Fi throws
+  /// [GrSessionPhase.bluetooth].
+  ///
+  /// During a [wake] started from [GrSessionPhase.bluetooth], the start
+  /// first waits for it to end, either way. A call while a start runs
+  /// returns that start; one while [stopWifi] is ending Wi-Fi throws
   /// [StateError].
   Future<void> startWifi() {
     final running = _wifiStart;
@@ -671,8 +657,8 @@ final class GrSession {
         'firmwareVersion': _props?.firmwareVersion,
       });
     } catch (e) {
-      // Nothing of the attempt stays, the phone's join included: the
-      // phase no longer shows that Wi-Fi was in use.
+      // The join is released too: the phase no longer shows that Wi-Fi was
+      // in use.
       await _stopWifiServices();
       _http?.close(force: true);
       _http = null;
@@ -684,15 +670,15 @@ final class GrSession {
     }
   }
 
-  /// Leaves the camera's Wi-Fi and keeps BLE: an attempt or recovery in
-  /// progress stops, a [wake] in progress is cut short, supervision and
-  /// HTTP close, WLAN-off is written over BLE (GR WORLD's release) and the
-  /// phone's join is released. With [powerOffIfWoken], a camera this
-  /// session turned on ([wokeCamera]) is turned off over BLE instead
-  /// (Camera Power `00`), and the link drop that follows is reported as
-  /// expected (`ble.lost` with `afterPowerOff`). Nothing is written to a
-  /// camera that is off ([cameraOff]): it has no access point. Ends in
-  /// [GrSessionPhase.bluetooth]; does nothing before Wi-Fi was started.
+  /// Leaves the camera's Wi-Fi and keeps BLE: a start, recovery or [wake]
+  /// in progress is cut short, supervision and HTTP close, WLAN-off is
+  /// written over BLE (GR WORLD's release) and the phone's join is
+  /// released. With [powerOffIfWoken], a camera this session turned on
+  /// ([wokeCamera]) is turned off over BLE instead (Camera Power `00`; see
+  /// [turningOff]). Nothing is written to a camera that is off
+  /// ([cameraOff]): it has no access point. Ends in
+  /// [GrSessionPhase.bluetooth], or [GrSessionPhase.idle] for a [wifiOnly]
+  /// session; does nothing before Wi-Fi was started.
   Future<void> stopWifi({bool powerOffIfWoken = false}) async {
     if (_closing || !_wifiInUse) return;
     _wifiStops++;
@@ -738,8 +724,6 @@ final class GrSession {
     );
   }
 
-  /// Whether the camera's Wi-Fi is in use: a start is running, or the
-  /// Wi-Fi is under way ([_wifiUnderWay]).
   bool get _wifiInUse => _wifiStart != null || _wifiUnderWay;
 
   /// Whether the phone holds a join, a recovery is running, or the session
@@ -761,10 +745,9 @@ final class GrSession {
   /// Remote screen wakes with capture, power-on-grworld.md §2.2).
   ///
   /// Allowed in [GrSessionPhase.bluetooth] and [GrSessionPhase.connected],
-  /// and while [startWifi] runs; it first waits for a wake already running
-  /// (that start's, including its watch over the link while the camera
-  /// boots, or another [wake]), so two wakes never overlap, and for a BLE
-  /// reconnect in progress.
+  /// and while [startWifi] runs. It first waits for a wake already running
+  /// (another [wake], or that start's with its watch over the link), so two
+  /// wakes never overlap, and for a BLE reconnect in progress.
   ///
   /// - With the link down or the camera off ([cameraOff]), it links again
   ///   if needed and, when the camera is off, writes [mode] to Operation
@@ -856,12 +839,11 @@ final class GrSession {
   }
 
   /// GR WORLD's ensure-mode helper (power-on-grworld.md §1.2, 0xe4d738,
-  /// called by its Remote and Import screens): reads Operation Mode and
-  /// writes [mode] only when it differs and is not `other`. A value this
-  /// client does not know is left alone like `other` \[design\]. With
-  /// [keep] the camera's mode is only read, never written. Returns false,
-  /// with [cameraOff] set, when the read finds the camera off. [check]
-  /// throws when the wake was cut short meanwhile.
+  /// called by its Remote and Import screens), as [wake] describes; [keep]
+  /// is its `keepMode`. A value this client does not know is left alone
+  /// like `other` \[design\]. Returns false, with [cameraOff] set, when the
+  /// read finds the camera off. [check] throws when the wake was cut short
+  /// meanwhile.
   Future<bool> _ensureMode(
     BleOperationMode mode,
     void Function() check, {
@@ -940,10 +922,9 @@ final class GrSession {
   }
 
   /// As [powerOff], but only for a camera this session turned on
-  /// ([wokeCamera]), as `stopWifi(powerOffIfWoken: true)` does; a camera
-  /// that a [wake] in progress turned on is turned off too. Does nothing
-  /// otherwise: use `stopWifi(powerOffIfWoken: true)` while Wi-Fi is in
-  /// use.
+  /// ([wokeCamera]), one that a [wake] in progress turned on included. Does
+  /// nothing while Wi-Fi is in use: use `stopWifi(powerOffIfWoken: true)`
+  /// then.
   Future<void> powerOffIfWoken() => _powerOffOverBle(onlyIfWoken: true);
 
   Future<bool> _powerOffOverBle({required bool onlyIfWoken}) async {
@@ -968,9 +949,8 @@ final class GrSession {
   }
 
   /// Turns the camera off (Camera Power `00`, GR WORLD's power-off flow)
-  /// and starts waiting for it to settle ([turningOff]); the link drops
-  /// that follow are reported as expected. Returns whether the camera took
-  /// the write.
+  /// and starts waiting for it to settle ([turningOff]). Returns whether
+  /// the camera took the write.
   Future<bool> _powerOff(GrBleClient ble) async {
     // The camera may drop the link before the write is answered.
     _turningOff = true;
@@ -1003,7 +983,6 @@ final class GrSession {
     _emit(event, {'linked': _ble != null, 'cameraOff': _cameraOff});
   }
 
-  /// Runs [body] once no other wake is running.
   Future<void> _oneWake(Future<void> Function() body) async {
     for (var r = _wakeRunning; r != null; r = _wakeRunning) {
       await r;
@@ -1018,12 +997,10 @@ final class GrSession {
     }
   }
 
-  /// Cuts the Wi-Fi start's or recovery's waits short.
   void _stopWifiWaits() {
     if (!_wifiStop.isCompleted) _wifiStop.complete();
   }
 
-  /// Releases the phone's join, when this session holds one.
   Future<void> _leaveWifi() async {
     if (!_wifiJoined) return;
     _wifiJoined = false;
@@ -1052,18 +1029,19 @@ final class GrSession {
 
   /// Stops supervision, releases the phone's join, and closes the
   /// WebSocket, HTTP client and BLE link; a scan or a setup step still in
-  /// flight ends without changing the phase. A camera that is linked and
-  /// on has its Wi-Fi turned off over BLE first ([_wlanOff]), as GR
-  /// WORLD's explicit disconnect does
+  /// flight ends without changing the phase.
+  ///
+  /// A camera that is linked and on has its Wi-Fi turned off over BLE
+  /// first, as GR WORLD's explicit disconnect does
   /// (research/protocol/connection-lifecycle.md), whether or not this
   /// session turned it on \[design\]: a session that ended without
   /// closing (the app was stopped) leaves it on, and nothing else turns
   /// it off. [powerOff] turns the camera off over BLE instead (Camera
-  /// Power `00`, as GR WORLD's power-off flow) after Wi-Fi supervision has
+  /// Power `00`, as GR WORLD's power-off flow), after Wi-Fi supervision has
   /// stopped, so the loss is not reported. [powerOffIfWoken] does so only
-  /// when the session turned the camera on ([wokeCamera]); a wake still in
-  /// flight ([wake], or a Wi-Fi start's) is cut short and let finish
-  /// first, so one whose write lands during the close is not missed.
+  /// for a camera the session turned on ([wokeCamera]); a wake still in
+  /// flight is cut short and let finish first, so one whose write lands
+  /// during the close is not missed.
   Future<void> close({
     bool powerOff = false,
     bool powerOffIfWoken = false,
@@ -1123,8 +1101,6 @@ final class GrSession {
     await _events.close();
     await _propsUpdates.close();
   }
-
-  // ------------------------------------------------------------------ BLE
 
   Future<GrAdvertisement> _find(GrSessionPhase phase) async {
     _set(phase, 'scan.start', {'serial': _serial, 'deviceId': _deviceId});
@@ -1373,16 +1349,12 @@ final class GrSession {
   /// After the wake write the camera boots its main firmware. The link may
   /// stay up (GR IV HDF, 2026-11-08) or go silent and drop ~5.5-8 s after it
   /// opened (2026-11-07), and whether WLAN-on written while the camera boots
-  /// takes effect is \[unknown\]. So the credentials and WLAN-on go out at
-  /// once rather than after [GrSessionOptions.wakeSettle]:
-  /// - if they fail, the session waits out wakeSettle for a drop, links
-  ///   again if one came (checking the mode on that link), and writes them
-  ///   then, as before;
-  /// - if they go through, the join starts at once while [_settleAfterWake]
-  ///   watches the link for wakeSettle and writes WLAN-on once more if the
-  ///   join has not got through by then.
-  ///
-  /// A wake lost to a drop is written once more ([_powerOn]).
+  /// takes effect is \[unknown\]. So the credentials are read and WLAN-on is
+  /// written at once rather than after [GrSessionOptions.wakeSettle]:
+  /// - if that fails, it is done again once [_powerOn] has watched the link
+  ///   for wakeSettle and linked again after a drop;
+  /// - if it goes through, the join starts at once while [_settleAfterWake]
+  ///   watches the link.
   Future<void> _wakeAndWlanOn() async {
     _relinking = true;
     var watching = false;
@@ -1425,17 +1397,21 @@ final class GrSession {
     }
   }
 
-  /// The wake shared by [wake] and the Wi-Fi start: links again when the
-  /// link is down; with the camera on, runs [whenOn] (`afterWake: false` =
-  /// it found the camera off after all); otherwise writes [mode] to
-  /// Operation Mode (GR WORLD's power-on write, power-on-grworld.md §1.2)
-  /// and sets [wokeCamera]. [check] throws when the caller was stopped or
-  /// closed, after which nothing more is written. Then [afterWrite], if
-  /// given, may finish the wake while the link is watched; otherwise the
-  /// link is watched for [GrSessionOptions.wakeSettle]: a link that stays
-  /// up has the camera on (`power.onLinked`, then [whenOn] with
-  /// `afterWake: true`), a drop is linked again (`power.relink`) and
-  /// checked from the top. At most two wake writes.
+  /// The wake shared by [wake] and the Wi-Fi start, in at most two wake
+  /// writes:
+  /// 1. Links again when the link is down. With the camera on, [whenOn]
+  ///    (`afterWake: false`) ends the wake, unless it returns false: it
+  ///    found the camera off after all.
+  /// 2. Writes [mode] to Operation Mode (GR WORLD's power-on write,
+  ///    power-on-grworld.md §1.2) and sets [wokeCamera].
+  /// 3. [afterWrite], if given, may finish the wake while the link is
+  ///    watched. Otherwise a link that stays up for
+  ///    [GrSessionOptions.wakeSettle] has the camera on (`power.onLinked`,
+  ///    then [whenOn] with `afterWake: true`), and a drop starts again from
+  ///    the top (`power.relink`).
+  ///
+  /// [check] throws when the caller was stopped or closed, after which
+  /// nothing more is written.
   Future<void> _powerOn(
     BleOperationMode mode, {
     required void Function() check,
@@ -1457,11 +1433,11 @@ final class GrSession {
       // The camera may drop the link while it boots; that drop belongs to
       // the wake, not to the BLE reconnect.
       _relinking = true;
-      // Reachable by stopWifi and close, which end the watch early.
-      // A Wi-Fi start's watch runs its full time: it ends with WLAN-on
-      // written once more ([_settleAfterWake]). The watch is there before
-      // the write, so that a camera reporting that it is on before the
-      // write is answered is heard; its time runs from the answer.
+      // Kept in a field so stopWifi and close can end the watch early. It
+      // is there before the write to hear a camera that reports being on
+      // before the write is answered; its time runs from the answer. A
+      // Wi-Fi start's runs its full time, as WLAN-on is written once more
+      // after it ([_settleAfterWake]).
       final settle = _wakeSettle = _WakeSettle(
         client,
         options.wakeSettle,
@@ -1532,11 +1508,8 @@ final class GrSession {
   }
 
   /// [client]'s link dropped. Only the current link counts: a late drop of
-  /// an older one must not clear a newer link. During a wake the link is
-  /// cleared too, but the wake links again, and hands the loss to the
-  /// usual reconnect when it fails. A drop of a camera that is being
-  /// turned off, or is off, is linked again without counting as a loss
-  /// ([bleReconnecting]).
+  /// an older one must not clear a newer link. During a wake the wake links
+  /// again, not the reconnect ([_relinking]).
   void _onBleDisconnected(GrBleClient client, BleDisconnect d) {
     if (_closing || !identical(_ble, client)) return;
     _ble = null;
@@ -1566,10 +1539,10 @@ final class GrSession {
   }
 
   /// Starts the BLE reconnect when the link is down and nothing else is
-  /// linking again. A link that drops as soon as the reconnect restored
-  /// it, before that reconnect ended, starts another. A camera that is
-  /// off is not linked again ([parked]), except once after the session
-  /// turned it off ([turningOff]), to see it settle.
+  /// linking again. A link that drops before the reconnect that restored it
+  /// has ended starts another. A camera that is off is not linked again
+  /// ([parked]), except once after the session turned it off
+  /// ([turningOff]), to see it settle.
   void _reconnectIfDown() {
     if (_closing ||
         _relinking ||
@@ -1590,8 +1563,6 @@ final class GrSession {
 
   /// Lets go of a camera that is off and starts reading its
   /// advertisements for the one that says it is on ([parked]).
-  /// The scan listens all the time at first, for a camera that is switched
-  /// on again soon, and less after [GrSessionOptions.parkWatchFullRate].
   void _park() {
     if (_parked) return;
     _parked = true;
@@ -1638,7 +1609,6 @@ final class GrSession {
     return serial != null && grSerialMatches(serial, ad.serialNumber);
   }
 
-  /// Ends [parked] and its scan.
   void _unpark() {
     if (!_parked) return;
     _parked = false;
@@ -1668,14 +1638,13 @@ final class GrSession {
     });
   }
 
-  /// Links a [parked] camera that advertised being on. A link that cannot
-  /// be made leaves the session parked, reading advertisements again
-  /// after the first [GrSessionOptions.bleReconnectDelays] pause: the
-  /// camera was switched off again, or went out of reach. They are read
-  /// from a new scan, started once the old one has ended: iOS reports a
-  /// camera once per scan to an app that is not on screen (Apple, "Core
-  /// Bluetooth Background Processing for iOS Apps"), so the old one would
-  /// stay silent when the camera advertises again.
+  /// Links a [parked] camera that advertised being on. When that fails (the
+  /// camera was switched off again, or went out of reach) the session stays
+  /// parked and reads advertisements again after the first
+  /// [GrSessionOptions.bleReconnectDelays] pause. They are read from a new
+  /// scan: iOS reports a camera once per scan to an app that is not on
+  /// screen (Apple, "Core Bluetooth Background Processing for iOS Apps"),
+  /// so the old one would stay silent when the camera advertises again.
   Future<void> _relinkParked() async {
     try {
       await _connectBle(initial: false);
@@ -1693,10 +1662,9 @@ final class GrSession {
         Future<void>.delayed(_delay(options.bleReconnectDelays, 0)),
       );
       if (!_parked || _closing || _wakeRunning != null) return;
-      // The old scan is ended, and that waited for, before the new one is
-      // asked for: a transport that runs one platform scan for all its
-      // listeners leaves it running when one is replaced by another that
-      // asks for the same, and it is the platform's scan that has to
+      // The old scan must have ended before the new one is asked for: a
+      // transport that shares one platform scan between its listeners would
+      // otherwise keep it running, and the platform's scan is what has to
       // start anew.
       final ended = _parkWatch;
       _parkWatch = null;
@@ -1721,7 +1689,6 @@ final class GrSession {
     _emit('ble.cameraOn');
   }
 
-  /// The current link, for a step in [phase] that needs one.
   GrBleClient _link(GrSessionPhase phase) =>
       _ble ?? (throw GrSessionException(phase, 'the Bluetooth link dropped'));
 
@@ -1784,8 +1751,6 @@ final class GrSession {
   static bool _isPast(DateTime? time) =>
       time != null && !DateTime.now().isBefore(time);
 
-  // ---------------------------------------------------------------- Wi-Fi
-
   /// Joins the camera's network and verifies it is the camera.
   ///
   /// One security type per camera: Android approves a camera network per
@@ -1799,15 +1764,14 @@ final class GrSession {
   /// write WLAN-on again meanwhile; the read counts against
   /// [GrSessionOptions.joinTimeout]. Still unknown, it is tried both ways
   /// \[design\]: WPA2 for the first half of the join time left, then WPA3
-  /// for the rest, each attempt traced with its security. WPA2 first
-  /// because GR WORLD joins an unknown security type with WPA2
-  /// (research/protocol/connection-lifecycle.md §3), the GR IV's hostapd
-  /// generator takes its WPA2 branch when its security property cannot be
-  /// read or holds an unknown value, and WPA2 joins a transition-mode AP
-  /// (research/firmware-network-config.md §2); WPA3 then reaches a
-  /// WPA3-only AP, whose SAE-only, PMF-required configuration a WPA2 join
-  /// cannot use. Only this case may ask for approval twice. The security
-  /// that got through is kept for later joins.
+  /// for the rest. WPA2 first because GR WORLD joins an unknown security
+  /// type with WPA2 (research/protocol/connection-lifecycle.md §3), the
+  /// GR IV's hostapd generator takes its WPA2 branch when its security
+  /// property cannot be read or holds an unknown value, and WPA2 joins a
+  /// transition-mode AP (research/firmware-network-config.md §2); WPA3 then
+  /// reaches a WPA3-only AP, whose SAE-only, PMF-required configuration a
+  /// WPA2 join cannot use. Only this case may ask for approval twice. The
+  /// security that got through is kept for later joins.
   Future<void> _joinAndVerify() async {
     final c = _credentials!;
     final deadline = DateTime.now().add(options.joinTimeout);
@@ -1841,7 +1805,6 @@ final class GrSession {
     }
   }
 
-  /// Halfway between now and [deadline].
   static DateTime _halfwayTo(DateTime deadline) {
     final now = DateTime.now();
     return now.add(deadline.difference(now) ~/ 2);
@@ -2036,11 +1999,9 @@ final class GrSession {
     monitor.start();
   }
 
-  /// Reads `/v1/props` over [http] after the camera announced on [changes]
-  /// that its battery or storages changed, which is what the session's
-  /// readers take from it over Wi-Fi. One read runs at a time for
-  /// [changes]; changes it announces during the read are covered by one
-  /// more read after it.
+  /// Reads `/v1/props` over [http] after the camera announced a battery or
+  /// storage change on [changes]. One read runs at a time for [changes];
+  /// changes announced during it are covered by one more read after it.
   Future<void> _refreshProps(GrChangesSocket changes, GrHttpClient http) async {
     _propsStale = true;
     if (identical(_propsRefreshingFor, changes)) return;
@@ -2113,14 +2074,14 @@ final class GrSession {
   }
 
   /// Gets the camera's Wi-Fi back with backoff. A camera that still
-  /// answers is rejoined at once; otherwise the session waits for a lost
+  /// answers needs no rejoin; otherwise the session waits for a lost
   /// Bluetooth link to return (up to [GrSessionOptions.bleLostAfter] from
-  /// the loss), writes WLAN-on and rejoins. A camera that is off is left
-  /// off and the recovery ends \[design\]: it reported turning off
-  /// (Camera Power `00`), or reads off on the link that returned, so
-  /// someone pressed its power button or it turned itself off, and only
-  /// [startWifi] and [wake] turn a camera on. Ends in
-  /// [GrSessionPhase.connected] or [GrSessionPhase.lost];
+  /// the loss), writes WLAN-on and rejoins. A camera that reported turning
+  /// off, or reads off on the link that returned, is left off and the
+  /// recovery ends \[design\]: someone pressed its power button or it
+  /// turned itself off, and only [startWifi] and [wake] turn a camera on.
+  ///
+  /// Ends in [GrSessionPhase.connected] or [GrSessionPhase.lost];
   /// `recovery.gaveUp` carries `cameraOff` for a camera that is off,
   /// `noBle` when Bluetooth did not come back, and `vpnSuspected` when the
   /// last attempt ended on a suspected VPN block.
@@ -2210,8 +2171,7 @@ final class GrSession {
     ]);
   }
 
-  /// Network reachability check before tearing down and rejoining: one
-  /// identity probe, no retries.
+  /// One identity probe, no retries.
   Future<bool> _cameraAnswers() async {
     final http = _http;
     if (http == null) return false;
@@ -2234,8 +2194,6 @@ final class GrSession {
       return false;
     }
   }
-
-  // -------------------------------------------------------------- helpers
 
   Future<T> _step<T>(
     GrSessionPhase phase,
@@ -2319,8 +2277,7 @@ final class _WakeSettle {
   /// The camera notified Camera Power `01` on the watched link: it has
   /// booted and the link answers, so the watch need not run its full
   /// time. Whether a GR IV sends this after the wake write is \[unknown\]
-  /// (research/protocol/power-on-grworld.md §8); without it the watch
-  /// runs as before.
+  /// (research/protocol/power-on-grworld.md §8).
   void cameraOn() {
     if (!endsWhenOn || _ended.isCompleted) return;
     reportedOn = true;
@@ -2334,8 +2291,7 @@ final class _WakeSettle {
 }
 
 /// [BleTransport] whose scans fail with the session's closed error once
-/// [_stop] completes, so [GrSession.close] ends a scan the session started
-/// rather than leaving it to find the camera or time out.
+/// [_stop] completes, so [GrSession.close] ends a scan the session started.
 final class _ScanUntilClosed implements BleTransport {
   new(this._inner, this._stop);
 

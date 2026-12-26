@@ -220,14 +220,13 @@ final class GrWifiCredentials {
   /// Raw security characteristic; null when the camera lacks it (GR III).
   final BleEnumValue<BleWlanSecurity>? security;
 
-  /// Security to join with. When the characteristic is absent this is WPA2,
-  /// GR WORLD's read-all default, and [securityAssumed] is true. Null when
-  /// the camera reports an undocumented security value or the present
-  /// characteristic could not be read or decoded.
+  /// Security to join with; WPA2 when [securityAssumed]. Null when the
+  /// camera has the characteristic but it could not be read or decoded, or
+  /// holds an undocumented value.
   final WifiSecurity? wifiSecurity;
 
-  /// True when [wifiSecurity] is GR WORLD's WPA2 default because the camera
-  /// has no security characteristic.
+  /// True when [wifiSecurity] is GR WORLD's read-all default, WPA2, because
+  /// the camera has no security characteristic.
   final bool securityAssumed;
 
   /// GR IV wlanFreq; null when absent.
@@ -366,8 +365,6 @@ final class GrBleClient {
   /// successful [powerOff] write. Feed it to `waitAfterPowerOff`.
   DateTime? get lastPowerOff => _lastPowerOff;
 
-  // -- plumbing --------------------------------------------------------------
-
   void _emit(
     TraceDirection direction,
     String kind,
@@ -388,8 +385,8 @@ final class GrBleClient {
   /// Runs [op] once every earlier operation has settled. With [timeout]
   /// (an operation description), the caller gets a [BleErrorCode.timeout]
   /// error after [operationTimeout], but the queue stays held until [op]
-  /// itself settles: `Future.timeout` cannot cancel the platform request,
-  /// and releasing the slot early would put two GATT requests in flight.
+  /// settles: the platform request cannot be cancelled, and two must not be
+  /// in flight.
   Future<T> _serialized<T>(Future<T> Function() op, {String? timeout}) {
     final previous = _tail;
     final released = Completer<void>();
@@ -432,8 +429,6 @@ final class GrBleClient {
     }
   }
 
-  // -- discovery --------------------------------------------------------------
-
   /// Discovers the GATT database and compares it with the catalog. Later
   /// typed calls on characteristics it did not find throw
   /// [BleErrorCode.notFound].
@@ -455,8 +450,6 @@ final class GrBleClient {
 
   /// Whether [c] was discovered; null before [discover].
   bool? isPresent(GrBleCharacteristic<Object> c) => _discovery?.isPresent(c);
-
-  // -- raw and typed access ---------------------------------------------------
 
   /// Reads any characteristic by UUID (canonicalized).
   Future<Uint8List> readUuid(String serviceUuid, String characteristicUuid) {
@@ -647,8 +640,6 @@ final class GrBleClient {
     _lastPowerOn = on;
   }
 
-  // -- identity and Wi-Fi -----------------------------------------------------
-
   /// Reads the six Camera Information characteristics.
   Future<GrBleIdentity> readIdentity() async {
     final values = <String, String?>{};
@@ -760,8 +751,6 @@ final class GrBleClient {
     }
     await setWlan(on: false);
   }
-
-  // -- shooting ---------------------------------------------------------------
 
   /// Shutter release: `01 01` with AF (GR WORLD), `01 00` without (Image
   /// Sync). Image Sync also sends `01 00` to stop movie/continuous/interval/T
@@ -877,8 +866,6 @@ final class GrBleClient {
   Future<void> setMovieConfiguration(BleMovieConfiguration config) =>
       write(GrBleCatalog.movieConfiguration, BleEnumValue.of(config));
 
-  // -- camera state -----------------------------------------------------------
-
   /// Writes [time] (default: now, local) to Date Time, as both apps do.
   Future<BleDateTime> syncDateTime([DateTime? time]) async {
     final value = BleDateTime.fromDateTime(time ?? DateTime.now());
@@ -966,8 +953,6 @@ final class GrBleClient {
     );
   }
 
-  // -- image control ----------------------------------------------------------
-
   static ({
     GrBleCharacteristic<String> name,
     GrBleCharacteristic<BleImageControlBlob> data,
@@ -993,8 +978,6 @@ final class GrBleClient {
   /// Writes the data blob of Image Control Custom [slot] (1–3).
   Future<void> writeImageControlData(int slot, BleImageControlBlob blob) =>
       write(_slot(slot).data, blob);
-
-  // -- firmware ---------------------------------------------------------------
 
   /// Writes `01` to firmware-update start (GR WORLD step 4, after the image
   /// was uploaded over Wi-Fi). Starts flashing.

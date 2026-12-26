@@ -1,16 +1,16 @@
 /// Firmware generation sharing one HTTP (and, on GR III/IV, BLE) server
-/// build (research/camera-models.md §5): GR II (Wi-Fi only, firmware 3.00),
-/// GR III family (codes 1, 3, 5, 6, identical `bled`/`webapid`) and GR IV
-/// family (7–10, one firmware file).
+/// build (research/camera-models.md §5).
 enum GrModelFamily {
-  /// GR II (2015), Wi-Fi only, no Bluetooth (research/protocol/gr2.md).
+  /// GR II (2015), firmware 3.00; Wi-Fi only, no Bluetooth
+  /// (research/protocol/gr2.md).
   gr2,
 
-  /// GR III, GR IIIx and their HDF variants (codes 1, 3, 5, 6).
+  /// GR III, GR IIIx and their HDF variants (codes 1, 3, 5, 6), with
+  /// identical `bled`/`webapid`.
   gr3,
 
   /// GR IV, GR IV HDF, GR IV Monochrome and the unannounced GR IVx
-  /// (codes 7–10).
+  /// (codes 7–10), all from one firmware file.
   gr4,
 }
 
@@ -56,8 +56,7 @@ enum GrModel {
   /// `bled` advertising table, `/v1/props` `model`).
   final String modelString;
 
-  /// Firmware generation this body runs, which decides the BLE/HTTP
-  /// server build it speaks.
+  /// Firmware generation this body runs.
   final GrModelFamily family;
 
   /// Model string without `RICOH` ([stripRicohPrefix]), as GR WORLD stores

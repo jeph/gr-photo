@@ -128,9 +128,8 @@ matchAggregateUuid(Uint8List uuidBytes) {
   return null;
 }
 
-/// Codec for [BleAggregateNotification]: decodes the header, matches the
-/// embedded UUID and decodes the changed value with the matched
-/// characteristic's codec.
+/// Codec for [BleAggregateNotification]; the changed value is decoded with
+/// the matched characteristic's codec.
 final class BleAggregateNotificationCodec
     extends BleCodec<BleAggregateNotification> {
   /// Stateless; one shared instance is enough.

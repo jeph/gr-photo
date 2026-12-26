@@ -99,9 +99,7 @@ final class BleIndexedValue {
   String toString() => label ?? 'unknown($raw)';
 }
 
-/// Outcome of decoding a characteristic value. Decoding never throws:
-/// [value] is null when nothing could be decoded, and [issues] lists every
-/// deviation from the documented layout (wrong length, unexpected bytes).
+/// Outcome of decoding a characteristic value; decoding never throws.
 final class BleDecoded<T extends Object> {
   new _(this.raw, this.value, List<String> issues, this._codec)
     : issues = List.unmodifiable(issues);
@@ -112,7 +110,8 @@ final class BleDecoded<T extends Object> {
   /// Decoded value, or null when nothing could be decoded.
   final T? value;
 
-  /// Every deviation from the documented layout; empty for a clean decode.
+  /// Every deviation from the documented layout (wrong length, unexpected
+  /// bytes); empty for a clean decode.
   final List<String> issues;
   final BleCodec<T> _codec;
 

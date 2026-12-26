@@ -13,9 +13,8 @@ import 'package:gr_protocol/src/wifi/network_control.dart';
 /// bodies such as GR II, which store [wifiSsid] and [wifiPassphrase]
 /// instead), and [serialNumber] identifies the camera.
 final class GrPairedCamera {
-  /// Creates a record; [pairCamera] fills it from Camera Information, or
-  /// Wi-Fi setup fills it from `/v1/props` with [wifiSsid] and
-  /// [wifiPassphrase].
+  /// Creates a record; [pairCamera] fills it from Camera Information, Wi-Fi
+  /// setup from `/v1/props`.
   const new({
     required this.deviceId,
     required this.serialNumber,

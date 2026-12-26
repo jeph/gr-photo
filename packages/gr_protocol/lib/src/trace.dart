@@ -25,9 +25,9 @@ enum TraceChannel {
   wifi,
 
   /// The phone's location service on a camera's behalf: permission
-  /// prompts, the positions taken for live geotagging, the run that keeps
-  /// it going off screen, and the native location code's own log lines.
-  /// The recorded location history is never traced.
+  /// prompts, positions taken for live geotagging, the run that keeps it
+  /// going off screen, and the native code's log lines. The recorded
+  /// location history is never traced.
   location,
 }
 

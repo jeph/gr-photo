@@ -420,8 +420,6 @@ abstract final class GrBleCatalog {
         notes: 'string format (separators, case) unknown',
       );
 
-  // Camera Control / Shooting Service 9F00F387.
-
   /// Aggregate change notification (Image Sync layout): a count, then
   /// entries naming a Shooting Service characteristic by UUID with its new
   /// value.
@@ -950,8 +948,6 @@ abstract final class GrBleCatalog {
         codec: BleImageControlCodec(),
       );
 
-  // Camera State / Camera Service 4B445988.
-
   /// Aggregate change notification for Camera Service values; same layout
   /// as [shootingNotification].
   static const GrBleCharacteristic<BleAggregateNotification>
@@ -1198,8 +1194,6 @@ abstract final class GrBleCatalog {
         notes: 'layout unknown',
       );
 
-  // WLAN Control F37F568F.
-
   /// Camera Wi-Fi AP switch: write `01` for on, `00` for off. The AP
   /// appears about 16 s after on (observed on GR IV HDF fw 1.20).
   static const GrBleCharacteristic<BleEnumValue<BleNetworkType>> networkType =
@@ -1302,8 +1296,6 @@ abstract final class GrBleCatalog {
     codec: BleBoolCodec(),
   );
 
-  // GPS 84A0DD62.
-
   /// Phone location for geotagging: latitude, longitude and altitude
   /// (float64 BE), fix time and datum; 32 bytes. GR WORLD writes it every
   /// 5, 30 or 180 s.
@@ -1320,8 +1312,6 @@ abstract final class GrBleCatalog {
         codec: BleGpsInformationCodec(),
         notes: 'fix time UTC in Image Sync; GR WORLD basis unknown',
       );
-
-  // Client Registration / Bluetooth Control Command 0F291746.
 
   /// When the camera keeps BLE on: never, always, or only while powered on.
   static const GrBleCharacteristic<BleEnumValue<BleEnableCondition>>

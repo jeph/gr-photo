@@ -58,10 +58,7 @@ abstract class BleRecordCodec<T extends Object> extends BleCodec<T> {
   }
 }
 
-// ---------------------------------------------------------------------------
-// Operation Request `559644B8`
-
-/// Operation Request: `[OperationCode sint8][Parameter sint8]`
+/// Operation Request (`559644B8`): `[OperationCode sint8][Parameter sint8]`
 /// (ble-imagesync.md §1, §4.5; GR WORLD sends `01 01`).
 final class BleOperationRequest {
   /// Request from decoded or parsed wire values, which may be undocumented.
@@ -158,11 +155,8 @@ final class BleOperationRequestCodec
   String get syntax => '<code>,<parameter> e.g. start,af | nop,greenButton';
 }
 
-// ---------------------------------------------------------------------------
-// Shooting Mode `A3C51525`
-
-/// Shooting Mode: GR WORLD decodes 2 bytes `[mode][user mode]`; Image Sync
-/// declares 3 bytes `[mode uint8][user mode sint8][option sint8]`.
+/// Shooting Mode (`A3C51525`): GR WORLD decodes 2 bytes `[mode][user mode]`;
+/// Image Sync declares 3 bytes `[mode uint8][user mode sint8][option sint8]`.
 /// [option] is null when the camera sent the 2-byte form, and encoding
 /// preserves that length.
 final class BleShootingMode {
@@ -256,13 +250,10 @@ final class BleShootingModeCodec extends BleRecordCodec<BleShootingMode> {
       '<mode>,<userMode>[,<option>] e.g. av,none (2-byte) or av,u1,none';
 }
 
-// ---------------------------------------------------------------------------
-// Capture Status `B5589C08`
-
-/// Capture Status: GR WORLD reads 2 bytes `[capturing][countdown]`; Image
-/// Sync declares 8 bytes adding still/movie state, AstroTracer Type 3
-/// state/result and a uint16 tracking time. Extended fields are null for
-/// the 2-byte form.
+/// Capture Status (`B5589C08`): GR WORLD reads 2 bytes
+/// `[capturing][countdown]`; Image Sync declares 8 bytes adding still/movie
+/// state, AstroTracer Type 3 state/result and a uint16 tracking time.
+/// Extended fields are null for the 2-byte form.
 final class BleCaptureStatus {
   /// Leave the extended fields null for the 2-byte GR WORLD form; setting
   /// [still] selects the 8-byte form.
@@ -279,23 +270,19 @@ final class BleCaptureStatus {
   /// Byte 0: 0 idle, 1 shooting in progress.
   final BleEnumValue<BleCapturing> capturing;
 
-  /// Byte 1: 0 none, 1 self-timer counting down, 2 waiting for scheduled
-  /// time.
+  /// Byte 1: self-timer or scheduled-start countdown.
   final BleEnumValue<BleCountdown> countdown;
 
-  /// Byte 2: 0 other, 1 continuous, 2 bracket, 3 multi-exposure,
-  /// 4 interval, 5 interval-composite.
+  /// Byte 2: the multi-frame sequence in progress.
   final BleEnumValue<BleStillCaptureState>? still;
 
   /// Byte 3: 0 other, 1 recording.
   final BleEnumValue<BleMovieCaptureState>? movie;
 
-  /// Byte 4: AstroTracer Type 3 state, 0 idle, 1 pre-capture, 2 main
-  /// capture.
+  /// Byte 4: AstroTracer Type 3 state.
   final BleEnumValue<BleType3CaptureState>? type3CaptureState;
 
-  /// Byte 5: AstroTracer Type 3 pre-capture result, 0 ok, 1 motion not
-  /// detectable, 2 exposure-time error.
+  /// Byte 5: AstroTracer Type 3 pre-capture result.
   final BleEnumValue<BleType3PreCaptureResult>? type3PreCaptureResult;
 
   /// Bytes 6–7 (uint16): AstroTracer tracking time. Unit not documented.
@@ -408,9 +395,6 @@ final class BleCaptureStatusCodec extends BleRecordCodec<BleCaptureStatus> {
   String get syntax => '<capturing>,<countdown> or hex:<8 bytes>';
 }
 
-// ---------------------------------------------------------------------------
-// Self Timer / Cancel `009A8E70`
-
 /// Which app's Self Timer payload to send; the two differ and which one
 /// GR IV expects is an open hardware question (ble-imagesync.md §4.5).
 enum BleSelfTimerCancelFormat {
@@ -432,7 +416,7 @@ enum BleSelfTimerCancelFormat {
   };
 }
 
-/// Self Timer command: `[Countdown Cancel]` (GR WORLD) or
+/// Self Timer command (`009A8E70`): `[Countdown Cancel]` (GR WORLD) or
 /// `[Countdown Cancel][Remocon]` (Image Sync). [remocon] null = 1-byte form.
 final class BleSelfTimerCommand {
   /// Omit [remocon] for the 1-byte GR WORLD form.
@@ -503,9 +487,6 @@ final class BleSelfTimerCodec extends BleRecordCodec<BleSelfTimerCommand> {
   @override
   String get syntax => '<cancel>[,<remocon>] e.g. cancel | cancel,on';
 }
-
-// ---------------------------------------------------------------------------
-// Image Control custom data (GR WORLD)
 
 /// One Image Control parameter: id byte and signed value.
 final class BleImageControlEntry {
@@ -699,12 +680,10 @@ final class BleImageControlCodec extends BleCodec<BleImageControlBlob> {
   String get syntax => 'hex bytes of the whole blob';
 }
 
-// ---------------------------------------------------------------------------
-// Date Time `FA46BBDD`
-
-/// Camera clock: `[year uint16 LE][month][day][hour][minute][second]`, in
-/// the camera's local time; no zone, weekday or milliseconds (ble.md
-/// §Date/time sync; both apps send phone local time).
+/// Date Time (`FA46BBDD`), the camera clock:
+/// `[year uint16 LE][month][day][hour][minute][second]`, in the camera's
+/// local time; no zone, weekday or milliseconds (ble.md §Date/time sync;
+/// both apps send phone local time).
 final class BleDateTime {
   /// Fields are range-checked only by [BleDateTimeCodec.encode].
   const new({
@@ -853,15 +832,11 @@ final class BleDateTimeCodec extends BleRecordCodec<BleDateTime> {
   String get syntax => 'now | YYYY-MM-DDTHH:MM:SS (camera local time)';
 }
 
-// ---------------------------------------------------------------------------
-// Battery Level `875FC41D`
-
-/// Battery Level. Byte 0 is the level (sint8) in both apps; byte 1 differs:
+/// Battery Level (`875FC41D`). Byte 0 is the level (sint8) in both apps;
+/// byte 1 differs:
 /// - Image Sync (2 bytes): power source, 0 battery / 1 AC adapter.
 /// - GR WORLD: when length ≥ 130 and byte 1 == 1, bytes [2..130) are 128
 ///   bytes of end-screen data (layout unknown).
-///
-/// Both readings are exposed; [byte1] keeps the raw value.
 final class BleBatteryLevel {
   /// Set [powerSource] or [endScreenData] only for their wire form. When
   /// encoding, [byte1] wins over [powerSource].
@@ -979,9 +954,6 @@ final class BleBatteryLevelCodec extends BleRecordCodec<BleBatteryLevel> {
   String get syntax => '<level>[,<battery|acAdapter>]';
 }
 
-// ---------------------------------------------------------------------------
-// Storage Information `A0C10148`
-
 /// One storage entry. The first 14 bytes are common to both apps; the
 /// 15-byte Image Sync form adds [active] (write target).
 final class BleStorageEntry {
@@ -1040,9 +1012,8 @@ final class BleStorageEntry {
   };
 }
 
-/// Storage Information: `[N]` + N × 14-byte (GR WORLD; GR III per Image
-/// Sync's padding code) or 15-byte (Image Sync) entries. [entrySize] is the
-/// size the payload length matched, or null when N is 0.
+/// Storage Information (`A0C10148`): `[N]` + N × 14-byte (GR WORLD; GR III
+/// per Image Sync's padding code) or 15-byte (Image Sync) entries.
 final class BleStorageInformation {
   /// Copies [entries] into an unmodifiable list.
   new(List<BleStorageEntry> entries, this.entrySize)
@@ -1051,7 +1022,8 @@ final class BleStorageInformation {
   /// Entries in wire order; unmodifiable.
   final List<BleStorageEntry> entries;
 
-  /// 14 or 15. Encoding ignores it and uses 15 when any entry has
+  /// Entry size the payload length matched, 14 or 15; null without entries.
+  /// Encoding ignores it and uses 15 when any entry has
   /// [BleStorageEntry.active].
   final int? entrySize;
 
@@ -1160,9 +1132,6 @@ final class BleStorageInformationCodec
   @override
   String get syntax => 'hex bytes';
 }
-
-// ---------------------------------------------------------------------------
-// Small two-field records
 
 /// File Transfer List: `[not empty][changed]`, each `== 1`.
 final class BleFileTransferList {
@@ -1302,9 +1271,7 @@ final class BleFocus {
   /// Byte 0: 0 MF, 1 AF.
   final BleEnumValue<BleFocusMode> mode;
 
-  /// Byte 1: 0 MF, 1 auto-area, 2 select, 3 pinpoint, 4 tracking,
-  /// 5 continuous, 6 snap, 7 infinity, 8 movie, 9 auto-area (center),
-  /// 10 star AF.
+  /// Byte 1: manual focus or the AF area setting.
   final BleEnumValue<BleFocusSetting> setting;
 
   /// `{mode, setting}`.
@@ -1583,12 +1550,10 @@ final class BleFileTypeCodec extends BleRecordCodec<BleFileType> {
   String get syntax => '<fileType>,<rawType>,<cardSlot>,<slotMode>';
 }
 
-// ---------------------------------------------------------------------------
-// GPS Information `28F59D60`
-
-/// GPS record, 32 bytes (ble.md §GPS push; ble-imagesync.md §1):
-/// latitude, longitude, altitude as float64 **big-endian**, then the fix
-/// time `[year sint16 LE][month][day][hour][minute][second]` and a datum
+/// GPS Information (`28F59D60`), 32 bytes (ble.md §GPS push;
+/// ble-imagesync.md §1): latitude, longitude, altitude as float64
+/// **big-endian**, then the fix time
+/// `[year sint16 LE][month][day][hour][minute][second]` and a datum
 /// byte (0 WGS84). Image Sync sends the fix time in UTC; GR WORLD's basis
 /// is unknown, so callers choose it when building the record.
 final class BleGpsInformation {
