@@ -11,14 +11,14 @@ The reverse-engineered protocol (see `protocol/`) splits into two links, and bot
 
 A desktop client therefore needs working BLE too, not only Wi-Fi: without it, it cannot switch on the camera's AP.
 
-**macOS limitation (observed, GR IV HDF fw 1.20):** a Mac can pair, but a bonded Mac cannot reconnect. macOS connects third-party peripherals from its public address and distributes its IRK, and the camera's controller then ignores it; no CoreBluetooth or app-level option changes this ([firmware bonding §7(a)](protocol/firmware-bonding.md#a-the-mac-cannot-reconnect-after-pairing)). Encrypted BLE (Wi-Fi credentials, WLAN-on, shutter, clock) is therefore only available on the link that did the pairing. A macOS client has to be designed around that, for example by reading and storing the Wi-Fi credentials during pairing and then working over Wi-Fi with the camera's AP switched on from the camera's own menu (whether the GR IV menu can do this without a paired app is untested), or by leaving camera control to a phone. Whether Windows has the same problem is untested; it depends on the address Windows connects from.
+**macOS limitation (observed, GR IV HDF fw 1.20):** a Mac can pair, but a Mac that paired normally cannot reconnect. macOS connects third-party peripherals from its public address and distributes its IRK, and the camera's controller then ignores it; no CoreBluetooth option changes this ([firmware bonding §7(a)](protocol/firmware-bonding.md#a-the-mac-cannot-reconnect-after-pairing)). Encrypted BLE (Wi-Fi credentials, WLAN-on, shutter, clock) is then only available on the link that did the pairing. A macOS client gets round it by pairing while a root-only `bluetoothd` setting is on, which needs administrator approval once per camera pairing: [macOS design](macos-desktop.md). Whether Windows has the same problem is untested; it depends on the address Windows connects from.
 
 ## What the app has to do on every platform
 
 | Capability | Android | iOS | macOS | Windows |
 |---|---|---|---|---|
 | BLE central (scan, bond, GATT read/write/notify) | BluetoothGatt | CoreBluetooth | CoreBluetooth | WinRT `Windows.Devices.Bluetooth` |
-| Join camera Wi-Fi AP programmatically | `WifiNetworkSpecifier` + `requestNetwork` | `NEHotspotConfiguration` (Hotspot Configuration entitlement) | CoreWLAN `CWInterface.associate(to:password:)` | WinRT `WiFiAdapter.ConnectAsync` or `WlanConnect` |
+| Join camera Wi-Fi AP programmatically | `WifiNetworkSpecifier` + `requestNetwork` | `NEHotspotConfiguration` (Hotspot Configuration entitlement) | `networksetup -setairportnetwork`, outside the App Sandbox ([macOS design §5](macos-desktop.md#5-wi-fi)) | WinRT `WiFiAdapter.ConnectAsync` or `WlanConnect` |
 | Keep camera traffic on the camera network while cellular/other Wi-Fi exists | `Network.bindSocket` / NDK `android_setsocknetwork` per socket, or `bindProcessToNetwork` | Automatic for the AP's subnet | Automatic for the AP's subnet | Automatic for the AP's subnet |
 | HTTP + WebSocket to 192.168.0.1 | any | any (needs `NSLocalNetworkUsageDescription`) | any | any |
 | Background location → camera (GPS tagging) | foreground service | background location mode | n/a | n/a |

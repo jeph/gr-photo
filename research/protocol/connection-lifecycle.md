@@ -305,7 +305,7 @@ Timeouts: pre-check 3 s + 3 s. Join 60 s, or 120 s with the WPA2 fallback (frame
 - If Ethernet or another Wi-Fi is present, add a host route to 192.168.0.1 via the camera interface, or bind sockets to its interface IP. Disable adapter power saving for the session where possible.
 
 ### macOS
-- Join with CoreWLAN `CWInterface.associate(to:password:)` (needs location authorization for SSID visibility). Watch `CWEventDelegate.linkDidChangeForWiFiInterface` and `ssidDidChange`.
+- Join with `networksetup -setairportnetwork`. CoreWLAN's `CWInterface.associate(to:password:)` is reported to fail with error -3900 on a camera set to WPA3 ([macOS design §5](../macos-desktop.md#5-wi-fi)). Watch `CWEventDelegate.linkDidChangeForWiFiInterface` and `ssidDidChange` (SSID visibility needs location authorization).
 - The camera subnet route is automatic on the Wi-Fi interface. If the Mac prefers Ethernet for default, bind to `en0`'s address or use `NWParameters.requiredInterface`.
 
 ### All platforms
