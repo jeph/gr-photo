@@ -1,213 +1,15 @@
 import 'dart:async';
-import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:gr_camera/gr_camera.dart';
+import 'package:grphoto/src/downloads/domain/download_failure.dart';
+import 'package:grphoto/src/downloads/domain/download_job.dart';
+import 'package:grphoto/src/downloads/domain/download_progress.dart';
+import 'package:grphoto/src/downloads/domain/download_repository.dart';
+import 'package:grphoto/src/downloads/domain/download_staging.dart';
 import 'package:grphoto/src/downloads/domain/media_saver.dart';
 import 'package:grphoto/src/downloads/domain/save_destination.dart';
 import 'package:grphoto/src/library/domain/shot.dart';
-import 'package:grphoto/src/shared/storage/json_file.dart';
-
-enum DownloadState {
-  /// Waiting for its turn, for its camera to connect, or for
-  /// [DownloadEngine.resume].
-  queued,
-  running,
-
-  /// Stopped by an error; [DownloadEngine.retry] queues it again.
-  failed,
-}
-
-/// Why a job failed; the queue puts it into words.
-sealed class DownloadFailure {
-  const new();
-}
-
-/// Copying a file from the camera failed.
-final class DownloadTransferFailed extends DownloadFailure {
-  const new(this.reason);
-  final TransferFailure reason;
-}
-
-/// The photo library or the folder did not take the shot.
-final class DownloadSaveFailed extends DownloadFailure {
-  const new(this.reason);
-  final MediaSaveFailure reason;
-}
-
-/// The app stopped while the shot was being saved, so whether it was saved
-/// is unknown; retrying saves it again.
-final class DownloadSaveInterrupted extends DownloadFailure {
-  const new();
-}
-
-/// A file of the job left the camera's listing: it was deleted on the
-/// camera, or its card was taken out. Retrying asks the camera again, so a
-/// card put back still downloads.
-final class DownloadFileGone extends DownloadFailure {
-  const new();
-}
-
-/// One shot's files in the download queue.
-final class DownloadJob {
-  new _({
-    required this.id,
-    required this.serial,
-    required this.shot,
-    required this._files,
-    this.state = DownloadState.queued,
-    this.failure,
-  });
-
-  final String id;
-
-  /// The camera the files are on.
-  final String serial;
-  final Shot shot;
-  List<CameraFile> _files;
-  DownloadState state;
-
-  /// Why the job failed.
-  DownloadFailure? failure;
-
-  /// The files this job saves: the kinds asked for, for a pair one or
-  /// both halves.
-  List<CameraFile> get files => List.unmodifiable(_files);
-
-  bool get active => state != DownloadState.failed;
-
-  /// The shot is being handed to [MediaSaver]. Saved with the queue before
-  /// the hand-over, so a restart after a crash in it knows the save may
-  /// have happened.
-  bool _saving = false;
-
-  /// The link the copies kept in the job's folder were made on. A copy
-  /// from an earlier link may be of another file than the one now at its
-  /// path (another card, a file deleted and shot again).
-  CameraLibrary? _copiedOn;
-
-  Map<String, Object?> _toJson() => {
-    'id': id,
-    'serial': serial,
-    'shot': [for (final f in shot.files) _fileToJson(f)],
-    'files': [for (final f in _files) _fileToJson(f)],
-    'state': _saving
-        ? 'saving'
-        : state == DownloadState.failed
-        ? 'failed'
-        : 'queued',
-    'error': ?_failureToJson(failure),
-  };
-
-  /// A job saved while [_saving] comes back failed with
-  /// [DownloadSaveInterrupted]: the platforms give no way to ask the photo
-  /// library whether the save happened, so the user decides instead of the
-  /// shot being saved twice.
-  static DownloadJob? _fromJson(Object? json) {
-    if (json is! Map<String, Object?>) return null;
-    final id = json['id'];
-    final serial = json['serial'];
-    if (id is! String || serial is! String) return null;
-    final shotFiles = _filesFromJson(json['shot']);
-    final files = _filesFromJson(json['files']);
-    final shots = groupShots(shotFiles);
-    if (shots.length != 1 || files.isEmpty) return null;
-    final failure = switch (json['state']) {
-      'saving' => const DownloadSaveInterrupted(),
-      'failed' => _failureFromJson(json['error']),
-      _ => null,
-    };
-    final failed = failure != null || json['state'] == 'failed';
-    return DownloadJob._(
-      id: id,
-      serial: serial,
-      shot: shots.single,
-      files: files,
-      state: failed ? DownloadState.failed : DownloadState.queued,
-      failure: failure,
-    );
-  }
-}
-
-Map<String, Object?>? _failureToJson(DownloadFailure? failure) =>
-    switch (failure) {
-      null => null,
-      DownloadSaveFailed(:final reason) => {'save': reason.name},
-      DownloadSaveInterrupted() => {'save': 'interrupted'},
-      DownloadFileGone() => {'gone': true},
-      DownloadTransferFailed(:final reason) => switch (reason) {
-        TransferRefused(:final errCode, :final errMsg) => {
-          'transfer': 'refused',
-          'errCode': errCode,
-          'errMsg': ?errMsg,
-        },
-        TransferHttpStatus(:final httpStatus) => {
-          'transfer': 'httpStatus',
-          'httpStatus': httpStatus,
-        },
-        TransferCutOff() => {'transfer': 'cutOff'},
-        TransferConnectionLost() => {'transfer': 'connectionLost'},
-        TransferStalled() => {'transfer': 'stalled'},
-        TransferWriteFailed() => {'transfer': 'writeFailed'},
-        TransferOtherError() => {'transfer': 'other'},
-      },
-    };
-
-/// A failure saved by [_failureToJson]; null for anything else, such as the
-/// English sentences saved before failures were typed.
-DownloadFailure? _failureFromJson(Object? json) {
-  if (json is! Map<String, Object?>) return null;
-  if (json['gone'] == true) return const DownloadFileGone();
-  if (json['save'] case final String save) {
-    if (save == 'interrupted') return const DownloadSaveInterrupted();
-    final reason = MediaSaveFailure.values.asNameMap()[save];
-    return reason == null ? null : DownloadSaveFailed(reason);
-  }
-  final reason = switch (json) {
-    {'transfer': 'refused', 'errCode': final int errCode} => TransferRefused(
-      errCode: errCode,
-      errMsg: switch (json['errMsg']) {
-        final String m => m,
-        _ => null,
-      },
-    ),
-    {'transfer': 'httpStatus', 'httpStatus': final int status} =>
-      TransferHttpStatus(status),
-    {'transfer': 'cutOff'} => const TransferCutOff(),
-    {'transfer': 'connectionLost'} => const TransferConnectionLost(),
-    {'transfer': 'stalled'} => const TransferStalled(),
-    {'transfer': 'writeFailed'} => const TransferWriteFailed(),
-    {'transfer': 'other'} => const TransferOtherError(),
-    _ => null,
-  };
-  return reason == null ? null : DownloadTransferFailed(reason);
-}
-
-Map<String, Object?> _fileToJson(CameraFile f) => {
-  's': f.storage,
-  'd': f.dir,
-  'f': f.name,
-};
-
-List<CameraFile> _filesFromJson(Object? json) {
-  final files = <CameraFile>[];
-  if (json is! List<Object?>) return files;
-  for (final e in json) {
-    if (e is! Map<String, Object?>) continue;
-    final storage = e['s'];
-    final dir = e['d'];
-    final file = e['f'];
-    if (dir is! String || file is! String) continue;
-    try {
-      files.add(
-        CameraFile(storage is String ? storage : null, GrPhotoPath(dir, file)),
-      );
-    } on FormatException {
-      continue;
-    }
-  }
-  return files;
-}
 
 /// Why the running transfer is being stopped.
 enum _Stop { cancel, pause }
@@ -217,41 +19,28 @@ final class _StopSignal implements Exception {
   final _Stop reason;
 }
 
-/// Transfer progress of the running job.
-@immutable
-final class DownloadProgress {
-  const new({this.received = 0, this.fraction = 0, this.bytesPerSecond = 0});
-
-  /// Bytes of the running job received so far.
-  final int received;
-
-  /// 0..1 across the job's files.
-  final double fraction;
-  final double bytesPerSecond;
-}
-
 /// Downloads shots from the camera to where the user has them saved, the
 /// phone's photo library or a folder they picked, one file at a time.
 ///
-/// The queue and the record of downloaded files live in
-/// `<dataDir>/downloads.json`, so the queue survives restarts and badges know
-/// what is already on the phone. A camera path can come back with another
-/// file, so each record keeps what the camera reported of the file saved,
-/// and the library's checks ([fileStale], [checkFile]) drop a record that
-/// no longer matches. Files go to `<cacheDir>/downloads/<job>/` first; once
-/// a shot's files are all there [beforeSave] may change them (it gives
-/// them a location), and they are then handed to [MediaSaver] per shot. A
-/// transfer interrupted by a pause restarts that file from the beginning
-/// (the camera has no ranged downloads) and keeps the shot's files
-/// finished before it; after a lost connection the whole shot is copied
-/// again, as the camera may hold other files at those paths by then. A
-/// shot the app stopped while saving comes back failed with
-/// [DownloadSaveInterrupted] instead of being saved again, as neither the
-/// photo library nor a folder can be asked whether it took the shot.
+/// The queue and the record of downloaded files are kept in [repository],
+/// so the queue survives restarts and badges know what is already on the
+/// phone. A camera path can come back with another file, so each record
+/// keeps what the camera reported of the file saved, and the library's
+/// checks ([fileStale], [checkFile]) drop a record that no longer matches.
+/// Files are copied to [staging] first; once a shot's files are all there
+/// [beforeSave] may change them (it gives them a location), and they are
+/// then handed to [MediaSaver] per shot. A transfer interrupted by a pause
+/// restarts that file from the beginning (the camera has no ranged
+/// downloads) and keeps the shot's files finished before it; after a lost
+/// connection the whole shot is copied again, as the camera may hold other
+/// files at those paths by then. A shot the app stopped while saving comes
+/// back failed with [DownloadSaveInterrupted] instead of being saved again,
+/// as neither the photo library nor a folder can be asked whether it took
+/// the shot.
 final class DownloadEngine extends ChangeNotifier {
   new({
-    required this.dataDir,
-    required this.cacheDir,
+    required this.repository,
+    required this.staging,
     required this.media,
     required this.link,
     required this.destination,
@@ -269,17 +58,17 @@ final class DownloadEngine extends ChangeNotifier {
     link.addListener(_onLink);
   }
 
-  final Directory dataDir;
-  final Directory cacheDir;
+  final DownloadRepository repository;
+  final DownloadStaging staging;
   final MediaSaver media;
   final ValueListenable<CameraLibrary?> link;
 
   /// Called with the serial number of the camera a shot came from and the
-  /// shot's copies once they are all on the phone, before they are saved;
-  /// it may rewrite them in place. Saving waits for it, and a shot is
-  /// saved as it is when this fails. It can get the same copies again,
-  /// when a save that failed is retried.
-  final Future<void> Function(String serial, List<File> files)? beforeSave;
+  /// paths of the shot's copies once they are all on the phone, before they
+  /// are saved; it may rewrite the files in place. Saving waits for it, and
+  /// a shot is saved as it is when this fails. It can get the same copies
+  /// again, when a save that failed is retried.
+  final Future<void> Function(String serial, List<String> paths)? beforeSave;
 
   /// Where a shot is saved, asked for each shot so a change in Settings
   /// takes the next one. The app passes the folder the user picked, or the
@@ -299,7 +88,6 @@ final class DownloadEngine extends ChangeNotifier {
   final Duration progressInterval;
 
   late final Future<void> _ready;
-  late final JsonFile _file = JsonFile(File('${dataDir.path}/downloads.json'));
   final List<DownloadJob> _jobs = [];
 
   /// Per camera, the files saved to the phone, each with the size and
@@ -419,7 +207,7 @@ final class DownloadEngine extends ChangeNotifier {
     await _ready;
     var failed = false;
     for (final j in _jobs) {
-      if (j.serial != serial || !j._files.contains(f)) continue;
+      if (j.serial != serial || !j.files.contains(f)) continue;
       final waiting =
           j.state == DownloadState.queued ||
           j.failure is DownloadTransferFailed;
@@ -462,7 +250,7 @@ final class DownloadEngine extends ChangeNotifier {
 
   /// Files of [serial]'s camera in a queued or running job.
   bool isFileQueued(String serial, CameraFile f) =>
-      _jobs.any((j) => j.active && j.serial == serial && j._files.contains(f));
+      _jobs.any((j) => j.active && j.serial == serial && j.files.contains(f));
 
   /// The job holding [shot], if any.
   DownloadJob? jobFor(String serial, Shot shot) {
@@ -533,16 +321,16 @@ final class DownloadEngine extends ChangeNotifier {
           j.shot.key == shot.key &&
           j.state != DownloadState.running) {
         j
-          .._files = j.state == DownloadState.failed
+          ..files = j.state == DownloadState.failed
               ? files
-              : {...j._files, ...files}.toList()
+              : {...j.files, ...files}.toList()
           ..state = DownloadState.queued
           ..failure = null;
         return files.length;
       }
     }
     _jobs.add(
-      DownloadJob._(
+      DownloadJob(
         id: '${DateTime.now().microsecondsSinceEpoch}-${_nextId++}',
         serial: serial,
         shot: shot,
@@ -561,7 +349,7 @@ final class DownloadEngine extends ChangeNotifier {
       return;
     }
     if (!_jobs.remove(job)) return;
-    unawaited(_deleteTemp(job));
+    unawaited(staging.delete(job.id));
     _changed();
   }
 
@@ -570,7 +358,7 @@ final class DownloadEngine extends ChangeNotifier {
     for (final j in _jobs.toList()) {
       if (identical(j, _current)) continue;
       _jobs.remove(j);
-      unawaited(_deleteTemp(j));
+      unawaited(staging.delete(j.id));
     }
     if (_current != null) _stopRunning(_Stop.cancel);
     _changed();
@@ -689,18 +477,6 @@ final class DownloadEngine extends ChangeNotifier {
     }
   }
 
-  Directory _tempDir(DownloadJob job) =>
-      Directory('${cacheDir.path}/downloads/${job.id}');
-
-  Future<void> _deleteTemp(DownloadJob job) async {
-    try {
-      final dir = _tempDir(job);
-      if (dir.existsSync()) await dir.delete(recursive: true);
-    } on FileSystemException {
-      // A leftover in the cache directory is harmless.
-    }
-  }
-
   Future<void> _run(DownloadJob job, CameraLibrary current) async {
     _current = job;
     _currentLink = current;
@@ -715,10 +491,10 @@ final class DownloadEngine extends ChangeNotifier {
     try {
       // Every file comes, even one saved before: the user asked again,
       // perhaps after deleting it from the phone.
-      final files = List.of(job._files);
+      final files = job.files;
       // Copies kept on an earlier link may be of other files.
-      if (!identical(job._copiedOn, current)) await _deleteTemp(job);
-      job._copiedOn = current;
+      if (!identical(job.copiedOn, current)) await staging.delete(job.id);
+      job.copiedOn = current;
       final local = await _transfer(job, files, current);
       final identities = [for (final f in files) await _identify(f, current)];
       // A pause or cancel that came while the camera was asked about the
@@ -730,7 +506,7 @@ final class DownloadEngine extends ChangeNotifier {
       try {
         await media.saveShot(local, to: destination());
       } finally {
-        job._saving = false;
+        job.saving = false;
       }
       final records = _downloaded.putIfAbsent(job.serial, () => {});
       for (var i = 0; i < files.length; i++) {
@@ -740,7 +516,7 @@ final class DownloadEngine extends ChangeNotifier {
       if (_stop == _Stop.cancel) throw const _StopSignal(_Stop.cancel);
       _jobs.remove(job);
       _batchDone++;
-      await _deleteTemp(job);
+      await staging.delete(job.id);
     } on _StopSignal catch (s) {
       // A cancel may follow the pause that aborted the transfer.
       _stopped(job, _stop ?? s.reason);
@@ -779,7 +555,7 @@ final class DownloadEngine extends ChangeNotifier {
 
   /// Runs [beforeSave] on [job]'s copies. What it adds to them is an
   /// extra, so its failure goes to the debug log and never fails the job.
-  Future<void> _prepare(DownloadJob job, List<File> local) async {
+  Future<void> _prepare(DownloadJob job, List<String> local) async {
     final prepare = beforeSave;
     if (prepare == null) return;
     try {
@@ -792,16 +568,16 @@ final class DownloadEngine extends ChangeNotifier {
   /// Writes the queue with [job] marked as being saved before the photo
   /// library gets it, so a crash before the save is recorded leaves a job
   /// that asks instead of one that saves the shot again. When that write
-  /// fails (the queue file logs it), the shot is not saved: the job fails
+  /// fails (the [repository] logs it), the shot is not saved: the job fails
   /// as a write failure and keeps its copies for a retry, since a save the
   /// queue cannot record could be repeated after a restart.
   Future<void> _markSaving(DownloadJob job) async {
-    job._saving = true;
+    job.saving = true;
     _save();
     try {
-      await _file.flush();
+      await repository.flush();
     } on Object {
-      job._saving = false;
+      job.saving = false;
       rethrow;
     }
   }
@@ -810,7 +586,7 @@ final class DownloadEngine extends ChangeNotifier {
     switch (reason) {
       case _Stop.cancel:
         _jobs.remove(job);
-        unawaited(_deleteTemp(job));
+        unawaited(staging.delete(job.id));
       case _Stop.pause:
         job.state = DownloadState.queued;
     }
@@ -844,13 +620,14 @@ final class DownloadEngine extends ChangeNotifier {
     }
   }
 
-  Future<List<File>> _transfer(
+  Future<List<String>> _transfer(
     DownloadJob job,
     List<CameraFile> files,
     CameraLibrary current,
-  ) => current.downloadFiles(
+  ) => staging.copy(
+    job.id,
     files,
-    _tempDir(job),
+    current,
     onProgress: (bytes, index, received, total) =>
         _progress(bytes, index, files.length, received, total),
     afterFile: () {
@@ -884,34 +661,23 @@ final class DownloadEngine extends ChangeNotifier {
     if (!_disposed) progress.value = value;
   }
 
+  /// A job saved while [DownloadJob.saving] comes back failed with
+  /// [DownloadSaveInterrupted]: the platforms give no way to ask the photo
+  /// library whether the save happened, so the user decides instead of the
+  /// shot being saved twice.
   Future<void> _load() async {
-    final json = await _file.read();
-    if (json == null) return;
-    final jobs = json['jobs'];
-    if (jobs is List<Object?>) {
-      for (final e in jobs) {
-        final job = DownloadJob._fromJson(e);
-        if (job != null) _jobs.add(job);
+    final saved = await repository.load();
+    if (saved == null) return;
+    for (final job in saved.jobs) {
+      if (job.saving) {
+        job
+          ..saving = false
+          ..state = DownloadState.failed
+          ..failure = const DownloadSaveInterrupted();
       }
+      _jobs.add(job);
     }
-    final downloaded = json['downloaded'];
-    if (downloaded is Map<String, Object?>) {
-      for (final MapEntry(key: serial, :value) in downloaded.entries) {
-        _downloaded[serial] = switch (value) {
-          // Version 1 kept the file keys only.
-          final List<Object?> keys => {
-            for (final key in keys.whereType<String>()) key: null,
-          },
-          final Map<String, Object?> records => {
-            for (final MapEntry(:key, :value) in records.entries)
-              key: value is Map<String, Object?>
-                  ? FileInfo.fromJson(value)
-                  : null,
-          },
-          _ => {},
-        };
-      }
-    }
+    _downloaded.addAll(saved.downloaded);
     _downloadedRevision++;
   }
 
@@ -919,30 +685,14 @@ final class DownloadEngine extends ChangeNotifier {
   /// early change never overwrites the saved queue with an empty one. A
   /// failed write goes to the debug log and [flush]; the next change writes
   /// the whole state again.
-  void _save() {
-    unawaited(
-      _file.save(() async {
-        await _ready;
-        return _snapshot();
-      }),
-    );
-  }
-
-  Map<String, Object?> _snapshot() => {
-    'version': 2,
-    'jobs': [for (final j in _jobs) j._toJson()],
-    'downloaded': {
-      for (final MapEntry(key: serial, value: records) in _downloaded.entries)
-        serial: {
-          for (final MapEntry(:key, :value) in records.entries)
-            key: value?.toJson(),
-        },
-    },
-  };
+  void _save() => repository.save(
+    () => (jobs: _jobs, downloaded: _downloaded),
+    after: _ready,
+  );
 
   /// Completes when every change so far is on disk; fails when the latest
   /// write did.
-  Future<void> flush() => _file.flush();
+  Future<void> flush() => repository.flush();
 
   void _notify() {
     if (!_disposed) notifyListeners();

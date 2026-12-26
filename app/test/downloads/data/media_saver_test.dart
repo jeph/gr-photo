@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:grphoto/src/downloads/data/media_saver.dart';
@@ -25,7 +23,7 @@ void main() {
 
   tearDown(() => messenger.setMockMethodCallHandler(channel, null));
 
-  File file(String name) => File('/cache/downloads/$name');
+  String file(String name) => '/cache/downloads/$name';
   const album = SaveToAlbum('GR Photo');
 
   List<Map<Object?, Object?>> sentFiles() =>
@@ -85,7 +83,7 @@ void main() {
   test('files that are not one shot are refused before the channel', () async {
     final saver = PlatformMediaSaver();
     for (final shot in [
-      <File>[],
+      <String>[],
       [file('R0001234.JPG'), file('R0001235.JPG')],
       [file('R0001234.DNG'), file('R0001234.MOV')],
       [file('R0001234.JPG'), file('R0001234.DNG'), file('R0001234.MOV')],
@@ -101,7 +99,7 @@ void main() {
             MediaSaveFailure.unsupported,
           ),
         ),
-        reason: shot.map((f) => f.path).join(', '),
+        reason: shot.join(', '),
       );
     }
     expect(calls, isEmpty);

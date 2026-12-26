@@ -550,7 +550,10 @@ final class RecordingMediaSaver implements MediaSaver {
       forgotten.add(folder.id);
 
   @override
-  Future<void> saveShot(List<File> files, {required SaveDestination to}) async {
+  Future<void> saveShot(
+    List<String> paths, {
+    required SaveDestination to,
+  }) async {
     if (gate case final gate?) {
       held++;
       await gate.future;
@@ -558,6 +561,7 @@ final class RecordingMediaSaver implements MediaSaver {
     }
     final failure = failWith;
     if (failure != null) throw failure;
+    final files = [for (final path in paths) File(path)];
     shots.add((
       names: [for (final f in files) f.uri.pathSegments.last],
       // Synchronous: async file I/O would wait for real time in a widget

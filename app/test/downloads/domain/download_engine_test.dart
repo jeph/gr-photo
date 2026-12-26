@@ -7,7 +7,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:gr_camera/gr_camera.dart';
 import 'package:gr_fake_camera/gr_fake_camera.dart';
 import 'package:gr_protocol/gr_protocol.dart' show GrHttpClient;
+import 'package:grphoto/src/downloads/data/cache_download_staging.dart';
+import 'package:grphoto/src/downloads/data/json_download_repository.dart';
 import 'package:grphoto/src/downloads/domain/download_engine.dart';
+import 'package:grphoto/src/downloads/domain/download_failure.dart';
+import 'package:grphoto/src/downloads/domain/download_job.dart';
+import 'package:grphoto/src/downloads/domain/download_progress.dart';
 import 'package:grphoto/src/downloads/domain/media_saver.dart';
 import 'package:grphoto/src/downloads/domain/save_destination.dart';
 import 'package:grphoto/src/library/domain/shot.dart';
@@ -116,8 +121,8 @@ final class Harness {
 
   DownloadEngine engine({Duration transportGrace = Duration.zero}) {
     final e = DownloadEngine(
-      dataDir: data,
-      cacheDir: cache,
+      repository: JsonDownloadRepository(data),
+      staging: CacheDownloadStaging(cache),
       media: media,
       link: link,
       destination: () => destination,
@@ -732,8 +737,8 @@ void main() {
       );
       final crashing = _StoppingSaver();
       final first = DownloadEngine(
-        dataDir: h.data,
-        cacheDir: h.cache,
+        repository: JsonDownloadRepository(h.data),
+        staging: CacheDownloadStaging(h.cache),
         media: crashing,
         link: h.link,
         destination: () => const SaveToAlbum('GR Photo'),
@@ -749,8 +754,8 @@ void main() {
       first.dispose();
 
       final second = DownloadEngine(
-        dataDir: restarted,
-        cacheDir: h.cache,
+        repository: JsonDownloadRepository(restarted),
+        staging: CacheDownloadStaging(h.cache),
         media: h.media,
         link: h.link,
         destination: () => const SaveToAlbum('GR Photo'),
@@ -1103,7 +1108,7 @@ final class _StoppingSaver implements MediaSaver {
   final saved = Completer<void>();
 
   @override
-  Future<void> saveShot(List<File> files, {required SaveDestination to}) {
+  Future<void> saveShot(List<String> paths, {required SaveDestination to}) {
     if (!saved.isCompleted) saved.complete();
     return Completer<void>().future;
   }

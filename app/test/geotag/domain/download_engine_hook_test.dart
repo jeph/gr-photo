@@ -7,6 +7,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:gr_camera/gr_camera.dart';
 import 'package:gr_fake_camera/gr_fake_camera.dart';
 import 'package:gr_protocol/gr_protocol.dart' show GrHttpClient;
+import 'package:grphoto/src/downloads/data/cache_download_staging.dart';
+import 'package:grphoto/src/downloads/data/json_download_repository.dart';
 import 'package:grphoto/src/downloads/domain/download_engine.dart';
 import 'package:grphoto/src/downloads/domain/media_saver.dart';
 import 'package:grphoto/src/downloads/domain/save_destination.dart';
@@ -52,8 +54,11 @@ final class _KeepingSaver implements MediaSaver {
   final Map<String, Uint8List> saved = {};
 
   @override
-  Future<void> saveShot(List<File> files, {required SaveDestination to}) async {
-    for (final file in files) {
+  Future<void> saveShot(
+    List<String> paths, {
+    required SaveDestination to,
+  }) async {
+    for (final file in paths.map(File.new)) {
       saved[file.uri.pathSegments.last] = await file.readAsBytes();
     }
   }
@@ -105,11 +110,11 @@ final class _Harness {
 
   DownloadEngine engine(
     MediaSaver media, {
-    Future<void> Function(String serial, List<File> files)? beforeSave,
+    Future<void> Function(String serial, List<String> paths)? beforeSave,
   }) {
     final engine = DownloadEngine(
-      dataDir: Directory('${root.path}/data'),
-      cacheDir: Directory('${root.path}/cache'),
+      repository: JsonDownloadRepository(Directory('${root.path}/data')),
+      staging: CacheDownloadStaging(Directory('${root.path}/cache')),
       media: media,
       link: link,
       destination: () => const SaveToAlbum('GR Photo'),
@@ -156,11 +161,11 @@ void main() {
     var savedBefore = 0;
     final engine = h.engine(
       media,
-      beforeSave: (serial, files) async {
+      beforeSave: (serial, paths) async {
         calls++;
         cameras.add(serial);
         savedBefore += media.shots.length;
-        for (final file in files) {
+        for (final file in paths.map(File.new)) {
           seen.add((file.uri.pathSegments.last, file.lengthSync()));
           await file.writeAsBytes([1], mode: FileMode.append, flush: true);
         }
@@ -193,7 +198,7 @@ void main() {
     var waiting = 0;
     final engine = h.engine(
       media,
-      beforeSave: (serial, files) async {
+      beforeSave: (serial, paths) async {
         waiting++;
         await gate.future;
       },
@@ -229,7 +234,7 @@ void main() {
     final media = RecordingMediaSaver();
     final engine = h.engine(
       media,
-      beforeSave: (serial, files) async => throw StateError('no location'),
+      beforeSave: (serial, paths) async => throw StateError('no location'),
     );
 
     await engine.enqueue(_serial, [h.shot('R0000001'), h.shot('R0000002')]);
@@ -255,7 +260,7 @@ void main() {
     final media = RecordingMediaSaver();
     final engine = h.engine(
       media,
-      beforeSave: (serial, files) => throw StateError('no location'),
+      beforeSave: (serial, paths) => throw StateError('no location'),
     );
 
     await engine.enqueue(_serial, [h.shot('R0000001')]);
@@ -303,8 +308,7 @@ void main() {
       );
       final engine = h.engine(
         media,
-        beforeSave: (serial, files) =>
-            geotagger.tag(serial, [for (final file in files) file.path]),
+        beforeSave: geotagger.tag,
       );
 
       await engine.enqueue(_serial, [h.shot('R0000001'), h.shot('R0000002')]);

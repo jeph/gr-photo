@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'dart:io' show Platform;
 
 import 'package:flutter/services.dart';
 import 'package:grphoto/src/downloads/domain/media_saver.dart';
@@ -24,8 +24,11 @@ final class PlatformMediaSaver implements MediaSaver {
   final MethodChannel _channel;
 
   @override
-  Future<void> saveShot(List<File> files, {required SaveDestination to}) async {
-    final entries = [for (final f in files) _entry(f)]
+  Future<void> saveShot(
+    List<String> paths, {
+    required SaveDestination to,
+  }) async {
+    final entries = [for (final path in paths) _entry(path)]
       ..sort((a, b) => a.kind.index.compareTo(b.kind.index));
     final kinds = [for (final e in entries) e.kind];
     final supported = switch (kinds) {
@@ -36,7 +39,7 @@ final class PlatformMediaSaver implements MediaSaver {
     if (!supported) {
       throw MediaSaveException(
         MediaSaveFailure.unsupported,
-        'not one shot: ${files.map((f) => _name(f.path)).join(', ')}',
+        'not one shot: ${paths.map(_name).join(', ')}',
       );
     }
     await _invoke<void>('saveShot', {
@@ -47,8 +50,8 @@ final class PlatformMediaSaver implements MediaSaver {
       'files': [
         for (final e in entries)
           {
-            'path': e.file.path,
-            'name': _name(e.file.path),
+            'path': e.path,
+            'name': _name(e.path),
             'kind': e.kind.name,
             'mimeType': e.kind.mimeType,
           },
@@ -100,8 +103,8 @@ final class PlatformMediaSaver implements MediaSaver {
     }
   }
 
-  static ({File file, _MediaKind kind}) _entry(File file) {
-    final name = _name(file.path);
+  static ({String path, _MediaKind kind}) _entry(String path) {
+    final name = _name(path);
     final dot = name.lastIndexOf('.');
     final ext = dot < 0 ? '' : name.substring(dot + 1).toLowerCase();
     final kind = switch (ext) {
@@ -113,7 +116,7 @@ final class PlatformMediaSaver implements MediaSaver {
         'not a JPEG, DNG or MOV file: $name',
       ),
     };
-    return (file: file, kind: kind);
+    return (path: path, kind: kind);
   }
 
   static String _name(String path) {

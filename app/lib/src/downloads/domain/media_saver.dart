@@ -1,14 +1,12 @@
-import 'dart:io';
-
 import 'package:grphoto/src/downloads/domain/save_destination.dart';
 
 /// Saves downloaded camera files on the phone: into its photo library or
 /// into a folder the user picked.
 abstract interface class MediaSaver {
-  /// Saves the files of one shot to [to]: all of them or none. [files]
-  /// holds a JPEG, a DNG, both halves of a RAW+JPEG pair (same base name),
+  /// Saves the files of one shot to [to]: all of them or none. [paths]
+  /// names a JPEG, a DNG, both halves of a RAW+JPEG pair (same base name),
   /// or one movie. Throws [MediaSaveException].
-  Future<void> saveShot(List<File> files, {required SaveDestination to});
+  Future<void> saveShot(List<String> paths, {required SaveDestination to});
 
   /// Asks the user for a folder with the system's folder picker and keeps
   /// access to it until [forgetFolder]. Null when the user picked none.

@@ -11,7 +11,11 @@ import 'package:gr_protocol/gr_protocol.dart'
 import 'package:grphoto/src/cameras/data/json_camera_repository.dart';
 import 'package:grphoto/src/cameras/domain/camera_store.dart';
 import 'package:grphoto/src/cameras/domain/saved_camera.dart';
+import 'package:grphoto/src/downloads/data/cache_download_staging.dart';
+import 'package:grphoto/src/downloads/data/json_download_repository.dart';
 import 'package:grphoto/src/downloads/domain/download_engine.dart';
+import 'package:grphoto/src/downloads/domain/download_failure.dart';
+import 'package:grphoto/src/downloads/domain/download_job.dart';
 import 'package:grphoto/src/downloads/domain/save_destination.dart';
 import 'package:grphoto/src/library/data/json_listing_repository.dart';
 import 'package:grphoto/src/library/domain/library_model.dart';
@@ -387,8 +391,8 @@ void main() {
 
     setUp(() async {
       downloads = DownloadEngine(
-        dataDir: await data.createTemp(),
-        cacheDir: cache,
+        repository: JsonDownloadRepository(await data.createTemp()),
+        staging: CacheDownloadStaging(cache),
         media: RecordingMediaSaver(),
         link: link,
         destination: () => const SaveToAlbum('GR Photo'),
