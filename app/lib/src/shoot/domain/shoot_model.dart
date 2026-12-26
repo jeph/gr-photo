@@ -6,7 +6,7 @@ import 'package:grphoto/src/connection/domain/camera_error_code.dart';
 import 'package:grphoto/src/connection/domain/connection_controller.dart';
 import 'package:grphoto/src/settings/domain/settings.dart';
 import 'package:grphoto/src/shoot/domain/live_view_controller.dart';
-import 'package:grphoto/src/shoot/presentation/shoot_format.dart';
+import 'package:grphoto/src/shoot/domain/shoot_drive.dart';
 
 /// Whether the camera can take a picture from the app.
 enum ShootPower {

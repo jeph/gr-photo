@@ -11,6 +11,7 @@ import 'package:grphoto/src/connection/domain/connection_controller.dart';
 import 'package:grphoto/src/library/presentation/library_screen.dart';
 import 'package:grphoto/src/library/presentation/shot_cell.dart';
 import 'package:grphoto/src/library/presentation/viewer.dart';
+import 'package:grphoto/src/shared/theme/app_theme.dart';
 import 'package:grphoto/src/shared/theme/tokens.dart';
 import 'package:grphoto/src/shared/widgets/image_orientation.dart';
 import 'package:grphoto/src/shared/widgets/pressable.dart';

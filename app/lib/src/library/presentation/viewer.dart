@@ -17,6 +17,7 @@ import 'package:grphoto/src/library/domain/shot_over_details.dart';
 import 'package:grphoto/src/library/presentation/library_context.dart';
 import 'package:grphoto/src/library/presentation/movie_scrubber.dart';
 import 'package:grphoto/src/library/presentation/shot_cell.dart';
+import 'package:grphoto/src/library/presentation/shot_format_label.dart';
 import 'package:grphoto/src/looks/domain/looks_store.dart';
 import 'package:grphoto/src/looks/presentation/look_photo.dart';
 import 'package:grphoto/src/looks/presentation/look_spec.dart';

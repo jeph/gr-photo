@@ -1,4 +1,5 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:grphoto/src/shared/theme/app_theme.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// A base, three raised surfaces, hairlines, three text levels and one
@@ -254,21 +255,16 @@ abstract final class GrFonts {
   );
 }
 
-/// The themes Settings offers. [system] follows the phone between [light]
-/// and [dark]; every other theme keeps its colours whatever the phone's
-/// setting.
-enum AppTheme {
-  system(null),
-  light(GrColors.light),
-  dark(GrColors.dark),
-  darkroom(GrColors.darkroom),
-  paper(GrColors.paper),
-  cyanotype(GrColors.cyanotype);
-
-  new(this.colors);
-
-  /// Null for [system].
-  final GrColors? colors;
+extension AppThemeColors on AppTheme {
+  /// Null for [AppTheme.system].
+  GrColors? get colors => switch (this) {
+    AppTheme.system => null,
+    AppTheme.light => GrColors.light,
+    AppTheme.dark => GrColors.dark,
+    AppTheme.darkroom => GrColors.darkroom,
+    AppTheme.paper => GrColors.paper,
+    AppTheme.cyanotype => GrColors.cyanotype,
+  };
 }
 
 ThemeData grTheme(GrColors c) {

@@ -2,10 +2,10 @@ import 'dart:async';
 
 import 'package:grphoto/l10n/l10n.dart';
 import 'package:grphoto/src/debug_log/data/debug_log.dart';
-import 'package:grphoto/src/pairing/presentation/pairing_widgets.dart';
 import 'package:grphoto/src/shared/widgets/gr_dialog.dart';
 import 'package:grphoto/src/shared/widgets/group.dart';
 import 'package:grphoto/src/shared/widgets/toast.dart';
+import 'package:grphoto/src/shared/widgets/trailing_fit.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The debug logging switch, export and clear, so a bug report can carry

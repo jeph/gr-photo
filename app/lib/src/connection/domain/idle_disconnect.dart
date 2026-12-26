@@ -2,8 +2,6 @@ import 'dart:async';
 
 import 'package:clock/clock.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:gr_camera/gr_camera.dart';
 import 'package:grphoto/l10n/l10n.dart';
 import 'package:grphoto/src/connection/domain/camera_wifi_service.dart';
@@ -17,10 +15,10 @@ import 'package:grphoto/src/settings/domain/settings.dart';
 /// page that does not need it, or back to the Cameras screen. \[design\]
 ///
 /// Use is a touch, scroll or key press anywhere in the app (reported by
-/// [IdleInput]), navigation ([observer]), and a download, movie copy,
-/// playback or live view ([hold]), whose end counts as use too. Counting
-/// starts when the Wi-Fi comes up and measures wall-clock time ([clock]),
-/// so time in the background counts.
+/// `IdleInput`), navigation (`IdleNavigatorObserver`), and a download,
+/// movie copy, playback or live view ([hold]), whose end counts as use
+/// too. Counting starts when the Wi-Fi comes up and measures wall-clock
+/// time ([clock]), so time in the background counts.
 ///
 /// Where the camera network outlives the app (iOS,
 /// `GrCameraEnvironment.wifiOutlivesApp`), a timer cannot be relied on off
@@ -87,9 +85,6 @@ final class IdleDisconnect {
   /// True while iOS keeps the app running for the download queue.
   final ValueListenable<bool> _continued;
   final bool _outlivesApp;
-
-  /// Counts every route change as use. Add to `navigatorObservers`.
-  late final NavigatorObserver observer = _NavigationUse(this);
 
   DateTime _last;
   Timer? _timer;
@@ -339,65 +334,4 @@ final class IdleDisconnect {
     settings.removeListener(_schedule);
     _continued.removeListener(_schedule);
   }
-}
-
-final class _NavigationUse extends NavigatorObserver {
-  new(this._idle);
-
-  final IdleDisconnect _idle;
-
-  @override
-  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) =>
-      _idle.touch();
-
-  @override
-  void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) =>
-      _idle.touch();
-
-  @override
-  void didReplace({Route<dynamic>? newRoute, Route<dynamic>? oldRoute}) =>
-      _idle.touch();
-
-  @override
-  void didRemove(Route<dynamic> route, Route<dynamic>? previousRoute) =>
-      _idle.touch();
-}
-
-/// Reports touches, scrolls and key presses under [child] to [idle].
-class IdleInput extends StatefulWidget {
-  const new({required this.idle, required this.child, super.key});
-
-  final IdleDisconnect idle;
-  final Widget child;
-
-  @override
-  State<IdleInput> createState() => _IdleInputState();
-}
-
-class _IdleInputState extends State<IdleInput> {
-  @override
-  void initState() {
-    super.initState();
-    HardwareKeyboard.instance.addHandler(_onKey);
-  }
-
-  @override
-  void dispose() {
-    HardwareKeyboard.instance.removeHandler(_onKey);
-    super.dispose();
-  }
-
-  bool _onKey(KeyEvent event) {
-    widget.idle.touch();
-    return false;
-  }
-
-  @override
-  Widget build(BuildContext context) => Listener(
-    behavior: HitTestBehavior.translucent,
-    onPointerDown: (_) => widget.idle.touch(),
-    onPointerSignal: (_) => widget.idle.touch(),
-    onPointerPanZoomStart: (_) => widget.idle.touch(),
-    child: widget.child,
-  );
 }

@@ -5,7 +5,10 @@ import 'package:grphoto/src/pairing/presentation/pairing_widgets.dart';
 import 'package:grphoto/src/settings/domain/settings.dart';
 import 'package:grphoto/src/shared/scope.dart';
 import 'package:grphoto/src/shared/theme/tokens.dart';
+import 'package:grphoto/src/shared/widgets/bottom_action.dart';
 import 'package:grphoto/src/shared/widgets/group.dart';
+import 'package:grphoto/src/shared/widgets/status_badge.dart';
+import 'package:grphoto/src/shared/widgets/trailing_fit.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Last pairing page (mock `b-pair-done`). The camera is already saved and

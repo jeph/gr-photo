@@ -10,10 +10,10 @@ import 'package:grphoto/src/connection/presentation/camera_pill.dart';
 import 'package:grphoto/src/connection/presentation/connect_failure_view.dart';
 import 'package:grphoto/src/connection/presentation/storage_counts.dart';
 import 'package:grphoto/src/pairing/presentation/pairing_flow.dart';
-import 'package:grphoto/src/pairing/presentation/pairing_widgets.dart';
 import 'package:grphoto/src/shared/scope.dart';
 import 'package:grphoto/src/shared/theme/tokens.dart';
 import 'package:grphoto/src/shared/widgets/group.dart';
+import 'package:grphoto/src/shared/widgets/trailing_fit.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Opens the camera sheet over the current screen.

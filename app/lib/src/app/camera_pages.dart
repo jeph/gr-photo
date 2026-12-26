@@ -1,4 +1,5 @@
 import 'package:grphoto/src/connection/domain/connection_controller.dart';
+import 'package:grphoto/src/downloads/presentation/download_bar.dart';
 import 'package:grphoto/src/library/presentation/library_screen.dart';
 import 'package:grphoto/src/looks/domain/looks_model.dart';
 import 'package:grphoto/src/looks/presentation/looks_screen.dart';
@@ -97,6 +98,7 @@ class _CameraPagesState extends State<CameraPages> {
                     ? const SizedBox.shrink()
                     : switch (tab) {
                         CameraTab.library => LibraryScreen(
+                          downloadBar: const DownloadBar(),
                           onShotWholeWindow: (wholeWindow) => setState(
                             () => _libraryShotWholeWindow = wholeWindow,
                           ),

@@ -7,7 +7,7 @@ import 'package:grphoto/src/app/camera_pages.dart';
 import 'package:grphoto/src/app/home_pages.dart';
 import 'package:grphoto/src/cameras/domain/cameras.dart';
 import 'package:grphoto/src/connection/domain/connection_controller.dart';
-import 'package:grphoto/src/connection/domain/idle_disconnect.dart';
+import 'package:grphoto/src/connection/presentation/idle_input.dart';
 import 'package:grphoto/src/connection/presentation/wifi_consent_dialog.dart';
 import 'package:grphoto/src/downloads/presentation/download_background.dart';
 import 'package:grphoto/src/settings/domain/settings.dart';
@@ -42,7 +42,7 @@ class GrPhotoApp extends StatelessWidget {
           // phone is in dark mode.
           theme: grTheme(chosen ?? GrColors.light),
           darkTheme: chosen == null ? grTheme(GrColors.dark) : null,
-          navigatorObservers: [models.routes, models.idle.observer],
+          navigatorObservers: [models.routes, models.idleObserver],
           builder: (context, child) => WindowPoseScope(
             pose: models.services.windowPose,
             child: IdleInput(

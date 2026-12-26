@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:grphoto/l10n/l10n.dart';
-import 'package:grphoto/src/pairing/presentation/pairing_widgets.dart';
 import 'package:grphoto/src/settings/domain/download_album.dart';
 import 'package:grphoto/src/settings/domain/settings.dart';
 import 'package:grphoto/src/settings/presentation/debug_log_group.dart';
@@ -10,9 +9,11 @@ import 'package:grphoto/src/settings/presentation/location_group.dart';
 import 'package:grphoto/src/settings/presentation/privacy_policy_screen.dart';
 import 'package:grphoto/src/shared/app_info.dart';
 import 'package:grphoto/src/shared/scope.dart';
+import 'package:grphoto/src/shared/theme/app_theme.dart';
 import 'package:grphoto/src/shared/theme/tokens.dart';
 import 'package:grphoto/src/shared/widgets/group.dart';
 import 'package:grphoto/src/shared/widgets/pressable.dart';
+import 'package:grphoto/src/shared/widgets/trailing_fit.dart';
 import 'package:grphoto/src/updates/presentation/app_updates.dart';
 import 'package:material_ui/material_ui.dart';
 

@@ -6,6 +6,7 @@ import 'package:grphoto/src/settings/domain/settings.dart';
 import 'package:grphoto/src/shared/theme/tokens.dart';
 import 'package:grphoto/src/shared/widgets/pressable.dart';
 import 'package:grphoto/src/shared/widgets/window_layout.dart';
+import 'package:grphoto/src/shoot/domain/shoot_drive.dart';
 import 'package:grphoto/src/shoot/domain/shoot_model.dart';
 import 'package:grphoto/src/shoot/presentation/shoot_format.dart';
 import 'package:intl/intl.dart';
@@ -123,75 +124,6 @@ class ShootModeSwitch extends StatelessWidget {
 BookFold shootPages(BuildContext context, double width) =>
     WindowFold.book(context, leastPage: 280) ??
     BookFold(first: width / 2, gap: 0, second: width / 2);
-
-/// A row of equal choices (mock `.segc`).
-class ShootSegmented<T> extends StatelessWidget {
-  const new({
-    required this.values,
-    required this.selected,
-    required this.label,
-    required this.onSelect,
-    super.key,
-    this.enabled = true,
-  });
-
-  final List<T> values;
-  final T? selected;
-  final String Function(T) label;
-  final ValueChanged<T> onSelect;
-  final bool enabled;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = GrColors.of(context);
-    return Opacity(
-      opacity: enabled ? 1 : .5,
-      child: Container(
-        padding: const EdgeInsets.all(3),
-        decoration: BoxDecoration(
-          color: c.s2,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: c.line),
-        ),
-        child: Row(
-          children: [
-            for (final v in values)
-              Expanded(
-                child: Semantics(
-                  button: true,
-                  selected: v == selected,
-                  child: Pressable(
-                    key: ValueKey('shoot-seg-$v'),
-                    onTap: enabled ? () => onSelect(v) : null,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(9),
-                    ),
-                    child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 160),
-                      padding: const EdgeInsets.symmetric(vertical: 8),
-                      decoration: BoxDecoration(
-                        color: v == selected ? c.s4 : Colors.transparent,
-                        borderRadius: BorderRadius.circular(9),
-                      ),
-                      alignment: Alignment.center,
-                      child: Text(
-                        label(v),
-                        style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w500,
-                          color: v == selected ? c.t1 : c.t2,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-}
 
 /// The shutter. While a self-timer runs it is a ring counting down the
 /// seconds left, and tapping it cancels (mock `b-remote` notes).

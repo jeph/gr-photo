@@ -13,11 +13,11 @@ import 'package:grphoto/src/looks/presentation/look_spec.dart';
 import 'package:grphoto/src/looks/presentation/look_widgets.dart';
 import 'package:grphoto/src/navigation/presentation/camera_top_bar.dart';
 import 'package:grphoto/src/shared/theme/tokens.dart';
+import 'package:grphoto/src/shared/widgets/gr_segmented.dart';
 import 'package:grphoto/src/shared/widgets/pressable.dart';
 import 'package:grphoto/src/shared/widgets/sample_photos.dart';
 import 'package:grphoto/src/shared/widgets/toast.dart';
 import 'package:grphoto/src/shared/widgets/window_layout.dart';
-import 'package:grphoto/src/shoot/presentation/shoot_widgets.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Opens the editor on [look] under [name]. [saved] is the library entry
@@ -1095,7 +1095,7 @@ class _LookEditorState extends State<LookEditor>
           ? null
           : Padding(
               padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
-              child: ShootSegmented<LookGroup>(
+              child: GrSegmented<LookGroup>(
                 key: const Key('look-groups'),
                 values: groups,
                 selected: group,
@@ -1281,7 +1281,7 @@ class _ParameterRow extends StatelessWidget {
             ),
             LookValueKind.choice => Padding(
               padding: const EdgeInsets.only(top: 10),
-              child: ShootSegmented<int>(
+              child: GrSegmented<int>(
                 values: range!.values,
                 selected: value,
                 label: (v) => valueLabel(l10n, parameter, v),

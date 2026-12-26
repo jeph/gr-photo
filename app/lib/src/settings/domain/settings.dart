@@ -6,7 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:grphoto/l10n/app_localizations.dart';
 import 'package:grphoto/src/downloads/domain/save_destination.dart';
 import 'package:grphoto/src/shared/storage/json_file.dart';
-import 'package:grphoto/src/shared/theme/tokens.dart';
+import 'package:grphoto/src/shared/theme/app_theme.dart';
 
 /// How long the camera's Wi-Fi stays connected without use before the app
 /// leaves it.

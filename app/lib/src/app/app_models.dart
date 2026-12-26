@@ -10,6 +10,7 @@ import 'package:grphoto/src/cameras/domain/forget_camera.dart';
 import 'package:grphoto/src/connection/domain/camera_link.dart';
 import 'package:grphoto/src/connection/domain/connection_controller.dart';
 import 'package:grphoto/src/connection/domain/idle_disconnect.dart';
+import 'package:grphoto/src/connection/presentation/idle_input.dart';
 import 'package:grphoto/src/debug_log/data/debug_log.dart';
 import 'package:grphoto/src/downloads/domain/download_engine.dart';
 import 'package:grphoto/src/downloads/domain/save_destination.dart';
@@ -191,6 +192,9 @@ final class AppModels {
   /// The current camera's photos, for the Library and the Cameras screen;
   /// its cached listing is read at start.
   final LibraryContext library;
+
+  /// The one observer of the app's Navigator that [idle] hears from.
+  late final idleObserver = IdleNavigatorObserver(idle);
 
   /// Lets screens know when another route covers them (the Cameras screen
   /// stops scanning then).

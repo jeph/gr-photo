@@ -6,9 +6,10 @@ import 'package:grphoto/src/cameras/domain/cameras.dart';
 import 'package:grphoto/src/cameras/presentation/camera_edit_wifi.dart';
 import 'package:grphoto/src/connection/domain/connection_controller.dart';
 import 'package:grphoto/src/pairing/presentation/pairing_flow.dart';
-import 'package:grphoto/src/pairing/presentation/pairing_widgets.dart';
 import 'package:grphoto/src/shared/theme/tokens.dart';
 import 'package:grphoto/src/shared/widgets/group.dart';
+import 'package:grphoto/src/shared/widgets/number_tile.dart';
+import 'package:grphoto/src/shared/widgets/trailing_fit.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Small pill buttons of the Cameras card, its rows and the camera's

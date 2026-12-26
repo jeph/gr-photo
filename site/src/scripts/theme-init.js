@@ -1,7 +1,7 @@
 // Inlined at the top of every page by Base.astro, so a picked theme applies before the page paints instead of
 // flashing Auto's first. The theme menu (scripts/menus.ts) changes it through window.grTheme.
 //
-// The themes are the app's (AppTheme in app/lib/src/shared/theme/tokens.dart). Auto, the default, leaves data-palette
+// The themes are the app's (AppTheme in app/lib/src/shared/theme/app_theme.dart). Auto, the default, leaves data-palette
 // unset so the CSS follows the browser between Light and Dark, as the app follows the phone.
 window.grTheme = (() => {
   const key = "gr-photo-theme";

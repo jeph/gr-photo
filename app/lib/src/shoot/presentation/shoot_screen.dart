@@ -10,15 +10,16 @@ import 'package:grphoto/src/connection/presentation/camera_pill.dart'
     show formatBattery;
 import 'package:grphoto/src/connection/presentation/storage_counts.dart';
 import 'package:grphoto/src/navigation/presentation/camera_top_bar.dart';
-import 'package:grphoto/src/pairing/presentation/pairing_widgets.dart'
-    show TrailingFit;
 import 'package:grphoto/src/settings/domain/settings.dart';
 import 'package:grphoto/src/shared/scope.dart';
 import 'package:grphoto/src/shared/theme/tokens.dart';
+import 'package:grphoto/src/shared/widgets/gr_segmented.dart';
 import 'package:grphoto/src/shared/widgets/group.dart';
 import 'package:grphoto/src/shared/widgets/toast.dart';
+import 'package:grphoto/src/shared/widgets/trailing_fit.dart';
 import 'package:grphoto/src/shared/widgets/window_layout.dart';
 import 'package:grphoto/src/shoot/domain/live_view_controller.dart';
+import 'package:grphoto/src/shoot/domain/shoot_drive.dart';
 import 'package:grphoto/src/shoot/domain/shoot_model.dart';
 import 'package:grphoto/src/shoot/presentation/live_view_page.dart';
 import 'package:grphoto/src/shoot/presentation/shoot_format.dart';
@@ -372,7 +373,7 @@ class _RemoteView extends StatelessWidget {
   Widget _selfTimer(BuildContext context, {required bool labelInline}) {
     final l10n = context.l10n;
     final split = model.driveAndTimer;
-    final choices = ShootSegmented<ShootTimer>(
+    final choices = GrSegmented<ShootTimer>(
       key: const Key('shoot-timer'),
       values: ShootTimer.values,
       selected: split?.$2,

@@ -13,7 +13,14 @@ import 'package:grphoto/src/pairing/presentation/wifi_setup_flow.dart';
 import 'package:grphoto/src/shared/app_info.dart';
 import 'package:grphoto/src/shared/scope.dart';
 import 'package:grphoto/src/shared/theme/tokens.dart';
+import 'package:grphoto/src/shared/widgets/bottom_action.dart';
+import 'package:grphoto/src/shared/widgets/foot_note.dart';
+import 'package:grphoto/src/shared/widgets/gr_icon_button.dart';
+import 'package:grphoto/src/shared/widgets/gr_step_list.dart';
 import 'package:grphoto/src/shared/widgets/group.dart';
+import 'package:grphoto/src/shared/widgets/number_tile.dart';
+import 'package:grphoto/src/shared/widgets/status_badge.dart';
+import 'package:grphoto/src/shared/widgets/trailing_fit.dart';
 import 'package:material_ui/material_ui.dart';
 
 enum _Page { find, instructions, pairing, failed }

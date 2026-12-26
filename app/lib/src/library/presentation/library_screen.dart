@@ -8,7 +8,6 @@ import 'package:grphoto/src/connection/presentation/connect_failure_view.dart';
 import 'package:grphoto/src/connection/presentation/connect_steps.dart';
 import 'package:grphoto/src/downloads/domain/download_engine.dart';
 import 'package:grphoto/src/downloads/domain/media_saver.dart';
-import 'package:grphoto/src/downloads/presentation/download_bar.dart';
 import 'package:grphoto/src/library/domain/library_model.dart';
 import 'package:grphoto/src/library/domain/shot.dart';
 import 'package:grphoto/src/library/presentation/drag_select.dart';
@@ -45,7 +44,11 @@ import 'package:material_ui/material_ui.dart';
 /// window instead of opening the viewer, and Back takes it back to the
 /// second page before it leaves the Library.
 class LibraryScreen extends StatefulWidget {
-  const new({super.key, this.onShotWholeWindow});
+  const new({required this.downloadBar, super.key, this.onShotWholeWindow});
+
+  /// Floats over the bottom of the grid while no shots are being chosen:
+  /// the downloads feature's bar, which this feature may not import.
+  final Widget downloadBar;
 
   /// Told, when it changes, whether the shot beside the grid has the
   /// whole window, over the camera's tab bar.
@@ -576,7 +579,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                         _download(serial, selectedShots, kind),
                     onClose: _endSelecting,
                   )
-                : const DownloadBar(),
+                : widget.downloadBar,
           ),
         ),
       ],

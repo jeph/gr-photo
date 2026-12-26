@@ -1,11 +1,10 @@
-/// Text for sizes, durations, dates, storages and formats in the library,
-/// in the locale of the context.
+/// Text for sizes, durations, dates and storages, in the locale of the
+/// context.
 library;
 
 import 'package:flutter/widgets.dart';
 import 'package:gr_camera/gr_camera.dart';
 import 'package:grphoto/l10n/l10n.dart';
-import 'package:grphoto/src/library/domain/shot.dart';
 import 'package:intl/intl.dart';
 
 String _locale(BuildContext context) =>
@@ -100,11 +99,3 @@ String? storageLabel(BuildContext context, String? storage) =>
       GrStorageId.sd => context.l10n.libraryStorageSd,
       final s => s.toUpperCase(),
     };
-
-/// `JPEG`, `RAW`, `RAW+JPEG`, `Video`.
-String formatLabel(BuildContext context, ShotFormat f) => switch (f) {
-  ShotFormat.jpeg => context.l10n.libraryFormatJpeg,
-  ShotFormat.raw => context.l10n.libraryFormatRaw,
-  ShotFormat.rawJpeg => context.l10n.libraryFormatRawJpeg,
-  ShotFormat.video => context.l10n.libraryFormatVideo,
-};

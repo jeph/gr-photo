@@ -18,7 +18,7 @@ import 'package:grphoto/src/downloads/data/background_downloads.dart';
 import 'package:grphoto/src/downloads/data/media_saver.dart';
 import 'package:grphoto/src/library/presentation/shot_cell.dart';
 import 'package:grphoto/src/settings/domain/settings.dart';
-import 'package:grphoto/src/shared/theme/tokens.dart';
+import 'package:grphoto/src/shared/theme/app_theme.dart';
 import 'package:grphoto/src/shared/window/window_pose.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';

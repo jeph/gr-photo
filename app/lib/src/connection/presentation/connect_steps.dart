@@ -1,6 +1,6 @@
 import 'package:grphoto/l10n/l10n.dart';
 import 'package:grphoto/src/connection/domain/connection_controller.dart';
-import 'package:grphoto/src/pairing/presentation/pairing_widgets.dart';
+import 'package:grphoto/src/shared/widgets/gr_step_list.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Bluetooth, then Wi-Fi (mock `b-home-connecting`), where the Library and
