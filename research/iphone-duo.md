@@ -36,9 +36,9 @@ Observed, in points, through `WindowPosePlugin` (§3) and `MediaQuery`. The simu
 
 ## 3. How GR Photo reads it
 
-`app/ios/Runner/WindowPosePlugin.swift` (channel `io.jeph.grphoto/window`) watches the Flutter view: a layout watcher for size and safe-area changes, the traits behind `verticalBarEdge`, and a hinge interaction. It sends the bar side (resolved to left or right), the division region with its active flag, and the occlusion regions, on `get` and on every change. Before iOS 27.1 it sends nothing. `PlatformWindowPose` (`app/lib/src/platform/window_pose.dart`) holds the result as a `WindowPose`; Android has no such channel and keeps `WindowPose.none`.
+`app/ios/Runner/WindowPosePlugin.swift` (channel `io.jeph.grphoto/window`) watches the Flutter view: a layout watcher for size and safe-area changes, the traits behind `verticalBarEdge`, and a hinge interaction. It sends the bar side (resolved to left or right), the division region with its active flag, and the occlusion regions, on `get` and on every change. Before iOS 27.1 it sends nothing. `PlatformWindowPose` (`app/lib/src/shared/window/window_pose.dart`) holds the result as a `WindowPose`; Android has no such channel and keeps `WindowPose.none`.
 
-`WindowPoseScope` (`app/lib/src/widgets/window_layout.dart`) wraps the app and turns the pose into three things the pages ask for:
+`WindowPoseScope` (`app/lib/src/shared/widgets/window_layout.dart`) wraps the app and turns the pose into three things the pages ask for:
 
 - `VerticalBar.of`: the strip, when iOS names a bar edge **and** the window has a safe-area inset of at least 56 pt on that side. The app's part starts under the status occlusion.
 - `StatusBand.of`: the top band of the upright pose, with the part the status takes.

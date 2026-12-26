@@ -3,8 +3,8 @@ import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gr_camera/gr_camera.dart';
 import 'package:gr_fake_camera/gr_fake_camera.dart';
-import 'package:grphoto/src/connection/connection_controller.dart';
-import 'package:grphoto/src/library/library_model.dart';
+import 'package:grphoto/src/connection/domain/connection_controller.dart';
+import 'package:grphoto/src/library/domain/library_model.dart';
 
 import 'saved_files.dart';
 

@@ -2,9 +2,9 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:grphoto/main.dart' as app;
-import 'package:grphoto/src/library/shot_cell.dart';
-import 'package:grphoto/src/platform/app_dirs.dart';
-import 'package:grphoto/src/widgets/gr_dialog.dart';
+import 'package:grphoto/src/app/app_dirs.dart';
+import 'package:grphoto/src/library/presentation/shot_cell.dart';
+import 'package:grphoto/src/shared/widgets/gr_dialog.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
 

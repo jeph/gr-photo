@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:grphoto/src/platform/window_pose.dart';
+import 'package:grphoto/src/shared/window/window_pose.dart';
 
 /// The windows GR Photo gets on an iPhone Duo, as the iOS 27.1 simulator
 /// reports them (`research/app/iphone-duo.md` §2): sizes and safe-area

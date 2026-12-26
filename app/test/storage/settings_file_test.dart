@@ -1,9 +1,9 @@
 import 'dart:ui' show Locale;
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:grphoto/src/data/settings.dart';
-import 'package:grphoto/src/services.dart';
-import 'package:grphoto/src/theme/tokens.dart';
+import 'package:grphoto/src/app/app_services.dart';
+import 'package:grphoto/src/settings/domain/settings.dart';
+import 'package:grphoto/src/shared/theme/tokens.dart';
 
 import 'saved_files.dart';
 

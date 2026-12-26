@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gr_camera/gr_camera.dart';
-import 'package:grphoto/src/data/cameras.dart';
+import 'package:grphoto/src/cameras/domain/cameras.dart';
 
 import 'saved_files.dart';
 

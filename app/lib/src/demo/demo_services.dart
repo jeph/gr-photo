@@ -3,15 +3,14 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:gr_camera/gr_camera.dart';
 import 'package:gr_fake_camera/gr_fake_camera.dart';
-
-import 'package:grphoto/src/data/cameras.dart';
-import 'package:grphoto/src/platform/app_dirs.dart';
-import 'package:grphoto/src/platform/background_downloads.dart';
-import 'package:grphoto/src/platform/camera_wifi_service.dart';
-import 'package:grphoto/src/platform/device_services.dart';
-import 'package:grphoto/src/platform/media_saver.dart';
-import 'package:grphoto/src/platform/window_pose.dart';
-import 'package:grphoto/src/services.dart';
+import 'package:grphoto/src/app/app_dirs.dart';
+import 'package:grphoto/src/app/app_services.dart';
+import 'package:grphoto/src/app/device_services.dart';
+import 'package:grphoto/src/cameras/domain/cameras.dart';
+import 'package:grphoto/src/connection/data/camera_wifi_service.dart';
+import 'package:grphoto/src/downloads/data/background_downloads.dart';
+import 'package:grphoto/src/downloads/data/media_saver.dart';
+import 'package:grphoto/src/shared/window/window_pose.dart';
 
 /// Services backed by a simulated GR IV, for the emulator/simulator and for
 /// trying the app without a camera (`--dart-define=GR_DEMO=true`).

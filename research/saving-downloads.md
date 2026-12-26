@@ -6,7 +6,7 @@ Status of each statement: **observed** (2026-11-18, GR Photo's `dev` build in de
 
 ## 1. The two destinations
 
-[design] Settings › Downloads decides where a shot goes at the moment it is saved (`DownloadEngine.destination`, `app/lib/src/downloads/download_engine.dart`):
+[design] Settings › Downloads decides where a shot goes at the moment it is saved (`DownloadEngine.destination`, `app/lib/src/downloads/domain/download_engine.dart`):
 
 - **The photo library**, in an album the user can rename. This is what every install does until the user changes it. Android writes one MediaStore entry per file under `Pictures/<album>`; iOS adds one Photos asset per shot (a RAW+JPEG pair is a JPEG with the DNG as its RAW alternate) and puts it in the album of that title.
 - **A folder**, once Save to a folder is switched on and a folder picked with the system's folder picker. Shots are then plain files under the camera's file names, and the photo library is not touched. The two are exclusive: a shot is never saved twice.
@@ -61,4 +61,4 @@ Unknown:
 
 ## 4. When the folder cannot be used
 
-[design] Both platforms report a folder whose access is gone, that was deleted or whose storage is not there as `folderUnavailable` (`MediaSaveFailure`, `app/lib/src/services.dart`). Like a refused Photos permission it fails every waiting download, since each would fail the same way, and the Library says what to do once. GR Photo does not fall back to the photo library: shots would end up in two places without the user knowing. The downloads stay in the queue as failed and are saved by Retry once a folder is picked again or Save to a folder is switched off.
+[design] Both platforms report a folder whose access is gone, that was deleted or whose storage is not there as `folderUnavailable` (`MediaSaveFailure`, `app/lib/src/app/app_services.dart`). Like a refused Photos permission it fails every waiting download, since each would fail the same way, and the Library says what to do once. GR Photo does not fall back to the photo library: shots would end up in two places without the user knowing. The downloads stay in the queue as failed and are saved by Retry once a folder is picked again or Save to a folder is switched off.

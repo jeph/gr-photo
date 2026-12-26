@@ -4,10 +4,10 @@ import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gr_camera/gr_camera.dart';
 import 'package:gr_fake_camera/gr_fake_camera.dart';
-import 'package:grphoto/src/connection/connection_controller.dart';
-import 'package:grphoto/src/downloads/download_engine.dart';
-import 'package:grphoto/src/library/shot.dart';
-import 'package:grphoto/src/services.dart';
+import 'package:grphoto/src/app/app_services.dart';
+import 'package:grphoto/src/connection/domain/connection_controller.dart';
+import 'package:grphoto/src/downloads/domain/download_engine.dart';
+import 'package:grphoto/src/library/domain/shot.dart';
 
 import 'saved_files.dart';
 

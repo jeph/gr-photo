@@ -1,4 +1,4 @@
-/* The app's themes as the site's: the colours are GrColors in app/lib/src/theme/tokens.dart. With no theme picked
+/* The app's themes as the site's: the colours are GrColors in app/lib/src/shared/theme/tokens.dart. With no theme picked
    (Auto, the app's System) the page follows the browser between Light and Dark through light-dark(); a picked theme
    sets data-palette on the root (scripts/theme-init.js). Light and Dark only pin the colour scheme, and the tinted
    themes replace every colour. */

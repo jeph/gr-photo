@@ -4,7 +4,7 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gr_camera/gr_camera.dart';
-import 'package:grphoto/src/looks/looks_store.dart';
+import 'package:grphoto/src/looks/domain/looks_store.dart';
 
 import 'saved_files.dart';
 

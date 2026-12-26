@@ -1,6 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:grphoto/src/platform/device_services.dart';
+import 'package:grphoto/src/app/device_services.dart';
 
 import 'saved_files.dart';
 

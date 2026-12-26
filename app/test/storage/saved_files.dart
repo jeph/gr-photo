@@ -4,8 +4,8 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gr_camera/gr_camera.dart';
 import 'package:gr_fake_camera/gr_fake_camera.dart';
-import 'package:grphoto/src/app_scope.dart';
-import 'package:grphoto/src/services.dart';
+import 'package:grphoto/src/app/app_models.dart';
+import 'package:grphoto/src/app/app_services.dart';
 
 import '../support/test_app.dart'
     show

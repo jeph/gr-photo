@@ -15,14 +15,14 @@ import 'package:gr_protocol/gr_protocol.dart'
         BleTransport,
         WifiNetworkControl;
 import 'package:grphoto/l10n/l10n.dart';
-import 'package:grphoto/src/app.dart';
-import 'package:grphoto/src/app_scope.dart';
-import 'package:grphoto/src/data/cameras.dart';
-import 'package:grphoto/src/platform/window_pose.dart';
-import 'package:grphoto/src/services.dart';
-import 'package:grphoto/src/theme/tokens.dart';
-import 'package:grphoto/src/widgets/toast.dart';
-import 'package:grphoto/src/widgets/window_layout.dart';
+import 'package:grphoto/src/app/app.dart';
+import 'package:grphoto/src/app/app_models.dart';
+import 'package:grphoto/src/app/app_services.dart';
+import 'package:grphoto/src/cameras/domain/cameras.dart';
+import 'package:grphoto/src/shared/theme/tokens.dart';
+import 'package:grphoto/src/shared/widgets/toast.dart';
+import 'package:grphoto/src/shared/widgets/window_layout.dart';
+import 'package:grphoto/src/shared/window/window_pose.dart';
 import 'package:maplibre_gl/maplibre_gl.dart';
 import 'package:material_ui/material_ui.dart';
 

@@ -1,0 +1,277 @@
+import 'dart:async';
+import 'dart:ui';
+
+import 'package:flutter/foundation.dart';
+import 'package:gr_camera/gr_camera.dart';
+import 'package:grphoto/src/connection/domain/camera_error_code.dart';
+import 'package:grphoto/src/connection/domain/connection_controller.dart';
+
+/// Where live view is.
+enum LiveViewPhase {
+  /// Not wanted.
+  off,
+
+  /// Waiting for the camera's Wi-Fi (joining, or the join failed:
+  /// [ConnectionController.failure]).
+  joining,
+
+  /// Wi-Fi is up; opening the stream, or opening it again after it ended.
+  starting,
+
+  /// Frames are coming in.
+  streaming,
+}
+
+/// Why [LiveViewController.setSetting] did not change a setting.
+sealed class SettingRefusal {
+  const new();
+}
+
+/// The phone is not on the camera's Wi-Fi, so settings cannot change.
+final class SettingRefusalNotOnWifi extends SettingRefusal {
+  const new();
+}
+
+/// The camera did not take the new value.
+final class SettingRefusalByCamera extends SettingRefusal {
+  const new(this.code);
+
+  /// The error's technical code ([cameraErrorCode]); null when it has none.
+  final String? code;
+}
+
+/// Live view on the Shoot tab (mock `b-shoot`): wanting it joins the
+/// camera's Wi-Fi, and the session's [CameraLiveView] runs while the Wi-Fi
+/// is up. A focus result shows for 2 s.
+///
+/// Not wanting it (another tab or mode, or the app no longer in front)
+/// stops live view and leaves the Wi-Fi up for the next page that needs it
+/// ([ConnectionController.leaveUnusedWifi] leaves it). \[design\]
+///
+/// The pictures taken ([shots]) are kept until live view is left
+/// ([forgetShots], and when the camera's pages close): through the app
+/// leaving the front and the Wi-Fi going and coming back. \[design\]
+final class LiveViewController extends ChangeNotifier {
+  new({required this.connection}) {
+    connection.addListener(_sync);
+    _wifiUp = connection.wifiUp.listen((_) => _sync());
+  }
+
+  final ConnectionController connection;
+
+  /// The newest frame; changes many times a second, so it is separate from
+  /// this notifier.
+  final frame = ValueNotifier<LiveViewFrame?>(null);
+
+  late final StreamSubscription<void> _wifiUp;
+  CameraLiveView? _live;
+  bool _wanted = false;
+  bool _covered = false;
+  bool _askedToJoin = false;
+  bool _disposed = false;
+
+  /// The focus result [_focusClear] hides, and one it has hidden.
+  FocusMark? _timedFocus;
+  FocusMark? _hiddenFocus;
+  Timer? _focusClear;
+
+  LiveViewPhase get phase {
+    if (!_wanted) return LiveViewPhase.off;
+    if (connection.status != ConnectionStatus.connected) {
+      return LiveViewPhase.joining;
+    }
+    return _live?.streaming ?? false
+        ? LiveViewPhase.streaming
+        : LiveViewPhase.starting;
+  }
+
+  /// Why the last stream ended; cleared by the next frame.
+  String? get streamError => _live?.streamError;
+
+  /// `/v1/props` with the exposure settings and their lists, and changes
+  /// not answered yet.
+  GrProps? get props => _live?.props;
+
+  /// Whether [key] can be changed in the camera's current exposure mode.
+  bool isSettingEditable(String key) => _live?.isSettingEditable(key) ?? false;
+
+  /// Whether an HTTP shutter release ([shoot]) can fire now (GR II).
+  bool get canShoot => _live?.canShoot ?? false;
+
+  /// Whether an HTTP shutter release is currently running (GR II).
+  bool get capturing => _live?.capturing ?? false;
+
+  /// Whether tap-to-focus is allowed in the camera's current mode.
+  bool get canFocus => _live?.canFocus ?? false;
+
+  /// Whether focus is currently locked on a GR II (`focusLocked`).
+  bool get focusLocked => _live?.focusLocked ?? false;
+
+  /// Releases the shutter over HTTP on cameras that support it (GR II).
+  Future<void> shoot() async {
+    await _live?.shoot();
+  }
+
+  /// Releases a held focus lock on a GR II.
+  Future<void> unlockFocus() async {
+    await _live?.unlockFocus();
+  }
+
+  /// The focus mark to show: a result goes 2 s after it came, except while
+  /// focus is locked on a GR II.
+  FocusMark? get focus {
+    final f = _live?.focus;
+    return identical(f, _hiddenFocus) ? null : f;
+  }
+
+  /// The files of the pictures taken since live view was opened, oldest
+  /// first; see [CameraLiveView.shots].
+  List<CameraFile> get shots => _live?.shots ?? const [];
+
+  /// Forgets [shots]: live view was left.
+  void forgetShots() => _live?.forgetShots();
+
+  /// How the camera is held; see [CameraLiveView.orientation].
+  GrCameraOrientation? get orientation => _live?.orientation;
+
+  /// Whether [CameraLiveView.modeSettings] are as the camera reported them
+  /// for the current mode dial position.
+  bool get modeSettled => _live?.modeSettled ?? false;
+
+  /// Whether live view is wanted; see the class comment.
+  bool get wanted => _wanted;
+
+  set wanted(bool value) {
+    if (_wanted == value) return;
+    _wanted = value;
+    connection.liveViewWanted = value;
+    _askedToJoin = false;
+    if (!value) _live?.stop();
+    _sync();
+  }
+
+  /// Whether a page lies over live view (the viewer of [shots]). Live
+  /// view stops under it and starts again when it goes \[design\]: nobody
+  /// sees the picture then, and the camera's Wi-Fi is left to the page's
+  /// own requests. It is still [wanted], which keeps the Wi-Fi.
+  bool get covered => _covered;
+
+  set covered(bool value) {
+    if (_disposed || _covered == value) return;
+    _covered = value;
+    _sync();
+  }
+
+  /// Joins again after a failed join.
+  void retryJoin() {
+    if (!_wanted) return;
+    unawaited(connection.joinWifi());
+  }
+
+  /// Focuses on [at] (0..1 of the frame as the camera sends it); see
+  /// [CameraLiveView.focusAt].
+  Future<void> focusAt(Offset at) async {
+    await _live?.focusAt(at);
+  }
+
+  /// Sets an exposure setting to one of the values its list offers. The
+  /// readouts show [value] at once and go back if the camera refuses it;
+  /// returns why then.
+  Future<SettingRefusal?> setSetting(String key, String value) async {
+    final live = _live;
+    if (live == null || !live.canChangeSettings) {
+      return const SettingRefusalNotOnWifi();
+    }
+    try {
+      await live.setSetting(key, value);
+      return null;
+    } on Object catch (e) {
+      if (_disposed) return null;
+      return SettingRefusalByCamera(cameraErrorCode(e));
+    }
+  }
+
+  void _sync() {
+    if (_disposed) return;
+    _attach(connection.cameraSession?.liveView);
+    final live = _live;
+    if (!_wanted) {
+      notifyListeners();
+      return;
+    }
+    switch (connection.status) {
+      case ConnectionStatus.bluetooth when !_askedToJoin:
+        // A failed join is not repeated by itself; [retryJoin] does.
+        _askedToJoin = true;
+        if (connection.failure == null) unawaited(connection.joinWifi());
+      case ConnectionStatus.offline when connection.isWifiOnly && !_askedToJoin:
+        _askedToJoin = true;
+        if (connection.failure == null) unawaited(connection.joinWifi());
+      case ConnectionStatus.connected when !_covered:
+        live?.start();
+      case ConnectionStatus.offline ||
+          ConnectionStatus.connecting ||
+          ConnectionStatus.bluetooth ||
+          ConnectionStatus.connected ||
+          ConnectionStatus.failed:
+        live?.stop();
+    }
+    notifyListeners();
+  }
+
+  void _attach(CameraLiveView? live) {
+    final old = _live;
+    if (identical(old, live)) return;
+    if (old != null) {
+      old
+        ..removeListener(_onLive)
+        ..stop();
+      old.frame.removeListener(_onFrame);
+    }
+    _live = live;
+    live?.addListener(_onLive);
+    live?.frame.addListener(_onFrame);
+    _onFrame();
+    _onLive();
+  }
+
+  void _onFrame() => frame.value = _live?.frame.value;
+
+  void _onLive() {
+    if (_disposed) return;
+    final f = _live?.focus;
+    final locked = _live?.focusLocked ?? false;
+    if (!identical(f, _timedFocus) || locked) {
+      _focusClear?.cancel();
+      _focusClear = null;
+      _timedFocus = null;
+      if (f != null && f.state != FocusState.focusing && !locked) {
+        _timedFocus = f;
+        _focusClear = Timer(const Duration(seconds: 2), () {
+          _hiddenFocus = f;
+          notifyListeners();
+        });
+      }
+    }
+    notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    if (_wanted) connection.liveViewWanted = false;
+    connection.removeListener(_sync);
+    _focusClear?.cancel();
+    final live = _live;
+    if (live != null) {
+      live
+        ..removeListener(_onLive)
+        ..stop()
+        ..forgetShots();
+      live.frame.removeListener(_onFrame);
+    }
+    unawaited(_wifiUp.cancel());
+    frame.dispose();
+    super.dispose();
+  }
+}

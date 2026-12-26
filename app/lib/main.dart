@@ -1,12 +1,11 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-
-import 'package:grphoto/src/app.dart';
-import 'package:grphoto/src/app_scope.dart';
-import 'package:grphoto/src/debug/debug_log.dart';
+import 'package:grphoto/src/app/app.dart';
+import 'package:grphoto/src/app/app_models.dart';
+import 'package:grphoto/src/app/device_services.dart';
+import 'package:grphoto/src/debug_log/data/debug_log.dart';
 import 'package:grphoto/src/demo/demo_services.dart';
-import 'package:grphoto/src/platform/device_services.dart';
-import 'package:grphoto/src/settings/bundled_licenses.dart';
+import 'package:grphoto/src/settings/presentation/bundled_licenses.dart';
 
 /// `--dart-define=GR_DEMO=true` runs against the simulated camera, for the
 /// emulator and for trying the app without a GR.

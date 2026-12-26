@@ -145,7 +145,7 @@ The camera enumerates as a standard PTP device (class 6) with vendor ID `0x25FB`
 
 ## 7. Exterior differences
 
-What tells the bodies apart by eye. GR Photo's drawing of the camera shows the front, so it carries the lens, shutter-button and finish differences (`CameraFeature.lens40mm`, `silverShutterButton` and `blackFinish`, drawn by `app/lib/src/cameras/camera_drawing.dart`). Source: Ricoh's product pages and photos, read 2026-11-09. No camera was examined.
+What tells the bodies apart by eye. GR Photo's drawing of the camera shows the front, so it carries the lens, shutter-button and finish differences (`CameraFeature.lens40mm`, `silverShutterButton` and `blackFinish`, drawn by `app/lib/src/cameras/presentation/camera_drawing.dart`). Source: Ricoh's product pages and photos, read 2026-11-09. No camera was examined.
 
 | Difference | What differs outside | Source |
 |---|---|---|
