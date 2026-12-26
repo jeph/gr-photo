@@ -5,7 +5,7 @@ import 'dart:math' as math;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gr_camera/gr_camera.dart';
 import 'package:gr_fake_camera/gr_fake_camera.dart';
-import 'package:grphoto/src/cameras/domain/cameras.dart';
+import 'package:grphoto/src/cameras/domain/saved_camera.dart';
 import 'package:grphoto/src/connection/domain/connection_controller.dart';
 import 'package:grphoto/src/connection/domain/link_state.dart';
 import 'package:grphoto/src/connection/presentation/camera_pill.dart';

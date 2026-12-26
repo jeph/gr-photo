@@ -17,7 +17,7 @@ import 'package:gr_protocol/gr_protocol.dart'
         WifiJoinVpnSuspected,
         WifiNetworkControl,
         WifiSecurity;
-import 'package:grphoto/src/cameras/domain/cameras.dart';
+import 'package:grphoto/src/cameras/domain/saved_camera.dart';
 import 'package:grphoto/src/connection/domain/connection_controller.dart';
 import 'package:grphoto/src/connection/domain/link_state.dart';
 

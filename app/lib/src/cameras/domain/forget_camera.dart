@@ -1,4 +1,4 @@
-import 'package:grphoto/src/cameras/domain/cameras.dart';
+import 'package:grphoto/src/cameras/domain/camera_store.dart';
 
 /// Removes a camera from the app with everything kept about it: its
 /// pairing here, and what each other feature keeps of it. The photos

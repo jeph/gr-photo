@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 import 'package:grphoto/l10n/l10n.dart';
-import 'package:grphoto/src/cameras/domain/cameras.dart';
+import 'package:grphoto/src/cameras/domain/camera_store.dart';
 import 'package:grphoto/src/connection/domain/idle_disconnect.dart';
 import 'package:grphoto/src/downloads/domain/background_downloads.dart';
 import 'package:grphoto/src/downloads/domain/download_engine.dart';

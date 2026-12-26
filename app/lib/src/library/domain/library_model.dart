@@ -5,7 +5,7 @@ import 'dart:math';
 import 'package:flutter/foundation.dart';
 import 'package:gr_camera/gr_camera.dart';
 
-import 'package:grphoto/src/cameras/domain/cameras.dart';
+import 'package:grphoto/src/cameras/domain/camera_store.dart';
 import 'package:grphoto/src/library/domain/shot.dart';
 
 enum LibraryFilter { all, jpeg, raw, video, notDownloaded }

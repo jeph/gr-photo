@@ -3,7 +3,8 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:gr_camera/gr_camera.dart';
-import 'package:grphoto/src/cameras/domain/cameras.dart';
+import 'package:grphoto/src/cameras/domain/camera_store.dart';
+import 'package:grphoto/src/cameras/domain/saved_camera.dart';
 import 'package:grphoto/src/connection/domain/connection_controller.dart';
 import 'package:grphoto/src/geotag/data/location_history.dart';
 import 'package:grphoto/src/geotag/domain/download_geotagger.dart';

@@ -1,5 +1,5 @@
 import 'package:grphoto/l10n/l10n.dart';
-import 'package:grphoto/src/cameras/domain/cameras.dart';
+import 'package:grphoto/src/cameras/domain/camera_store.dart';
 import 'package:grphoto/src/cameras/presentation/camera_rename.dart';
 import 'package:grphoto/src/pairing/presentation/pairing_widgets.dart';
 import 'package:grphoto/src/settings/domain/settings.dart';

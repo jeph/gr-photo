@@ -1,5 +1,6 @@
 import 'package:grphoto/l10n/l10n.dart';
-import 'package:grphoto/src/cameras/domain/cameras.dart';
+import 'package:grphoto/src/cameras/domain/camera_store.dart';
+import 'package:grphoto/src/cameras/domain/saved_camera.dart';
 import 'package:grphoto/src/shared/scope.dart';
 import 'package:grphoto/src/shared/widgets/gr_dialog.dart';
 import 'package:grphoto/src/shared/widgets/gr_text_field.dart';

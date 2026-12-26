@@ -5,7 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:gr_camera/gr_camera.dart';
 import 'package:grphoto/src/app/app_services.dart';
-import 'package:grphoto/src/cameras/domain/cameras.dart';
+import 'package:grphoto/src/cameras/domain/camera_store.dart';
 import 'package:grphoto/src/cameras/domain/forget_camera.dart';
 import 'package:grphoto/src/connection/domain/camera_link.dart';
 import 'package:grphoto/src/connection/domain/connection_controller.dart';

@@ -6,7 +6,7 @@ import 'package:gr_fake_camera/gr_fake_camera.dart';
 import 'package:grphoto/src/app/app_dirs.dart';
 import 'package:grphoto/src/app/app_services.dart';
 import 'package:grphoto/src/app/device_services.dart';
-import 'package:grphoto/src/cameras/domain/cameras.dart';
+import 'package:grphoto/src/cameras/domain/camera_store.dart';
 import 'package:grphoto/src/connection/data/camera_wifi_service.dart';
 import 'package:grphoto/src/debug_log/domain/trace_relay.dart';
 import 'package:grphoto/src/downloads/data/background_downloads.dart';

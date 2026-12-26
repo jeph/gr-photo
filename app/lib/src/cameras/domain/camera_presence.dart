@@ -1,7 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:gr_camera/gr_camera.dart';
-
-import 'package:grphoto/src/cameras/domain/cameras.dart';
+import 'package:grphoto/src/cameras/domain/saved_camera.dart';
 
 /// What the scan says about one paired camera.
 enum Presence {

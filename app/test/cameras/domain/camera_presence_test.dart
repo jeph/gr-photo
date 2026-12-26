@@ -11,7 +11,7 @@ import 'package:gr_protocol/gr_protocol.dart'
         WifiNetworkControl,
         grRicohCompanyId;
 import 'package:grphoto/src/cameras/domain/camera_presence.dart';
-import 'package:grphoto/src/cameras/domain/cameras.dart';
+import 'package:grphoto/src/cameras/domain/saved_camera.dart';
 
 /// Hands the scan's advertisements to the test.
 final class _ScanTransport implements BleTransport {

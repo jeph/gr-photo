@@ -5,7 +5,7 @@ import 'package:grphoto/src/app/app_models.dart';
 import 'package:grphoto/src/app/app_scope.dart';
 import 'package:grphoto/src/app/camera_pages.dart';
 import 'package:grphoto/src/app/home_pages.dart';
-import 'package:grphoto/src/cameras/domain/cameras.dart';
+import 'package:grphoto/src/cameras/domain/camera_store.dart';
 import 'package:grphoto/src/connection/domain/connection_controller.dart';
 import 'package:grphoto/src/connection/presentation/idle_input.dart';
 import 'package:grphoto/src/connection/presentation/wifi_consent_dialog.dart';

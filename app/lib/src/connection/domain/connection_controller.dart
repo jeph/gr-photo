@@ -2,7 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:gr_camera/gr_camera.dart';
-import 'package:grphoto/src/cameras/domain/cameras.dart';
+import 'package:grphoto/src/cameras/domain/camera_store.dart';
+import 'package:grphoto/src/cameras/domain/saved_camera.dart';
 
 enum ConnectionStatus {
   /// No session (never connected, or ended by switching or forgetting the
