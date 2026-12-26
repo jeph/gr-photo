@@ -12,37 +12,28 @@ import 'package:grphoto/src/geotag/domain/location_history.dart';
 import 'package:grphoto/src/geotag/domain/photo_location.dart';
 import 'package:grphoto/src/settings/domain/settings.dart';
 
-/// Geotagging as the app runs it, with no widget involved: live geotagging
-/// carries on with the app not on screen, so everything here is driven by
-/// listeners and streams.
+/// Geotagging as the app runs it. Live geotagging carries on with the app
+/// not on screen, so everything here is driven by listeners and streams
+/// rather than widgets.
 ///
 /// **Live geotagging**, per camera (`SavedCamera.liveGeotagging`): the
 /// camera layer sends the phone's location to a camera that is on
 /// ([CameraGeotagging]), from when GR Photo is opened and has linked the
-/// camera. This controller gives each session its settings, saves that
-/// the camera took the Store Location Info value it was owed, and turns
-/// the setting off when the user presses Stop on the phone's notice. Nothing
-/// starts GR Photo for a camera that is switched on while the app is not
-/// running \[design\]: that was tried and did not start it
+/// camera. Nothing starts GR Photo for a camera that is switched on while
+/// the app is not running \[design\]: that was tried and did not start it
 /// (research/protocol/geotagging.md §6.3).
 ///
 /// **Background geotagging**, per camera
 /// (`SavedCamera.backgroundGeotagging`): while it is on for any paired
 /// camera the phone records where it is by itself
-/// ([PhoneLocation.setHistory]), this controller moves those positions
-/// into the [history], and [geotagger] gives the photos downloaded from a
-/// camera that has it on the nearest one. The positions live geotagging
-/// takes are kept in the history too then. A permission reduced later
-/// leaves the setting on: [backgroundPausedBy] says what is missing, and
-/// recording resumes by itself when it is back.
-///
-/// **The camera's clock**, per camera (`SavedCamera.keepsClock`): kept on
-/// the phone's time while the user wants it, and always with background
-/// geotagging, which matches photos by the time the camera wrote.
+/// ([PhoneLocation.setHistory]), and this controller moves those positions,
+/// and the ones live geotagging takes, into the [history] that [geotagger]
+/// matches downloaded photos against. A permission reduced later leaves the
+/// setting on: [backgroundPausedBy] says what is missing, and recording
+/// resumes by itself when it is back.
 final class GeotagController extends ChangeNotifier {
-  /// Follows the connection, the paired cameras, the settings and the phone
-  /// from now on. [start] then puts the phone in line with the cameras'
-  /// settings.
+  /// Follows its sources from now on; [start] then puts the phone in line
+  /// with the cameras' settings.
   new({
     required this.connection,
     required this.cameras,
@@ -59,26 +50,21 @@ final class GeotagController extends ChangeNotifier {
   /// this after it was taken gets no location from the history. \[design\]
   static const historyKept = Duration(days: 90);
 
-  /// The session whose geotagging this controller configures.
   final ConnectionController connection;
 
-  /// The paired cameras, with each one's geotagging settings.
   final CameraStore cameras;
 
   /// Followed for the app's language, for the phone's notice.
   final SettingsController settings;
 
-  /// Where the phone has been, for background geotagging.
   final LocationHistory history;
 
   final PhotoLocation _photos;
   final PhoneLocation _location;
   final GeotagNoticeText _noticeText;
 
-  /// Gives the photos downloaded from a camera with background geotagging
-  /// on a location from the [history]; the download engine runs
-  /// [DownloadGeotagger.tag] before it saves a shot. Positions the phone
-  /// recorded meanwhile are taken over first.
+  /// The download engine runs [DownloadGeotagger.tag] before it saves a
+  /// shot. Positions the phone recorded meanwhile are taken over first.
   late final DownloadGeotagger geotagger = DownloadGeotagger(
     history: history,
     photos: _photos,
@@ -106,8 +92,7 @@ final class GeotagController extends ChangeNotifier {
   /// only when something changed.
   Object? _configured;
 
-  /// Whether the phone was last told to record its location history, and
-  /// that call.
+  /// What the phone was last told about recording, and that call.
   bool? _recording;
   Future<void> _historySet = Future.value();
 
@@ -116,32 +101,26 @@ final class GeotagController extends ChangeNotifier {
 
   bool _disposed = false;
 
-  // ---------------------------------------------------------------- state
-
-  /// What GR Photo may do with the phone's location, as the phone reported
-  /// it last.
+  /// As the phone reported it last.
   LocationAccess get access => _access;
 
-  /// Whether the current camera can be sent a location at all
-  /// ([CameraFeature.geotagging]).
+  /// Whether the current camera can be sent a location at all.
   bool get supported => connection.body.supports(CameraFeature.geotagging);
 
   /// Whether [camera] can be sent a location at all: for the current
-  /// camera by what its link read too ([supported]), for another by its
-  /// model and firmware as saved.
+  /// camera by what its link read, for another by what was saved.
   bool supports(SavedCamera camera) =>
       _isCurrent(camera) ? supported : camera.supportsGeotagging;
 
-  /// What live geotagging is doing for the current camera
-  /// ([GeotagStatus.unsupported] without one).
+  /// [statusOf] the current camera; [GeotagStatus.unsupported] without one.
   GeotagStatus get status {
     final camera = connection.camera;
     return camera == null ? GeotagStatus.unsupported : statusOf(camera);
   }
 
   /// What live geotagging is doing for [camera]: the session's own word
-  /// for the current camera while there is one, otherwise what the setting
-  /// and the phone's access make of it.
+  /// where it has one, otherwise what the setting and the phone's access
+  /// make of it.
   GeotagStatus statusOf(SavedCamera camera) {
     if (!supports(camera)) return GeotagStatus.unsupported;
     if (!camera.liveGeotagging) return GeotagStatus.off;
@@ -171,8 +150,7 @@ final class GeotagController extends ChangeNotifier {
   bool _isCurrent(SavedCamera camera) =>
       camera.serial == connection.camera?.serial;
 
-  /// What the phone has to allow before [status] can move on; null for a
-  /// status that waits for something else.
+  /// What the phone has to allow before [status] can move on; null for none.
   static GeotagNeed? needOf(GeotagStatus status) => switch (status) {
     GeotagStatus.permissionDenied => GeotagNeed.permission,
     GeotagStatus.preciseNeeded => GeotagNeed.precise,
@@ -183,12 +161,10 @@ final class GeotagController extends ChangeNotifier {
   /// The phone may stop GR Photo while the screen is off, a camera with
   /// live geotagging on or not: a camera switched on then is linked only
   /// once the screen is on again (observed on an Android phone whose maker
-  /// freezes apps, research/protocol/geotagging.md §6.5). [allowBackground]
-  /// asks the user to exempt GR Photo. Never true on iOS.
+  /// freezes apps, research/protocol/geotagging.md §6.5). Never true on iOS.
   bool get backgroundRestricted => !_unrestricted;
 
-  /// Location is allowed at all times, which recording the location
-  /// history takes.
+  /// Recording the location history takes this.
   bool get locationAlways => _access.permission == LocationPermission.always;
 
   /// What keeps background geotagging from recording while it is on for
@@ -196,18 +172,14 @@ final class GeotagController extends ChangeNotifier {
   GeotagNeed? backgroundPausedBy(SavedCamera camera) =>
       camera.backgroundGeotagging ? _alwaysNeed(_access) : null;
 
-  /// Background geotagging is on for a paired camera, so the phone is to
-  /// record where it is.
+  /// The phone is to record where it is.
   bool get _backgroundWanted =>
       cameras.cameras.any((camera) => camera.backgroundGeotagging);
 
-  // -------------------------------------------------------------- actions
-
   /// Turns live geotagging on for [serial]'s camera, asking for the phone's
   /// location first where the phone still asks. Returns null when it is
-  /// on: the camera's Store Location Info is turned on as soon as the
-  /// camera is on and linked. Otherwise it stays off, and the result says
-  /// what the phone lacks.
+  /// on, else what the phone lacks. The camera's Store Location Info is
+  /// turned on as soon as the camera is on and linked.
   ///
   /// A phone that may stop GR Photo with the screen off
   /// ([backgroundRestricted]) then asks whether it may leave it alone; live
@@ -220,20 +192,17 @@ final class GeotagController extends ChangeNotifier {
     return null;
   }
 
-  /// Asks the user to let GR Photo run with the screen off, where the phone
-  /// may stop it ([backgroundRestricted]).
+  /// Asks the user to exempt GR Photo from [backgroundRestricted].
   Future<void> allowBackground() =>
       _readUnrestricted(_location.requestBackgroundUnrestricted);
 
-  /// Turns live geotagging off for [serial]'s camera. Its Store Location
-  /// Info is turned off as soon as the camera is on and linked, which
-  /// clears the location it holds.
+  /// Once the camera is on and linked, its Store Location Info is turned
+  /// off, which clears the location it holds.
   Future<void> turnLiveOff(String serial) =>
       _saved(cameras.setLiveGeotagging(serial, on: false));
 
-  /// Turns keeping [serial]'s clock on the phone's time on or off.
-  /// Background geotagging keeps it there whatever this says
-  /// ([SavedCamera.keepsClock]).
+  /// Background geotagging keeps the camera's clock on the phone's time
+  /// whatever this says ([SavedCamera.keepsClock]).
   Future<void> setSyncClock(String serial, {required bool on}) =>
       _saved(cameras.setSyncClock(serial, on: on));
 
@@ -251,14 +220,13 @@ final class GeotagController extends ChangeNotifier {
 
   /// Turns background geotagging on for [serial]'s camera: asks for the
   /// phone's location while GR Photo is in use, which the phone wants
-  /// granted first, then for location at all times. Only that turns it on;
-  /// otherwise it stays off and the result says what the phone lacks.
+  /// granted first, then for location at all times. Without that it stays
+  /// off, and the result says what the phone lacks.
   ///
-  /// A phone that opens its settings for location at all times names the
-  /// choice to make there ([PhoneLocation.alwaysSettingsChoice]), and
-  /// [explainSettings] tells the user why they open and which choice that
-  /// is. When it answers false the settings stay closed, background
-  /// geotagging stays off and the result is null: the user knows what is
+  /// Where the phone opens its settings for that
+  /// ([PhoneLocation.alwaysSettingsChoice]), [explainSettings] first tells
+  /// the user why and which choice to make. When it answers false the
+  /// settings stay closed and the result is null: the user knows what is
   /// missing.
   Future<GeotagNeed?> turnBackgroundOn(
     String serial, {
@@ -281,10 +249,9 @@ final class GeotagController extends ChangeNotifier {
     return null;
   }
 
-  /// Turns background geotagging off for [serial]'s camera. The phone
-  /// stops recording where it is once no camera has it on; what it
-  /// recorded stays in the [history] until it is 90 days old or deleted
-  /// ([deleteHistory]).
+  /// The phone stops recording where it is once no camera has background
+  /// geotagging on; what it recorded stays in the [history] until it runs
+  /// out ([historyKept]) or is deleted ([deleteHistory]).
   Future<void> turnBackgroundOff(String serial) async {
     await _saved(cameras.setBackgroundGeotagging(serial, on: false));
     await _setHistory();
@@ -311,13 +278,11 @@ final class GeotagController extends ChangeNotifier {
     await history.add(fixes);
   });
 
-  /// Where the phone was when [serial]'s camera took a photo at [taken],
-  /// the camera's clock read as local time: the position background
-  /// geotagging gives the photo when it is downloaded ([geotagger]). Null
-  /// while background geotagging is off for the camera, and when the
-  /// [history] has no position for a photo taken then
-  /// ([LocationHistory.nearest]). Positions the phone recorded meanwhile
-  /// are taken over first.
+  /// The position background geotagging gives a photo [serial]'s camera
+  /// took at [taken], the camera's clock read as local time. Null while
+  /// background geotagging is off for the camera, and when the [history]
+  /// has none for that time ([LocationHistory.nearest]). Positions the phone
+  /// recorded meanwhile are taken over first.
   Future<LocationFix?> backgroundPlace(String serial, DateTime taken) async {
     if (!(_camera(serial)?.backgroundGeotagging ?? false)) return null;
     await drainHistory();
@@ -325,8 +290,7 @@ final class GeotagController extends ChangeNotifier {
   }
 
   /// Turns live geotagging off for the camera whose Stop was pressed on a
-  /// notice that had outlived the app ([PhoneLocation.takeRunStop]), as a
-  /// Stop pressed while it runs does.
+  /// notice that had outlived the app.
   Future<void> _applyRunStop() async {
     final serial = await _guard<String?>(
       'taking a Stop',
@@ -337,7 +301,6 @@ final class GeotagController extends ChangeNotifier {
     await turnLiveOff(serial);
   }
 
-  /// Opens the page of the phone's settings where [need] is allowed.
   Future<void> openSettings(GeotagNeed need) async {
     await _guard<void>(
       'opening the settings',
@@ -345,8 +308,6 @@ final class GeotagController extends ChangeNotifier {
       null,
     );
   }
-
-  // ------------------------------------------------------------ following
 
   void _listen() {
     connection.addListener(_onConnection);
@@ -382,15 +343,13 @@ final class GeotagController extends ChangeNotifier {
   void _onCameras() {
     if (_disposed) return;
     _configure();
-    // Background geotagging was switched, or a camera that had it on was
-    // forgotten.
     unawaited(_setHistory());
     notifyListeners();
   }
 
   void _onSettings() {
     if (_disposed) return;
-    // A change of language changes the notice.
+    // The notice follows the language.
     _configure();
     notifyListeners();
   }
@@ -408,12 +367,8 @@ final class GeotagController extends ChangeNotifier {
     unawaited(drainHistory());
   }
 
-  /// The least time between two of live geotagging's positions kept in the
-  /// history.
   static const _liveHistoryEvery = Duration(seconds: 15);
 
-  /// When the last of live geotagging's positions kept in the history was
-  /// taken.
   DateTime? _liveHistoryAt;
 
   void _attach(CameraSession? session) {
@@ -439,7 +394,6 @@ final class GeotagController extends ChangeNotifier {
     if (!_disposed) notifyListeners();
   }
 
-  /// Hands the session its camera's settings, when they changed.
   void _configure() {
     final geotagging = _geotagging;
     final camera = _camera(_sessionSerial);
@@ -461,14 +415,11 @@ final class GeotagController extends ChangeNotifier {
         syncClock: camera.keepsClock,
         storeLocationInfoPending: camera.storeLocationInfoPending,
       ),
-      // Asked for each time the notice changes, so it follows a new name.
       notice: (status) => _noticeText.notice(
         serial: serial,
         cameraName: _camera(serial)?.name ?? camera.name,
         status: status,
       ),
-      // Stop on the phone's notice turns it off as the switch does, until
-      // the user turns it on again. Done once that is saved.
       onStopped: () => turnLiveOff(serial),
     );
   }
@@ -481,12 +432,10 @@ final class GeotagController extends ChangeNotifier {
     );
   }
 
-  /// A position live geotagging took for the camera: kept for the photos
-  /// the camera does not tag, while the phone records its history (so
-  /// while background geotagging is on for any camera). The phone takes
-  /// about one a second while the camera is on, so only one every
-  /// [_liveHistoryEvery] is kept: a photo is matched by its capture time,
-  /// which that resolves well, and the history stays small.
+  /// Keeps a position live geotagging took, for the photos the camera does
+  /// not tag. The phone takes about one a second while the camera is on;
+  /// one every [_liveHistoryEvery] matches a photo well enough and keeps the
+  /// history small.
   void _onFix(LocationFix fix) {
     if (!_backgroundWanted) return;
     final last = _liveHistoryAt;
@@ -497,11 +446,10 @@ final class GeotagController extends ChangeNotifier {
     unawaited(_historyJob(() => history.add([fix])));
   }
 
-  /// Puts the phone's own recording in line with the cameras' settings:
-  /// on while background geotagging is on for any of them. Without
-  /// location at all times it records nothing; it is asked again when that
-  /// comes back ([_onAccess]). The phone is told when that changed, or
-  /// [again].
+  /// Puts the phone's own recording in line with the cameras' settings,
+  /// telling it only when that changed, or [again]. Without location at all
+  /// times it records nothing, and is asked again when that comes back
+  /// ([_onAccess]).
   Future<void> _setHistory({bool again = false}) {
     final enabled = _backgroundWanted;
     if (!again && enabled == _recording) return _historySet;
@@ -521,7 +469,6 @@ final class GeotagController extends ChangeNotifier {
         debugPrint('Geotagging: location history: $e');
       });
 
-  /// Asks the phone with [request] and keeps what it answers.
   Future<LocationAccess> _ask(Future<LocationAccess> Function() request) async {
     final access = await _guard('asking for location', request, _access);
     if (_disposed || access == _access) return access;
@@ -530,7 +477,6 @@ final class GeotagController extends ChangeNotifier {
     return access;
   }
 
-  /// Keeps what the phone answers [read] with.
   Future<void> _readUnrestricted(Future<bool> Function() read) async {
     final unrestricted = await _guard(
       'reading the background restriction',
@@ -543,8 +489,7 @@ final class GeotagController extends ChangeNotifier {
   }
 
   /// [call]'s result, or [fallback] when the platform fails it (also a
-  /// platform without the channel): geotagging then stays as it is, and
-  /// the failure goes to the debug log.
+  /// platform without the channel).
   Future<T> _guard<T>(
     String what,
     Future<T> Function() call,

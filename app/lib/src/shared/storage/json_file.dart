@@ -11,8 +11,8 @@ final class JsonFile {
 
   final File file;
 
-  /// Numbers each write's temporary file, so two writers of one document
-  /// never write into the same temporary file.
+  /// Numbers the temporary files, so two writers of one document never
+  /// share one.
   static int _writes = 0;
 
   /// The latest [save]; fails when it did.
@@ -21,7 +21,7 @@ final class JsonFile {
   /// [_lastSave] with its failure reported, for the next save to follow.
   Future<void> _saves = Future.value();
 
-  /// The stored object, or null when the file is missing or unreadable.
+  /// Null when the file is missing or unreadable.
   Future<Map<String, Object?>?> read() async {
     try {
       final decoded = jsonDecode(await file.readAsString());
@@ -33,8 +33,7 @@ final class JsonFile {
     }
   }
 
-  /// Replaces the file with [value]. A failed write leaves the file as it
-  /// was.
+  /// A failed write leaves the file as it was.
   Future<void> write(Map<String, Object?> value) async {
     await file.parent.create(recursive: true);
     final tmp = File('${file.path}.${_writes++}.tmp');

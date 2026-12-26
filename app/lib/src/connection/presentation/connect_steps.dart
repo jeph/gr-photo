@@ -4,8 +4,8 @@ import 'package:grphoto/src/connection/domain/connection_status.dart';
 import 'package:grphoto/src/shared/widgets/gr_step_list.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Bluetooth, then Wi-Fi (mock `b-home-connecting`), where the Library and
-/// live view wait for the camera's Wi-Fi.
+/// Bluetooth, then Wi-Fi, where the Library and live view wait for the
+/// camera's Wi-Fi.
 class ConnectSteps extends StatelessWidget {
   const new({required this.connection, super.key});
 

@@ -12,11 +12,9 @@ import 'package:grphoto/src/shoot/domain/shoot_model.dart';
 import 'package:grphoto/src/shoot/presentation/shoot_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The camera's pages, Library, Shoot and Looks (when the camera has
-/// Custom slots to load looks into, [ConnectionController.tabs]), switched
-/// with the floating tab bar ([ConnectionController.tab]). A page is built
-/// the first time it is shown and kept while the pages are open, so
-/// switching keeps the Library's scroll position and Shoot's state.
+/// The camera's pages ([ConnectionController.tabs]). A page is built the
+/// first time it is shown and kept while the pages are open, so switching
+/// keeps the Library's scroll position and Shoot's state.
 class CameraPages extends StatefulWidget {
   const new({super.key});
 
@@ -36,8 +34,7 @@ class _CameraPagesState extends State<CameraPages> {
   );
   final Set<CameraTab> _built = {};
 
-  /// The tab last shown; kept while the pages close
-  /// ([ConnectionController.tab] is then null).
+  /// Kept while the pages close ([ConnectionController.tab] is then null).
   CameraTab _tab = CameraTab.library;
 
   /// Whether the Library's shot beside the grid has the whole window: it

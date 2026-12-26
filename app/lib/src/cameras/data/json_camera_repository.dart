@@ -5,7 +5,6 @@ import 'package:grphoto/src/cameras/domain/camera_repository.dart';
 import 'package:grphoto/src/cameras/domain/saved_camera.dart';
 import 'package:grphoto/src/shared/storage/json_file.dart';
 
-/// The paired cameras in `cameras.json` in the app data directory.
 final class JsonCameraRepository implements CameraRepository {
   new(Directory dataDir)
     : _file = JsonFile(File('${dataDir.path}/cameras.json'));
@@ -39,9 +38,8 @@ final class JsonCameraRepository implements CameraRepository {
   }
 }
 
-/// Reads an entry of `cameras.json`. The geotagging fields are missing from
-/// files written before GR Photo had geotagging, and take their defaults
-/// then.
+/// Reads an entry of `cameras.json`. Files of versions without geotagging
+/// lack its fields, which then take their defaults.
 SavedCamera savedCameraFromJson(Map<String, Object?> json) {
   final pending = json['storeLocationInfoPending'];
   return SavedCamera(

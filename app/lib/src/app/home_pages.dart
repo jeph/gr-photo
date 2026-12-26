@@ -6,22 +6,20 @@ import 'package:grphoto/src/shared/scope.dart';
 import 'package:grphoto/src/shared/widgets/dock.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The pages of the home dock, shown while no camera's pages are open.
+/// The pages of the home dock.
 enum HomeTab {
-  /// The paired cameras, to connect to one ([CamerasScreen]).
   cameras,
 
   /// The looks saved on the phone, whichever camera they came from.
   looks,
 }
 
-/// What the app shows under the camera's pages: the Cameras screen and the
-/// saved looks, switched with the home dock. Both stay built, so switching
-/// keeps their scroll positions.
+/// What the app shows under the camera's pages. Both pages stay built, so
+/// switching keeps their scroll positions.
 class HomePages extends StatefulWidget {
   const new({super.key, this.autoConnect = false});
 
-  /// Passed to [CamerasScreen.autoConnect].
+  /// [CamerasScreen.autoConnect].
   final bool autoConnect;
 
   @override

@@ -12,10 +12,8 @@ import 'package:grphoto/src/shared/widgets/toast.dart';
 import 'package:grphoto/src/shared/widgets/trailing_fit.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Settings' Downloads group: where downloads are saved. They go to the
-/// phone's photo library, into an album the user can rename, until Save to
-/// a folder is switched on, which asks for a folder with the system's
-/// folder picker and then shows it in place of the album.
+/// Settings' Downloads group: downloads go to an album in the phone's photo
+/// library until Save to a folder is switched on.
 class DownloadsGroup extends StatelessWidget {
   const new({
     required this.settings,
@@ -29,8 +27,7 @@ class DownloadsGroup extends StatelessWidget {
   /// Asks for the folder and holds the access to it.
   final MediaSaver media;
 
-  /// The album downloads are saved to while no folder is picked: the
-  /// user's, or the build's own while they named none.
+  /// The album downloads are saved to while no folder is picked.
   final String album;
 
   Future<void> _rename(BuildContext context) async {
@@ -42,8 +39,7 @@ class DownloadsGroup extends StatelessWidget {
     settings.albumName = name;
   }
 
-  /// Asks for the folder downloads are saved to. Leaving the picker without
-  /// one changes nothing.
+  /// Leaving the picker without a folder changes nothing.
   Future<void> _pickFolder(BuildContext context) async {
     final toasts = Toasts.of(context);
     final l10n = context.l10n;

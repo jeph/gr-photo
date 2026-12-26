@@ -2,9 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:gr_camera/gr_camera.dart';
 import 'package:grphoto/l10n/l10n.dart';
 
-/// What the failure page shows for one failed pairing run: a title, a
-/// sentence on what happened, numbered steps for the next attempt and an
-/// optional extra hint.
+/// What the failure page shows for one failed pairing run.
 @immutable
 final class PairingFailureInfo {
   const new({
@@ -16,11 +14,10 @@ final class PairingFailureInfo {
     this.hintBody,
   });
 
-  /// Maps a `pairCamera` error to messages in [l10n], naming the [camera]
-  /// being paired. The steps follow how its [body] pairs and where its
-  /// menu keeps Bluetooth. Anything that is not a [GrPairingException] (a
-  /// scan error, Bluetooth turning off) gets the generic page. [detail]
-  /// always carries the error's [errorCode].
+  /// Maps a `pairCamera` error to messages. The steps follow how the
+  /// camera's [body] pairs and where its menu keeps Bluetooth. Anything that
+  /// is not a [GrPairingException] (a scan error, Bluetooth turning off)
+  /// gets the generic page.
   factory from(
     Object error, {
     required String camera,
@@ -131,11 +128,10 @@ final class PairingFailureInfo {
   final String? hintTitle;
   final String? hintBody;
 
-  /// Technical code, shown small for support.
+  /// The [errorCode], shown small for support.
   final String detail;
 
-  /// Technical code of a pairing or Bluetooth error, for support: the
-  /// pairing step that failed and the Bluetooth error category under it,
+  /// The pairing step that failed and the Bluetooth error category under it,
   /// such as `notConfirmed/bondRejected`. Not translated.
   static String errorCode(Object error) => switch (error) {
     GrPairingException(:final failure, cause: BleException(:final code)) =>

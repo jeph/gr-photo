@@ -12,8 +12,8 @@ import 'package:grphoto/src/settings/domain/settings.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
-/// Hands log files to the system share sheet. [origin] anchors the sheet on
-/// iPad; phones ignore it.
+/// Hands log files to the system share sheet; `origin` as in
+/// [DebugLog.export].
 typedef ShareLogFiles = Future<void> Function(List<File> files, Rect? origin);
 
 /// The [DebugLog] as JSON Lines.
@@ -31,7 +31,6 @@ final class FileDebugLog extends ChangeNotifier implements DebugLog {
     required this.maxFiles,
     required this._share,
   }) {
-    // The setting may change from anywhere; listeners of the log hear it.
     _settings.addListener(notifyListeners);
   }
 
@@ -115,8 +114,8 @@ final class FileDebugLog extends ChangeNotifier implements DebugLog {
   final List<String> _pending = [];
   bool _drainScheduled = false;
 
-  /// Every file operation runs in this chain, one at a time, so rotation,
-  /// clearing and export never interleave with a write.
+  /// Every file operation runs in this chain, so rotation, clearing and
+  /// export never interleave with a write.
   Future<void> _ops = Future.value();
 
   RandomAccessFile? _current;
@@ -195,12 +194,9 @@ final class FileDebugLog extends ChangeNotifier implements DebugLog {
   /// Completes when every event recorded so far is on disk.
   Future<void> flush() => _ops;
 
-  /// Shares every log file oldest first.
-  ///
-  /// The files shared are copies taken after every event recorded so far is
-  /// written: recording carries on while the sheet is open (and the
-  /// receiving app may read the files later), and rotation or [clear] must
-  /// not delete or change a file it was handed.
+  /// Shares copies, oldest first: recording carries on while the sheet is
+  /// open (and the receiving app may read the files later), and rotation or
+  /// [clear] must not delete or change a file it was handed.
   @override
   Future<bool> export({Rectangle<double>? origin}) async {
     var copies = const <File>[];
@@ -219,8 +215,8 @@ final class FileDebugLog extends ChangeNotifier implements DebugLog {
     return true;
   }
 
-  /// Deletes every log file, including events still waiting to be written,
-  /// and earlier export copies unless a share is still in progress.
+  /// Also deletes earlier export copies, unless a share is still in
+  /// progress.
   @override
   Future<void> clear() {
     _pending.clear();
@@ -300,10 +296,8 @@ final class FileDebugLog extends ChangeNotifier implements DebugLog {
       await _current?.flush();
     } on FileSystemException catch (e) {
       // A full or vanished disk must not break the camera connection that
-      // feeds this log; the batch is lost and the next one reopens the file,
-      // cutting off whatever part of this one reached it.
-      // The message goes straight to the console: printed, it would come
-      // back here as a log line and fail again.
+      // feeds this log; the batch is lost and the next one reopens the file.
+      // Printed, the message would come back here and fail again.
       Zone.root.print('debug log write failed: $e');
       await _current?.close().catchError((Object _) {});
       _current = null;
@@ -318,9 +312,8 @@ final class FileDebugLog extends ChangeNotifier implements DebugLog {
     _currentBytes += bytes.length;
   }
 
-  /// Opens the current file to append to it. A record left half-written at
-  /// its end, by a crash or a failed write, is cut off first, so the next
-  /// record starts a line of its own.
+  /// A record left half-written at the end, by a crash or a failed write, is
+  /// cut off first, so the next record starts a line of its own.
   Future<RandomAccessFile> _openCurrent() async {
     final file = await _fileAt(_index).open(mode: FileMode.append);
     try {
@@ -349,7 +342,6 @@ final class FileDebugLog extends ChangeNotifier implements DebugLog {
     return 0;
   }
 
-  /// Starts the next file and deletes the oldest ones beyond [maxFiles].
   Future<void> _rotate() async {
     await _current?.close();
     _current = null;
@@ -368,7 +360,7 @@ final class FileDebugLog extends ChangeNotifier implements DebugLog {
   File _fileAt(int index) =>
       File('${dir.path}/trace-${index.toString().padLeft(6, '0')}.jsonl');
 
-  /// Log files oldest first.
+  /// Oldest first.
   Future<List<File>> _files() async {
     if (!dir.existsSync()) return [];
     final files = <File>[

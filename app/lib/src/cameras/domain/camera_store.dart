@@ -2,8 +2,8 @@ import 'package:flutter/foundation.dart';
 import 'package:grphoto/src/cameras/domain/camera_repository.dart';
 import 'package:grphoto/src/cameras/domain/saved_camera.dart';
 
-/// Paired cameras, the one used last first, kept in a [CameraRepository].
-/// The first one is the camera the app connects to.
+/// Paired cameras, the one used last first: that is the one the app
+/// connects to.
 final class CameraStore extends ChangeNotifier {
   new _(this._repository, this._cameras);
 
@@ -40,7 +40,6 @@ final class CameraStore extends ChangeNotifier {
     return _save();
   }
 
-  /// Updates the saved Wi-Fi SSID and passphrase of a Wi-Fi-only camera.
   Future<void> updateWifi(
     String serial, {
     required String ssid,
@@ -62,9 +61,6 @@ final class CameraStore extends ChangeNotifier {
     return _save();
   }
 
-  /// Keeps [serial]'s firmware version as the camera reported it on
-  /// linking, so a firmware update shows everywhere the camera's
-  /// identity does.
   Future<void> recordFirmware(String serial, String firmware) {
     final i = _cameras.indexWhere((c) => c.serial == serial);
     if (i < 0 || _cameras[i].firmware == firmware) return Future.value();
@@ -74,8 +70,7 @@ final class CameraStore extends ChangeNotifier {
     return _save();
   }
 
-  /// Turns live geotagging on or off for [serial]. Either way the camera's
-  /// Store Location Info is to follow
+  /// Either way the camera's Store Location Info is to follow
   /// ([SavedCamera.storeLocationInfoPending]).
   Future<void> setLiveGeotagging(String serial, {required bool on}) => _change(
     serial,
@@ -83,7 +78,6 @@ final class CameraStore extends ChangeNotifier {
         camera.copyWith(liveGeotagging: on, storeLocationInfoPending: () => on),
   );
 
-  /// Turns background geotagging on or off for [serial].
   Future<void> setBackgroundGeotagging(String serial, {required bool on}) =>
       _change(
         serial,
@@ -92,7 +86,6 @@ final class CameraStore extends ChangeNotifier {
             : camera.copyWith(backgroundGeotagging: on),
       );
 
-  /// Turns keeping [serial]'s clock on the phone's time on or off.
   Future<void> setSyncClock(String serial, {required bool on}) => _change(
     serial,
     (camera) =>
@@ -100,8 +93,7 @@ final class CameraStore extends ChangeNotifier {
   );
 
   /// The camera took the Store Location Info value [written]: nothing is
-  /// waiting to be written any more, unless the user has flipped the
-  /// switch the other way since.
+  /// pending any more, unless the user has flipped the switch since.
   Future<void> storeLocationInfoWritten(
     String serial, {
     required bool written,
@@ -112,8 +104,8 @@ final class CameraStore extends ChangeNotifier {
         : camera,
   );
 
-  /// Saves [serial]'s camera as [change] makes it. Nothing is saved when
-  /// the camera is not paired, or [change] returns it as it is.
+  /// Saves nothing when the camera is not paired, or [change] returns it as
+  /// it is.
   Future<void> _change(
     String serial,
     SavedCamera Function(SavedCamera camera) change,
@@ -131,9 +123,7 @@ final class CameraStore extends ChangeNotifier {
     return _save();
   }
 
-  /// Saves every camera after the writes already queued. The returned
-  /// future fails when this write does (the failure also goes to the debug
-  /// log); the next change writes every camera again.
+  /// Fails when this write does; the next change writes every camera again.
   Future<void> _save() {
     notifyListeners();
     return _repository.save(cameras);

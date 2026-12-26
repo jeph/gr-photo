@@ -7,13 +7,11 @@ import 'package:grphoto/src/shared/widgets/group.dart';
 import 'package:grphoto/src/shared/widgets/toast.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Settings' Location group: Delete location history, the one history of
-/// where the phone has been that background geotagging records for every
-/// camera that has it on (the switch is in each camera's details).
+/// Settings' Location group. The location history is one for all cameras;
+/// the switch for background geotagging is in each camera's details.
 class LocationGroup extends StatelessWidget {
   const new({required this.geotag, super.key});
 
-  /// Holds the location history.
   final GeotagController geotag;
 
   Future<void> _delete(BuildContext context) async {

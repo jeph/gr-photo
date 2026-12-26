@@ -1,7 +1,6 @@
 import 'package:grphoto/src/shared/theme/tokens.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Small centred hint at the bottom of a page.
 class FootNote extends StatelessWidget {
   const new(this.text, {super.key});
 

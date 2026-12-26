@@ -8,8 +8,7 @@ import 'package:grphoto/src/shared/widgets/scroll_away_header.dart';
 import 'package:grphoto/src/shared/widgets/window_layout.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The row at the top of the camera's pages (mock `.topbar`): back to the
-/// Cameras screen, the camera pill and Settings. In a window with a
+/// The row at the top of the camera's pages. In a window with a
 /// [VerticalBar] it is the camera pill alone: Back and Settings stand in
 /// the bar ([CameraBarColumn]).
 class CameraTopBar extends StatelessWidget {
@@ -26,15 +25,12 @@ class CameraTopBar extends StatelessWidget {
   /// fit that, by scaling down for example.
   final Widget? middle;
 
-  /// The parts of a wide window with a [VerticalBar], which has the bar's
-  /// buttons: the camera pill goes in the first and [middle] from the
-  /// start of the second instead of in the middle, so that neither crosses
-  /// a fold. Without [middle] it is ignored.
+  /// The parts of a wide window with a [VerticalBar]: the camera pill goes
+  /// in the first and [middle] at the start of the second, so that neither
+  /// crosses a fold. Ignored without [middle].
   final BookFold? pages;
 
-  /// At the bar's ends, where the window has no [VerticalBar] for them:
-  /// Back and Settings on most pages; live view has Back and the
-  /// exposure mode there.
+  /// At the bar's ends, where the window has no [VerticalBar] for them.
   final Widget? leading;
   final Widget? trailing;
 
@@ -43,8 +39,7 @@ class CameraTopBar extends StatelessWidget {
   /// \[design\].
   static const _minSideWidth = 144.0;
 
-  /// The bar's height at the default text size: its padding and its
-  /// 36 pt buttons.
+  /// At the default text size.
   static const double height = 6 + 36;
 
   static const _padding = EdgeInsets.fromLTRB(18, 6, 18, 0);
@@ -87,7 +82,6 @@ class CameraTopBar extends StatelessWidget {
                 ],
               ),
             ),
-            // A Row lets a child like this be as wide as it likes.
             ConstrainedBox(
               constraints: BoxConstraints(
                 maxWidth: math.max(0, bar.maxWidth - 2 * _minSideWidth),
@@ -111,8 +105,6 @@ class CameraTopBar extends StatelessWidget {
     );
   }
 
-  /// The camera pill in the first of [pages], and [middle] from the start
-  /// of what the gap after it leaves.
   Widget _inPages(Widget middle, BookFold pages) => Padding(
     padding: EdgeInsets.only(top: _padding.top),
     child: Row(
@@ -145,8 +137,7 @@ class CameraTopBar extends StatelessWidget {
 }
 
 /// A page of the camera with Back and Settings, and then [more], down the
-/// window's [VerticalBar] where it has one ([BarColumn]). [CameraTopBar]
-/// leaves them out there.
+/// window's [VerticalBar] where it has one ([BarColumn]).
 class CameraBarColumn extends StatelessWidget {
   const new({
     required this.child,
@@ -155,7 +146,6 @@ class CameraBarColumn extends StatelessWidget {
     this.buttonsCovered = false,
   });
 
-  /// The page's own buttons, under Settings.
   final List<Widget> more;
   final Widget child;
 
@@ -170,7 +160,6 @@ class CameraBarColumn extends StatelessWidget {
   );
 }
 
-/// Goes back from the camera's pages to the Cameras screen.
 class CameraBackButton extends StatelessWidget {
   const new({super.key});
 
@@ -185,9 +174,8 @@ class CameraBackButton extends StatelessWidget {
 }
 
 /// [CameraTopBar] as the first sliver of a page that scrolls
-/// ([SliverScrollAwayHeader]). It leaves as the page scrolls down and
-/// comes back over the page as soon as it scrolls up \[design\]: Cameras,
-/// the link and Settings stay a short scroll away in a long Library.
+/// ([SliverScrollAwayHeader]) \[design\]: Cameras, the link and Settings
+/// stay a short scroll away in a long Library.
 ///
 /// The bar has no background \[design\]: its buttons float over the page,
 /// which shows, and takes taps, between and around them.
@@ -209,7 +197,6 @@ class SliverCameraTopBar extends StatelessWidget {
   );
 }
 
-/// Opens Settings from the camera's pages.
 class SettingsButton extends StatelessWidget {
   const new({super.key});
 
@@ -223,7 +210,6 @@ class SettingsButton extends StatelessWidget {
   );
 }
 
-/// A 36 pt round button on a raised surface (mock `.iconbtn`).
 class RoundIconButton extends StatelessWidget {
   const new({
     required this.icon,
@@ -240,7 +226,7 @@ class RoundIconButton extends StatelessWidget {
   final VoidCallback? onTap;
   final double iconSize;
 
-  /// Background; defaults to the raised surface (`s2`).
+  /// Defaults to the raised surface (`s2`).
   final Color? color;
   final Color? iconColor;
 
@@ -271,30 +257,26 @@ class RoundIconButton extends StatelessWidget {
   }
 }
 
-/// The large title of a page (mock `.h1`), with its [status] after it and
-/// its [actions] at the end of the same row.
 class PageTitle extends StatelessWidget {
   const new(this.text, {super.key, this.status, this.actions = const []});
 
   final String text;
 
   /// A state that comes and goes, such as the Library's Updating…. Beside
-  /// the title it leaves the rest of the page where it is \[design\]: a
-  /// status on a line of its own would move the page. It gets the width the
-  /// title leaves, never less than [minStatusWidth], and has to fit that.
+  /// the title it leaves the rest of the page where it is \[design\]. It gets
+  /// the width the title leaves, never less than [minStatusWidth], and has
+  /// to fit that.
   ///
   /// A page passes its status widget in every state, showing nothing in it
-  /// between times: a title that had the whole row until the status came
-  /// could wrap then, and move the page after all.
+  /// between times: otherwise the title could wrap when the status comes,
+  /// and move the page after all.
   final Widget? status;
 
   /// The width [status] always has: room for a spinner.
   static const minStatusWidth = 12.0;
 
-  /// Between the title and [status].
   static const _statusGap = 12.0;
 
-  /// Buttons at the end of the row, such as [SettingsButton].
   final List<Widget> actions;
 
   @override
@@ -318,9 +300,8 @@ class PageTitle extends StatelessWidget {
                 : LayoutBuilder(
                     builder: (context, row) => Row(
                       children: [
-                        // A Row lets a child like this be as wide as it
-                        // likes; a long title still wraps, in the row less
-                        // the status's room.
+                        // A long title wraps in the row less the status's
+                        // room.
                         ConstrainedBox(
                           constraints: BoxConstraints(
                             maxWidth: math.max(

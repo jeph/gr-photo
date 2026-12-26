@@ -7,7 +7,6 @@ import 'package:grphoto/src/shared/widgets/gr_dialog.dart';
 import 'package:grphoto/src/shared/widgets/gr_text_field.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Edits the saved Wi-Fi SSID and password of a Wi-Fi-only camera (GR II).
 /// Returns true when the user saved updated credentials.
 Future<bool> showEditWifiDialog(
   BuildContext context,

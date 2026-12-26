@@ -19,11 +19,6 @@ import 'package:grphoto/src/updates/domain/app_updates.dart';
 import 'package:grphoto/src/updates/presentation/update_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// App settings (subset of mock `b-settings`): appearance and language,
-/// connecting to the camera when the app opens, leaving its Wi-Fi when the
-/// app is not used, where downloads are saved, the location history of
-/// background geotagging, the debug log, licenses, the privacy policy, the
-/// note that GR Photo is not Ricoh's and the app's version.
 class SettingsScreen extends StatelessWidget {
   const new({super.key});
 
@@ -159,7 +154,6 @@ class SettingsScreen extends StatelessWidget {
   }
 }
 
-/// `5 min`, `Never`.
 String _autoDisconnectLabel(AppLocalizations l10n, AutoDisconnect choice) =>
     switch (choice.after) {
       null => l10n.settingsAutoDisconnectNever,
@@ -179,8 +173,6 @@ Future<void> _chooseAutoDisconnect(BuildContext context) {
   );
 }
 
-/// The language under its own name; `System default` for null, which
-/// follows the phone's language.
 String _languageLabel(AppLocalizations l10n, Locale? language) =>
     language == null ? l10n.settingsLanguageSystem : languageName(language);
 
@@ -299,7 +291,7 @@ class _ThemeGroup extends StatelessWidget {
 }
 
 /// A tiny Library drawn in the theme it selects; Auto is half light, half
-/// dark (mock `.tpick`).
+/// dark.
 class _ThemeTile extends StatelessWidget {
   const new({
     required this.theme,

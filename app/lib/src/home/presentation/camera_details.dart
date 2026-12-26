@@ -19,11 +19,8 @@ import 'package:grphoto/src/shared/widgets/group.dart';
 import 'package:grphoto/src/shared/widgets/trailing_fit.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// One paired camera, from ⋯ on the Cameras screen (mock
-/// `b-camera-detail`): rename it, its clock, its background geotagging
-/// ([GeotagSection]), or forget it.
-/// Connecting is on the Cameras screen: the camera card and its sheet, or
-/// the camera's row.
+/// One paired camera, from ⋯ on the Cameras screen. Connecting is on that
+/// screen.
 class CameraDetailsScreen extends StatelessWidget {
   const new({required this.serial, super.key});
 
@@ -47,7 +44,7 @@ class CameraDetailsScreen extends StatelessWidget {
             final camera = cameras.cameras
                 .where((c) => c.serial == serial)
                 .firstOrNull;
-            // Forgotten: the screen is closing.
+            // Forgotten: this screen is closing.
             if (camera == null) return const SizedBox.shrink();
             return ListView(
               key: const Key('camera-details'),
@@ -196,10 +193,8 @@ class _Header extends StatelessWidget {
   }
 }
 
-/// Sync camera clock: on unless the user turns it off. Background
-/// geotagging, which matches a photo by the time the camera wrote into
-/// it, holds it on ([SavedCamera.keepsClock]) with the switch disabled.
-/// Its line says what it does, whatever its state.
+/// Sync camera clock. Background geotagging holds it on
+/// ([SavedCamera.keepsClock]) with the switch disabled.
 class _SyncClockRow extends StatelessWidget {
   const new({required this.camera});
 

@@ -9,13 +9,8 @@ import 'package:grphoto/src/geotag/domain/photo_location.dart';
 /// as local time in the phone's current zone \[design\], so it matches the
 /// history only as well as the camera's clock matches the phone's.
 final class DownloadGeotagger {
-  /// Matches against [history] for the cameras [enabled] answers true for
-  /// (background geotagging is on for the camera with that serial
-  /// number). [beforeMatch] runs once per [tag] call that has a
-  /// photo to match, before the history is asked: the moment to hand it
-  /// the positions the phone still holds. [log] gets one line per file
-  /// saying what became of it, never a position; the debug log when left
-  /// out.
+  /// [log] gets one line per file saying what became of it, never a
+  /// position; the debug log when left out.
   new({
     required this.history,
     required this._photos,
@@ -24,7 +19,6 @@ final class DownloadGeotagger {
     void Function(String line)? log,
   }) : _log = log ?? debugPrint;
 
-  /// The positions a photo's location is taken from.
   final LocationHistory history;
 
   final PhotoLocation _photos;
@@ -34,15 +28,14 @@ final class DownloadGeotagger {
   final bool Function(String serial) enabled;
 
   /// Runs before the history is asked, once per [tag] call that has a
-  /// photo to match.
+  /// photo to match: the moment to add the positions the phone still holds.
   final Future<void> Function()? beforeMatch;
 
   final void Function(String line) _log;
 
-  /// Gives every JPEG and DNG at [paths], downloaded from [serial]'s
-  /// camera, without a location the nearest one from the history. Never
-  /// throws; a download never fails because of
-  /// its location.
+  /// Gives the JPEGs and DNGs at [paths], downloaded from [serial]'s
+  /// camera, the nearest location from the history. Never throws: a download
+  /// never fails because of its location.
   ///
   /// A file the camera gave a location keeps it, and a movie, a photo
   /// without a capture time and a photo the history has no position for
@@ -76,8 +69,8 @@ final class DownloadGeotagger {
     }
   }
 
-  /// Runs [beforeMatch]; when it fails, the photos are matched against
-  /// what the history has.
+  /// When [beforeMatch] fails, the photos are matched against what the
+  /// history has.
   Future<void> _prepare() async {
     try {
       await beforeMatch?.call();

@@ -2,11 +2,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
 /// The licenses of what GR Photo ships besides its Dart and Flutter packages,
-/// which Flutter lists by itself: the fonts, the sample photos, the map's
-/// style with the credits of the map data it is drawn from, and the
-/// libraries MapLibre Native brings into the Android app. Each is the names
-/// Settings › About › Licenses shows and the bundled file that holds their
-/// text.
+/// which Flutter lists by itself. Each is the names Settings › About ›
+/// Licenses shows and the bundled file that holds their text.
 const _licenseFiles = [
   (['Inter'], 'assets/fonts/Inter-OFL.txt'),
   (['JetBrains Mono'], 'assets/fonts/JetBrainsMono-OFL.txt'),

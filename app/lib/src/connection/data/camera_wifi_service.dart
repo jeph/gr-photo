@@ -9,10 +9,9 @@ import 'package:grphoto/src/connection/domain/camera_wifi_service.dart';
 ///
 /// `hold` sends `{title, text, camera, disconnect, channel}`, `keepAwake`
 /// `{ms}` and `release` nothing; the platform calls `disconnect` back.
-/// Android (`CameraWifiService.kt`) answers with a foreground service and
-/// its notification; iOS has no such channel, and the calls do nothing
-/// there. A service the platform did not start says why in the call's
-/// error, which goes to the debug log.
+/// Android (`CameraWifiService.kt`) answers with a foreground service, and
+/// with an error saying why when it did not start. iOS has no such channel,
+/// and the calls do nothing there.
 final class PlatformCameraWifiService implements CameraWifiService {
   new({this._channel = const MethodChannel('io.jeph.grphoto/camera-wifi')}) {
     _channel.setMethodCallHandler(_onCall);

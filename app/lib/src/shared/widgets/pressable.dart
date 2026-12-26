@@ -21,7 +21,7 @@ class Pressable extends StatefulWidget {
   final VoidCallback? onTap;
   final VoidCallback? onLongPress;
 
-  /// The outline of the highlight; [child]'s box unless given.
+  /// The outline of the highlight.
   final ShapeBorder shape;
   final Widget child;
 
@@ -86,7 +86,6 @@ class _PressableState extends State<Pressable>
       onTap: widget.onTap,
       onLongPress: widget.onLongPress,
       child: ScaleTransition(
-        // No shrinking when the platform asks for less motion.
         scale: MediaQuery.disableAnimationsOf(context)
             ? const AlwaysStoppedAnimation(1)
             : _scale,

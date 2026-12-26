@@ -2,7 +2,6 @@ import 'package:flutter/foundation.dart';
 import 'package:gr_camera/gr_camera.dart';
 import 'package:grphoto/src/cameras/domain/saved_camera.dart';
 
-/// What the scan says about one paired camera.
 enum Presence {
   /// Not advertising, or not since [PresenceScanner.forgetAfter].
   away,
@@ -40,8 +39,7 @@ final class CameraPresence implements Listenable {
   /// Why the last scan stopped (Bluetooth off, platform error).
   Object? get error => _scanner.error;
 
-  /// What the scan says about [camera]: matched by its paired device id or
-  /// its serial.
+  /// Matches [camera] by its paired device id or its serial.
   Presence of(SavedCamera camera) {
     final seen = _scanner.sighting(
       deviceId: camera.paired.deviceId,

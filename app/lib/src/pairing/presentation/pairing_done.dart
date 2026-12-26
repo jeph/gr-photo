@@ -11,9 +11,8 @@ import 'package:grphoto/src/shared/widgets/status_badge.dart';
 import 'package:grphoto/src/shared/widgets/trailing_fit.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Last pairing page (mock `b-pair-done`). The camera is already saved and
-/// connecting underneath; this page names it and asks how to connect.
-/// Done returns to the Library.
+/// Last pairing page. The camera is already saved and connecting
+/// underneath.
 class PairingDoneScreen extends StatelessWidget {
   const new({required this.serial, super.key});
 

@@ -7,8 +7,7 @@ abstract interface class GeotagNoticeText {
   /// the phone needs a new notice.
   String get language;
 
-  /// What the phone shows while live geotagging runs for the camera with
-  /// serial number [serial], in the [language] of this moment.
+  /// In the [language] of this moment.
   LocationRunNotice notice({
     required String serial,
     required String cameraName,

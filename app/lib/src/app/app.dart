@@ -38,7 +38,7 @@ class GrPhotoApp extends StatelessWidget {
           onGenerateTitle: (context) => context.l10n.appTitle,
           localizationsDelegates: appLocalizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          // The language chosen in Settings, or else the phone's.
+          // Null follows the phone's.
           locale: models.settings.language,
           localeListResolutionCallback: resolveAppLocale,
           debugShowCheckedModeBanner: false,
@@ -63,13 +63,11 @@ class GrPhotoApp extends StatelessWidget {
   );
 }
 
-/// The home pages (the Cameras screen and the saved looks), with the
-/// camera's pages (Library, Shoot and Looks) pushed over them while
+/// The home pages, with the camera's pages pushed over them while
 /// [ConnectionController.tab] is set and the camera is linked. Going back
 /// from them closes them ([ConnectionController.closeCamera]); the session
 /// ending pops back to the home pages, closing whatever was open over
-/// them. Also tells the connection whether the app is in front, and asks
-/// before the first join of a camera's Wi-Fi when the platform needs it.
+/// them.
 ///
 /// On Android the app can run with no screen: live geotagging keeps it
 /// going after its window was closed. When the window goes
@@ -90,10 +88,8 @@ class _RootScreenState extends State<RootScreen> {
   late final AppLifecycleListener _lifecycle;
 
   /// The Cameras screen connects to the camera used last when it sees it
-  /// nearby (unless Settings says not to,
-  /// `SettingsController.connectWhenNearby`), only until the first
-  /// connection attempt of this launch, whoever starts it (that screen,
-  /// pairing, or the user).
+  /// nearby, only until the first connection attempt of this launch, whoever
+  /// starts it.
   bool _autoConnect = true;
   WifiConsentRequest? _shownConsent;
 

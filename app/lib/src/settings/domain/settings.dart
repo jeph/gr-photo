@@ -19,7 +19,7 @@ enum AutoDisconnect {
   final Duration? after;
 }
 
-/// The Shoot tab's two modes (mock `b-remote`, `b-shoot`).
+/// The Shoot tab's two modes.
 enum ShootMode {
   /// Shutter, self-timer and drive over Bluetooth alone.
   remote,
@@ -48,8 +48,7 @@ String? usableAlbumName(String name) {
   return cleaned.isEmpty ? null : cleaned;
 }
 
-/// Every setting at one moment, as [SettingsController] describes them; one
-/// not given is as it starts.
+/// Every setting at one moment, as [SettingsController] describes them.
 @immutable
 final class Settings {
   const new({
@@ -72,8 +71,8 @@ final class Settings {
   final String? albumName;
   final SaveFolder? saveFolder;
 
-  /// These settings with the given ones replaced. Those that can be null
-  /// are functions, so that they can be set to null.
+  /// Settings that can be null are functions, so that they can be set to
+  /// null.
   Settings copyWith({
     AppTheme? theme,
     AutoDisconnect? autoDisconnect,
@@ -95,7 +94,6 @@ final class Settings {
   );
 }
 
-/// Keeps the settings between runs of the app.
 abstract interface class SettingsRepository {
   /// The settings last saved. Never fails: a setting that cannot be read is
   /// as it starts.
@@ -111,7 +109,6 @@ abstract interface class SettingsRepository {
   Future<void> flush();
 }
 
-/// User settings, kept in a [SettingsRepository].
 final class SettingsController extends ChangeNotifier {
   new _(this._repository, this._settings);
 
@@ -127,31 +124,27 @@ final class SettingsController extends ChangeNotifier {
   AutoDisconnect get autoDisconnect => _settings.autoDisconnect;
 
   /// Connect to the camera used last when the app opens and the Cameras
-  /// screen sees it nearby (`CamerasScreen.autoConnect`). Off, the user
-  /// connects it: from the camera card, its sheet or its pages.
+  /// screen sees it nearby (`CamerasScreen.autoConnect`).
   bool get connectWhenNearby => _settings.connectWhenNearby;
 
   /// Shoot opens in the mode used last; the first time in Remote, which
   /// needs no Wi-Fi.
   ShootMode get shootMode => _settings.shootMode;
 
-  /// Whether the app keeps debug logs (Settings, "Enable debug logging");
-  /// null until the user chooses, so the build's default (on in dev, off in
+  /// Null until the user chooses, so the build's default (on in dev, off in
   /// prod) applies.
   bool? get debugLogging => _settings.debugLogging;
 
-  /// The BCP 47 tag (`de`, `zh-Hant`) of the language the user chose in
-  /// Settings, one GR Photo is translated into; null follows the phone's
-  /// languages.
+  /// The BCP 47 tag (`de`, `zh-Hant`) of the language the user chose; null
+  /// follows the phone's languages.
   String? get languageTag => _settings.languageTag;
 
-  /// The photo library album downloads are saved to, when the user named
-  /// one in Settings; null saves to the build's own album
-  /// (`DownloadEngine.albumFor`).
+  /// The photo library album downloads are saved to; null for the build's
+  /// own album (`DownloadEngine.albumFor`).
   String? get albumName => _settings.albumName;
 
-  /// The folder downloads are saved to, when the user picked one in
-  /// Settings (`MediaSaver.pickFolder`); null saves to the photo library.
+  /// The folder downloads are saved to (`MediaSaver.pickFolder`); null
+  /// saves to the photo library.
   SaveFolder? get saveFolder => _settings.saveFolder;
 
   set theme(AppTheme v) => _update(_settings.copyWith(theme: v));

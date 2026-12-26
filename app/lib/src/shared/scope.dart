@@ -1,8 +1,8 @@
 import 'package:flutter/widgets.dart';
 
 /// Hands [value], one of the app's models or ports, to the widgets under
-/// it. The root installs one for each, above the Navigator, so dialogs and
-/// pushed routes find them too.
+/// it. Installed above the Navigator, so dialogs and pushed routes find it
+/// too.
 class Provided<T> extends InheritedWidget {
   const new({required this.value, required super.child, super.key});
 

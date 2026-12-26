@@ -34,12 +34,9 @@ import 'package:grphoto/src/updates/presentation/update_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Where the app opens and where it returns whenever no camera is
-/// connected (mock `b-home` … `b-home-lost`, and `b-welcome` before any
-/// camera is paired), on the home dock beside the saved looks. The camera
-/// used last is on a card with a drawing of it, its link and power, and
-/// its pages; the others are listed below it. While the screen is in front
-/// it scans, so each camera says whether it is nearby and switched on. One
-/// camera is connected at a time.
+/// connected. The camera used last is on a card; the others are listed
+/// below it. While the screen is in front it scans, so each camera says
+/// whether it is nearby and switched on. One camera is connected at a time.
 class CamerasScreen extends StatefulWidget {
   const new({super.key, this.autoConnect = false, this.shown = true});
 
@@ -140,9 +137,7 @@ class _CamerasScreenState extends State<CamerasScreen> with RouteAware {
   );
 }
 
-// -------------------------------------------------------------- welcome
-
-/// The Cameras screen before any camera is paired (mock `b-welcome`).
+/// The Cameras screen before any camera is paired.
 class _Welcome extends StatelessWidget {
   const new();
 
@@ -275,8 +270,8 @@ class _WelcomePhotosState extends State<_WelcomePhotos>
   static const Duration _perPhoto = Duration(seconds: 6);
   static const Duration _fadeIn = Duration(milliseconds: 1200);
 
-  /// How far the photo shown has faded in: 1 once it is there alone. The
-  /// photos are rebuilt then, which takes away the one underneath.
+  /// How far the photo shown has faded in. At 1 the photos are rebuilt,
+  /// which takes away the one underneath.
   late final AnimationController _arrival =
       AnimationController(vsync: this, duration: _fadeIn, value: 1)
         ..addStatusListener((status) {
@@ -404,8 +399,6 @@ class _SettingsButton extends StatelessWidget {
   );
 }
 
-// ----------------------------------------------------------------- list
-
 class _CameraList extends StatelessWidget {
   const new({
     required this.cameras,
@@ -460,9 +453,9 @@ class _CameraList extends StatelessWidget {
                     ),
                   ),
                 ),
-              // Open while connecting too: the attempt goes on under the
-              // pairing flow, which ends it only once pairing starts and
-              // starts it again when left without a new camera.
+              // Open while connecting too: the pairing flow ends the attempt
+              // only once pairing starts, and starts it again when left
+              // without a new camera.
               const _AddCameraRow(),
             ],
           ),
@@ -472,19 +465,12 @@ class _CameraList extends StatelessWidget {
   }
 }
 
-// ----------------------------------------------------------------- card
-
-/// The camera used last (mock `.ccard`, and `connection-controls.html`,
-/// direction A): a chip that says how it is linked and opens the camera
-/// sheet, where the links are connected and disconnected; a drawing of its
-/// model ([CameraDrawing]); its power button and the buttons to its pages
-/// ([ConnectionController.tabs]). Nothing on the card moves or gives its
-/// place to another control as the connection changes, so a tap lands on
-/// what was there when it was aimed \[design\]: Cancel, shown only while
-/// Bluetooth is linked for a new connection, has a place of its own that
-/// is empty otherwise, and a failure is the chip's words, with its checks
-/// in the sheet. Live geotagging's switch ([LiveGeotagSwitch]) comes last,
-/// so the button that can come under its line pushes nothing on the card.
+/// The camera used last. Nothing on the card moves or gives its place to
+/// another control as the connection changes, so a tap lands on what was
+/// there when it was aimed \[design\]: Cancel has a place of its own that is
+/// empty otherwise, and a failure is the chip's words, with its checks in
+/// the camera sheet. [LiveGeotagSwitch] comes last, so the button that can
+/// come under its line pushes nothing on the card.
 class _CameraCard extends StatelessWidget {
   const new({
     required this.camera,
@@ -508,11 +494,8 @@ class _CameraCard extends StatelessWidget {
     },
   };
 
-  /// The link as the chip words it: that the camera is being turned on or
-  /// off, why the last attempt failed, that the Wi-Fi was left for lack of
-  /// use (until the next join), or the link's state in the camera pill's
-  /// words. A camera that is not linked and not seen nearby has no words:
-  /// the crossed-out Bluetooth icon says it \[design\].
+  /// The link as the chip words it. A camera that is not linked and not seen
+  /// nearby has no words: the crossed-out Bluetooth icon says it \[design\].
   Widget _chip(BuildContext context, Presence seen) {
     final l10n = context.l10n;
     void openSheet() => unawaited(showCameraSheet(context));
@@ -600,8 +583,6 @@ class _CameraCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              // Cancel's own place, empty unless Bluetooth is being linked
-              // for a new connection.
               SizedBox.square(
                 dimension: 36,
                 child: linking
@@ -693,8 +674,7 @@ class _CameraCard extends StatelessWidget {
               ],
             ],
           ),
-          // A state of its own for each camera: what one refused is not
-          // said of the next.
+          // Keyed, so that what one camera refused is not said of the next.
           LiveGeotagSwitch(key: ValueKey(camera.serial), camera: camera),
         ],
       ),
@@ -706,7 +686,6 @@ class _CameraCard extends StatelessWidget {
 /// up from Bluetooth rather than as a second link, so from the join on
 /// the chip is the Wi-Fi's, whatever the Bluetooth link under it does.
 enum _Link {
-  /// The last attempt failed, or a link that was up was lost.
   failed,
 
   /// Linked over Bluetooth after the Wi-Fi was left for lack of use
@@ -719,22 +698,19 @@ enum _Link {
   /// Wi-Fi-only camera (GR II) that is not on its Wi-Fi.
   wifiOff,
 
-  /// Not linked, but nearby. A camera that is off and that the session
-  /// let go of ([ConnectionController.parked]) is not linked either: the
-  /// chip says how the camera is linked, and the power button whether it
-  /// is on.
+  /// Not linked, but nearby; also a camera that is off and that the session
+  /// let go of ([ConnectionController.parked]). The power button says
+  /// whether it is on.
   nearby,
 
-  /// Bluetooth is being linked ([ConnectionController.bleLinking]).
+  /// [ConnectionController.bleLinking].
   bluetoothConnecting,
 
-  /// Linked over Bluetooth.
   bluetooth,
 
   /// Joining the camera's Wi-Fi, or getting it back after a loss.
   wifiConnecting,
 
-  /// On the camera's Wi-Fi.
   wifi;
 
   static _Link of(
@@ -773,17 +749,12 @@ enum _Link {
     bluetooth || wifi => c.ok,
   };
 
-  /// The link is being made: the chip's icon pulses.
   bool get pulsing => this == bluetoothConnecting || this == wifiConnecting;
 }
 
-/// The card's link in words, with [detail] (the camera's battery) in small
-/// type after them, or as its icon alone while there is nothing to say (no
-/// [label]); a tap opens the camera sheet.
-/// As tall as the round buttons beside it, and never wider than the room
-/// they leave: the words are cut short instead. The icon fades out and in
-/// while the link is being made ([_Link.pulsing]), and is still when the
-/// platform asks for less motion.
+/// The card's link, with [detail] (the camera's battery) in small type; a
+/// tap opens the camera sheet. As tall as the round buttons beside it, and
+/// never wider than the room they leave: the words are cut short instead.
 class _LinkChip extends StatefulWidget {
   const new({
     required this.link,
@@ -847,7 +818,6 @@ class _LinkChipState extends State<_LinkChip>
   Widget build(BuildContext context) {
     final c = GrColors.of(context);
     final link = widget.link;
-    // A failure and the idle note stand out from the link's plain states.
     final tint = switch (link) {
       _Link.failed => c.danger,
       _Link.idle => c.accent,
@@ -874,7 +844,6 @@ class _LinkChipState extends State<_LinkChip>
         child: InkWell(
           customBorder: const StadiumBorder(),
           onTap: widget.onTap,
-          // Grows with large text instead of clipping it.
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 36),
             child: Padding(
@@ -922,8 +891,6 @@ class _LinkChipState extends State<_LinkChip>
   }
 }
 
-/// Turns the camera on or off ([ConnectionController.powerOn] and
-/// [ConnectionController.powerOff]); filled while the camera is on.
 class _PowerButton extends StatelessWidget {
   const new({required this.camera, required this.connection, required this.on});
 
@@ -1011,7 +978,6 @@ class _PowerButton extends StatelessWidget {
   }
 }
 
-/// A large button to one of the camera's pages: its icon over its name.
 class _PageButton extends StatelessWidget {
   const new({
     required this.icon,
@@ -1064,9 +1030,7 @@ class _PageButton extends StatelessWidget {
   }
 }
 
-// ------------------------------------------------------------ other rows
-
-/// `GR IIIx · not nearby` with the presence dot (mock `.near`).
+/// `GR IIIx · not nearby` with the presence dot.
 class _NearLabel extends StatelessWidget {
   const new({required this.presence, required this.camera});
 
@@ -1135,7 +1099,6 @@ class _NearLabel extends StatelessWidget {
   }
 }
 
-/// What the scan says about a camera, as [_NearLabel] words it.
 enum _Seen {
   nearbyOff,
   nearbyOn,

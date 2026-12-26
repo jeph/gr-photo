@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
-/// The side of the window the system's vertical bar is on.
 enum BarSide { left, right }
 
 /// What a foldable iPhone says about the app's window that Flutter does not
@@ -56,8 +55,8 @@ final class WindowPose {
   /// window with no fold.
   final Rect? fold;
 
-  /// Whether the display is folded part of the way, so that nothing
-  /// should lie across [fold] (the region is active).
+  /// The display is folded part of the way, so that nothing should lie
+  /// across [fold] (the region is active).
   final bool halfOpen;
 
   /// What the system draws over the window (the `occlusion` reserved

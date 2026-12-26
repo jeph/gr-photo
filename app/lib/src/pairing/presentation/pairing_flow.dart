@@ -22,16 +22,11 @@ import 'package:grphoto/src/shared/widgets/status_badge.dart';
 import 'package:grphoto/src/shared/widgets/trailing_fit.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Pairs a new camera (mock boards `b-pair-find` … `b-pair-fail`): find it
-/// nearby, have the user open Execute Pairing, pair, then hand over to
-/// [PairingDoneScreen]. [PairingController] does the work.
-///
-/// Pushed over the Cameras screen; it shows a close button and leaves
-/// itself on success or cancel.
+/// Pairs a new camera, then hands over to [PairingDoneScreen].
+/// [PairingController] does the work.
 class PairingFlow extends StatefulWidget {
   const new({super.key});
 
-  /// Pushes the flow over the current screen.
   static Future<void> push(BuildContext context) =>
       Navigator.of(context)
           .push(MaterialPageRoute<void>(builder: (_) => const PairingFlow()));
@@ -191,7 +186,6 @@ class _CountdownState extends State<_Countdown> {
     super.dispose();
   }
 
-  /// Rebuilds when the shown number of seconds next changes.
   void _schedule() {
     _tick?.cancel();
     _tick = null;
@@ -212,7 +206,6 @@ class _CountdownState extends State<_Countdown> {
   }
 }
 
-/// Top bar, scrolling content and an optional bottom area.
 class _PageLayout extends StatelessWidget {
   const new({
     required this.pageKey,
@@ -247,8 +240,6 @@ class _PageLayout extends StatelessWidget {
     ],
   );
 }
-
-// -------------------------------------------------------------------- find
 
 class _FindPage extends StatelessWidget {
   const new({
@@ -364,7 +355,6 @@ class _FindPage extends StatelessWidget {
     );
   }
 
-  /// What the find page says about a Bluetooth or scan [error].
   static String _errorText(AppLocalizations l10n, Object error) =>
       switch (error) {
         BleException(code: BleErrorCode.poweredOff) =>
@@ -509,8 +499,8 @@ class _FindPage extends StatelessWidget {
   );
 }
 
-/// The Bluetooth name and serial number a nearby [camera] advertises, as
-/// one line, or null when it advertises neither.
+/// The Bluetooth name and serial number a nearby [camera] advertises; null
+/// when it advertises neither.
 String? _cameraDetails(AppLocalizations l10n, NearbyCamera camera) =>
     switch ((camera.bluetoothName, camera.serial)) {
       (final name?, final serial?) => l10n.pairingNameAndSerial(name, serial),
@@ -601,8 +591,6 @@ class _SmallButton extends StatelessWidget {
   );
 }
 
-// ------------------------------------------------------------ instructions
-
 class _InstructionsPage extends StatelessWidget {
   const new({
     required this.leading,
@@ -687,7 +675,6 @@ class _InstructionsPage extends StatelessWidget {
   }
 }
 
-/// How long the next pairing attempt has to wait.
 class _RetryWait extends StatelessWidget {
   const new(this.seconds);
 
@@ -704,8 +691,6 @@ class _RetryWait extends StatelessWidget {
     ],
   );
 }
-
-// ----------------------------------------------------------------- pairing
 
 class _PairingPage extends StatelessWidget {
   const new({
@@ -795,8 +780,6 @@ class _PairingPage extends StatelessWidget {
     );
   }
 }
-
-// ----------------------------------------------------------------- failure
 
 class _FailurePage extends StatelessWidget {
   const new({

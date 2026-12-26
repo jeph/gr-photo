@@ -69,7 +69,6 @@ String formatDay(BuildContext context, DateTime day, DateTime now) {
   return DateFormat.yMMMd(locale).format(d);
 }
 
-/// The day, month and year.
 String formatDate(BuildContext context, DateTime d) =>
     DateFormat.yMMMd(_locale(context)).format(d);
 
@@ -82,12 +81,10 @@ String formatTime(BuildContext context, DateTime t) {
   return format.format(t);
 }
 
-/// [formatDay] with [formatTime].
 String formatDayTime(BuildContext context, DateTime t, DateTime now) => context
     .l10n
     .libraryDayTime(formatDay(context, t, now), formatTime(context, t));
 
-/// A shot count, `3`.
 String formatCount(BuildContext context, int count) =>
     NumberFormat.decimalPattern(_locale(context)).format(count);
 

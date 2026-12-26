@@ -12,24 +12,17 @@ import 'package:grphoto/src/shared/theme/tokens.dart';
 import 'package:grphoto/src/shared/widgets/group.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The Live geotagging switch of the camera card, for a camera that can be
-/// sent a location (nothing otherwise). Off until the user turns it on,
-/// which is when the phone asks for its location \[design\]: nothing asks
-/// before.
+/// The Live geotagging switch of the camera card; nothing for a camera that
+/// cannot be sent a location. Off until the user turns it on, which is when
+/// the phone asks for its location \[design\].
 ///
-/// The line under the title says what the switch does, on or off: the
-/// switch says which. What holds live geotagging up, where the user can
-/// help, is said under the row with a button: turn the camera's Store
-/// Location Info back on, or open the page of the phone's settings that
-/// allows what is missing. A refusal
-/// when turning it on leaves the switch off and says what is needed there.
-/// With nothing else held up, a phone that may stop GR Photo while its
-/// screen is off is named, with a button that asks the user to allow it in
-/// the background.
+/// What holds live geotagging up, where the user can help, is said under
+/// the row with a button. A refusal when turning it on leaves the switch
+/// off and says there what is needed. With nothing else held up, a phone
+/// that may stop GR Photo while its screen is off is named.
 class LiveGeotagSwitch extends StatefulWidget {
   const new({required this.camera, super.key});
 
-  /// The camera of the card, as saved.
   final SavedCamera camera;
 
   @override
@@ -167,7 +160,6 @@ class _LiveGeotagSwitchState extends State<LiveGeotagSwitch> {
   );
 }
 
-/// The button under what holds live geotagging up.
 final class _Action {
   const new({required this.key, required this.label, required this.onPressed});
 

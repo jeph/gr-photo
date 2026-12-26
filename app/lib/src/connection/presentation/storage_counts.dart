@@ -5,8 +5,7 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The pictures that still fit on each of the camera's storages, one
-/// labelled line per storage that is there: the value of the camera
-/// sheet's storage tile and of Shoot's shots-left readout.
+/// labelled line per storage that is there.
 ///
 /// Every storage shows because the camera does not say which one it saves
 /// to: a GR IV follows its Shooting Memory Setting, which it reports over
@@ -20,7 +19,6 @@ class StorageCounts extends StatelessWidget {
     super.key,
   });
 
-  /// The camera's storages as its status has them.
   final List<CameraStorage> storages;
 
   /// Each line's key is this, a hyphen and the storage's id
@@ -48,8 +46,8 @@ class StorageCounts extends StatelessWidget {
       );
     }
     final size = present.length > 1 ? _sharedSize : soloSize;
-    // The lines shrink together to the readout's width instead of wrapping
-    // or overflowing it at large text sizes and with long storage names.
+    // The lines shrink together instead of wrapping or overflowing at large
+    // text sizes and with long storage names.
     return FittedBox(
       fit: BoxFit.scaleDown,
       alignment: AlignmentDirectional.centerStart,

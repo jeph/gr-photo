@@ -4,17 +4,14 @@ import 'dart:math' show Rectangle;
 import 'package:flutter/foundation.dart';
 import 'package:gr_camera/gr_camera.dart';
 
-/// The app's debug log, kept on the phone so a bug report can carry exactly
-/// what happened: every exchange with the camera (what was sent and
-/// received, through [sink]), every line the app printed ([recordPrint],
-/// which [runWithDebugLog] feeds with `print`, `debugPrint` and Flutter's
-/// error reports) and errors nothing caught ([onUncaughtError]). The native
-/// code's lines come in with the camera traffic. Listeners hear of a change
-/// of [enabled] and [sizeBytes].
+/// The app's debug log, kept on the phone for bug reports: every exchange
+/// with the camera ([sink], the native code's lines included), every line
+/// the app printed ([recordPrint]) and errors nothing caught
+/// ([onUncaughtError]). Listeners hear of a change of [enabled] and
+/// [sizeBytes].
 ///
 /// The exported log holds everything, including the camera's Wi-Fi
-/// passphrase as read over Bluetooth; that is intended (see the camera layer
-/// design, "Tracing contract").
+/// passphrase as read over Bluetooth; that is intended.
 abstract interface class DebugLog implements Listenable {
   /// Logging is on by default in dev builds (and when no flavor is set, as
   /// in `flutter test`), off in both releases. Pass `appFlavor` from
@@ -22,23 +19,20 @@ abstract interface class DebugLog implements Listenable {
   static bool defaultEnabledFor(String? flavor) =>
       flavor == null || flavor == 'dev';
 
-  /// Whether debug logs are kept now (Settings, "Enable debug logging"):
-  /// the user's choice in the settings, else the build's default
-  /// ([defaultEnabledFor]). While off, nothing is recorded and
-  /// [runWithDebugLog] keeps app prints off the console too; only the
-  /// engine's own report of uncaught errors still reaches it
-  /// ([onUncaughtError]).
+  /// Whether debug logs are kept now: the user's choice in Settings, else
+  /// the build's default ([defaultEnabledFor]). While off, nothing is
+  /// recorded and [runWithDebugLog] keeps app prints off the console too;
+  /// only the engine's own report of uncaught errors still reaches it.
   bool get enabled;
 
-  /// Persists the user's choice; it wins over the build's default from now
-  /// on.
+  /// Persists the user's choice.
   set enabled(bool value);
 
   /// False when the log could not be opened at start-up: nothing is
-  /// recorded this run, whatever [enabled] says (Settings tells the user).
+  /// recorded this run, whatever [enabled] says.
   bool get available;
 
-  /// Bytes the log takes up on the phone, as of the last finished write.
+  /// As of the last finished write.
   int get sizeBytes;
 
   /// Give this to the camera layer. Returns at once when logging is off;
@@ -46,13 +40,11 @@ abstract interface class DebugLog implements Listenable {
   /// isolate never wait for the disk.
   TraceSink get sink;
 
-  /// Records a line the app printed.
   void recordPrint(String line);
 
-  /// For `PlatformDispatcher.onError`: records an error nothing caught
-  /// (only while [enabled]). Returns false, so the engine still reports it
-  /// as unhandled to logcat or the console whether or not debug logging is
-  /// on; crashes stay visible.
+  /// For `PlatformDispatcher.onError`. Returns false, so the engine still
+  /// reports the error to logcat or the console whether or not debug
+  /// logging is on.
   bool onUncaughtError(Object error, StackTrace stack);
 
   /// Shares the log, with every event recorded so far, through the system

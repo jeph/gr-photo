@@ -5,23 +5,19 @@ import 'package:gr_camera/gr_camera.dart';
 import 'package:grphoto/src/shared/theme/tokens.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// A line drawing of a GR seen from the front (mock direction B, "Front",
-/// in `design/mockups/camera-drawings.html` in the local research
-/// workspace, `../gr`), traced from Ricoh's front product photos: the
-/// grip, the shutter button and dials along the top, the lens and the GR
-/// logo.
+/// A line drawing of a GR seen from the front, traced from Ricoh's product
+/// photos (`design/mockups/camera-drawings.html` in the local research
+/// workspace, `../gr`).
 ///
 /// It shows what tells [body]'s model apart from the front
 /// (research/camera-models.md §7): the 40 mm lens of an x body, the silver
 /// shutter button of an HDF body and the black finish of the Monochrome.
 /// The GR III and GR IV look alike from here, so they share one body.
-/// Drawn in the theme's colours, except the Monochrome, which is black in
-/// both themes.
 class CameraDrawing extends StatelessWidget {
   const new({required this.body, super.key, this.strokeWidth = 1.6});
 
-  /// The camera to draw; one whose model is not known is drawn as a GR
-  /// with the 28 mm lens and no focal length on it.
+  /// An unknown model is drawn as a GR with the 28 mm lens and no focal
+  /// length on it.
   final CameraBody body;
 
   /// Width of the outlines in logical pixels, whatever the drawing's size.
@@ -66,12 +62,10 @@ class _CameraPainter extends CustomPainter {
   static const double width = 300;
   static const double height = 176;
 
-  /// Below this scale the grip's grain, the front dial's grooves and the
-  /// lens's engraving run together, so they are left out.
+  /// Below this scale the fine details run together, so they are left out.
   static const double _detailScale = .5;
 
-  /// What the camera carries on its lens and its front. They are its own
-  /// markings, the same in every language, so they are not translated.
+  /// The camera's own markings, the same in every language.
   static const lensName = 'GR LENS';
   static const _logo = 'GR';
 
@@ -90,8 +84,7 @@ class _CameraPainter extends CustomPainter {
   /// after the camera's black-on-black one.
   final bool blackFinish;
 
-  /// Built-in pop-up flash window on the top right and side Effect button
-  /// on the right edge (GR II).
+  /// The pop-up flash and the side Effect button of a GR II.
   final bool builtInFlash;
 
   /// The text round the lens's front. The GR IIIx's `f=26.1mm` is
@@ -162,8 +155,7 @@ class _CameraPainter extends CustomPainter {
       ..drawLine(const Offset(97, 35), const Offset(97, 172), line);
 
     if (builtInFlash) {
-      // Built-in pop-up flash housing and reflector window on the top plate,
-      // plus the side Effect / Wi-Fi button on the right edge.
+      // Flash housing and reflector window, and the side button.
       rect(
         234,
         13,
@@ -252,7 +244,6 @@ class _CameraPainter extends CustomPainter {
       ..dispose();
   }
 
-  /// The grip's leather grain, as staggered rows of dots.
   void _grain(Canvas canvas, Color ink) {
     final dots = <Offset>[
       for (var row = 0; row < 41; row++)

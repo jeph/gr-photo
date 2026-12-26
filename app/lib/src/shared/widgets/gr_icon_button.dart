@@ -1,8 +1,6 @@
 import 'package:grphoto/src/shared/theme/tokens.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Round button of the mock top bars (`.iconbtn`), 36 px unless [size]
-/// says otherwise.
 class GrIconButton extends StatelessWidget {
   const new({
     required this.icon,

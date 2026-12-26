@@ -3,8 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 /// Stands in for content that is still loading: [child] is built from
 /// [SkeletonBox]es and [SkeletonLine]s in the shape of what will replace
-/// it, and fades in and out until then. Still when the platform asks for
-/// less motion.
+/// it. Still when the platform asks for less motion.
 class Skeleton extends StatefulWidget {
   const new({required this.child, super.key});
 
@@ -49,8 +48,8 @@ class _SkeletonState extends State<Skeleton>
   );
 }
 
-/// A block of a [Skeleton], [width] by [height]; as large as its parent
-/// allows along a side that is left out.
+/// A block of a [Skeleton]; as large as its parent allows along a side that
+/// is left out.
 class SkeletonBox extends StatelessWidget {
   const new({
     super.key,
@@ -77,8 +76,8 @@ class SkeletonBox extends StatelessWidget {
 }
 
 /// A bar of a [Skeleton] in place of one line of interface text at
-/// [fontSize], [width] wide. It takes up the line's height, so the text
-/// that replaces it does not move what is around it.
+/// [fontSize]. It takes up the line's height, so the text that replaces it
+/// moves nothing.
 class SkeletonLine extends StatelessWidget {
   const new({required this.width, required this.fontSize, super.key});
 

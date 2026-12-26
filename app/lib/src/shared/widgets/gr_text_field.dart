@@ -3,11 +3,8 @@ import 'package:grphoto/src/shared/theme/tokens.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// One line of text to type: a filled box with the radius of the cards'
-/// inner tiles, edged and haloed in the accent while it has focus. With a
-/// [maxLength] it shows how much of it is used at its trailing edge, in
-/// the monospace of the camera's readouts, instead of Material's counter
-/// under the field.
+/// One line of text to type. With a [maxLength] it shows how much of it is
+/// used at its trailing edge, instead of Material's counter under the field.
 class GrTextField extends StatefulWidget {
   const new({
     required this.controller,
@@ -28,7 +25,6 @@ class GrTextField extends StatefulWidget {
 
   final TextEditingController controller;
 
-  /// The most characters the field takes; no limit when null.
   final int? maxLength;
   final List<TextInputFormatter>? inputFormatters;
   final TextCapitalization textCapitalization;
@@ -132,7 +128,6 @@ class _GrTextFieldState extends State<GrTextField> {
   }) => null;
 }
 
-/// How many of [maxLength] characters [controller]'s text uses.
 class _Used extends StatelessWidget {
   const new({required this.controller, required this.maxLength});
 

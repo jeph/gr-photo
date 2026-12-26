@@ -6,13 +6,10 @@ import 'package:grphoto/src/shared/widgets/window_layout.dart';
 import 'package:grphoto/src/shared/window/window_pose.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The app's toasts, as a screen shows them: a short message that
-/// something worked ([done]) or did not ([failed]), in a capsule of the
-/// dock's material as wide as its words, with a tick or a mark in front
-/// (mock `notifications.html`, direction A). It floats above what the
-/// screen in front keeps along its bottom edge ([ToastFloor]), stays a
-/// moment and leaves; a tap or a swipe down sends it away sooner. A toast
-/// shown while another is up takes its place in the same capsule.
+/// Short messages that something worked ([done]) or did not ([failed]). A
+/// toast floats above what the screen in front keeps along its bottom edge
+/// ([ToastFloor]); a tap or a swipe down sends it away sooner. One shown
+/// while another is up takes its place in the same capsule.
 ///
 /// Taken from a screen's context before its work starts, it still shows
 /// the outcome when the screen has closed meanwhile.
@@ -29,10 +26,8 @@ final class Toasts {
   final _ToastHostState _host;
   final GrColors _colors;
 
-  /// Says that something worked.
   void done(String text) => _host._show(text, failed: false, colors: _colors);
 
-  /// Says that something did not work.
   void failed(String text) => _host._show(text, failed: true, colors: _colors);
 }
 
@@ -40,9 +35,8 @@ final class Toasts {
 class ToastHost extends StatefulWidget {
   const new({required this.child, super.key});
 
-  /// A toast that something worked stays this long, one that it failed
-  /// [failedStay]: a failure takes longer to read and matters more
-  /// \[design\].
+  /// A failure stays longer ([failedStay]): it takes longer to read and
+  /// matters more \[design\].
   static const doneStay = Duration(milliseconds: 2500);
   static const failedStay = Duration(seconds: 5);
 
@@ -54,8 +48,6 @@ class ToastHost extends StatefulWidget {
 
 class _ToastHostState extends State<ToastHost>
     with SingleTickerProviderStateMixin {
-  /// How far the toast has come in: it rises as it appears and sinks as
-  /// it goes.
   late final AnimationController _shown = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 250),
@@ -89,9 +81,8 @@ class _ToastHostState extends State<ToastHost>
     _follow();
   }
 
-  /// Keeps the toast clear of the screen's bottom edge as that moves under
-  /// it, after every frame while it shows: the keyboard closes behind a
-  /// name that was typed, a dock comes or goes.
+  /// Follows the screen's bottom edge after every frame while the toast
+  /// shows: the keyboard closes, a dock comes or goes.
   void _follow() {
     if (_following) return;
     _following = true;
@@ -104,13 +95,12 @@ class _ToastHostState extends State<ToastHost>
     });
   }
 
-  /// Sends the toast away as it came.
   void _leave() {
     _stay?.cancel();
     _shown.reverse();
   }
 
-  /// Takes away a toast that was swiped off, at once.
+  /// Without the animation, for a toast that was swiped off.
   void _remove() {
     _stay?.cancel();
     _shown.value = 0;
@@ -194,7 +184,6 @@ class _ToastScope extends InheritedWidget {
   bool updateShouldNotify(_ToastScope old) => false;
 }
 
-/// What a toast says, and in which colours.
 @immutable
 final class _Toast {
   const new({required this.text, required this.failed, required this.colors});
@@ -227,12 +216,10 @@ class _Capsule extends StatelessWidget {
           constraints: const BoxConstraints(minHeight: _height, maxWidth: 480),
           padding: const EdgeInsetsDirectional.fromSTEB(10, 8, 16, 8),
           decoration: c.floating(radius: _height / 2),
-          // The host is above the app's pages, with no Material of theirs
-          // to give the words a text style.
+          // Above the app's pages, with no Material of theirs to give the
+          // words a text style.
           child: Material(
             type: MaterialType.transparency,
-            // A toast that takes another's place changes the words in the
-            // capsule, which grows or shrinks to them.
             child: AnimatedSize(
               duration: const Duration(milliseconds: 200),
               curve: Curves.easeOutCubic,
@@ -282,10 +269,9 @@ class _Capsule extends StatelessWidget {
   }
 }
 
-/// Something a screen keeps along its bottom edge, such as the dock or a
-/// row of buttons: [child], which toasts float above instead of lying on
-/// it. It counts while its screen is the one in front and it takes up
-/// room.
+/// Something a screen keeps along its bottom edge, such as the dock, which
+/// toasts float above. It counts while its screen is the one in front and
+/// it takes up room.
 class ToastFloor extends StatefulWidget {
   const new({required this.child, super.key});
 

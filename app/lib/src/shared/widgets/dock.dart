@@ -5,7 +5,6 @@ import 'package:grphoto/src/shared/widgets/window_layout.dart';
 import 'package:grphoto/src/shared/window/window_pose.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// One page a [Dock] switches to.
 @immutable
 final class DockItem<T> {
   const new(this.value, {required this.icon, required this.label, this.key});
@@ -14,17 +13,12 @@ final class DockItem<T> {
   final IconData icon;
   final String label;
 
-  /// The key of the item's button.
   final Key? key;
 }
 
-/// The floating capsule switching between pages (mock direction H, `.tb`):
-/// the chosen page shows its icon and name on a filled pill, the others
-/// their icon alone. The name is shortened when it would make the capsule
-/// wider than the window, as large text can. In a window with a
+/// The floating capsule switching between pages. In a window with a
 /// [VerticalBar] it stands upright in that, as the system's own tab bar
-/// does there, and every page shows its icon alone: the strip has no room
-/// for a name.
+/// does there, and shows icons alone: the strip has no room for a name.
 class Dock<T> extends StatelessWidget {
   const new({
     required this.items,
@@ -33,8 +27,7 @@ class Dock<T> extends StatelessWidget {
     super.key,
   });
 
-  /// How far the capsule reaches across its length: its height lying
-  /// down, its width standing up.
+  /// Across the capsule's length: its width when it stands upright.
   static const double height = 56;
 
   final List<DockItem<T>> items;
@@ -50,8 +43,8 @@ class Dock<T> extends StatelessWidget {
       width: upright ? height : null,
       padding: const EdgeInsets.all(6),
       decoration: c.floating(radius: height / 2),
-      // The dock floats over the pages' Scaffolds; its own Material gives
-      // the labels a text style.
+      // Floats over the pages' Scaffolds, so the labels' text style needs a
+      // Material of its own.
       child: Material(
         type: MaterialType.transparency,
         child: Flex(
@@ -82,11 +75,9 @@ class Dock<T> extends StatelessWidget {
 
 /// [child] with [dock] floating at the bottom. The pages keep their content
 /// above the dock, and toasts float above it. In a window with a
-/// [VerticalBar] the dock stands at the foot of that instead, beside the
-/// pages, which then reach the bottom of the window. Without a [dock]
-/// (Shoot's live view), [child] gets the whole screen; it keeps its place
-/// in the tree either way, so the pages keep their state when the dock
-/// comes and goes.
+/// [VerticalBar] the dock stands at the foot of that instead, and the pages
+/// reach the bottom of the window. [child] keeps its place in the tree
+/// with or without a [dock], so the pages keep their state.
 class DockLayout extends StatelessWidget {
   const new({required this.dock, required this.child, super.key});
 
@@ -122,8 +113,7 @@ class DockLayout extends StatelessWidget {
             bottom: media.padding.bottom + 12,
             child: Center(child: ToastFloor(child: dock)),
           ),
-        // Beside the pages, so nothing floats above it: toasts keep to the
-        // bottom of the window.
+        // Beside the pages, so toasts keep to the bottom of the window.
         if (dock != null && bar != null)
           Positioned(
             left: bar.side == BarSide.left ? 0 : null,
@@ -151,7 +141,6 @@ class _DockButton extends StatelessWidget {
   final String label;
   final bool selected;
 
-  /// Whether the chosen page shows its name beside its icon.
   final bool named;
   final VoidCallback onTap;
 

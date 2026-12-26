@@ -5,10 +5,10 @@ import 'package:flutter/foundation.dart';
 import 'package:grphoto/src/shared/window/window_pose.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Gives the pages under it the window's [WindowPose]: the vertical bar
-/// ([VerticalBar.of]) and, as a display feature of the [MediaQuery], the
-/// fold of a foldable iPhone, so that [WindowFold] and Flutter's own
-/// dialogs see it as they see an Android foldable's.
+/// Gives the pages under it the window's [WindowPose]. The fold of a
+/// foldable iPhone becomes a display feature of the [MediaQuery], so that
+/// [WindowFold] and Flutter's own dialogs see it as they see an Android
+/// foldable's.
 class WindowPoseScope extends StatelessWidget {
   const new({required this.pose, required this.child, super.key});
 
@@ -83,7 +83,7 @@ final class VerticalBar {
 
   final BarSide side;
 
-  /// The strip's width: the window's safe-area inset on [side].
+  /// The window's safe-area inset on [side].
   final double width;
 
   /// Where the app's part of the strip starts, under what the system
@@ -97,12 +97,11 @@ final class VerticalBar {
   /// Between the system's status and the first button \[design\].
   static const _statusGap = 10.0;
 
-  /// The vertical bar of the window [context] is in; null in a window
-  /// without one, which is every window but a foldable iPhone's.
+  /// Null in a window without one, which is every window but a foldable
+  /// iPhone's.
   static VerticalBar? of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<_PoseScope>()?.bar;
 
-  /// The vertical bar of a window with [pose] and [media].
   static VerticalBar? _of(WindowPose pose, MediaQueryData media) {
     final side = pose.barSide;
     if (side == null) return null;
@@ -143,7 +142,7 @@ final class VerticalBar {
 final class StatusBand {
   const new({required this.height, required this.left, required this.right});
 
-  /// The band's height: the window's safe-area inset at the top.
+  /// The window's safe-area inset at the top.
   final double height;
 
   /// What the status takes of the band at either end.
@@ -153,13 +152,11 @@ final class StatusBand {
   /// A lower inset than this has no room for a bar \[design\].
   static const _leastHeight = 56.0;
 
-  /// The status band of the window [context] is in; null in a window
-  /// whose status runs the width of its top, or stands in a
-  /// [VerticalBar], which is every window but a foldable iPhone's.
+  /// Null in a window whose status runs the width of its top, or stands in
+  /// a [VerticalBar], which is every window but a foldable iPhone's.
   static StatusBand? of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<_PoseScope>()?.band;
 
-  /// The status band of a window with [pose] and [media].
   static StatusBand? _of(WindowPose pose, MediaQueryData media) {
     final height = media.viewPadding.top;
     if (height < _leastHeight) return null;
@@ -240,10 +237,9 @@ class StatusBandBar extends StatelessWidget {
   }
 }
 
-/// [child], a whole page, with [buttons] down the window's [VerticalBar]
-/// under the system's status, where iOS puts a page's bar buttons. In a
-/// window without a vertical bar it is [child] alone, and the page shows
-/// the buttons in a bar of its own.
+/// [child], a whole page, with [buttons] down the window's [VerticalBar],
+/// where iOS puts a page's bar buttons. Without a vertical bar it is
+/// [child] alone, and the page shows the buttons in a bar of its own.
 ///
 /// [child] keeps its place in the tree either way, so a page keeps its
 /// state when the bar comes and goes (the open phone turned upright).
@@ -261,9 +257,8 @@ class BarColumn extends StatelessWidget {
   final List<Widget> buttons;
   final Widget child;
 
-  /// Whether something over the page covers the [buttons], so that a
-  /// screen reader does not reach them either: they are painted after
-  /// [child], where a block in it leaves them.
+  /// Something over the page covers the [buttons]. They are painted after
+  /// [child], where a block in it does not keep a screen reader from them.
   final bool buttonsCovered;
 
   @override

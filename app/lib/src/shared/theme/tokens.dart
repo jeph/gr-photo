@@ -3,15 +3,12 @@ import 'package:grphoto/src/shared/theme/app_theme.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// A base, three raised surfaces, hairlines, three text levels and one
-/// accent, for a dark or a light interface ([brightness]). The dark colours
-/// come from the mock-ups (`design/mockups/index.html` in the local research
-/// workspace, `../gr`). The light theme is a white page: its cards are white
-/// too, set off by their hairlines, its greys lean as slightly blue as the
-/// dark surfaces do, and its accent and status colours are deep enough to
-/// read on white. [darkroom], [paper] and [cyanotype] tint every level
-/// (`design/mockups/themes.html`); their text, accent and status colours
-/// contrast with their surfaces about as much as those of [dark] and
-/// [light] do.
+/// accent, for a dark or a light interface ([brightness]). The colours come
+/// from the mock-ups (`design/mockups/index.html` and `themes.html` in the
+/// local research workspace, `../gr`). In the light theme cards are white on
+/// a white page, set off by their hairlines. The text, accent and status
+/// colours of [darkroom], [paper] and [cyanotype] contrast with their
+/// surfaces about as much as those of [dark] and [light] do.
 @immutable
 final class GrColors extends ThemeExtension<GrColors> {
   const new({
@@ -144,7 +141,6 @@ final class GrColors extends ThemeExtension<GrColors> {
     dim: Color(0x4D000000),
   );
 
-  /// A cyanotype print: Prussian blue surfaces with a pale cyan accent.
   static const cyanotype = GrColors(
     brightness: Brightness.dark,
     bg: Color(0xFF071626),
@@ -176,7 +172,6 @@ final class GrColors extends ThemeExtension<GrColors> {
   static const photoBadgeScrim = Color(0xB8000000);
   static const photoBadgeOk = Color(0xFF5BD08B);
 
-  /// Whether the colours make a dark or a light interface.
   final Brightness brightness;
 
   final Color bg;
@@ -201,15 +196,14 @@ final class GrColors extends ThemeExtension<GrColors> {
   final Color shadow;
   final Color dim;
 
-  /// The thumb of a switch that is on, over [accent]: white, except where
-  /// the accent is too pale for white to show on it.
+  /// Over [accent]: white, except where the accent is too pale for white to
+  /// show on it.
   final Color switchThumb;
 
   Color get accentSoft => accent.withValues(alpha: .14);
   Color get accentLine => accent.withValues(alpha: .32);
 
-  /// The material of what floats over a page, the dock and the toasts: a
-  /// capsule or a card with corners of [radius].
+  /// The material of what floats over a page: the dock and the toasts.
   BoxDecoration floating({required double radius}) => BoxDecoration(
     color: float,
     borderRadius: BorderRadius.circular(radius),
@@ -297,7 +291,6 @@ ThemeData grTheme(GrColors c) {
     splashFactory: InkSparkle.splashFactory,
   );
   return base.copyWith(
-    // Pages slide in over the one they open from, on every platform.
     pageTransitionsTheme: PageTransitionsTheme(
       builders: {
         for (final platform in TargetPlatform.values)

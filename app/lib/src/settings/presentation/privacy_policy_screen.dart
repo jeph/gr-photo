@@ -4,8 +4,7 @@ import 'package:grphoto/l10n/l10n.dart';
 import 'package:grphoto/src/shared/theme/tokens.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// GR Photo's privacy policy (Settings › About), rendered from the bundled
-/// `assets/privacy.md`. The policy is the legal text and stays in English;
+/// GR Photo's privacy policy. It is the legal text and stays in English;
 /// only the screen around it is translated.
 class PrivacyPolicyScreen extends StatefulWidget {
   const new({super.key});

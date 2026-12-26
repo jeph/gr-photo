@@ -30,20 +30,19 @@ final class WifiSetupController extends ChangeNotifier {
   WifiSetupException? _error;
   String? _addedSerial;
 
-  /// Set when connecting dropped the session to the current camera, so
-  /// leaving without a new camera can bring it back.
+  /// Connecting dropped the session to the current camera, so leaving
+  /// without a new camera can bring it back.
   bool _droppedSession = false;
   bool _disposed = false;
 
   WifiSetupPage get page => _page;
 
-  /// How far the running attempt is; null without one.
+  /// Null without a running attempt.
   WifiSetupStage? get stage => _stage;
 
-  /// Why the last attempt failed.
   WifiSetupException? get error => _error;
 
-  /// The camera added, on [WifiSetupPage.done].
+  /// Set on [WifiSetupPage.done].
   String? get addedSerial => _addedSerial;
 
   void showCredentials() {
@@ -59,7 +58,6 @@ final class WifiSetupController extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Stops the running attempt.
   Future<void> cancel() async {
     final run = _run;
     if (run == null) return;
@@ -71,9 +69,8 @@ final class WifiSetupController extends ChangeNotifier {
     await run.cancel();
   }
 
-  /// Adds the camera whose Wi-Fi is [networkName] with [passphrase], as the
-  /// user typed them, ending the session to the current one. Does nothing
-  /// while either is empty or an attempt runs.
+  /// Adds the camera, ending the session to the current one. Does nothing
+  /// while either argument is empty or an attempt runs.
   Future<void> connect({
     required String networkName,
     required String passphrase,

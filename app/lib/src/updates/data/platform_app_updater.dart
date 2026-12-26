@@ -2,9 +2,8 @@ import 'package:flutter/services.dart';
 import 'package:grphoto/src/updates/domain/app_updater.dart';
 
 /// [AppUpdater] over the `io.jeph.grphoto/updates` method channel, which
-/// only the standalone Android build has (`StandaloneApp.kt`). Every call is
-/// answered with the whole status, and the platform calls `changed` when it
-/// changed by itself.
+/// only the standalone Android build has (`StandaloneApp.kt`). The platform
+/// calls `changed` when the status changed by itself.
 final class PlatformAppUpdater implements AppUpdater {
   const new();
 

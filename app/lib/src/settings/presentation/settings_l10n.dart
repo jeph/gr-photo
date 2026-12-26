@@ -9,7 +9,6 @@ final Map<String, Locale> appLanguages = {
     locale.toLanguageTag(): locale,
 };
 
-/// The language chosen in Settings as the widgets take it.
 extension SettingsLanguage on SettingsController {
   /// One of [appLanguages]; null follows the phone's languages.
   Locale? get language => appLanguages[languageTag];

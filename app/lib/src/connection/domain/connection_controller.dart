@@ -11,38 +11,34 @@ import 'package:grphoto/src/connection/domain/connection_status.dart';
 import 'package:grphoto/src/connection/domain/unused_wifi.dart';
 import 'package:grphoto/src/connection/domain/wifi_consent_request.dart';
 
-/// One [CameraSession] for the current camera, in two stages. Bluetooth
-/// ([connect]) is meant to run by itself whenever a camera is current; the
-/// camera's Wi-Fi ([joinWifi]) is joined when the user opens the Library
-/// or live view ([wifiNeeded]), or asks for it on the camera sheet.
-/// Joining it is slow, so once it is up it stays up when the user moves on
-/// to a page that does not need it, or back to the Cameras screen: it is
-/// left when the app was not used for the auto-disconnect time, or went
-/// off screen on iOS ([leaveUnusedWifi]), or the user disconnects it
-/// ([disconnectWifi]), or
-/// the camera with it ([disconnect]). [openCamera] opens the camera's
-/// pages ([tab]) over the Cameras screen, and [closeCamera] leaves them
-/// while Bluetooth stays.
+/// One [CameraSession] for the current camera, in two stages: Bluetooth
+/// ([connect]) is meant to link by itself whenever a camera is current, and
+/// the camera's Wi-Fi ([joinWifi]) is joined when the Library or live view
+/// needs it ([wifiNeeded]) or the user asks for it on the camera sheet.
 ///
-/// The session's BLE reconnect runs underneath and shows as
-/// [reconnecting]. On Bluetooth alone it ends when the session counts the
-/// camera as gone (`GrSessionOptions.bleLostAfter`): the session ends, the
-/// app goes back to the Cameras screen and it says the connection was
-/// lost. When the camera's Wi-Fi is lost while a page needs it,
-/// the session gets it back while the pages stay, also shown as
-/// [reconnecting]. When that fails with Bluetooth still there, the pages
-/// stay and the Library says the Wi-Fi was lost; without Bluetooth the
-/// session ends, the app goes back to the Cameras screen and it says the
-/// connection was lost. A camera that turned off is not turned back on
-/// \[design\]: the pages stay on Bluetooth and say the camera is off
-/// ([ConnectFailureKind.cameraOff]), until the user turns it on from there
-/// or at the camera, which joins its Wi-Fi again for a page that needs it.
-/// A Wi-Fi lost while nothing needs it is let go without a word. Leaving the
-/// camera's pages turns a camera the app turned on back off, once its
-/// Wi-Fi is left too. A join that failed, or a lost Wi-Fi that could not
-/// be got back, while the app was in the background is tried again on
-/// return ([redialDelays]), since the OS only joins camera
-/// networks for the app in front.
+/// Joining is slow, so the Wi-Fi then stays up on other pages and on the
+/// Cameras screen, until the user disconnects it ([disconnectWifi]) or the
+/// camera ([disconnect]), or the app was not used for the auto-disconnect
+/// time or went off screen on iOS ([leaveUnusedWifi]).
+///
+/// When a link is lost:
+///
+/// - Bluetooth: the session links it again, shown as [reconnecting]. On
+///   Bluetooth alone the session ends once it counts the camera as gone
+///   (`GrSessionOptions.bleLostAfter`), and the pages close.
+/// - Wi-Fi a page needs: the session gets it back while the pages stay, also
+///   [reconnecting]. If that fails, the pages stay as long as Bluetooth is
+///   there; otherwise the session ends and they close.
+/// - Wi-Fi nothing needs is let go without a word.
+/// - A camera that turned off is not turned back on \[design\]: the pages
+///   stay on Bluetooth ([ConnectFailureKind.cameraOff]) until the user turns
+///   it on, in the app or at the camera, which joins its Wi-Fi again for a
+///   page that needs it.
+///
+/// Leaving the pages turns a camera the app turned on back off, once its
+/// Wi-Fi is left too. The OS only joins camera networks for the app in
+/// front, so a join or recovery that failed in the background is tried again
+/// on return ([redialDelays]).
 final class ConnectionController extends ChangeNotifier {
   new({
     required this.environment,
@@ -54,7 +50,6 @@ final class ConnectionController extends ChangeNotifier {
     _cameraSerial = cameras.current?.serial;
   }
 
-  /// The camera layer: Bluetooth, the camera's Wi-Fi and its tracing.
   final GrCameraEnvironment environment;
   final CameraStore cameras;
 
@@ -79,7 +74,7 @@ final class ConnectionController extends ChangeNotifier {
   StreamSubscription<GrSessionEvent>? _events;
   String? _cameraSerial;
 
-  /// The session's BLE reconnect gave up; the link will not come back.
+  /// The session's BLE reconnect gave up for good.
   bool _bleGaveUp = false;
 
   /// Bumped for every session; events and results of older ones are
@@ -118,16 +113,15 @@ final class ConnectionController extends ChangeNotifier {
 
   ConnectionStatus get status => _status;
 
-  /// The tab of the camera's pages, while they are open over the Cameras
-  /// screen; null otherwise. Cleared when the session fails or ends.
+  /// The open tab of the camera's pages; null on the Cameras screen. Cleared
+  /// when the session fails or ends.
   CameraTab? get tab => _tab;
 
   /// The link being set up while [status] is connecting.
   ConnectStep? get step => _step;
 
-  /// Getting a lost link back: Bluetooth while [status] is bluetooth and
-  /// the camera's Wi-Fi while connected (both as the session reports
-  /// them), or a quiet rejoin of the Wi-Fi while connecting.
+  /// Getting a lost link back: Bluetooth while [status] is bluetooth, the
+  /// camera's Wi-Fi while connected, or a quiet rejoin while connecting.
   bool get reconnecting => switch (_status) {
     ConnectionStatus.connecting => _quietRejoin,
     ConnectionStatus.bluetooth => _session?.bleReconnecting ?? false,
@@ -135,18 +129,16 @@ final class ConnectionController extends ChangeNotifier {
     ConnectionStatus.offline || ConnectionStatus.failed => false,
   };
 
-  /// Bluetooth is linked and usable: the connection is set up and the
-  /// session's link is up now. Shoot and Looks talk to the camera only
-  /// then.
+  /// The connection is set up and its Bluetooth link is up now. Shoot and
+  /// Looks talk to the camera only then.
   bool get bleLinked =>
       (_status == ConnectionStatus.bluetooth ||
           _status == ConnectionStatus.connected) &&
       (_session?.bleLinked ?? false);
 
   /// Bluetooth is being linked: for a new connection, or by the session
-  /// after the camera dropped the link (as it does when it is turned off,
-  /// and when it is woken for its Wi-Fi) and until its reconnect gives up.
-  /// Not while the session has let go of a camera that is off ([parked]).
+  /// after the camera dropped the link (as it does when it is turned off or
+  /// woken for its Wi-Fi), until its reconnect gives up. Not while [parked].
   bool get bleLinking => switch (_status) {
     ConnectionStatus.connecting when _step == ConnectStep.bluetooth => true,
     ConnectionStatus.connecting ||
@@ -168,8 +160,8 @@ final class ConnectionController extends ChangeNotifier {
   /// on (`CameraSession.parked`). [powerOn] links it itself.
   bool get parked => _session?.parked ?? false;
 
-  /// The camera can be asked to turn on: over its Bluetooth link, or, let
-  /// go of while off ([parked]), by the session linking it for the wake.
+  /// The camera can be asked to turn on: over its Bluetooth link, or while
+  /// [parked] by the session linking it for the wake.
   bool get canWake => supportsBluetooth && (bleLinked || parked);
 
   /// The camera can be asked to turn off now: over Bluetooth, or over HTTP
@@ -179,15 +171,12 @@ final class ConnectionController extends ChangeNotifier {
       (_status == ConnectionStatus.connected &&
           body.supports(CameraFeature.httpPowerOff));
 
-  /// Why the last attempt failed. Set with [ConnectionStatus.failed] for
-  /// Bluetooth, and next to [ConnectionStatus.bluetooth] when only the
-  /// Wi-Fi failed.
+  /// Why the last attempt failed; with [ConnectionStatus.bluetooth] when
+  /// only the Wi-Fi failed.
   ConnectFailure? get failure => _failure;
 
-  /// Set when [leaveUnusedWifi] left the camera's Wi-Fi (see
-  /// `IdleDisconnect`), with the app on the Cameras screen or returning to
-  /// it; cleared by the next Wi-Fi start or [disconnect]. The Cameras
-  /// screen notes it while Bluetooth stays linked.
+  /// Why [leaveUnusedWifi] left the camera's Wi-Fi, when that left the app
+  /// on the Cameras screen; cleared by the next Wi-Fi start or [disconnect].
   UnusedWifi? get unusedWifiLeft => _unusedWifiLeft;
   UnusedWifi? _unusedWifiLeft;
 
@@ -195,13 +184,11 @@ final class ConnectionController extends ChangeNotifier {
   /// Library and live view can use it.
   bool get inSession => _status == ConnectionStatus.connected;
 
-  /// Live view is wanted on the Shoot page (`LiveViewController.wanted`),
-  /// which sets this.
+  /// Set by the Shoot page (`LiveViewController.wanted`).
   bool liveViewWanted = false;
 
-  /// Work over the camera's Wi-Fi is running, whatever page shows: a
-  /// download, a movie copy or playback (`IdleDisconnect.hold`, which sets
-  /// this).
+  /// Work over the camera's Wi-Fi is running, whatever page shows; set by
+  /// `IdleDisconnect.hold`.
   bool wifiBusy = false;
 
   /// The camera's Wi-Fi is in use: the Library or live view is showing, or
@@ -223,14 +210,13 @@ final class ConnectionController extends ChangeNotifier {
       !(_session?.wifiRecovering ?? false) &&
       !_bleGaveUp;
 
-  /// The camera is off (BT-only), or reported turning off.
+  /// The camera is off with only Bluetooth on, or reported turning off.
   bool get cameraOff => _session?.cameraOff ?? false;
 
-  /// The camera is being turned on or off, until it has settled: the
-  /// power button's request under way ([powerOn], [powerOff]), a camera
-  /// the session turned off that is not linked again in its off state yet,
-  /// or a camera being woken over Bluetooth alone (for Shoot or Looks);
-  /// null otherwise. The link drops meanwhile are the camera's own
+  /// The camera is being turned on or off, until it has settled: by
+  /// [powerOn] or [powerOff], by the session (until the camera is linked
+  /// again in its off state), or woken over Bluetooth alone for Shoot or
+  /// Looks. The link drops meanwhile are the camera's own
   /// (research/protocol/firmware-bonding.md §6), so the link is worded as
   /// this change, not as reconnecting.
   CameraPowerChange? get powerChange {
@@ -245,11 +231,11 @@ final class ConnectionController extends ChangeNotifier {
     return waking ? CameraPowerChange.on : null;
   }
 
-  /// Turns [camera] on, as GR WORLD's power button does (the Cameras
-  /// screen's power button), linking it over Bluetooth first when needed.
-  /// The camera stays on when the app leaves it. A camera found on is left
-  /// as it is. Returns false when the camera could not be linked (see
-  /// [failure]) or did not turn on.
+  /// Turns [camera] on, as GR WORLD's power button does, linking it over
+  /// Bluetooth first when needed. It stays on when the app leaves it. A
+  /// camera found on is left as it is.
+  /// Returns false when the camera could not be linked (see [failure]) or
+  /// did not turn on.
   Future<bool> powerOn() => _changePower(CameraPowerChange.on, (session) async {
     if (!session.cameraOff) return true;
     try {
@@ -304,8 +290,8 @@ final class ConnectionController extends ChangeNotifier {
     }
   }
 
-  /// Links the camera when needed, then runs [body] on the session; one
-  /// power request at a time.
+  /// Links the camera when needed, then runs [body] on the session; returns
+  /// false while another power request is running.
   Future<bool> _changePower(
     CameraPowerChange change,
     Future<bool> Function(CameraSession session) body,
@@ -346,7 +332,6 @@ final class ConnectionController extends ChangeNotifier {
   /// network (see [askBeforeWifiJoin]).
   WifiConsentRequest? get wifiConsent => _consent;
 
-  /// The camera this controller connects to.
   SavedCamera? get camera => cameras.current;
 
   /// [camera]'s model and firmware, for what it supports: the session's
@@ -365,12 +350,10 @@ final class ConnectionController extends ChangeNotifier {
     ];
   }
 
-  /// The camera layer's session for [camera], from the Bluetooth attempt
-  /// until the session ends.
+  /// Non-null from the start of an attempt until the session ends.
   CameraSession? get cameraSession => _session;
 
-  /// The camera's battery and storages for this session; null without
-  /// one. Its changes notify this controller's listeners.
+  /// Null without a session. Its changes notify this controller's listeners.
   CameraStatus? get cameraStatus => _session?.status;
 
   /// The camera network's name, once the session has read it or as saved for
@@ -403,9 +386,9 @@ final class ConnectionController extends ChangeNotifier {
     }
   }
 
-  /// Links [camera]: over Bluetooth for GR III/IV, or directly over Wi-Fi
-  /// for a Wi-Fi-only camera (GR II). Does nothing unless offline or failed.
-  /// Completes when the attempt ends; check [status].
+  /// Links [camera] over Bluetooth, or over Wi-Fi for a Wi-Fi-only camera
+  /// (GR II). Does nothing unless offline or failed. Completes when the
+  /// attempt ends; check [status].
   Future<void> connect() {
     if (isWifiOnly) return joinWifi();
     if (_status != ConnectionStatus.offline &&
@@ -423,10 +406,8 @@ final class ConnectionController extends ChangeNotifier {
     return await connect();
   }
 
-  /// Opens the camera's pages on [tab] (the camera card's buttons). The
-  /// Library (and Shoot on a Wi-Fi-only camera) joins the camera's Wi-Fi
-  /// ([joinWifi]); Shoot and Looks on a Bluetooth camera link Bluetooth and
-  /// need nothing more.
+  /// Opens the camera's pages on [tab], linking what it needs: Wi-Fi for the
+  /// Library and any page of a Wi-Fi-only camera, else Bluetooth.
   Future<void> openCamera(CameraTab tab) {
     _tab = tab;
     notifyListeners();
@@ -434,9 +415,9 @@ final class ConnectionController extends ChangeNotifier {
   }
 
   /// Switches the open camera pages to [tab]. The Library joins the
-  /// camera's Wi-Fi unless it is up or the last join failed; that failure
-  /// is shown with Try again instead. While Bluetooth is still being
-  /// linked, the join waits for it, and switching away again cancels it.
+  /// camera's Wi-Fi unless the last join failed, which shows with Try again
+  /// instead. While Bluetooth is still being linked, the join waits for it,
+  /// and switching away again cancels it.
   void selectTab(CameraTab tab) {
     if (_tab == null || _tab == tab) return;
     _tab = tab;
@@ -460,10 +441,10 @@ final class ConnectionController extends ChangeNotifier {
     }
   }
 
-  /// Joins the camera's Wi-Fi for the Library or live view, or ahead of
-  /// them from the camera sheet, linking Bluetooth first when needed (or
-  /// waiting for the link being made). On a Wi-Fi-only camera (GR II), joins
-  /// the saved access point directly.
+  /// Joins the camera's Wi-Fi, linking Bluetooth first when needed (or
+  /// waiting for the link being made). A Wi-Fi-only camera (GR II) is joined
+  /// directly.
+  ///
   /// Does nothing while Wi-Fi is up or being joined, except that it cuts
   /// short the wait before a quiet rejoin. Leaving the Wi-Fi or the pages
   /// before Bluetooth is up cancels the join.
@@ -489,8 +470,7 @@ final class ConnectionController extends ChangeNotifier {
         _status == ConnectionStatus.failed) {
       _wifiWanted = true;
       await (linking ? _linking : connect());
-      // Cancelled meanwhile, already started by another request, or the
-      // link did not come up.
+      // Cancelled, started by another request, or the link did not come up.
       if (!_wifiWanted || _status != ConnectionStatus.bluetooth) return;
     }
     _wifiWanted = false;
@@ -499,10 +479,10 @@ final class ConnectionController extends ChangeNotifier {
     return await _startWifi(quiet: false);
   }
 
-  /// Closes the camera's pages; the app returns to the Cameras screen with
-  /// Bluetooth linked. Wi-Fi that is up stays up for the next visit
-  /// ([leaveUnusedWifi] leaves it), and a camera the app turned on stays on
-  /// with it. Without such a Wi-Fi this is [disconnectWifi].
+  /// Closes the camera's pages, keeping Bluetooth. Wi-Fi that is up stays up
+  /// for the next visit ([leaveUnusedWifi] leaves it), and a camera the app
+  /// turned on stays on with it. Without such a Wi-Fi this is
+  /// [disconnectWifi].
   Future<void> closeCamera() {
     if (!_wifiWorthKeeping) return disconnectWifi();
     if (_tab == null) return Future.value();
@@ -512,10 +492,8 @@ final class ConnectionController extends ChangeNotifier {
   }
 
   /// Closes the camera's pages and leaves the camera's Wi-Fi, or stops
-  /// joining it or getting it back, keeping Bluetooth (the camera sheet's
-  /// Wi-Fi row); the app returns to the Cameras screen. A camera
-  /// the app turned on (for the Library or Shoot) is turned back off. A
-  /// Wi-Fi failure shown in the pages is cleared.
+  /// joining it or getting it back, keeping Bluetooth. A camera the app
+  /// turned on is turned back off, and a Wi-Fi failure is cleared.
   Future<void> disconnectWifi() {
     final hadTab = _tab != null;
     _tab = null;
@@ -534,12 +512,10 @@ final class ConnectionController extends ChangeNotifier {
       ? Future.value()
       : _leaveWifi(reason: WifiStopReason.user, powerOff: false);
 
-  /// The app was not used ([why], from `IdleDisconnect`): leaves the
-  /// camera's Wi-Fi, keeping Bluetooth. A page that needs the Wi-Fi
-  /// ([wifiNeeded]) closes with it; one that does not stays open, with the
-  /// camera on. On the Cameras screen, also when a page closed to it, a
-  /// camera the app turned on is turned back off and [unusedWifiLeft] is
-  /// set.
+  /// Leaves the camera's Wi-Fi because the app was not used, keeping
+  /// Bluetooth. A page that needs the Wi-Fi ([wifiNeeded]) closes with it;
+  /// one that does not stays open, with the camera on. With no page open, a
+  /// camera the app turned on is turned back off and [unusedWifiLeft] is set.
   Future<void> leaveUnusedWifi(UnusedWifi why) {
     final hadTab = _tab != null;
     if (wifiNeeded) _tab = null;
@@ -614,7 +590,6 @@ final class ConnectionController extends ChangeNotifier {
     if (_bleGaveUp && identical(session, _session)) await _relinkLater();
   }
 
-  /// Answers [wifiConsent]: join the camera network, or not now.
   void answerWifiConsent({required bool join}) {
     final answer = _consentAnswer;
     _consentAnswer = null;
@@ -792,12 +767,10 @@ final class ConnectionController extends ChangeNotifier {
   }
 
   /// Ends the session or cancels an attempt, leaving the camera's Wi-Fi
-  /// with its Bluetooth: when the user disconnects the camera (the camera
-  /// sheet) or stops connecting to it (the camera card), and when the
-  /// current camera changes or is forgotten. The state goes offline at once
-  /// so a [connect] issued in the same tick (switching cameras) starts a
-  /// new attempt instead of seeing the old one. Completes once every
-  /// session close still running has finished.
+  /// with its Bluetooth. The state goes offline at once so a [connect]
+  /// issued in the same tick (switching cameras) starts a new attempt
+  /// instead of seeing the old one. Completes once every session close still
+  /// running has finished.
   Future<void> disconnect() {
     _generation++;
     _wifiRun++;
@@ -815,7 +788,6 @@ final class ConnectionController extends ChangeNotifier {
     return closing;
   }
 
-  /// Clears a failure so the camera's card returns to its idle state.
   void dismissFailure() {
     if (_failure == null) return;
     if (_status == ConnectionStatus.failed) _status = ConnectionStatus.offline;
@@ -856,8 +828,8 @@ final class ConnectionController extends ChangeNotifier {
   void _onEvent(int generation, GrSessionEvent e) {
     if (generation != _generation) return;
     if (_failure?.kind == ConnectFailureKind.cameraOff && !cameraOff) {
-      // On again, by its own power button or the app's: no join was asked
-      // for, so a page that needs the Wi-Fi gets it back here.
+      // On again: no join was asked for, so a page that needs the Wi-Fi gets
+      // it back here.
       _failure = null;
       if (wifiNeeded) unawaited(joinWifi());
     }
@@ -871,9 +843,8 @@ final class ConnectionController extends ChangeNotifier {
         }
       case 'ble.gaveUp' || 'ble.needsPairing':
         _bleGaveUp = true;
-        // While a page uses the Wi-Fi it carries on without Bluetooth, and
-        // the link is dealt with when the Wi-Fi is left: at once when
-        // nothing uses it.
+        // Wi-Fi in use carries on without Bluetooth, and the link is dealt
+        // with when the Wi-Fi is left: at once when nothing uses it.
         if (_status == ConnectionStatus.connected && !wifiNeeded) {
           unawaited(
             _leaveWifi(
@@ -883,9 +854,8 @@ final class ConnectionController extends ChangeNotifier {
           );
           return;
         }
-        // On Bluetooth alone nothing reaches the camera now, nor while a
-        // Wi-Fi start (or a rejoin still to come) waits for the link: both
-        // end with the session.
+        // Nothing reaches the camera now, also when a Wi-Fi start (or a
+        // rejoin still to come) waits for the link, so the session ends.
         final awaitingLink =
             _status == ConnectionStatus.connecting &&
             _session?.phase == GrSessionPhase.bluetooth;
@@ -906,8 +876,6 @@ final class ConnectionController extends ChangeNotifier {
         }
       case 'wifi.lost'
           when _status == ConnectionStatus.connected && !wifiNeeded:
-        // Only kept for the next page that needs it, so it is not got
-        // back.
         unawaited(
           _leaveWifi(
             reason: WifiStopReason.lostUnneeded,
@@ -932,16 +900,13 @@ final class ConnectionController extends ChangeNotifier {
   }
 
   /// The session could not get the camera's Wi-Fi back, or left it because
-  /// the camera turned off ([cameraOff]). Without Bluetooth either
-  /// ([noBle]) the camera is gone (out of range, or its battery pulled):
-  /// the session ends and the Cameras screen says the connection was lost.
-  /// Otherwise the camera's pages stay on Bluetooth, the Library says the
-  /// camera is off, or that the Wi-Fi was lost (or declined, or that a VPN
-  /// may be blocking it: [vpnSuspected]), and the phone leaves the camera's
-  /// Wi-Fi. A loss in the background that was not declined is instead
-  /// joined again on return, as a join that failed in the background is:
-  /// the OS only joins camera networks for the app in front. Not one of a
-  /// camera that is off, which joining would turn on.
+  /// the camera turned off ([cameraOff]). Without Bluetooth either ([noBle])
+  /// the camera is gone (out of range, or its battery pulled) and the
+  /// session ends; otherwise the pages stay on Bluetooth and say why.
+  ///
+  /// A loss in the background is instead joined again on return, as the OS
+  /// only joins camera networks for the app in front; not when the user
+  /// declined, nor for a camera that is off, which joining would turn on.
   void _wifiGaveUp({
     required bool wifiOnly,
     required bool noBle,
@@ -982,9 +947,9 @@ final class ConnectionController extends ChangeNotifier {
       unawaited(_relinkLater());
       return;
     }
-    // Pages that stay keep a camera the app turned on on for Shoot, and
-    // [closeCamera] turns it off; with none open it is turned off now. A
-    // rejoin waits for this.
+    // Open pages keep a camera the app turned on on for Shoot, until
+    // [closeCamera]; with none open it is turned off now. A rejoin waits for
+    // this.
     _stoppingWifi = session.stopWifi(
       reason: WifiStopReason.recoveryGaveUp,
       powerOffIfWoken: _tab == null,
@@ -1010,7 +975,6 @@ final class ConnectionController extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// The failure [error] means for the [step] being set up.
   ConnectFailure _failureFor(Object error, ConnectStep step) {
     final kind = switch (error) {
       GrSessionException(needsPairing: true) => ConnectFailureKind.needsPairing,
@@ -1022,9 +986,9 @@ final class ConnectionController extends ChangeNotifier {
     return ConnectFailure(kind, step: step, cause: error);
   }
 
-  /// A Wi-Fi start failed: tries again quietly when the join failed
-  /// because the app was in the background (or a quiet retry failed
-  /// again); otherwise shows [failure] next to the Bluetooth link.
+  /// Tries again quietly when the join failed because the app was in the
+  /// background (or a quiet retry failed again); otherwise shows [failure]
+  /// next to the Bluetooth link.
   void _wifiFailed(ConnectFailure failure) {
     final wifi =
         failure.kind == ConnectFailureKind.wifi ||
@@ -1118,10 +1082,9 @@ final class ConnectionController extends ChangeNotifier {
     }
   }
 
-  /// Closes the session and adds that to [_closing], so the next Bluetooth
-  /// attempt waits for every close still running: a later close with no
-  /// session left (a second [disconnect]) must not let it reuse a link the
-  /// first is still releasing.
+  /// Adds the close to [_closing] rather than replacing it: a later close
+  /// with no session left (a second [disconnect]) must not let the next
+  /// attempt reuse a link the first is still releasing.
   Future<void> _endSession() =>
       _closing = Future.wait([_closing, _closeSession()]);
 

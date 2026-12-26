@@ -14,8 +14,6 @@ import 'package:grphoto/src/shared/widgets/number_tile.dart';
 import 'package:grphoto/src/shared/widgets/trailing_fit.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Small pill buttons of the Cameras card, its rows and the camera's
-/// pages (mock `.btn.sm`).
 const _smallSize = Size(0, 34);
 const _smallPadding = EdgeInsets.symmetric(horizontal: 14);
 const _smallText = TextStyle(
@@ -36,8 +34,7 @@ final ButtonStyle smallOutlinedStyle = OutlinedButton.styleFrom(
   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
 );
 
-/// What went wrong, in a line: the title of [ConnectFailureView], and what
-/// the camera card's chip says.
+/// What went wrong, in a line.
 String connectFailureTitle(
   AppLocalizations l10n,
   ConnectFailure failure,
@@ -68,11 +65,9 @@ String connectFailureTitle(
   ),
 };
 
-/// Why connecting failed, with the checks that fix it (mock
-/// `b-home-fail`), on the camera sheet and on the pages that need the
-/// camera's Wi-Fi. It stays until Try again (Turn on for a camera that
-/// turned off) or another camera is chosen; pairing is never retried by
-/// itself.
+/// Why connecting failed, with the checks that fix it. It stays until Try
+/// again (Turn on for a camera that turned off) or another camera is
+/// chosen; pairing is never retried by itself.
 class ConnectFailureView extends StatelessWidget {
   const new({
     required this.camera,
@@ -91,8 +86,7 @@ class ConnectFailureView extends StatelessWidget {
   /// itself first.
   final VoidCallback? onPairAgain;
 
-  /// Opens Wi-Fi editing for a Wi-Fi-only camera; defaults to
-  /// [showEditWifiDialog].
+  /// Defaults to [showEditWifiDialog].
   final VoidCallback? onEditWifi;
 
   @override
@@ -300,9 +294,7 @@ class ConnectFailureView extends StatelessWidget {
     );
   }
 
-  /// The small technical line under the checks: the link that was lost,
-  /// what the connection reported, or the phone's Bluetooth state. A
-  /// declined join needs none.
+  /// The small technical line under the checks.
   String? _detail(AppLocalizations l10n) {
     if (failure.kind == ConnectFailureKind.wifiDeclined) return null;
     if (failure.loss case final loss?) {

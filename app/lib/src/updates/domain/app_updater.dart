@@ -1,9 +1,7 @@
 import 'package:flutter/foundation.dart';
 
-/// What the updater is busy with.
 enum UpdateAction { check, download, verify }
 
-/// Why the updater's last action failed.
 enum UpdateFailure {
   check,
   download,
@@ -16,7 +14,6 @@ enum UpdateFailure {
   install,
 }
 
-/// What the updater knows and does at one moment.
 @immutable
 final class UpdateStatus {
   const new({
@@ -42,7 +39,7 @@ final class UpdateStatus {
   /// The release newer than this app; null when none is known.
   final String? version;
 
-  /// The size of [version]'s APK in bytes; null without one.
+  /// Of [version]'s APK, in bytes; null without one.
   final int? size;
 
   /// The last check found no newer release.
@@ -54,7 +51,7 @@ final class UpdateStatus {
   /// Null while it does nothing.
   final UpdateAction? action;
 
-  /// How much of the download is done; null when not known.
+  /// Of the download; null when not known.
   final int? percent;
   final UpdateFailure? failure;
 

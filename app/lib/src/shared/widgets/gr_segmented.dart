@@ -2,7 +2,7 @@ import 'package:grphoto/src/shared/theme/tokens.dart';
 import 'package:grphoto/src/shared/widgets/pressable.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// A row of equal choices (mock `.segc`).
+/// A row of equal choices.
 class GrSegmented<T> extends StatelessWidget {
   const new({
     required this.values,

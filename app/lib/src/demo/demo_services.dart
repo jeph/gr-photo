@@ -13,8 +13,7 @@ import 'package:grphoto/src/downloads/data/background_downloads.dart';
 import 'package:grphoto/src/downloads/data/media_saver.dart';
 import 'package:grphoto/src/shared/window/window_pose.dart';
 
-/// Services backed by a simulated GR IV, for the emulator/simulator and for
-/// trying the app without a camera (`--dart-define=GR_DEMO=true`).
+/// Services backed by a simulated GR IV (`--dart-define=GR_DEMO=true`).
 ///
 /// The camera starts off, so connecting shows the wake step. On the first
 /// run nothing is paired: when the pairing screen scans, the simulated user
@@ -24,8 +23,7 @@ import 'package:grphoto/src/shared/window/window_pose.dart';
 /// so demo and real cameras never mix.
 ///
 /// The phone's location is the real one ([devicePhoneLocation]), so
-/// geotagging can be tried with its permission prompts: the simulated
-/// camera takes the positions as a GR IV does.
+/// geotagging can be tried with its permission prompts.
 Future<AppServices> buildDemoServices() async {
   final dirs = await appDirectories();
   final data = Directory('${dirs.data.path}/demo');

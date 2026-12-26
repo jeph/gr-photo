@@ -16,8 +16,8 @@ enum ConnectFailureKind {
   /// The camera's Wi-Fi could not be joined or verified, or it was lost.
   wifi,
 
-  /// The user chose not to join the camera's Wi-Fi (GR Photo's explanation or
-  /// the OS prompt). Only the user asking again continues.
+  /// The user declined GR Photo's explanation or the OS prompt. Only the
+  /// user asking again continues.
   wifiDeclined,
 
   /// The phone joined the camera's Wi-Fi, but Android would not let GR Photo
@@ -25,9 +25,8 @@ enum ConnectFailureKind {
   /// Retried like [wifi].
   wifiVpn,
 
-  /// The camera turned off while its Wi-Fi was in use (its power button,
-  /// or the camera itself), so the Wi-Fi went with it. It is left off:
-  /// only the user asking turns it on and joins again.
+  /// The camera turned off while its Wi-Fi was in use. It is left off: only
+  /// the user asking turns it on and joins again.
   cameraOff,
 }
 
@@ -44,30 +43,23 @@ enum ConnectLoss {
   wifi,
 }
 
-/// Why connecting failed, as data: the view words it (AGENTS.md, "Text the
-/// user sees").
 @immutable
 final class ConnectFailure {
   const new(this.kind, {this.step, this.cause, this.loss});
 
   final ConnectFailureKind kind;
 
-  /// The link that failed.
   final ConnectStep? step;
 
-  /// The error that ended the attempt.
   final Object? cause;
 
-  /// The link that had been up and was lost (mock `b-home-lost`); null for
-  /// an attempt that never got through.
+  /// Null for an attempt that never got through.
   final ConnectLoss? loss;
 
-  /// The link had been up and was lost, rather than an attempt that never
-  /// got through.
   bool get lost => loss != null;
 
-  /// What [cause] says, untranslated technical detail: the step the
-  /// session reports as failed, or the error's own text.
+  /// Untranslated technical detail: the step the session reports as failed,
+  /// or the text of [cause].
   String? get detail => switch (cause) {
     null => null,
     GrSessionException(:final message) => message,

@@ -11,9 +11,8 @@ import 'package:grphoto/src/downloads/data/background_downloads.dart';
 import 'package:grphoto/src/downloads/data/media_saver.dart';
 import 'package:grphoto/src/shared/window/window_pose.dart';
 
-/// Services for a real camera: the camera layer on the phone's Bluetooth
-/// and Wi-Fi, downloads saved to the photo library. When [directHttpUri] is
-/// set, talks directly to that HTTP endpoint without platform Wi-Fi or BLE.
+/// Services for a real camera. With [directHttpUri], talks directly to that
+/// HTTP endpoint without platform Wi-Fi or BLE.
 Future<AppServices> buildDeviceServices({Uri? directHttpUri}) async {
   final dirs = await appDirectories();
   final trace = TraceRelay();

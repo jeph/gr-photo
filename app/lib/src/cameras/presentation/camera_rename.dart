@@ -6,7 +6,6 @@ import 'package:grphoto/src/shared/widgets/gr_dialog.dart';
 import 'package:grphoto/src/shared/widgets/gr_text_field.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Asks for a new display name for [camera] and saves it.
 Future<void> showRenameCameraDialog(
   BuildContext context,
   SavedCamera camera,

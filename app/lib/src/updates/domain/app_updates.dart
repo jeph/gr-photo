@@ -3,14 +3,12 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:grphoto/src/updates/domain/app_updater.dart';
 
-/// GR Photo's updates as the app shows them. A notification of the
-/// [AppUpdater] can open the update screen, but only a tap there can
-/// install.
+/// A notification of the [AppUpdater] can open the update screen, but only
+/// a tap there can install.
 final class AppUpdates extends ChangeNotifier {
   new _(this._updater);
 
-  /// The updates of a build with [flavor]: null in all but the standalone
-  /// Android build.
+  /// Null in all but the standalone Android build.
   static AppUpdates? forBuild(String? flavor, AppUpdater updater) =>
       flavor == 'standalone' && defaultTargetPlatform == TargetPlatform.android
       ? AppUpdates._(updater)
@@ -43,7 +41,6 @@ final class AppUpdates extends ChangeNotifier {
   /// [AppUpdater.seen].
   void seen() => unawaited(_take(_updater.seen()));
 
-  /// Changes the choices given and keeps the other.
   void configure({bool? checks, bool? downloads}) => unawaited(
     _take(
       _updater.configure(

@@ -9,11 +9,10 @@ import 'package:grphoto/src/connection/domain/connection_status.dart';
 
 enum PairingPage { find, instructions, pairing, failed }
 
-/// Whether nearby cameras can be looked for over Bluetooth.
 enum PairingBluetooth { checking, ready, off, denied, unsupported, error }
 
-/// Pairs a new camera: finds it nearby, pairs it once the user has opened
-/// Execute Pairing on it, saves it and connects to it.
+/// Finds a new camera nearby, pairs it once the user has opened Execute
+/// Pairing on it, saves it and connects to it.
 ///
 /// Pairing never retries by itself: the camera's pairing mode is one-shot,
 /// so every attempt starts from the user reopening Execute Pairing.
@@ -47,9 +46,8 @@ final class PairingController extends ChangeNotifier {
   GrPairingStage _stage = GrPairingStage.scanning;
   Object? _pairingError;
 
-  /// Set when starting to pair dropped the session to the current camera
-  /// (connecting, or linked over Bluetooth or Wi-Fi), so leaving without a
-  /// new pairing can bring it back.
+  /// Starting to pair dropped the session to the current camera, so leaving
+  /// without a new pairing can bring it back.
   bool _droppedSession = false;
   bool _paired = false;
   bool _disposed = false;
@@ -58,29 +56,24 @@ final class PairingController extends ChangeNotifier {
 
   PairingBluetooth get bluetooth => _bluetooth;
 
-  /// What went wrong while [bluetooth] is [PairingBluetooth.error].
+  /// Set while [bluetooth] is [PairingBluetooth.error].
   Object? get bluetoothError => _bluetoothError;
 
-  /// Lists the cameras nearby while [bluetooth] is [PairingBluetooth.ready].
+  /// Set while [bluetooth] is [PairingBluetooth.ready].
   NearbyScanner? get scanner => _scanner;
 
   Set<String> get pairedSerials => {for (final c in _cameras.cameras) c.serial};
 
-  /// The camera picked with [select].
   NearbyCamera? get selected => _selected;
 
-  /// How far the running attempt is.
   GrPairingStage get stage => _stage;
 
-  /// Why the last attempt failed.
   Object? get pairingError => _pairingError;
 
   /// When the [selected] camera accepts the next pairing attempt; null when
   /// it does now.
   DateTime? get nextAttemptAt =>
       PairingRun.nextAttemptAt(_environment, _selected!);
-
-  // ------------------------------------------------------------------ find
 
   /// Checks Bluetooth and looks for cameras nearby, from the start.
   Future<void> startFinding() async {
@@ -138,8 +131,6 @@ final class PairingController extends ChangeNotifier {
     _page = PairingPage.instructions;
     notifyListeners();
   }
-
-  // --------------------------------------------------------------- pairing
 
   /// Pairs the [selected] camera, ending the session to the current one.
   Future<void> pair() async {
@@ -206,8 +197,7 @@ final class PairingController extends ChangeNotifier {
     );
     _onPaired(saved.serial);
     await _cameras.add(saved);
-    // Connects to the new camera, which saving made the current one; the
-    // Cameras screen shows the steps once Done is pressed.
+    // Saving made the new camera the current one.
     unawaited(_connection.connect());
   }
 
@@ -229,7 +219,6 @@ final class PairingController extends ChangeNotifier {
     await run?.cancel();
   }
 
-  /// Shows how to pair the [selected] camera (again).
   void showInstructions() {
     _pairingError = null;
     _page = PairingPage.instructions;

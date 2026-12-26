@@ -5,10 +5,8 @@ import 'package:grphoto/src/connection/domain/connection_controller.dart';
 import 'package:grphoto/src/connection/domain/connection_status.dart';
 
 /// The [CameraLibrary] of the [ConnectionController]'s session: non-null
-/// while the camera's Wi-Fi is up, so work stops when it goes, and a new
-/// one after every rejoin. Whether it is the camera a user works for is the
-/// user's to check against [CameraLibrary.serial] (`LibraryModel` for its
-/// listing, `CameraImages` and `DownloadEngine` per request).
+/// while the camera's Wi-Fi is up, and a new one after every rejoin. Its
+/// users check [CameraLibrary.serial] against the camera they work for.
 final class ConnectionLink extends ValueNotifier<CameraLibrary?> {
   new(this._connection) : super(null) {
     _connection.addListener(_update);

@@ -7,27 +7,25 @@ import 'package:flutter/foundation.dart';
 import 'package:gr_camera/gr_camera.dart';
 import 'package:grphoto/src/geotag/domain/location_history.dart';
 
-/// Where the phone has been, kept for 90 days. One writer: this class.
+/// The history as a directory of text files, one per UTC day
+/// (`2026-11-05.txt`). This class is their only writer.
 ///
-/// The history is a directory of text files, one per UTC day
-/// (`2026-11-05.txt`). A day's file holds one line per position,
+/// A day's file holds one line per position,
 /// `time,latitude,longitude,accuracy,altitude`: milliseconds since the
 /// epoch, degrees, and metres, the last two empty when the phone gave
 /// none. Lines are only ever appended, in the order the positions arrive,
-/// which need not be the order they were taken in; a day is read whole and
-/// sorted by time when a photo is matched. Nothing is rewritten: a day that
-/// ended more than the kept time ago is deleted as a file, and a position
-/// that old in a day still on disk is passed over. A line that is not a
-/// position of its day is skipped.
+/// which need not be the order they were taken in. Nothing is rewritten: a
+/// day that ended more than the kept time ago is deleted as a file, and a
+/// position that old in a day still on disk is passed over, as is a line
+/// that is not a position of its day.
 ///
-/// Its calls run one after the other, in the order they were made, so two
-/// of them never write a file at once. The positions never reach the debug
-/// log; a file that cannot be written or deleted is reported there by name.
+/// The positions never reach the debug log; a file that cannot be written
+/// or deleted is reported there by name.
 final class FileLocationHistory implements LocationHistory {
   new _(this._dir, this._keep);
 
-  /// Opens the history in [dir], creating the directory when it is missing
-  /// and deleting the days that ended more than [keep] ago.
+  /// Creates [dir] when it is missing, and deletes the days that ended more
+  /// than [keep] ago.
   static Future<FileLocationHistory> open(
     Directory dir, {
     Duration keep = const Duration(days: 90),
@@ -38,9 +36,9 @@ final class FileLocationHistory implements LocationHistory {
   }
 
   /// How long after a photo the next position may come and still be the
-  /// photo's, when the history has none from before it. Without this a
-  /// photo from before the history was turned on would get the place the
-  /// phone was at when recording started. \[design\]
+  /// photo's, when the history has none from before it. Without a limit,
+  /// photos from before the history was turned on would get the place where
+  /// recording started. \[design\]
   static const _followingWindow = Duration(minutes: 10);
 
   static const _oneDay = Duration(days: 1);
@@ -65,16 +63,13 @@ final class FileLocationHistory implements LocationHistory {
   /// leaves when its file changes.
   final Map<DateTime, List<LocationFix>> _loaded = {};
 
-  /// The line of the position added last, to tell when it comes again.
+  /// The line added last, to tell when the same position comes again.
   String? _lastLine;
 
   /// Completes when every call so far has finished.
   Future<void> _tail = Future.value();
 
-  /// Adds [fixes], in any order. A position taken more than the kept time
-  /// ago is left out, and so is one that repeats the position added just
-  /// before it in every value. Days that ended more than the kept time ago
-  /// are deleted. Never throws: positions that cannot be written are lost.
+  /// Also deletes the days that ended more than the kept time ago.
   @override
   Future<void> add(Iterable<LocationFix> fixes) {
     // Read now: the caller may change its list before this call's turn.
@@ -141,8 +136,7 @@ final class FileLocationHistory implements LocationHistory {
     return wait < capturedAt.difference(before.time) ? after : before;
   });
 
-  /// Deletes every recorded position. Throws a [FileSystemException] when
-  /// a day could not be deleted; the history still holds that day then.
+  /// Throws a [FileSystemException] when a day could not be deleted.
   @override
   Future<void> clear() => _queued(() async {
     _loaded.clear();
@@ -210,7 +204,7 @@ final class FileLocationHistory implements LocationHistory {
     }
   }
 
-  /// Appends [lines], each ended by a line end, to [day]'s file.
+  /// Each of [lines] is ended by a line end.
   Future<void> _append(DateTime day, String lines) async {
     try {
       final file = await _file(day).open(mode: FileMode.append);
@@ -218,17 +212,15 @@ final class FileLocationHistory implements LocationHistory {
         final length = await file.length();
         if (length > 0) {
           // A line cut short when the app was stopped while writing it
-          // would run into the first new one. It is closed with a
-          // character no value has: what is left of it could read as a
-          // whole position, with the digits its last value has left.
+          // would run into the first new one. It is closed with a character
+          // no value has, as what is left could read as a whole position.
           await file.setPosition(length - 1);
           if (await file.readByte() != _newline) {
             await file.writeFrom(const [_cutShort, _newline]);
           }
         }
         // Not synced to the disk: a position lost with the phone's power
-        // is no loss worth a sync for each one, and a line cut short is
-        // passed over.
+        // is not worth it, and a line cut short is passed over.
         await file.writeString(lines);
       } finally {
         await file.close();
@@ -240,7 +232,7 @@ final class FileLocationHistory implements LocationHistory {
     }
   }
 
-  /// The positions of [day], sorted by the time they were taken.
+  /// Sorted by the time they were taken.
   Future<List<LocationFix>> _points(DateTime day) async {
     final loaded = _loaded[day];
     if (loaded != null) return loaded;
@@ -275,7 +267,7 @@ final class FileLocationHistory implements LocationHistory {
   static String _digits(int value, int width) =>
       value.toString().padLeft(width, '0');
 
-  /// The day [file] holds, or null when it is not one of the history's.
+  /// Null when [file] is not one of the history's.
   static DateTime? _dayOfFile(File file) {
     final name = file.uri.pathSegments.last;
     final match = _fileName.firstMatch(name);
@@ -285,7 +277,7 @@ final class FileLocationHistory implements LocationHistory {
       int.parse(match[2]!),
       int.parse(match[3]!),
     );
-    // A date that does not exist (month 13) is not a day file's name.
+    // DateTime rolls a date that does not exist (month 13) over.
     return _name(day) == name ? day : null;
   }
 

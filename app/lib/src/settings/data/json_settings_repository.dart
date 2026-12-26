@@ -5,18 +5,17 @@ import 'package:grphoto/src/settings/domain/settings.dart';
 import 'package:grphoto/src/shared/storage/json_file.dart';
 import 'package:grphoto/src/shared/theme/app_theme.dart';
 
-/// The settings in `settings.json` in the app data directory.
 final class JsonSettingsRepository implements SettingsRepository {
   new(Directory dataDir, {required this._languageTags})
     : _file = JsonFile(File('${dataDir.path}/settings.json'));
 
   final JsonFile _file;
 
-  /// The languages GR Photo is translated into.
+  /// BCP 47 tags of the languages GR Photo is translated into.
   final Iterable<String> _languageTags;
 
-  /// Named from when the choices were Flutter's `ThemeMode`; its values are
-  /// the [AppTheme] names, so a choice saved then still loads.
+  /// Holds an [AppTheme] name. Older versions saved Flutter's `ThemeMode`
+  /// names here, which are the same.
   static const _themeKey = 'themeMode';
   static const _autoDisconnectKey = 'autoDisconnect';
   static const _connectWhenNearbyKey = 'connectWhenNearby';
@@ -50,7 +49,6 @@ final class JsonSettingsRepository implements SettingsRepository {
     );
   }
 
-  /// The folder saved as [json]; null when it is not one.
   static SaveFolder? _savedFolder(Object? json) => switch (json) {
     {'id': final String id, 'name': final String name} => SaveFolder(
       id: id,

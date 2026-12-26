@@ -4,8 +4,8 @@ import 'package:grphoto/src/geotag/presentation/geotag_text.dart';
 import 'package:grphoto/src/settings/domain/settings.dart';
 import 'package:grphoto/src/settings/presentation/settings_l10n.dart';
 
-/// Words the notice with the app's messages, looked up at each call so
-/// that they follow the language in Settings and the phone's.
+/// Looks the messages up at each call, so that they follow the language in
+/// Settings and the phone's.
 final class LocalizedGeotagNotice implements GeotagNoticeText {
   const new(this._settings);
 

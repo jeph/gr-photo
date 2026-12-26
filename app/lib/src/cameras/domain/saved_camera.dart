@@ -1,7 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:gr_camera/gr_camera.dart';
 
-/// A paired camera as the app keeps it.
 @immutable
 final class SavedCamera {
   const new({
@@ -17,7 +16,7 @@ final class SavedCamera {
 
   final GrPairedCamera paired;
 
-  /// Shown in the camera pill; defaults to the model without "RICOH".
+  /// Chosen by the user; [defaultName] at first.
   final String name;
   final DateTime pairedAt;
 
@@ -25,48 +24,38 @@ final class SavedCamera {
   /// approval is in place and joins need no explanation first.
   final bool wifiApproved;
 
-  /// Live geotagging is on for this camera: while it is on and linked, the
-  /// phone's location is sent to it. Off until the user flips the switch
-  /// on the camera's card.
+  /// While the camera is on and linked, the phone's location is sent to it.
   final bool liveGeotagging;
 
-  /// Background geotagging is on for this camera: the photos downloaded
-  /// from it get the nearest place of the phone's location history. Off
-  /// until the user flips the switch in the camera's details; it stays on
-  /// when the permission it needs is taken away later, and is shown as
-  /// paused then.
+  /// Photos downloaded from this camera get the nearest place of the phone's
+  /// location history. Stays on, shown as paused, when the permission it
+  /// needs is taken away later.
   final bool backgroundGeotagging;
 
-  /// Keep the camera's clock on the phone's time, as the user chose it.
-  /// [keepsClock] is what GR Photo does.
+  /// The user's choice; [keepsClock] is what GR Photo does.
   final bool syncClock;
 
-  /// Whether GR Photo keeps the camera's clock on the phone's time: the
-  /// user's choice ([syncClock]), and always with [backgroundGeotagging],
-  /// which matches a photo to the history by the time the camera wrote
-  /// into it.
+  /// Whether GR Photo keeps the camera's clock on the phone's time: always
+  /// with [backgroundGeotagging], which matches a photo to the history by
+  /// the time the camera wrote into it.
   bool get keepsClock => syncClock || backgroundGeotagging;
 
-  /// The value of the camera's Store Location Info that GR Photo still has
-  /// to write, because the switch was flipped while the camera was off or
-  /// away; null when nothing is waiting.
+  /// The Store Location Info value still to be written to the camera, as
+  /// the switch was flipped while it was off or away; null for none.
   final bool? storeLocationInfoPending;
 
-  /// Whether this camera can be sent a location at all
-  /// ([CameraFeature.geotagging]), by its model and firmware as last
-  /// recorded.
+  /// By the camera's model and firmware as last recorded.
   bool get supportsGeotagging => body.supports(CameraFeature.geotagging);
 
   /// Whether this camera connects over Wi-Fi alone without Bluetooth (GR II).
   bool get isWifiOnly => paired.isWifiOnly;
 
-  /// Whether support for this camera is still experimental (GR II).
   bool get isExperimental => body.supports(CameraFeature.experimental);
 
-  /// Saved Wi-Fi network name for Wi-Fi-only cameras; null for BLE cameras.
+  /// Null for Bluetooth cameras.
   String? get wifiSsid => paired.wifiSsid;
 
-  /// Saved Wi-Fi passphrase for Wi-Fi-only cameras; null for BLE cameras.
+  /// Null for Bluetooth cameras.
   String? get wifiPassphrase => paired.wifiPassphrase;
 
   String get serial => paired.serialNumber;
@@ -76,23 +65,21 @@ final class SavedCamera {
   /// `/v1/props` model differs, so this is the connected camera's model too.
   String? get modelName => _modelOf(paired);
 
-  /// The camera's model and firmware as last recorded, for what it
-  /// supports ([CameraFeature]).
+  /// As last recorded.
   CameraBody get body =>
       CameraBody(model: paired.model, firmware: paired.firmwareRevision);
 
-  /// Firmware version as the camera last reported it over Bluetooth.
+  /// As the camera last reported it.
   String? get firmware => paired.firmwareRevision;
 
-  /// Default display name for a newly paired camera.
   static String defaultName(GrPairedCamera paired) =>
       _modelOf(paired) ?? 'GR camera';
 
   static String? _modelOf(GrPairedCamera paired) =>
       stripRicohPrefix(paired.modelName)?.nonEmpty;
 
-  /// This camera with the given fields replaced. [storeLocationInfoPending]
-  /// is a function so that it can set the value to null.
+  /// [storeLocationInfoPending] is a function so that it can set the value
+  /// to null.
   SavedCamera copyWith({
     String? name,
     bool? wifiApproved,

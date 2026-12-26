@@ -36,7 +36,7 @@ import 'package:grphoto/src/updates/data/platform_app_updater.dart';
 import 'package:grphoto/src/updates/domain/app_updates.dart';
 
 /// App-wide models, created once in `main` and reached through
-/// `Provided.of`. Widgets listen to the individual notifiers.
+/// `Provided.of`.
 final class AppModels {
   new({
     required this.services,
@@ -66,7 +66,6 @@ final class AppModels {
       defaultEnabled: DebugLog.defaultEnabledFor(appFlavor),
       settings: settings,
     );
-    // Every camera exchange from now on goes to the log.
     services.trace.target = debugLog.sink;
     // The native code logs only while the setting is on; tell it now and on
     // every change (the log also notifies when its size changes).
@@ -104,8 +103,7 @@ final class AppModels {
       location: services.camera.location,
       noticeText: LocalizedGeotagNotice(settings),
     );
-    // One link for the app: the Library and the download engine see the
-    // same camera library.
+    // The Library and the download engine see the same camera library.
     final link = ConnectionLink(connection);
     final downloadAlbum = DownloadAlbum(
       settings: settings,
@@ -117,8 +115,6 @@ final class AppModels {
       media: services.media,
       link: link,
       destination: () => settings.saveFolder ?? SaveToAlbum(downloadAlbum.name),
-      // Background geotagging: a photo the camera gave no location gets
-      // one from the phone's history before it is saved.
       beforeSave: geotag.geotagger.tag,
     );
     final library = _library(
@@ -190,42 +186,30 @@ final class AppModels {
   final CameraStore cameras;
   final ConnectionController connection;
 
-  /// The app's debug log, camera traffic included, for bug reports
-  /// (Settings).
   final FileDebugLog debugLog;
 
-  /// The user's saved Image Control looks.
   final LooksStore looks;
 
-  /// Leaves the camera's Wi-Fi after the app was not used for a while.
   final IdleDisconnect idle;
 
-  /// Live and background geotagging, run without a screen too.
   final GeotagController geotag;
 
-  /// The download queue, one engine for the app's lifetime so only it uses
-  /// `downloads.json` and the job files: a save still running when the
-  /// camera pages close finishes in it, and the queue carries on when they
-  /// open again.
+  /// One engine for the app's lifetime, so only it uses `downloads.json` and
+  /// the job files, and the queue carries on when the camera's pages close.
   final DownloadEngine downloads;
 
   final DownloadAlbum downloadAlbum;
 
-  /// The album [downloadAlbum] names now.
   String get album => downloadAlbum.name;
 
-  /// The current camera's photos, for the Library and the Cameras screen;
-  /// its cached listing is read at start.
+  /// The cached listing is read at start.
   final LibraryContext library;
 
   /// The one observer of the app's Navigator that [idle] hears from.
   late final idleObserver = IdleNavigatorObserver(idle);
 
-  /// Lets screens know when another route covers them (the Cameras screen
-  /// stops scanning then).
+  /// Lets screens know when another route covers them.
   final routes = RouteObserver<ModalRoute<void>>();
 
-  /// Removes a camera from the app with everything kept about it, the
-  /// library's copies of its files and its downloads included.
   final ForgetCamera forgetCamera;
 }

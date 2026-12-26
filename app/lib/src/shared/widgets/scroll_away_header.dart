@@ -4,20 +4,17 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
-/// A header that is the first sliver of a page scrolling down the screen.
-/// It leaves with the page as the page scrolls down, and comes back over
-/// the page as soon as it scrolls up again, however far down the page is.
-/// A header left partly in view when the scrolling stops slides the rest
-/// of the way: into view when most of it shows, out of it otherwise.
+/// A header that is the first sliver of a page. It leaves as the page
+/// scrolls down and comes back over the page as soon as it scrolls up,
+/// however far down it is. A header left partly in view when the scrolling
+/// stops slides the rest of the way.
 ///
 /// Flutter's [SliverFloatingHeader] does much the same, but goes by
 /// [ScrollPosition.userScrollDirection], the direction of the last pointer
-/// movement, which can be against the scroll it ends. On the Android 16
-/// emulator with Flutter 3.47.9 (2026-11-10), that header slid back in
-/// over the Library after three of five `adb shell input swipe`s that
-/// flung it down; the one that was logged ended as
-/// [ScrollDirection.forward]. This one goes by where the page moves, so a
-/// movement too small to see changes nothing.
+/// movement, which can be against the scroll it ends: on the Android 16
+/// emulator with Flutter 3.47.9 (2026-11-10) it slid back in after three of
+/// five `adb shell input swipe`s that flung the Library down. This one goes
+/// by where the page moves, so a movement too small to see changes nothing.
 class SliverScrollAwayHeader extends StatefulWidget {
   const new({required this.child, super.key});
 
@@ -105,7 +102,7 @@ class _ScrollAwayHeader extends SingleChildRenderObjectWidget {
 class _RenderScrollAwayHeader extends RenderSliverSingleBoxAdapter {
   new(this.position);
 
-  /// The page's scroll position, for where the page ends.
+  /// For where the page ends.
   ScrollPosition position;
 
   /// How much of the header is above the start of the viewport: 0 with all
@@ -118,13 +115,13 @@ class _RenderScrollAwayHeader extends RenderSliverSingleBoxAdapter {
     markNeedsLayout();
   }
 
-  /// The scroll offset at the last layout, null before the first.
+  /// At the last layout; null before the first.
   double? _pageOffset;
 
   double get _extent => child?.size.height ?? 0;
 
-  /// The most of the header that can be out of view: near its start the
-  /// page has not scrolled far enough to take all of it along.
+  /// Near its start the page has not scrolled far enough to take all of the
+  /// header along.
   double get _mostHidden => math.min(_extent, _pageOffset ?? 0);
 
   /// The [hidden] a header that is partly in view slides to, or null when

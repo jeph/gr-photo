@@ -6,8 +6,7 @@ enum CameraTab {
   /// Remote over Bluetooth, or live view over Wi-Fi.
   shoot,
 
-  /// The camera's Image Control Custom slots and the saved looks, to load
-  /// into them; over Bluetooth. Only on a camera with
-  /// `CameraFeature.lookSlots` (`ConnectionController.tabs`).
+  /// The camera's Image Control Custom slots and the saved looks; over
+  /// Bluetooth, only on a camera with `CameraFeature.lookSlots`.
   looks,
 }

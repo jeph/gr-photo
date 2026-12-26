@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Tinted round badge with an icon (success check, failure cross).
 class StatusBadge extends StatelessWidget {
   const new({
     required this.icon,

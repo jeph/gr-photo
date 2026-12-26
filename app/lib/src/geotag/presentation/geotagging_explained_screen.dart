@@ -3,10 +3,7 @@ import 'package:grphoto/src/geotag/domain/geotag_controller.dart';
 import 'package:grphoto/src/shared/theme/tokens.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// What background geotagging does, how it compares with live geotagging,
-/// what the phone asks when it is turned on, and where and for how long
-/// the location history is kept. Opened by Learn more in a camera's
-/// details, under its Background geotagging switch.
+/// Opened by Learn more under a camera's Background geotagging switch.
 class GeotaggingExplainedScreen extends StatelessWidget {
   const new({super.key});
 
@@ -24,8 +21,7 @@ class GeotaggingExplainedScreen extends StatelessWidget {
       l10n.settingsBackgroundExplainHistory(days),
     ];
     return Scaffold(
-      // The title is long in some languages, so it wraps in the page
-      // instead of being cut off in the bar.
+      // The title is long in some languages, so it wraps in the page.
       appBar: AppBar(),
       body: SingleChildScrollView(
         key: const Key('background-geotag-explain'),

@@ -9,10 +9,9 @@ abstract interface class LocationHistory {
   /// it. Never throws: positions that cannot be stored are lost.
   Future<void> add(Iterable<LocationFix> fixes);
 
-  /// The recorded position nearest in time to [capturedAt], whether the
-  /// phone took it before or after; positions are compared by the time
-  /// they were taken, not by when they were added. Null when the history
-  /// has none for a photo taken then:
+  /// The recorded position nearest in time to [capturedAt], before or
+  /// after, by when it was taken, not added. Null when the history has none
+  /// for a photo taken then:
   ///
   /// - a photo taken more than the kept time ago gets none;
   /// - a photo with no position at or before it takes the next one only

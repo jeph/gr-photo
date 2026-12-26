@@ -9,8 +9,6 @@ import 'package:grphoto/src/shared/widgets/toast.dart';
 import 'package:grphoto/src/shared/widgets/trailing_fit.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The debug logging switch, export and clear, so a bug report can carry
-/// the app's debug logs, including what went to and from the camera.
 class DebugLogGroup extends StatelessWidget {
   const new({required this.log, super.key});
 
@@ -74,8 +72,7 @@ class DebugLogGroup extends StatelessWidget {
     try {
       exported = await log.export(origin: origin);
     } on Exception {
-      // A full disk while copying, or the share sheet failing to open: say
-      // so rather than leave the tap without an answer.
+      // A full disk while copying, or the share sheet failing to open.
       toasts.failed(l10n.debugLogExportFailed);
       return;
     }

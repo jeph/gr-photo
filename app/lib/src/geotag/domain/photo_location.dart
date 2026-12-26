@@ -1,26 +1,22 @@
 import 'package:gr_camera/gr_camera.dart';
 
-/// What [PhotoLocation.writeLocation] did with a file.
+/// In every case but [written] the file is as it was.
 enum PhotoLocationOutcome {
-  /// The file has the location now.
   written,
 
-  /// The file had a location already (the camera wrote one); it was left
-  /// as it was.
+  /// The camera wrote one.
   alreadyLocated,
 
   /// Not a file that can take a location: a movie, a JPEG without EXIF or
-  /// with no room left in its EXIF segment, a BigTIFF. Left as it was.
+  /// with no room left in its EXIF segment, a BigTIFF.
   unsupported,
 
-  /// The file could not be read, does not hold together as a JPEG or TIFF
-  /// (something in it points outside it, or it was cut short), or could
-  /// not be written. Left as it was.
+  /// The file could not be read or written, or does not hold together as a
+  /// JPEG or TIFF (something in it points outside it, or it was cut short).
   failed,
 }
 
-/// When and where a photo on the phone was taken, as its file says. A
-/// photo is named by the path of its file.
+/// When and where a photo on the phone was taken, as its file says.
 abstract interface class PhotoLocation {
   /// The capture time in the file at [path] (the camera's local time, no
   /// zone), as a local DateTime in the phone's current zone; null when the

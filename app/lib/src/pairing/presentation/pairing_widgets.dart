@@ -2,8 +2,7 @@ import 'package:grphoto/l10n/l10n.dart';
 import 'package:grphoto/src/shared/theme/tokens.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Top bar of a pairing page: optional leading and trailing buttons around
-/// the `n of 4` counter.
+/// Top bar of a pairing page, with the `n of 4` counter.
 class PairingTopBar extends StatelessWidget {
   const new({required this.step, super.key, this.leading, this.trailing});
 
@@ -33,7 +32,6 @@ class PairingTopBar extends StatelessWidget {
   static const stepCount = 4;
 }
 
-/// Large title with an explanatory paragraph under it.
 class PairingHeadline extends StatelessWidget {
   const new({
     required this.title,
@@ -44,15 +42,13 @@ class PairingHeadline extends StatelessWidget {
 
   final String title;
 
-  /// Paragraph under the title. Parts between `<b>` and `</b>` (the words
-  /// the user must find on screen or on the camera) are drawn bold in the
-  /// primary text colour.
+  /// Parts between `<b>` and `</b>` (the words the user must find on screen
+  /// or on the camera) are drawn bold.
   final String body;
   final bool center;
 
   static final _bold = RegExp('<b>(.*?)</b>');
 
-  /// [body] as spans, with its `<b>` parts in [bold].
   List<TextSpan> _spans(TextStyle bold) {
     final spans = <TextSpan>[];
     var start = 0;
@@ -107,7 +103,7 @@ class PairingHeadline extends StatelessWidget {
   }
 }
 
-/// Concentric rings around a Bluetooth glyph (mock `b-pair-find`).
+/// Concentric rings around a Bluetooth glyph.
 class RadarHero extends StatelessWidget {
   const new({super.key, this.icon = Icons.bluetooth_rounded});
 
@@ -146,8 +142,8 @@ class RadarHero extends StatelessWidget {
   }
 }
 
-/// A drawing of the camera's rear screen inside a card, so the user knows
-/// what to look for on the camera (mock `b-pair`, `b-pair-code`).
+/// A drawing of the camera's rear screen, so the user knows what to look
+/// for on the camera.
 class CameraScreenHero extends StatelessWidget {
   const new pairingMenu({super.key}) : _code = false, okButton = false;
 
@@ -159,7 +155,6 @@ class CameraScreenHero extends StatelessWidget {
 
   final bool _code;
 
-  /// Whether the code screen offers OK.
   final bool okButton;
 
   @override
@@ -238,8 +233,8 @@ class CameraScreenHero extends StatelessWidget {
             borderRadius: BorderRadius.circular(10),
             border: Border.all(color: c.line2),
           ),
-          // Scaled rather than wrapped, so large text settings or other
-          // font metrics shrink the drawing instead of overflowing it.
+          // Large text settings shrink the drawing instead of overflowing
+          // it.
           child: FittedBox(
             fit: BoxFit.scaleDown,
             alignment: _code ? Alignment.center : Alignment.topLeft,

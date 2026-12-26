@@ -9,8 +9,7 @@ import 'package:grphoto/src/shared/theme/tokens.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Camera name, link state and battery at the top of the Library (mock
-/// `.pill` in `b-library-*`, `b-connect`). Tapping opens the camera sheet.
+/// Camera name, link state and battery at the top of the camera's pages.
 /// [stacked] puts the state under the name, for a place too narrow for
 /// both in a row (live view's rail); it has to bound the pill's width.
 class CameraPill extends StatelessWidget {
@@ -44,7 +43,6 @@ class CameraPill extends StatelessWidget {
             child: InkWell(
               customBorder: const StadiumBorder(),
               onTap: () => showCameraSheet(context),
-              // Grows with large text instead of clipping it.
               child: ConstrainedBox(
                 constraints: const BoxConstraints(minHeight: 34),
                 child: Padding(
@@ -101,12 +99,10 @@ class CameraPill extends StatelessWidget {
                           ],
                         );
                       }
-                      // Headers may give the pill unbounded width (a Row
-                      // child), where Flexible is not allowed; there the
-                      // name gets a fixed cap instead. When bounded, the
-                      // state keeps its natural size up to half the pill
-                      // (shrinking only beyond that) and the name ellipsizes
-                      // into the rest.
+                      // Flexible is not allowed in unbounded width (a pill
+                      // in a Row), so there the name gets a fixed cap. When
+                      // bounded, the state keeps its natural size up to half
+                      // the pill and the name ellipsizes into the rest.
                       return Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
@@ -203,7 +199,6 @@ class _Meta extends StatelessWidget {
   }
 }
 
-/// Material battery glyph for a 0–100 level.
 IconData batteryIcon(int percent) {
   if (percent >= 95) return Icons.battery_full_rounded;
   const bars = [
@@ -218,7 +213,6 @@ IconData batteryIcon(int percent) {
   return bars[(percent.clamp(0, 94) * bars.length) ~/ 95];
 }
 
-/// A 0–100 battery level as a percentage for the current locale (`82%`).
 String formatBattery(BuildContext context, int percent) =>
     NumberFormat.percentPattern(Localizations.localeOf(context).toString())
         .format(percent / 100);

@@ -1,3 +1,2 @@
-/// The camera is being turned on or off
-/// (`ConnectionController.powerChange`).
+/// See `ConnectionController.powerChange`.
 enum CameraPowerChange { on, off }

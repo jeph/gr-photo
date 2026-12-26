@@ -14,26 +14,15 @@ import 'package:grphoto/src/shared/widgets/group.dart';
 import 'package:grphoto/src/shared/widgets/trailing_fit.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The Location section of a camera's details:
-///
-/// - Background geotagging: the switch for this camera, and under it what
-///   keeps it from recording (a refusal when it was turned on, or a
-///   permission taken away since, which leaves it on and paused) with a
-///   button to the phone's settings. Where turning it on opens the phone's
-///   settings (Android), [AlwaysLocationDialog] says why first.
-/// - Learn more: what background geotagging does and keeps, on a screen
-///   of its own ([GeotaggingExplainedScreen]).
-///
-/// The switch's line says what it does, whatever its state.
-///
-/// Live geotagging's switch is on the camera card (`LiveGeotagSwitch`),
-/// and Sync camera clock, which background geotagging holds on
-/// ([SavedCamera.keepsClock]), is with the camera's name
-/// (`CameraDetailsScreen`).
+/// The Location section of a camera's details: the switch for background
+/// geotagging, under it what keeps it from recording (a refusal when it was
+/// turned on, or a permission taken away since, which leaves it on and
+/// paused), and Learn more. Live geotagging's switch is on the camera card
+/// (`LiveGeotagSwitch`).
 class GeotagSection extends StatefulWidget {
   const new({required this.camera, super.key});
 
-  /// The camera the section is about, as saved: the current one or not.
+  /// The current camera or another.
   final SavedCamera camera;
 
   @override
@@ -100,8 +89,6 @@ class _GeotagSectionState extends State<GeotagSection> {
                 key: const Key('camera-details-background'),
                 icon: Icons.share_location_rounded,
                 title: l10n.settingsBackgroundGeotagging,
-                // What the setting does, whatever its state: the switch
-                // says whether it is on.
                 subtitle: l10n.settingsBackgroundGeotaggingSubtitle,
                 trailing: Switch(
                   key: const Key('camera-details-background-switch'),

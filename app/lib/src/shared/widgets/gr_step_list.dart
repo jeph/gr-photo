@@ -12,8 +12,7 @@ final class GrStep {
   final String? detail;
 }
 
-/// Vertical progress list with done / current / pending markers (mock
-/// `.steps`), used while pairing and while connecting.
+/// Vertical progress list with done / current / pending markers.
 class GrStepList extends StatelessWidget {
   const new({required this.steps, super.key});
 
@@ -95,8 +94,7 @@ class GrStepList extends StatelessWidget {
   );
 }
 
-/// The current step's marker: a dot whose ring keeps expanding and fading
-/// while the step runs. Still when the platform asks for less motion.
+/// The current step's marker. Still when the platform asks for less motion.
 class _PulsingMarker extends StatefulWidget {
   const new({super.key});
 
@@ -142,7 +140,6 @@ class _PulsingMarkerState extends State<_PulsingMarker>
             animation: _pulse,
             builder: (context, _) {
               final t = Curves.easeOut.transform(_pulse.value);
-              // Grows from the marker's outline to twice its size.
               return Transform.scale(
                 scale: 1 + t,
                 child: Container(

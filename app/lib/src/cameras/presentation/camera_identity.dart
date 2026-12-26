@@ -3,9 +3,8 @@ import 'package:grphoto/src/cameras/domain/saved_camera.dart';
 import 'package:grphoto/src/shared/theme/tokens.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Small accent-tinted pill marking experimental camera support (GR II,
-/// built from firmware analysis and verified with an emulator, not yet
-/// tested on physical hardware).
+/// Marks experimental camera support (GR II: built from firmware analysis
+/// and verified with an emulator, not yet tested on physical hardware).
 class ExperimentalBadge extends StatelessWidget {
   const new({super.key, this.label});
 
@@ -36,11 +35,10 @@ class ExperimentalBadge extends StatelessWidget {
   }
 }
 
-/// The line under a camera's name.
 extension CameraIdentity on SavedCamera {
   /// `GR IV · No. 1234567 · fw 1.20`, leaving out the model when [name]
-  /// already says it and the firmware unless [firmware]. Wi-Fi-only cameras
-  /// show `Wi-Fi only` in place of firmware when [firmware] is false.
+  /// already says it. Without [firmware], Wi-Fi-only cameras show `Wi-Fi
+  /// only` in its place.
   String identityLine(AppLocalizations l10n, {bool firmware = true}) {
     final model = modelName;
     final shownModel = model == null || model == name ? null : model;

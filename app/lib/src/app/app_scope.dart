@@ -8,8 +8,7 @@ import 'package:grphoto/src/shared/scope.dart';
 import 'package:grphoto/src/updates/domain/app_updates.dart';
 import 'package:grphoto/src/updates/presentation/update_screen.dart';
 
-/// Installs each of [models] for the widgets under it, which find it with
-/// [Provided.of].
+/// Installs each of [models] for [Provided.of].
 class AppScope extends StatelessWidget {
   const new({required this.models, required this.child, super.key});
 

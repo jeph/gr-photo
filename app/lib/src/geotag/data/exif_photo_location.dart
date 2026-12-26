@@ -5,17 +5,12 @@ import 'dart:typed_data';
 import 'package:gr_camera/gr_camera.dart';
 import 'package:grphoto/src/geotag/domain/photo_location.dart';
 
-/// Reads and writes the EXIF of JPEG and DNG files.
 final class ExifPhotoLocation implements PhotoLocation {
   const new();
 
-  /// The capture time in the file (EXIF DateTimeOriginal: the camera's local
-  /// time, no zone), as a local DateTime in the phone's current zone; null
-  /// when the file has none or is not a JPEG/DNG.
-  ///
-  /// A file without a readable DateTimeOriginal gives its DateTime (the tag
-  /// of the first directory) instead, which a camera sets to the same moment.
-  /// Never throws.
+  /// Reads EXIF DateTimeOriginal. A file without a readable one gives its
+  /// DateTime (the tag of the first directory) instead, which a camera sets
+  /// to the same moment.
   @override
   Future<DateTime?> readCaptureTime(String path) async {
     try {
@@ -45,16 +40,10 @@ final class ExifPhotoLocation implements PhotoLocation {
     }
   }
 
-  /// Writes [fix] into the file's GPS directory in place. Never throws.
-  ///
-  /// A JPEG (EXIF in its APP1 segment) or a DNG (any classic TIFF) gets a new
-  /// GPS directory with GPSVersionID (2.3.0.0), GPSLatitudeRef, GPSLatitude,
-  /// GPSLongitudeRef, GPSLongitude, GPSAltitudeRef and GPSAltitude (when
-  /// [fix] has an altitude), GPSTimeStamp and GPSDateStamp (when the phone
-  /// took [fix], UTC, so the photo shows how old its position is) and
-  /// GPSMapDatum (WGS-84). A file whose GPS directory has a GPSLatitude
-  /// already is left alone ([PhotoLocationOutcome.alreadyLocated]); other
-  /// tags of a directory without one are carried over.
+  /// Gives a JPEG (EXIF in its APP1 segment) or a DNG (any classic TIFF) a
+  /// new GPS directory; other tags of a directory that has no GPSLatitude
+  /// are carried over. GPSTimeStamp and GPSDateStamp say when the phone took
+  /// [fix] (UTC), so the photo shows how old its position is.
   ///
   /// Nothing in the file moves \[design\]: the new directory goes after the
   /// end of the TIFF data, and the only bytes changed are the four of the
@@ -64,13 +53,9 @@ final class ExifPhotoLocation implements PhotoLocation {
   /// data is the EXIF segment, which grows by the new directory; the
   /// segments and image data after it are the same bytes further on.
   ///
-  /// A file is changed only when it holds together: every directory its
-  /// TIFF data leads to, the values of their entries and the image data
-  /// they give the place of are inside it, and a JPEG goes on through its
-  /// segments and image data to its end marker. The changed file is written
-  /// beside the one at [path] and takes its place only once it is complete,
-  /// so whatever the outcome but [PhotoLocationOutcome.written], the file is
-  /// as it was.
+  /// A file is changed only when it holds together ([_checkWhole],
+  /// [_checkImage]). The changed file is written beside the one at [path]
+  /// and takes its place only once it is complete.
   @override
   Future<PhotoLocationOutcome> writeLocation(
     String path,
@@ -82,8 +67,7 @@ final class ExifPhotoLocation implements PhotoLocation {
       if (outcome == PhotoLocationOutcome.written) await copy.rename(path);
       return outcome;
     } on Object {
-      // Whatever went wrong, the photo is still the one that came from the
-      // camera, and its download goes on without a location.
+      // The photo is untouched, and its download goes on without a location.
       _discard(copy);
       return PhotoLocationOutcome.failed;
     }
@@ -114,8 +98,7 @@ const Set<int> _directoryTags = {
 /// EXIF.
 const _dataTags = [(0x0111, 0x0117), (0x0144, 0x0145), (0x0201, 0x0202)];
 
-/// More directories than any photo has; a file with more is not followed
-/// further.
+/// More directories than any photo has.
 const _maxDirectories = 256;
 
 const _gpsVersionId = 0x00;
@@ -158,7 +141,6 @@ const Map<int, int> _typeSizes = {
 /// The size of a directory entry: tag, type, count, value or offset.
 const _entrySize = 12;
 
-/// `YYYY:MM:DD HH:MM:SS`, the form of every EXIF time.
 const _timeLength = 19;
 final _timeForm = RegExp(r'^(\d{4}):(\d{2}):(\d{2}) (\d{2}):(\d{2}):(\d{2})$');
 
@@ -169,7 +151,6 @@ const _markerApp1 = 0xE1;
 /// What an EXIF segment's data starts with, before its TIFF header.
 const _exifId = [0x45, 0x78, 0x69, 0x66, 0x00, 0x00];
 
-/// The largest value a 32-bit TIFF offset or count holds.
 const _maxUint32 = 0xFFFFFFFF;
 
 /// The file is not the JPEG or TIFF its first bytes say it is: something
@@ -180,8 +161,7 @@ final class _Malformed implements Exception {
 
 enum _Kind { jpeg, tiff, other }
 
-/// What [source] is by its first bytes. A BigTIFF (64-bit offsets) is not
-/// a TIFF here.
+/// A BigTIFF (64-bit offsets) is not a TIFF here.
 Future<_Kind> _kindOf(RandomAccessFile source) async {
   await source.setPosition(0);
   final head = await source.read(4);
@@ -232,8 +212,8 @@ Future<_Segment> _segmentAt(RandomAccessFile source, int at, int length) async {
 /// `lengthAt`, its TIFF header at `tiffAt`, and its `end`.
 typedef _ExifSegment = ({int lengthAt, int tiffAt, int end});
 
-/// The EXIF segment among those before the image data of the JPEG
-/// [source], or null when it has none. Throws [_Malformed].
+/// Looks among the segments before the image data; null when there is none.
+/// Throws [_Malformed].
 Future<_ExifSegment?> _findExif(RandomAccessFile source, int length) async {
   var at = 2;
   while (true) {
@@ -312,8 +292,8 @@ bool _listsEqual(List<int> a, List<int> b) {
 final class _Tiff {
   new _(this._file, this._base, this.length, this.endian, this.firstDirectory);
 
-  /// Reads the header of the [length] bytes of TIFF data at [base] of
-  /// [file]. Throws [_Malformed].
+  /// Reads the header of the [length] bytes of TIFF data at [base].
+  /// Throws [_Malformed].
   static Future<_Tiff> open(
     RandomAccessFile file, {
     required int base,
@@ -336,10 +316,9 @@ final class _Tiff {
   final RandomAccessFile _file;
   final int _base;
 
-  /// How many bytes the TIFF data has.
+  /// In bytes.
   final int length;
 
-  /// The byte order of every number in it.
   final Endian endian;
 
   /// The offset of the first directory (IFD0), from the header.
@@ -353,8 +332,7 @@ final class _Tiff {
     }
   }
 
-  /// The [count] bytes at [offset]. Throws [_Malformed] when they are not
-  /// all inside the data.
+  /// Throws [_Malformed] when the bytes are not all inside the data.
   Future<Uint8List> read(int offset, int count) async {
     check(offset, count);
     await _file.setPosition(_base + offset);
@@ -363,7 +341,7 @@ final class _Tiff {
     return bytes;
   }
 
-  /// The directory at [offset]. Throws [_Malformed].
+  /// Throws [_Malformed].
   Future<_Directory> directory(int offset) async {
     // The header is there.
     if (offset < 8) throw const _Malformed();
@@ -386,22 +364,17 @@ final class _Directory {
   /// Its bytes, from the entry count to the next directory's offset.
   final Uint8List bytes;
 
-  /// The byte order of its numbers.
   final Endian endian;
   final ByteData _view;
 
-  /// How many entries it has.
   int get count => (bytes.length - 6) ~/ _entrySize;
 
   int _at(int index) => 2 + _entrySize * index;
 
-  /// The tag of entry [index].
   int tag(int index) => _view.getUint16(_at(index), endian);
 
-  /// The value type of entry [index].
   int type(int index) => _view.getUint16(_at(index) + 2, endian);
 
-  /// How many values entry [index] has.
   int valueCount(int index) => _view.getUint32(_at(index) + 4, endian);
 
   /// The value field of entry [index] as a 32-bit number: the offset of
@@ -411,18 +384,16 @@ final class _Directory {
   /// Where the value field of entry [index] is, from the TIFF header.
   int valueAt(int index) => offset + _at(index) + 8;
 
-  /// The four bytes of the value field of entry [index].
+  /// The four bytes [value] reads as a number.
   Uint8List field(int index) =>
       Uint8List.sublistView(bytes, _at(index) + 8, _at(index) + _entrySize);
 
   /// The offset of the directory after this one; 0 when it is the last.
   int get next => _view.getUint32(bytes.length - 4, endian);
 
-  /// The twelve bytes of entry [index].
   Uint8List entry(int index) =>
       Uint8List.sublistView(bytes, _at(index), _at(index) + _entrySize);
 
-  /// The first entry with [tag], or null when there is none.
   int? indexOf(int tag) {
     for (var i = 0; i < count; i++) {
       if (this.tag(i) == tag) return i;
@@ -531,8 +502,7 @@ Future<void> _checkWhole(_Tiff tiff) async {
   }
 }
 
-/// The capture time [tiff] holds, or null. Throws [_Malformed] when the
-/// first directory cannot be read.
+/// Throws [_Malformed] when the first directory cannot be read.
 Future<DateTime?> _captureTime(_Tiff tiff) async {
   final first = await tiff.directory(tiff.firstDirectory);
   try {
@@ -551,8 +521,8 @@ Future<DateTime?> _captureTime(_Tiff tiff) async {
   return await _timeIn(tiff, first, _tagDateTime);
 }
 
-/// The time the entry [tag] of [directory] holds, or null when there is no
-/// such entry or it holds no time. Throws [_Malformed].
+/// Null when there is no such entry or it holds no time. Throws
+/// [_Malformed].
 Future<DateTime?> _timeIn(_Tiff tiff, _Directory directory, int tag) async {
   final index = directory.indexOf(tag);
   if (index == null ||
@@ -624,8 +594,8 @@ Future<PhotoLocationOutcome> _writeLocatedTiff(
   // The file system copies the file, so a raw file of tens of megabytes
   // never passes through memory.
   await file.copy(copy.path);
-  // Append mode opens the copy for reading and writing as it is, placed
-  // at its end; writes go where the position is set.
+  // Append mode keeps the content and starts at its end; writes go where
+  // the position is set.
   final out = await copy.open(mode: FileMode.append);
   try {
     // The offsets were worked out for the file as it was read.
@@ -682,8 +652,8 @@ Future<PhotoLocationOutcome> _writeLocatedJpeg(
   return PhotoLocationOutcome.written;
 }
 
-/// Copies the bytes of [from] between [start] and [end] to where [to] is,
-/// a piece at a time. Throws [_Malformed] when [from] ends before [end].
+/// Copies the bytes between [start] and [end] to where [to] is. Throws
+/// [_Malformed] when [from] ends before [end].
 Future<void> _copyBytes(
   RandomAccessFile from,
   RandomAccessFile to, {
@@ -729,8 +699,8 @@ Future<_Edit?> _locate(_Tiff tiff, LocationFix fix) async {
   if (gpsEntry != null) {
     final present = await tiff.directory(first.pointer(gpsEntry));
     if (present.indexOf(_gpsLatitude) != null) return null;
-    // Whatever else the directory says stays said; a value kept outside
-    // its entry is still where the entry points, as nothing moves.
+    // A value kept outside its entry is still where the entry points, as
+    // nothing moves.
     final written = {for (final field in fields) field.tag};
     kept = [
       for (var i = 0; i < present.count; i++)
@@ -779,7 +749,7 @@ bool _writable(LocationFix fix) {
       year <= 9999;
 }
 
-/// The GPS tags of [fix], sorted by tag.
+/// Sorted by tag.
 List<_Field> _gpsFields(LocationFix fix, Endian endian) {
   _Field bytes(int tag, List<int> values) => (
     tag: tag,

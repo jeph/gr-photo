@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Full-width primary button pinned under a page's content.
 class BottomAction extends StatelessWidget {
   const new({required this.children, super.key});
 

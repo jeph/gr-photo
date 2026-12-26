@@ -3,7 +3,7 @@ import 'package:grphoto/src/shared/theme/tokens.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Uppercase label above a [GroupBox] (mock `.seclabel`).
+/// Uppercase label above a [GroupBox].
 class SectionLabel extends StatelessWidget {
   const new(
     this.text, {
@@ -13,8 +13,6 @@ class SectionLabel extends StatelessWidget {
 
   final String text;
 
-  /// The space around the label; the default sets it off from the section
-  /// before it.
   final EdgeInsetsGeometry padding;
 
   @override
@@ -32,16 +30,15 @@ class SectionLabel extends StatelessWidget {
   );
 }
 
-/// Rounded card of rows separated by hairlines (mock `.group`). A
-/// `Material`, so the ink of a pressed row draws on the card rather than
-/// under it.
+/// Card of rows separated by hairlines. A `Material`, so the ink of a
+/// pressed row draws on the card rather than under it.
 class GroupBox extends StatelessWidget {
   const new({required this.children, super.key, this.margin, this.color});
 
   final List<Widget> children;
   final EdgeInsetsGeometry? margin;
 
-  /// Background; defaults to the raised surface (`s1`).
+  /// Defaults to the raised surface (`s1`).
   final Color? color;
 
   @override
@@ -70,8 +67,7 @@ class GroupBox extends StatelessWidget {
   }
 }
 
-/// One row of a [GroupBox]: icon tile, title with optional subtitle, and a
-/// trailing value or control (mock `.li`).
+/// One row of a [GroupBox].
 class GroupRow extends StatelessWidget {
   const new({
     required this.title,
@@ -148,7 +144,7 @@ class GroupRow extends StatelessWidget {
   }
 }
 
-/// Filter chip with an optional monospace count (mock `.chip`).
+/// Filter chip with an optional count.
 class GrChip extends StatelessWidget {
   const new({
     required this.label,

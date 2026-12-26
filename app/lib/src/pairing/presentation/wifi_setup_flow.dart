@@ -192,7 +192,7 @@ class _TurnOnPage extends StatelessWidget {
   }
 }
 
-/// Stylized GR II rear LCD showing its Wi-Fi Information screen.
+/// A GR II's rear LCD showing its Wi-Fi Information screen.
 class _WifiInfoHero extends StatelessWidget {
   const new();
 

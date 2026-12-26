@@ -1,9 +1,8 @@
 import 'package:grphoto/src/cameras/domain/camera_store.dart';
 
-/// Removes a camera from the app with everything kept about it: its
-/// pairing here, and what each other feature keeps of it. The photos
-/// themselves stay where they were saved. Forgetting the current camera
-/// also ends its connection.
+/// Removes a camera with everything the app and its features keep about it;
+/// photos already saved stay. Forgetting the current camera also ends its
+/// connection.
 final class ForgetCamera {
   const new({required this._cameras, required this._others});
 

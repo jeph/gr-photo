@@ -10,6 +10,5 @@ final class DownloadAlbum {
   /// This build's own album (`DownloadEngine.albumFor`).
   final String _buildAlbum;
 
-  /// The album the user named, or this build's own.
   String get name => _settings.albumName ?? _buildAlbum;
 }

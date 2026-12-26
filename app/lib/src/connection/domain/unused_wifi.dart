@@ -1,7 +1,6 @@
 import 'package:flutter/foundation.dart';
 
-/// Why the app left the camera's Wi-Fi by itself
-/// (`ConnectionController.leaveUnusedWifi`, from `IdleDisconnect`).
+/// Why `IdleDisconnect` left the camera's Wi-Fi.
 @immutable
 sealed class UnusedWifi {
   const new();

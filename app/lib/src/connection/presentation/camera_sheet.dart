@@ -19,7 +19,6 @@ import 'package:grphoto/src/shared/widgets/group.dart';
 import 'package:grphoto/src/shared/widgets/trailing_fit.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Opens the camera sheet over the current screen.
 Future<void> showCameraSheet(BuildContext context) =>
     showModalBottomSheet<void>(
       context: context,
@@ -28,15 +27,11 @@ Future<void> showCameraSheet(BuildContext context) =>
       builder: (_) => const CameraSheet(),
     );
 
-/// The current camera's connection, from the camera card's chip and the
-/// camera pill (mock `connection-controls.html`, direction A): why the
-/// last attempt failed, battery and storage while on the camera's Wi-Fi,
-/// and a row each for Bluetooth and Wi-Fi that says what the link is doing
-/// and has the button for what can be done about it: connect it, stop
-/// connecting, disconnect it, or turn on a camera that is off.
-/// Disconnecting Bluetooth ends the session, Wi-Fi included; disconnecting
-/// Wi-Fi keeps Bluetooth. Either one returns to the Cameras screen from
-/// the camera's pages.
+/// The current camera's connection: why the last attempt failed, battery
+/// and storage while on the camera's Wi-Fi, and a row each for Bluetooth
+/// and Wi-Fi. Disconnecting Bluetooth ends the session, Wi-Fi included;
+/// disconnecting Wi-Fi keeps Bluetooth. Either one closes the camera's
+/// pages.
 class CameraSheet extends StatelessWidget {
   const new({super.key});
 
@@ -71,7 +66,6 @@ class CameraSheet extends StatelessWidget {
                     camera: camera,
                     failure: failure,
                     connection: connection,
-                    // Pairing takes the sheet's place.
                     onPairAgain: () {
                       Navigator.of(context).pop();
                       unawaited(PairingFlow.push(context));
@@ -134,8 +128,8 @@ class CameraSheet extends StatelessWidget {
       case ConnectionStatus.connecting ||
           ConnectionStatus.bluetooth ||
           ConnectionStatus.connected:
-        // The session outlives its link: the camera drops it when it is
-        // woken or turned off, and the session links it again.
+        // The session outlives its link, which the camera drops when it is
+        // woken or turned off.
         final linked = connection.cameraSession?.bleLinked ?? false;
         final powerChange = connection.powerChange;
         final linking = connection.bleLinking || powerChange != null;
@@ -155,8 +149,8 @@ class CameraSheet extends StatelessWidget {
             onPressed: disconnect,
           );
         }
-        // Off, and let go of until it says it is on: there is no link to
-        // disconnect, and turning the camera on is what links it again.
+        // There is no link to disconnect: turning the camera on is what
+        // links it again.
         if (connection.parked) {
           return _LinkRow(
             name: name,
@@ -232,8 +226,6 @@ class CameraSheet extends StatelessWidget {
           title: title,
           state: subtitle(l10n.connectionPillNotConnected),
           action: _LinkAction.connect,
-          // Links Bluetooth first when needed, or joins directly on Wi-Fi-only
-          // cameras.
           onPressed: () => unawaited(
             camera.isWifiOnly ? connection.connect() : connection.joinWifi(),
           ),
@@ -242,7 +234,6 @@ class CameraSheet extends StatelessWidget {
   }
 }
 
-/// What a [_LinkRow]'s button does.
 enum _LinkAction {
   connect,
 
@@ -254,9 +245,8 @@ enum _LinkAction {
   turnOn,
 }
 
-/// One link of the connection, Bluetooth or Wi-Fi: what it is doing and a
-/// button to connect it, stop connecting, disconnect it or turn the camera
-/// on. No button while nothing can be done about the link from its row.
+/// What one link, Bluetooth or Wi-Fi, is doing, and a button for what can
+/// be done about it.
 class _LinkRow extends StatelessWidget {
   const new({
     required this.name,
@@ -273,7 +263,7 @@ class _LinkRow extends StatelessWidget {
   final String title;
   final String state;
 
-  /// What the button does; null for a row without one.
+  /// Null for a row without a button.
   final _LinkAction? action;
   final VoidCallback? onPressed;
 
@@ -305,8 +295,6 @@ class _LinkRow extends StatelessWidget {
   }
 }
 
-/// The camera's battery and the photos that still fit on its storages,
-/// as it reports them over its Wi-Fi.
 class _StatusTiles extends StatelessWidget {
   const new({required this.status});
 
@@ -321,8 +309,8 @@ class _StatusTiles extends StatelessWidget {
     return Padding(
       key: const Key('camera-sheet-connected'),
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-      // The storage tile grows with a second storage and its caption; the
-      // battery tile is as tall as it is.
+      // The storage tile grows with a second storage; the battery tile
+      // follows its height.
       child: IntrinsicHeight(
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -363,8 +351,6 @@ class _StatusTiles extends StatelessWidget {
   }
 }
 
-/// The camera's name and identity beside a small drawing of its model, as
-/// the rows of the Cameras screen's other cameras have it.
 class _Header extends StatelessWidget {
   const new({required this.camera});
 
@@ -423,7 +409,6 @@ class _Header extends StatelessWidget {
   }
 }
 
-/// One of the status tiles (battery, storage).
 class _Tile extends StatelessWidget {
   const new({
     required this.label,
@@ -470,8 +455,8 @@ class _Tile extends StatelessWidget {
   }
 }
 
-/// Shrinks one line of tile content to the tile's width instead of
-/// wrapping or overflowing it at large text sizes.
+/// Shrinks one line to the tile's width instead of wrapping or overflowing
+/// it at large text sizes.
 class _Fit extends StatelessWidget {
   const new({required this.child});
 

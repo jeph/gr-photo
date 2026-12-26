@@ -3,11 +3,9 @@ import 'package:grphoto/src/connection/domain/wifi_consent_request.dart';
 import 'package:grphoto/src/shared/widgets/gr_dialog.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Explains the camera network before Android's own approval screen, the
-/// first time a camera's Wi-Fi is joined, or after Android showed that
-/// screen again and the join failed ([WifiConsentRequest.again]). Pops true
-/// for Continue / Try again and false for Not now; whoever shows it closes
-/// it if the request is withdrawn.
+/// Explains the camera network before Android's own approval screen.
+/// Pops true for Continue / Try again and false for Not now; whoever shows
+/// it closes it if the request is withdrawn.
 class WifiConsentDialog extends StatelessWidget {
   const new({required this.request, super.key});
 

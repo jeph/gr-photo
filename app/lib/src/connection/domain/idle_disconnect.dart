@@ -11,39 +11,35 @@ import 'package:grphoto/src/settings/domain/settings.dart';
 
 /// Leaves the camera's Wi-Fi ([ConnectionController.leaveUnusedWifi])
 /// after [SettingsController.autoDisconnect] without use, keeping
-/// Bluetooth. Joining the Wi-Fi is slow, so nothing else ends it once it
-/// is up short of the user asking: it stays when the user moves on to a
-/// page that does not need it, or back to the Cameras screen. \[design\]
+/// Bluetooth. Joining the Wi-Fi is slow, so nothing else short of the user
+/// asking ends it once it is up. \[design\]
 ///
-/// Use is a touch, scroll or key press anywhere in the app (reported by
-/// `IdleInput`), navigation (`IdleNavigatorObserver`), and a download,
-/// movie copy, playback or live view ([hold]), whose end counts as use
-/// too. Counting starts when the Wi-Fi comes up and measures wall-clock
-/// time ([clock]), so time in the background counts.
+/// Use is a touch, scroll or key press anywhere in the app (`IdleInput`),
+/// navigation (`IdleNavigatorObserver`), and a download, movie copy,
+/// playback or live view ([hold]), whose end counts as use too. The time is
+/// wall-clock time ([clock]) from when the Wi-Fi comes up, so time in the
+/// background counts.
 ///
 /// Where the camera network outlives the app (iOS,
-/// `GrCameraEnvironment.wifiOutlivesApp`), a timer cannot be relied on off
-/// screen: iOS suspends the app within seconds, and a suspended or ended
-/// app keeps the phone on the camera's network, and the camera on, for as
-/// long as it lies there. So once the app is off screen the Wi-Fi, or a
-/// join still under way (iOS installs the network's configuration before
-/// the join completes), is left after [backgroundGrace], whatever the
-/// setting, in background time asked of iOS for it, and sooner when iOS
-/// gives less than [backgroundGrace] and [backgroundMargin] together.
-/// It is kept while iOS keeps the app running for the download queue
-/// (`BackgroundDownloads.continued`), also between two downloads; a queue
-/// that ends off screen leaves it at once ([leaveOffScreen]), and when iOS
-/// ends the task the [backgroundGrace] that has passed counts. \[design\]
+/// `GrCameraEnvironment.wifiOutlivesApp`), iOS suspends the app within
+/// seconds off screen, and a suspended or ended app keeps the phone on the
+/// camera's network, and the camera on, for as long as it lies there. So
+/// off screen the Wi-Fi, or a join still under way (iOS installs the
+/// network's configuration before the join completes), is left after
+/// [backgroundGrace], whatever the setting, in background time asked of iOS
+/// for it, and sooner when iOS gives less than [backgroundGrace] and
+/// [backgroundMargin] together. It is kept while iOS keeps the app running
+/// for the download queue (`BackgroundDownloads.continued`); a queue that
+/// ends off screen leaves it at once ([leaveOffScreen]), and when iOS ends
+/// the task the [backgroundGrace] that has passed counts. \[design\]
 ///
 /// Everywhere else (Android) the phone stays on the camera's network only
 /// while the app runs, but the app can be frozen off screen, and its timer
 /// with it. So from the start of a join until the Wi-Fi is left the app
-/// holds its [CameraWifiService], a foreground service that keeps it
-/// running and shows the Wi-Fi, first as joining and then as connected
-/// with when it is left, with a Disconnect button, and off screen
-/// it keeps the phone awake until the Wi-Fi is due to be left and
-/// [awakeMargin] after. A leave that comes late anyway, because the phone
-/// slept regardless, says how long the app was really unused.
+/// holds its [CameraWifiService], and off screen it keeps the phone awake
+/// until the Wi-Fi is due to be left and [awakeMargin] after. A leave that
+/// comes late anyway, because the phone slept regardless, says how long the
+/// app was really unused.
 /// (research/protocol/connection-lifecycle.md §9, "What GR Photo does")
 final class IdleDisconnect {
   new({
@@ -101,24 +97,23 @@ final class IdleDisconnect {
   /// is left. Null in front, and everywhere else.
   DateTime? _offScreenUntil;
 
-  /// The background time asked of iOS, while it is held or being asked for.
+  /// Null when none is held or being asked for.
   Future<BackgroundTime>? _time;
   Future<void> _leaving = Future.value();
   bool _leavingOffScreen = false;
 
   StreamSubscription<void>? _disconnects;
 
-  /// What [_service] shows while it is held; null when it is not.
+  /// Null while [_service] is not held.
   CameraWifiNotice? _held;
 
   /// Until when [_service] keeps the phone awake; null for not at all.
   DateTime? _awakeUntil;
 
   /// Leaves the camera's Wi-Fi at once if the app is off screen where the
-  /// camera network outlives the app, and completes once that is done; at
-  /// once when there is nothing to leave. The download queue calls this
-  /// before it ends iOS's continued processing task, which lets iOS
-  /// suspend the app (`DownloadBackground`).
+  /// camera network outlives the app, and completes once that is done. The
+  /// download queue calls this before it ends iOS's continued processing
+  /// task, which lets iOS suspend the app (`DownloadBackground`).
   Future<void> leaveOffScreen() {
     if (_offScreenUntil == null || _leavingOffScreen || !_onWifi) {
       return _leaving;
@@ -129,7 +124,6 @@ final class IdleDisconnect {
     return _leaving;
   }
 
-  /// Records use now.
   void touch() => _last = clock.now();
 
   /// Keeps the Wi-Fi up until the returned callback runs (more than once
@@ -203,9 +197,6 @@ final class IdleDisconnect {
     unawaited(connection.leaveUnusedWifi(UnusedFor(unused)));
   }
 
-  /// Where the app can be frozen off screen: holds [_service] while on the
-  /// camera's Wi-Fi, and off screen has it keep the phone awake until the
-  /// Wi-Fi is due to be left.
   void _syncService() {
     if (_outlivesApp) return;
     if (!_onWifi) return _releaseService();
@@ -246,7 +237,6 @@ final class IdleDisconnect {
         ),
       );
 
-  /// What the phone shows of the camera's Wi-Fi, in the app's language.
   /// Auto-disconnect counts from the moment the Wi-Fi is up, so a join
   /// shows no countdown.
   CameraWifiNotice _notice() => _noticeText(
@@ -255,7 +245,6 @@ final class IdleDisconnect {
     cameraName: connection.camera?.name ?? '',
   );
 
-  /// Off screen where the camera network outlives the app.
   void _scheduleOffScreen() {
     if (_leavingOffScreen) return;
     if (!_onWifi) return _endTime();
@@ -272,7 +261,6 @@ final class IdleDisconnect {
   }
 
   void _leaveOffScreen() {
-    // The session traces why (`wifi.stop`, reason `background`).
     _leavingOffScreen = true;
     _leaving = connection
         .leaveUnusedWifi(const UnusedInBackground())

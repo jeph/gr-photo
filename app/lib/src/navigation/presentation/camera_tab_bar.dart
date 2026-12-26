@@ -3,8 +3,7 @@ import 'package:grphoto/src/connection/domain/camera_tab.dart';
 import 'package:grphoto/src/shared/widgets/dock.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The [Dock] switching the camera's pages: [tabs], the ones the camera
-/// has (`ConnectionController.tabs`).
+/// The [Dock] switching the camera's pages.
 class CameraTabBar extends StatelessWidget {
   const new({
     required this.tabs,
@@ -17,7 +16,6 @@ class CameraTabBar extends StatelessWidget {
   final CameraTab tab;
   final ValueChanged<CameraTab> onSelect;
 
-  /// The icon of [tab]'s page, here and on the camera card's buttons.
   static IconData icon(CameraTab tab) => switch (tab) {
     CameraTab.library => Icons.photo_library_outlined,
     CameraTab.shoot => Icons.photo_camera_outlined,

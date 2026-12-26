@@ -4,8 +4,7 @@ import 'package:grphoto/src/connection/domain/connect_failure.dart';
 import 'package:grphoto/src/connection/domain/connection_controller.dart';
 import 'package:grphoto/src/connection/domain/connection_status.dart';
 
-/// What the camera pill and the camera sheet say about the link, derived
-/// from the controller in this one place.
+/// What the camera pill and the camera sheet say about the link.
 @immutable
 final class LinkState {
   const new _(this.label, {required this.bluetooth});
@@ -51,8 +50,6 @@ final class LinkState {
   /// camera's Wi-Fi carries on without it.
   final bool bluetooth;
 
-  /// The camera is being turned on or off
-  /// ([ConnectionController.powerChange]).
   bool get changingPower =>
       label == LinkLabel.turningOn || label == LinkLabel.turningOff;
 
@@ -70,37 +67,31 @@ final class LinkState {
 
 enum LinkKind { offline, connecting, connected, reconnecting, failed }
 
-/// The link state the pill and the sheet name.
 enum LinkLabel {
   /// No link: no session, or one that let go of a camera that is off
   /// ([ConnectionController.parked]).
   offline,
 
-  /// Connecting failed.
   notConnected,
 
-  /// Linking over Bluetooth.
+  /// Over Bluetooth.
   connecting,
 
-  /// Joining the camera's Wi-Fi.
   connectingWifi,
 
-  /// Getting a lost link back.
   reconnecting,
 
-  /// Linked over Bluetooth only.
+  /// Without the camera's Wi-Fi.
   bluetooth,
 
-  /// On the camera's Wi-Fi.
   wifi,
 
-  /// Switched off with the Library open, while it is turned back on.
+  /// Turned off while its Wi-Fi was in use, and left off.
   cameraOff,
 
-  /// The camera is being turned on, until it is on and linked.
+  /// Until the camera is on and linked.
   turningOn,
 
-  /// The camera is being turned off, until it is linked again in its off
-  /// state.
+  /// Until the camera is linked again in its off state.
   turningOff,
 }

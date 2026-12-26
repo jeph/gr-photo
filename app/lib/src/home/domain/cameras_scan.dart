@@ -7,8 +7,7 @@ import 'package:grphoto/src/connection/domain/connection_controller.dart';
 import 'package:grphoto/src/connection/domain/connection_status.dart';
 
 /// Decides when the Cameras screen scans for the paired cameras
-/// ([presence]), and connects to the one used last by itself. The screen
-/// says when it is in front ([visible], [shown], [covered]).
+/// ([presence]), and connects to the one used last by itself.
 final class CamerasScan {
   new({
     required this._environment,
@@ -62,15 +61,12 @@ final class CamerasScan {
   }
 
   /// The Bluetooth permission's last answer; null until asked, and again
-  /// once a denial may have changed in the system settings: when the app
-  /// is hidden or another route covers the screen. Asked again when the
-  /// screen is back in front.
+  /// once a denial may have changed ([_forgetDenial]).
   bool? _permission;
   bool _askingPermission = false;
   bool _autoConnected = false;
   bool _disposed = false;
 
-  /// Shown on the home dock, with no other route over it.
   bool get _inFront => _shown && !_covered;
 
   /// Scans while the screen is in front and the app visible, a Bluetooth

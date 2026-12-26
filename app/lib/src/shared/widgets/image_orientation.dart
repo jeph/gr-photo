@@ -3,8 +3,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/widgets.dart';
 
-/// What a JPEG's header says about its layout: the stored (encoded) pixel
-/// size and the EXIF Orientation tag, if there is one.
+/// What a JPEG's header says about its layout.
 @immutable
 final class JpegLayout {
   const new({required this.width, required this.height, this.exifOrientation});
@@ -163,9 +162,8 @@ int? decodeWidth(JpegLayout? layout, int orientation, Size box, BoxFit fit) {
   return (w * scale).ceil().clamp(1, w);
 }
 
-/// Size of the decoded image: stored, or turned when the decoder applies
-/// the image's own tag ([JpegLayout.decoderOrients]); `cacheWidth` counts
-/// these pixels.
+/// Size of the decoded image, turned when the decoder applies the image's
+/// own tag; `cacheWidth` counts these pixels.
 (int, int) _decoded(JpegLayout layout) =>
     layout.decoderOrients && orientationSwapsAxes(layout.exifOrientation!)
     ? (layout.height, layout.width)
