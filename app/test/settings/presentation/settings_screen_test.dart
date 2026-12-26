@@ -11,6 +11,7 @@ import 'package:grphoto/src/shared/widgets/gr_dialog.dart';
 import 'package:grphoto/src/shared/widgets/toast.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../support/settings.dart';
 import '../../support/test_app.dart';
 
 void main() {
@@ -67,7 +68,7 @@ void main() {
       unawaited(settings.flush().whenComplete(() => flushed = true));
       await pumpUntil(tester, () => flushed, reason: 'settings write');
       final reloaded = (await tester.runAsync(
-        () => SettingsController.load(app.models.services.dataDir),
+        () => loadSettings(app.models.services.dataDir),
       ))!;
       expect(reloaded.theme, AppTheme.cyanotype);
       expect(reloaded.autoDisconnect, AutoDisconnect.never);
@@ -120,7 +121,7 @@ void main() {
     unawaited(models.settings.flush().whenComplete(() => flushed = true));
     await pumpUntil(tester, () => flushed, reason: 'settings write');
     final reloaded = (await tester.runAsync(
-      () => SettingsController.load(models.services.dataDir),
+      () => loadSettings(models.services.dataDir),
     ))!;
     expect(reloaded.albumName, 'StreetTokyo');
 
@@ -180,7 +181,7 @@ void main() {
     unawaited(models.settings.flush().whenComplete(() => flushed = true));
     await pumpUntil(tester, () => flushed, reason: 'settings write');
     final reloaded = (await tester.runAsync(
-      () => SettingsController.load(models.services.dataDir),
+      () => loadSettings(models.services.dataDir),
     ))!;
     expect(reloaded.saveFolder?.id, 'folder-2');
 

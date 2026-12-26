@@ -5,11 +5,12 @@ import 'package:gr_fake_camera/gr_fake_camera.dart';
 import 'package:grphoto/l10n/l10n.dart';
 import 'package:grphoto/src/library/presentation/library_screen.dart';
 import 'package:grphoto/src/looks/presentation/looks_screen.dart';
-import 'package:grphoto/src/settings/domain/settings.dart';
+import 'package:grphoto/src/settings/presentation/settings_l10n.dart';
 import 'package:grphoto/src/settings/presentation/settings_screen.dart';
 import 'package:grphoto/src/shoot/presentation/shoot_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../support/settings.dart';
 import '../../support/test_app.dart';
 
 void main() {
@@ -34,7 +35,7 @@ void main() {
       unawaited(settings.flush().whenComplete(() => flushed = true));
       await pumpUntil(tester, () => flushed, reason: 'settings write');
       final reloaded = (await tester.runAsync(
-        () => SettingsController.load(app.models.services.dataDir),
+        () => loadSettings(app.models.services.dataDir),
       ))!;
       return reloaded.language;
     }

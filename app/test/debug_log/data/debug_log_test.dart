@@ -7,6 +7,8 @@ import 'package:gr_camera/gr_camera.dart';
 import 'package:grphoto/src/debug_log/data/debug_log.dart';
 import 'package:grphoto/src/settings/domain/settings.dart';
 
+import '../../support/settings.dart';
+
 void main() {
   late Directory temp;
   late Directory logDir;
@@ -17,7 +19,7 @@ void main() {
   setUp(() async {
     temp = await Directory.systemTemp.createTemp('debug_log_test');
     logDir = Directory('${temp.path}/debug-log');
-    settings = await SettingsController.load(temp);
+    settings = await loadSettings(temp);
     shared.clear();
     shareGate = null;
   });
@@ -72,14 +74,14 @@ void main() {
     log.enabled = true;
     await settings.flush();
 
-    settings = await SettingsController.load(temp);
+    settings = await loadSettings(temp);
     expect(settings.debugLogging, isTrue);
     expect((await open(defaultEnabled: false)).enabled, isTrue);
 
     final again = await open();
     again.enabled = false;
     await settings.flush();
-    settings = await SettingsController.load(temp);
+    settings = await loadSettings(temp);
     expect((await open()).enabled, isFalse);
   });
 

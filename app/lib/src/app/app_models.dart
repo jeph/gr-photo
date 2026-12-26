@@ -19,8 +19,10 @@ import 'package:grphoto/src/geotag/domain/geotag_controller.dart';
 import 'package:grphoto/src/library/domain/library_model.dart';
 import 'package:grphoto/src/library/presentation/library_context.dart';
 import 'package:grphoto/src/looks/domain/looks_store.dart';
+import 'package:grphoto/src/settings/data/json_settings_repository.dart';
 import 'package:grphoto/src/settings/domain/download_album.dart';
 import 'package:grphoto/src/settings/domain/settings.dart';
+import 'package:grphoto/src/settings/presentation/settings_l10n.dart';
 import 'package:grphoto/src/updates/presentation/app_updates.dart';
 
 /// App-wide models, created once in `main` and reached through
@@ -42,7 +44,9 @@ final class AppModels {
   });
 
   static Future<AppModels> load(AppServices services) async {
-    final settings = await SettingsController.load(services.dataDir);
+    final settings = await SettingsController.load(
+      JsonSettingsRepository(services.dataDir, languageTags: appLanguages.keys),
+    );
     final cameras = await CameraStore.load(
       JsonCameraRepository(services.dataDir),
     );

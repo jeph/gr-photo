@@ -7,6 +7,7 @@ import 'package:grphoto/src/settings/presentation/debug_log_group.dart';
 import 'package:grphoto/src/settings/presentation/downloads_group.dart';
 import 'package:grphoto/src/settings/presentation/location_group.dart';
 import 'package:grphoto/src/settings/presentation/privacy_policy_screen.dart';
+import 'package:grphoto/src/settings/presentation/settings_l10n.dart';
 import 'package:grphoto/src/shared/app_info.dart';
 import 'package:grphoto/src/shared/scope.dart';
 import 'package:grphoto/src/shared/theme/app_theme.dart';

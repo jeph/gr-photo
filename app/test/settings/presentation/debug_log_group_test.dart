@@ -4,11 +4,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:gr_camera/gr_camera.dart';
 import 'package:grphoto/l10n/l10n.dart';
 import 'package:grphoto/src/debug_log/data/debug_log.dart';
-import 'package:grphoto/src/settings/domain/settings.dart';
 import 'package:grphoto/src/settings/presentation/debug_log_group.dart';
 import 'package:grphoto/src/shared/theme/tokens.dart';
 import 'package:grphoto/src/shared/widgets/toast.dart';
 import 'package:material_ui/material_ui.dart';
+
+import '../../support/settings.dart';
 
 void main() {
   late Directory temp;
@@ -21,7 +22,7 @@ void main() {
 
   Future<DebugLog> open(WidgetTester tester, ShareLogFiles share) async =>
       (await tester.runAsync(() async {
-        final settings = await SettingsController.load(temp);
+        final settings = await loadSettings(temp);
         return await DebugLog.open(
           dir: Directory('${temp.path}/debug-log'),
           defaultEnabled: true,

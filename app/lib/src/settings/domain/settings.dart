@@ -1,11 +1,7 @@
 import 'dart:async';
-import 'dart:io';
-import 'dart:ui' show Locale;
 
 import 'package:flutter/foundation.dart';
-import 'package:grphoto/l10n/app_localizations.dart';
 import 'package:grphoto/src/downloads/domain/save_destination.dart';
-import 'package:grphoto/src/shared/storage/json_file.dart';
 import 'package:grphoto/src/shared/theme/app_theme.dart';
 
 /// How long the camera's Wi-Fi stays connected without use before the app
@@ -46,136 +42,145 @@ String cleanAlbumName(String name) => name
     .replaceAll(albumNameForbidden, '')
     .replaceAll(RegExp(r'^[.\s]+|[.\s]+$'), '');
 
-/// User settings, persisted as `settings.json` in the app data directory.
+/// [name] cleaned ([cleanAlbumName]); null when nothing of it is left.
+String? usableAlbumName(String name) {
+  final cleaned = cleanAlbumName(name);
+  return cleaned.isEmpty ? null : cleaned;
+}
+
+/// Every setting at one moment, as [SettingsController] describes them; one
+/// not given is as it starts.
+@immutable
+final class Settings {
+  const new({
+    this.theme = AppTheme.system,
+    this.autoDisconnect = AutoDisconnect.fiveMinutes,
+    this.connectWhenNearby = true,
+    this.shootMode = ShootMode.remote,
+    this.debugLogging,
+    this.languageTag,
+    this.albumName,
+    this.saveFolder,
+  });
+
+  final AppTheme theme;
+  final AutoDisconnect autoDisconnect;
+  final bool connectWhenNearby;
+  final ShootMode shootMode;
+  final bool? debugLogging;
+  final String? languageTag;
+  final String? albumName;
+  final SaveFolder? saveFolder;
+
+  /// These settings with the given ones replaced. Those that can be null
+  /// are functions, so that they can be set to null.
+  Settings copyWith({
+    AppTheme? theme,
+    AutoDisconnect? autoDisconnect,
+    bool? connectWhenNearby,
+    ShootMode? shootMode,
+    bool? Function()? debugLogging,
+    String? Function()? languageTag,
+    String? Function()? albumName,
+    SaveFolder? Function()? saveFolder,
+  }) => Settings(
+    theme: theme ?? this.theme,
+    autoDisconnect: autoDisconnect ?? this.autoDisconnect,
+    connectWhenNearby: connectWhenNearby ?? this.connectWhenNearby,
+    shootMode: shootMode ?? this.shootMode,
+    debugLogging: debugLogging == null ? this.debugLogging : debugLogging(),
+    languageTag: languageTag == null ? this.languageTag : languageTag(),
+    albumName: albumName == null ? this.albumName : albumName(),
+    saveFolder: saveFolder == null ? this.saveFolder : saveFolder(),
+  );
+}
+
+/// Keeps the settings between runs of the app.
+abstract interface class SettingsRepository {
+  /// The settings last saved. Never fails: a setting that cannot be read is
+  /// as it starts.
+  Future<Settings> load();
+
+  /// Replaces what is kept with [settings], after the saves already asked
+  /// for. The returned future fails when this save does, which is also
+  /// reported in the debug log; later saves still run.
+  Future<void> save(Settings settings);
+
+  /// Completes when every save so far has finished; fails when the latest
+  /// one did.
+  Future<void> flush();
+}
+
+/// User settings, kept in a [SettingsRepository].
 final class SettingsController extends ChangeNotifier {
-  new _(this._file);
+  new _(this._repository, this._settings);
 
-  static Future<SettingsController> load(Directory dataDir) async {
-    final c = SettingsController._(
-      JsonFile(File('${dataDir.path}/settings.json')),
-    );
-    final json = await c._file.read();
-    if (json != null) {
-      c._theme = AppTheme.values.asNameMap()[json[_themeKey]] ?? c._theme;
-      c._autoDisconnect =
-          AutoDisconnect.values.asNameMap()[json['autoDisconnect']] ??
-          c._autoDisconnect;
-      c._shootMode =
-          ShootMode.values.asNameMap()[json['shootMode']] ?? c._shootMode;
-      final connectWhenNearby = json['connectWhenNearby'];
-      if (connectWhenNearby is bool) c._connectWhenNearby = connectWhenNearby;
-      final debugLogging = json['debugLogging'];
-      c
-        .._debugLogging = debugLogging is bool ? debugLogging : null
-        .._albumName = _usableAlbumName(json[_albumNameKey])
-        .._saveFolder = _savedFolder(json[_saveFolderKey])
-        // A language GR Photo is no longer translated into follows the phone.
-        .._language = AppLocalizations.supportedLocales
-            .where((locale) => locale.toLanguageTag() == json[_languageKey])
-            .firstOrNull;
-    }
-    return c;
-  }
+  static Future<SettingsController> load(SettingsRepository repository) async =>
+      SettingsController._(repository, await repository.load());
 
-  final JsonFile _file;
+  final SettingsRepository _repository;
+  Settings _settings;
 
-  /// Named from when the choices were Flutter's `ThemeMode`; its values are
-  /// the [AppTheme] names, so a choice saved then still loads.
-  static const _themeKey = 'themeMode';
-
-  /// Holds the language's BCP 47 tag (`de`, `zh-Hant`).
-  static const _languageKey = 'language';
-  static const _albumNameKey = 'albumName';
-  static const _saveFolderKey = 'saveFolder';
-
-  AppTheme _theme = AppTheme.system;
-  AutoDisconnect _autoDisconnect = AutoDisconnect.fiveMinutes;
-  bool _connectWhenNearby = true;
-  ShootMode _shootMode = ShootMode.remote;
-  bool? _debugLogging;
-  Locale? _language;
-  String? _albumName;
-  SaveFolder? _saveFolder;
-
-  AppTheme get theme => _theme;
+  AppTheme get theme => _settings.theme;
 
   /// Leave the camera's Wi-Fi after this long without use.
-  AutoDisconnect get autoDisconnect => _autoDisconnect;
+  AutoDisconnect get autoDisconnect => _settings.autoDisconnect;
 
   /// Connect to the camera used last when the app opens and the Cameras
   /// screen sees it nearby (`CamerasScreen.autoConnect`). Off, the user
   /// connects it: from the camera card, its sheet or its pages.
-  bool get connectWhenNearby => _connectWhenNearby;
+  bool get connectWhenNearby => _settings.connectWhenNearby;
 
   /// Shoot opens in the mode used last; the first time in Remote, which
   /// needs no Wi-Fi.
-  ShootMode get shootMode => _shootMode;
+  ShootMode get shootMode => _settings.shootMode;
 
   /// Whether the app keeps debug logs (Settings, "Enable debug logging");
   /// null until the user chooses, so the build's default (on in dev, off in
   /// prod) applies.
-  bool? get debugLogging => _debugLogging;
+  bool? get debugLogging => _settings.debugLogging;
 
-  /// The language the user chose in Settings, one of
-  /// [AppLocalizations.supportedLocales]; null follows the phone's
+  /// The BCP 47 tag (`de`, `zh-Hant`) of the language the user chose in
+  /// Settings, one GR Photo is translated into; null follows the phone's
   /// languages.
-  Locale? get language => _language;
+  String? get languageTag => _settings.languageTag;
 
   /// The photo library album downloads are saved to, when the user named
   /// one in Settings; null saves to the build's own album
   /// (`DownloadEngine.albumFor`).
-  String? get albumName => _albumName;
+  String? get albumName => _settings.albumName;
 
   /// The folder downloads are saved to, when the user picked one in
   /// Settings (`MediaSaver.pickFolder`); null saves to the photo library.
-  SaveFolder? get saveFolder => _saveFolder;
+  SaveFolder? get saveFolder => _settings.saveFolder;
 
-  set theme(AppTheme v) => _update(() => _theme = v);
-  set autoDisconnect(AutoDisconnect v) => _update(() => _autoDisconnect = v);
-  set connectWhenNearby(bool v) => _update(() => _connectWhenNearby = v);
-  set shootMode(ShootMode v) => _update(() => _shootMode = v);
-  set debugLogging(bool? v) => _update(() => _debugLogging = v);
-  set language(Locale? v) => _update(() => _language = v);
-  set albumName(String? v) => _update(() => _albumName = _usableAlbumName(v));
-  set saveFolder(SaveFolder? v) => _update(() => _saveFolder = v);
+  set theme(AppTheme v) => _update(_settings.copyWith(theme: v));
+  set autoDisconnect(AutoDisconnect v) =>
+      _update(_settings.copyWith(autoDisconnect: v));
+  set connectWhenNearby(bool v) =>
+      _update(_settings.copyWith(connectWhenNearby: v));
+  set shootMode(ShootMode v) => _update(_settings.copyWith(shootMode: v));
+  set debugLogging(bool? v) =>
+      _update(_settings.copyWith(debugLogging: () => v));
+  set languageTag(String? v) =>
+      _update(_settings.copyWith(languageTag: () => v));
 
-  /// [name] cleaned ([cleanAlbumName]); null when it is no string or
-  /// nothing of it is left.
-  static String? _usableAlbumName(Object? name) {
-    if (name is! String) return null;
-    final cleaned = cleanAlbumName(name);
-    return cleaned.isEmpty ? null : cleaned;
-  }
+  /// Kept as an album can be called ([usableAlbumName]).
+  set albumName(String? v) => _update(
+    _settings.copyWith(albumName: () => v == null ? null : usableAlbumName(v)),
+  );
+  set saveFolder(SaveFolder? v) =>
+      _update(_settings.copyWith(saveFolder: () => v));
 
-  /// The folder saved as [json]; null when it is not one.
-  static SaveFolder? _savedFolder(Object? json) => switch (json) {
-    {'id': final String id, 'name': final String name} => SaveFolder(
-      id: id,
-      name: name,
-    ),
-    _ => null,
-  };
-
-  /// Applies [change] at once and saves every setting; a failed write goes
+  /// Applies [changed] at once and saves every setting; a failed write goes
   /// to the debug log, and the next change writes every setting again.
-  void _update(void Function() change) {
-    change();
+  void _update(Settings changed) {
+    _settings = changed;
     notifyListeners();
-    final snapshot = {
-      _themeKey: _theme.name,
-      'autoDisconnect': _autoDisconnect.name,
-      'connectWhenNearby': _connectWhenNearby,
-      'shootMode': _shootMode.name,
-      'debugLogging': ?_debugLogging,
-      _languageKey: ?_language?.toLanguageTag(),
-      _albumNameKey: ?_albumName,
-      if (_saveFolder case SaveFolder(:final id, :final name))
-        _saveFolderKey: {'id': id, 'name': name},
-    };
-    unawaited(_file.save(() => snapshot));
+    unawaited(_repository.save(_settings));
   }
 
   /// Completes when every change so far is on disk; fails when the latest
   /// write did.
-  Future<void> flush() => _file.flush();
+  Future<void> flush() => _repository.flush();
 }

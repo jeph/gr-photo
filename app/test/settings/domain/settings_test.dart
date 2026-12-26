@@ -5,7 +5,10 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:grphoto/src/downloads/domain/save_destination.dart';
 import 'package:grphoto/src/settings/domain/settings.dart';
+import 'package:grphoto/src/settings/presentation/settings_l10n.dart';
 import 'package:grphoto/src/shared/theme/app_theme.dart';
+
+import '../../support/settings.dart';
 
 void main() {
   late Directory temp;
@@ -23,7 +26,7 @@ void main() {
 
   test('a failed write is reported, and later changes are saved with the '
       'ones it lost', () async {
-    final settings = await SettingsController.load(temp);
+    final settings = await loadSettings(temp);
     // A folder where settings.json goes: the write cannot replace it.
     final blocker = await Directory('${temp.path}/settings.json').create();
     settings
@@ -37,7 +40,7 @@ void main() {
     settings.autoDisconnect = AutoDisconnect.never;
     await settings.flush();
 
-    final reloaded = await SettingsController.load(temp);
+    final reloaded = await loadSettings(temp);
     expect(reloaded.theme, AppTheme.dark);
     expect(reloaded.shootMode, ShootMode.liveView);
     expect(reloaded.connectWhenNearby, isFalse);
@@ -54,50 +57,50 @@ void main() {
       languageCode: 'zh',
       scriptCode: 'Hant',
     );
-    final settings = await SettingsController.load(temp);
+    final settings = await loadSettings(temp);
     expect(settings.language, isNull);
     settings.language = traditionalChinese;
     await settings.flush();
-    expect((await SettingsController.load(temp)).language, traditionalChinese);
+    expect((await loadSettings(temp)).language, traditionalChinese);
 
     await File('${temp.path}/settings.json').writeAsString('{"language":"nb"}');
-    expect((await SettingsController.load(temp)).language, isNull);
+    expect((await loadSettings(temp)).language, isNull);
   });
 
   test('an album name is saved without what a folder name cannot hold, and '
       'no name or an unusable one leaves the choice to the build', () async {
-    final settings = await SettingsController.load(temp);
+    final settings = await loadSettings(temp);
     expect(settings.albumName, isNull);
     settings.albumName = '  .Tokyo/2026: day?  ';
     expect(settings.albumName, 'Tokyo2026 day');
     await settings.flush();
-    expect((await SettingsController.load(temp)).albumName, 'Tokyo2026 day');
+    expect((await loadSettings(temp)).albumName, 'Tokyo2026 day');
 
     settings.albumName = ' ./. ';
     expect(settings.albumName, isNull);
     await settings.flush();
-    expect((await SettingsController.load(temp)).albumName, isNull);
+    expect((await loadSettings(temp)).albumName, isNull);
 
     await File('${temp.path}/settings.json').writeAsString('{"albumName":7}');
-    expect((await SettingsController.load(temp)).albumName, isNull);
+    expect((await loadSettings(temp)).albumName, isNull);
   });
 
   test('the folder for downloads is saved until it is given up, and a saved '
       'value that is no folder saves to the photo library', () async {
-    final settings = await SettingsController.load(temp);
+    final settings = await loadSettings(temp);
     expect(settings.saveFolder, isNull);
     settings.saveFolder = const SaveFolder(id: 'folder-1', name: 'Imports');
     await settings.flush();
-    final reloaded = await SettingsController.load(temp);
+    final reloaded = await loadSettings(temp);
     expect(reloaded.saveFolder?.id, 'folder-1');
     expect(reloaded.saveFolder?.name, 'Imports');
 
     reloaded.saveFolder = null;
     await reloaded.flush();
-    expect((await SettingsController.load(temp)).saveFolder, isNull);
+    expect((await loadSettings(temp)).saveFolder, isNull);
 
     await File('${temp.path}/settings.json')
         .writeAsString('{"saveFolder":{"id":"folder-1"}}');
-    expect((await SettingsController.load(temp)).saveFolder, isNull);
+    expect((await loadSettings(temp)).saveFolder, isNull);
   });
 }

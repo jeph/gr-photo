@@ -11,6 +11,7 @@ import 'package:grphoto/src/cameras/data/json_camera_repository.dart';
 import 'package:grphoto/src/cameras/domain/camera_store.dart';
 import 'package:grphoto/src/cameras/domain/saved_camera.dart';
 import 'package:grphoto/src/geotag/domain/geotag_need.dart';
+import 'package:grphoto/src/settings/presentation/settings_l10n.dart';
 
 import '../../support/test_app.dart';
 

@@ -11,6 +11,7 @@ import 'package:grphoto/src/connection/presentation/idle_input.dart';
 import 'package:grphoto/src/connection/presentation/wifi_consent_dialog.dart';
 import 'package:grphoto/src/downloads/presentation/download_background.dart';
 import 'package:grphoto/src/settings/domain/settings.dart';
+import 'package:grphoto/src/settings/presentation/settings_l10n.dart';
 import 'package:grphoto/src/shared/scope.dart';
 import 'package:grphoto/src/shared/theme/tokens.dart';
 import 'package:grphoto/src/shared/widgets/toast.dart';
