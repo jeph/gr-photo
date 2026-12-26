@@ -8,7 +8,6 @@ import 'package:grphoto/src/connection/domain/connection_controller.dart';
 import 'package:grphoto/src/connection/domain/connection_status.dart';
 import 'package:grphoto/src/connection/domain/unused_wifi.dart';
 import 'package:grphoto/src/settings/domain/settings.dart';
-import 'package:grphoto/src/settings/presentation/settings_l10n.dart';
 
 /// Leaves the camera's Wi-Fi ([ConnectionController.leaveUnusedWifi])
 /// after [SettingsController.autoDisconnect] without use, keeping
@@ -52,6 +51,7 @@ final class IdleDisconnect {
     required this.settings,
     required this._environment,
     required this._service,
+    required this._noticeText,
     required this._continued,
   }) : _last = clock.now(),
        _outlivesApp = _environment.wifiOutlivesApp {
@@ -83,6 +83,7 @@ final class IdleDisconnect {
   final SettingsController settings;
   final GrCameraEnvironment _environment;
   final CameraWifiService _service;
+  final CameraWifiNoticeText _noticeText;
 
   /// True while iOS keeps the app running for the download queue.
   final ValueListenable<bool> _continued;
@@ -248,21 +249,11 @@ final class IdleDisconnect {
   /// What the phone shows of the camera's Wi-Fi, in the app's language.
   /// Auto-disconnect counts from the moment the Wi-Fi is up, so a join
   /// shows no countdown.
-  CameraWifiNotice _notice() {
-    final l10n = settingsL10n(settings);
-    final countdown = _connected ? settings.autoDisconnect.after : null;
-    return CameraWifiNotice(
-      title: _connected
-          ? l10n.cameraWifiNoticeTitle
-          : l10n.cameraWifiNoticeJoiningTitle,
-      text: countdown == null
-          ? ''
-          : l10n.cameraWifiNoticeText(countdown.inMinutes),
-      cameraName: connection.camera?.name ?? '',
-      disconnectLabel: l10n.connectionSheetDisconnect,
-      channelName: l10n.cameraWifiNoticeChannel,
-    );
-  }
+  CameraWifiNotice _notice() => _noticeText(
+    connected: _connected,
+    countdown: _connected ? settings.autoDisconnect.after : null,
+    cameraName: connection.camera?.name ?? '',
+  );
 
   /// Off screen where the camera network outlives the app.
   void _scheduleOffScreen() {

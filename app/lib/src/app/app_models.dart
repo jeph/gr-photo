@@ -11,6 +11,7 @@ import 'package:grphoto/src/cameras/domain/forget_camera.dart';
 import 'package:grphoto/src/connection/domain/camera_link.dart';
 import 'package:grphoto/src/connection/domain/connection_controller.dart';
 import 'package:grphoto/src/connection/domain/idle_disconnect.dart';
+import 'package:grphoto/src/connection/presentation/camera_wifi_notice.dart';
 import 'package:grphoto/src/connection/presentation/idle_input.dart';
 import 'package:grphoto/src/debug_log/data/file_debug_log.dart';
 import 'package:grphoto/src/debug_log/domain/debug_log.dart';
@@ -89,6 +90,7 @@ final class AppModels {
       settings: settings,
       environment: services.camera,
       service: services.cameraWifi,
+      noticeText: cameraWifiNoticeText(settings),
       continued: services.background.continued,
     );
     final geotag = GeotagController(

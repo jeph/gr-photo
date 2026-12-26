@@ -5,6 +5,7 @@ import 'package:gr_camera/gr_camera.dart';
 import 'package:gr_fake_camera/gr_fake_camera.dart';
 import 'package:gr_protocol/gr_protocol.dart'
     show WifiNetworkControl, WifiSecurity;
+import 'package:grphoto/src/connection/domain/camera_tab.dart';
 import 'package:grphoto/src/connection/domain/camera_wifi_service.dart';
 import 'package:grphoto/src/connection/domain/connection_status.dart';
 import 'package:grphoto/src/connection/domain/unused_wifi.dart';
@@ -352,6 +353,29 @@ void main() {
     expect(app.cameraWifi.held?.text, 'Disconnects after 5 min without use');
 
     await app.dispose();
+  });
+
+  test('the notice changes to the language chosen in Settings while it '
+      'shows', () async {
+    final app = await createTestApp(
+      config: const FakeCameraConfig(bonded: true),
+      saveCamera: true,
+    );
+    addTearDown(app.dispose);
+    await app.models.connection.openCamera(CameraTab.library);
+    expect(app.cameraWifi.held?.title, "Connected to the camera's Wi-Fi");
+
+    app.models.settings.languageTag = 'de';
+    expect(
+      app.cameraWifi.held,
+      const CameraWifiNotice(
+        title: 'Mit dem WLAN der Kamera verbunden',
+        text: 'Trennt nach 5 Min. ohne Nutzung',
+        cameraName: 'GR IV',
+        disconnectLabel: 'Trennen',
+        channelName: 'WLAN der Kamera',
+      ),
+    );
   });
 
   test('camera networks an earlier run left joined are removed at start-up '

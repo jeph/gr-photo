@@ -15,6 +15,7 @@ import 'package:grphoto/src/connection/domain/unused_wifi.dart';
 import 'package:grphoto/src/connection/presentation/camera_pill.dart';
 import 'package:grphoto/src/connection/presentation/camera_sheet.dart';
 import 'package:grphoto/src/connection/presentation/connect_failure_view.dart';
+import 'package:grphoto/src/connection/presentation/link_label_text.dart';
 import 'package:grphoto/src/geotag/presentation/live_geotag_switch.dart';
 import 'package:grphoto/src/home/presentation/camera_details.dart';
 import 'package:grphoto/src/navigation/presentation/camera_tab_bar.dart';

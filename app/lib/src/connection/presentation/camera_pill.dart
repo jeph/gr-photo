@@ -3,6 +3,7 @@ import 'package:grphoto/src/cameras/domain/camera_store.dart';
 import 'package:grphoto/src/connection/domain/connection_controller.dart';
 import 'package:grphoto/src/connection/domain/link_state.dart';
 import 'package:grphoto/src/connection/presentation/camera_sheet.dart';
+import 'package:grphoto/src/connection/presentation/link_label_text.dart';
 import 'package:grphoto/src/shared/scope.dart';
 import 'package:grphoto/src/shared/theme/tokens.dart';
 import 'package:intl/intl.dart';

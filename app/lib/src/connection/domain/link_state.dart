@@ -1,5 +1,4 @@
 import 'package:flutter/foundation.dart';
-import 'package:grphoto/l10n/l10n.dart';
 import 'package:grphoto/src/connection/domain/camera_power_change.dart';
 import 'package:grphoto/src/connection/domain/connect_failure.dart';
 import 'package:grphoto/src/connection/domain/connection_controller.dart';
@@ -103,18 +102,5 @@ enum LinkLabel {
 
   /// The camera is being turned off, until it is linked again in its off
   /// state.
-  turningOff;
-
-  String text(AppLocalizations l10n) => switch (this) {
-    offline => l10n.connectionPillOffline,
-    notConnected => l10n.connectionPillNotConnected,
-    connecting => l10n.connectionPillConnecting,
-    connectingWifi => l10n.connectionPillConnectingWifi,
-    reconnecting => l10n.connectionPillReconnecting,
-    bluetooth => l10n.connectionPillBluetooth,
-    wifi => l10n.connectionPillWifi,
-    cameraOff => l10n.connectionPillCameraOff,
-    turningOn => l10n.connectionPillTurningOn,
-    turningOff => l10n.connectionPillTurningOff,
-  };
+  turningOff,
 }

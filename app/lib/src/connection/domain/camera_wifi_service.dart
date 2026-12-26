@@ -64,3 +64,13 @@ final class CameraWifiNotice {
   int get hashCode =>
       Object.hash(title, text, cameraName, disconnectLabel, channelName);
 }
+
+/// Words the notice in the app's language as it is at the call: while the
+/// phone joins the camera's Wi-Fi, or once it is [connected]. [countdown]
+/// is the time without use after which auto-disconnect leaves the Wi-Fi;
+/// null for none.
+typedef CameraWifiNoticeText = CameraWifiNotice Function({
+  required bool connected,
+  required Duration? countdown,
+  required String cameraName,
+});
