@@ -276,6 +276,32 @@ void main() {
       );
     });
 
+    test('a change of language words the notice that is showing '
+        'anew', () async {
+      final location = FakePhoneLocation();
+      final app = await _app(config: _storing, location: location, live: true);
+      await app.models.connection.connect();
+      await _until(() => location.runNotice?.stopLabel == 'Stop');
+      // A change of status words the notice anew too; let those pass.
+      await _settle();
+      expect(location.runNotice!.stopLabel, 'Stop');
+
+      app.models.settings.language = const Locale('de');
+      await _until(() => location.runNotice?.stopLabel == 'Stoppen');
+      expect(location.runNotice!.run, _serial);
+    });
+
+    test('it is turned on also when the cameras file cannot be '
+        'written', () async {
+      final app = await _app(location: FakePhoneLocation());
+      final file = File('${app.models.services.dataDir.path}/cameras.json');
+      await file.delete();
+      await Directory('${file.path}/in the way').create(recursive: true);
+
+      expect(await app.models.geotag.turnLiveOn(_serial), isNull);
+      expect(_saved(app).liveGeotagging, isTrue);
+    });
+
     test("Stop on the phone's notice is saved before the run is let go: a "
         'phone that ends GR Photo with the run finds live geotagging off '
         'when the app is next opened', () async {
