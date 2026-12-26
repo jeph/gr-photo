@@ -45,7 +45,7 @@ class ShootScreen extends StatefulWidget {
 class _ShootScreenState extends State<ShootScreen> {
   late final StreamSubscription<ShootRefusal> _refusals;
   late final ConnectionController _connection = Provided.of(context);
-  late final IdleDisconnect _idle = Provided.of(context);
+  late final IdleDisconnect _idle;
   VoidCallback? _release;
   bool _started = false;
 
@@ -54,6 +54,7 @@ class _ShootScreenState extends State<ShootScreen> {
   @override
   void initState() {
     super.initState();
+    _idle = Provided.of(context);
     _refusals = _model.refusals.listen(_sayRefused);
     HardwareKeyboard.instance.addHandler(_onKey);
     _model.liveView.addListener(_holdWhileStreaming);

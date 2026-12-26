@@ -42,6 +42,7 @@ class WifiSetupFlow extends StatefulWidget {
 class _WifiSetupFlowState extends State<WifiSetupFlow> {
   // Read in initState: dispose needs them too, where looking them up is
   // no longer allowed.
+  late final GrCameraEnvironment _environment;
   late final CameraStore _cameras;
   late final ConnectionController _connection;
 
@@ -60,6 +61,7 @@ class _WifiSetupFlowState extends State<WifiSetupFlow> {
   @override
   void initState() {
     super.initState();
+    _environment = Provided.of(context);
     _cameras = Provided.of(context);
     _connection = Provided.of(context);
   }
@@ -118,7 +120,7 @@ class _WifiSetupFlowState extends State<WifiSetupFlow> {
     }
 
     final run = WifiCameraSetup(
-      Provided.of(context),
+      _environment,
       ssid: ssid,
       passphrase: passphrase,
     );

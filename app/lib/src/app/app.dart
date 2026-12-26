@@ -81,7 +81,7 @@ class RootScreen extends StatefulWidget {
 
 class _RootScreenState extends State<RootScreen> {
   late final ConnectionController _connection = Provided.of(context);
-  late final CameraStore _cameras = Provided.of(context);
+  late final CameraStore _cameras;
   late final SettingsController _settings = Provided.of(context);
   late final AppLifecycleListener _lifecycle;
 
@@ -102,6 +102,7 @@ class _RootScreenState extends State<RootScreen> {
   @override
   void initState() {
     super.initState();
+    _cameras = Provided.of(context);
     _connection.addListener(_onConnection);
     _lifecycle = AppLifecycleListener(onStateChange: _onLifecycle);
     // An app started off screen (by a camera being switched on, or by iOS

@@ -40,8 +40,8 @@ class DownloadBackground extends StatefulWidget {
 class _DownloadBackgroundState extends State<DownloadBackground> {
   late final DownloadEngine _engine = Provided.of(context);
   late final BackgroundDownloads _background = Provided.of(context);
-  late final IdleDisconnect _idle = Provided.of(context);
-  late final CameraStore _cameras = Provided.of(context);
+  late final IdleDisconnect _idle;
+  late final CameraStore _cameras;
   late final StreamSubscription<BackgroundDownloadAction> _actions;
 
   /// Set by a change of the queue. It waits for the event loop's next turn
@@ -60,6 +60,8 @@ class _DownloadBackgroundState extends State<DownloadBackground> {
   @override
   void initState() {
     super.initState();
+    _idle = Provided.of(context);
+    _cameras = Provided.of(context);
     _engine.addListener(_onQueue);
     _engine.progress.addListener(_onProgress);
     _actions = _background.actions.listen(_onAction);

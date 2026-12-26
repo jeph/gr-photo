@@ -51,7 +51,7 @@ class CamerasScreen extends StatefulWidget {
 class _CamerasScreenState extends State<CamerasScreen> with RouteAware {
   late final CameraStore _cameras = Provided.of(context);
   late final ConnectionController _connection = Provided.of(context);
-  late final RouteObserver<ModalRoute<void>> _routes = Provided.of(context);
+  late final RouteObserver<ModalRoute<void>> _routes;
   late final GrCameraEnvironment _environment = Provided.of(context);
   late final CameraPresence _presence = CameraPresence(_environment);
   ModalRoute<void>? _route;
@@ -80,6 +80,7 @@ class _CamerasScreenState extends State<CamerasScreen> with RouteAware {
   @override
   void initState() {
     super.initState();
+    _routes = Provided.of(context);
     _cameras.addListener(_update);
     _connection.addListener(_update);
     _presence.addListener(_onPresence);

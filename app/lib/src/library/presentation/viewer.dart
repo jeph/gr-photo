@@ -1761,7 +1761,7 @@ class _VideoPage extends StatefulWidget {
 
 class _VideoPageState extends State<_VideoPage> {
   late final LibraryContext _library = Provided.of(context);
-  late final IdleDisconnect _idle = Provided.of(context);
+  late final IdleDisconnect _idle;
   VideoPlayerController? _video;
   MovieDownload? _download;
   _MovieProblem? _problem;
@@ -1773,6 +1773,12 @@ class _VideoPageState extends State<_VideoPage> {
   /// Keeps the movie's copy on disk while the page shows: the player
   /// reads the file without asking the cache again.
   CacheHold? _movieHold;
+
+  @override
+  void initState() {
+    super.initState();
+    _idle = Provided.of(context);
+  }
 
   @override
   void didChangeDependencies() {
