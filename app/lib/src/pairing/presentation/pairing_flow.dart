@@ -3,11 +3,8 @@ import 'dart:async';
 import 'package:clock/clock.dart';
 import 'package:gr_camera/gr_camera.dart';
 import 'package:grphoto/l10n/l10n.dart';
-import 'package:grphoto/src/cameras/domain/camera_store.dart';
-import 'package:grphoto/src/cameras/domain/saved_camera.dart';
 import 'package:grphoto/src/cameras/presentation/camera_identity.dart';
-import 'package:grphoto/src/connection/domain/connection_controller.dart';
-import 'package:grphoto/src/connection/domain/connection_status.dart';
+import 'package:grphoto/src/pairing/domain/pairing_controller.dart';
 import 'package:grphoto/src/pairing/presentation/pairing_done.dart';
 import 'package:grphoto/src/pairing/presentation/pairing_failure.dart';
 import 'package:grphoto/src/pairing/presentation/pairing_widgets.dart';
@@ -25,18 +22,12 @@ import 'package:grphoto/src/shared/widgets/status_badge.dart';
 import 'package:grphoto/src/shared/widgets/trailing_fit.dart';
 import 'package:material_ui/material_ui.dart';
 
-enum _Page { find, instructions, pairing, failed }
-
-enum _Bluetooth { checking, ready, off, denied, unsupported, error }
-
 /// Pairs a new camera (mock boards `b-pair-find` … `b-pair-fail`): find it
 /// nearby, have the user open Execute Pairing, pair, then hand over to
-/// [PairingDoneScreen].
+/// [PairingDoneScreen]. [PairingController] does the work.
 ///
 /// Pushed over the Cameras screen; it shows a close button and leaves
-/// itself on success or cancel. Pairing never retries by itself: the
-/// camera's pairing mode is one-shot, so every attempt starts from the
-/// user reopening Execute Pairing.
+/// itself on success or cancel.
 class PairingFlow extends StatefulWidget {
   const new({super.key});
 
@@ -50,240 +41,61 @@ class PairingFlow extends StatefulWidget {
 }
 
 class _PairingFlowState extends State<PairingFlow> {
-  // Read in initState: dispose needs them too, where looking them up is
-  // no longer allowed.
-  late final GrCameraEnvironment _environment;
-  late final CameraStore _cameras;
-  late final ConnectionController _connection;
-
-  _Page _page = _Page.find;
-  _Bluetooth _bluetooth = _Bluetooth.checking;
-  Object? _bluetoothError;
-  int _findGeneration = 0;
-  NearbyScanner? _scanner;
-
-  NearbyCamera? _selected;
-  PairingRun? _run;
-  GrPairingStage _stage = GrPairingStage.scanning;
-
-  /// Why the last attempt failed; the failure page maps it to messages.
-  Object? _pairingError;
-
-  /// Set when starting to pair dropped the session to the current camera
-  /// (connecting, or linked over Bluetooth or Wi-Fi), so leaving without a
-  /// new pairing can bring it back.
-  bool _droppedSession = false;
-  bool _paired = false;
+  late final PairingController _pairing;
 
   @override
   void initState() {
     super.initState();
-    _environment = Provided.of(context);
-    _cameras = Provided.of(context);
-    _connection = Provided.of(context);
-    unawaited(_checkBluetooth(++_findGeneration));
+    _pairing = PairingController(
+      environment: Provided.of(context),
+      cameras: Provided.of(context),
+      connection: Provided.of(context),
+      clientName: Provided.of<AppInfo>(context).clientName,
+      onPaired: (serial) =>
+          Navigator.of(context)
+              .pushReplacement(PairingDoneScreen.route(serial)),
+    );
+    unawaited(_pairing.startFinding());
   }
 
   @override
   void dispose() {
-    _findGeneration++;
-    _scanner?.dispose();
-    final run = _run;
-    _run = null;
-    // The session comes back once the run has let go of its link.
-    final released = run?.cancel() ?? Future<void>.value();
-    if (_droppedSession && !_paired && _cameras.current != null) {
-      unawaited(released.whenComplete(_connection.connect));
-    }
+    _pairing.dispose();
     super.dispose();
   }
 
-  // ------------------------------------------------------------------ find
-
-  Future<void> _startFinding() async {
-    final generation = ++_findGeneration;
-    _stopScanner();
-    setState(() {
-      _page = _Page.find;
-      _bluetooth = _Bluetooth.checking;
-      _bluetoothError = null;
-    });
-    await _checkBluetooth(generation);
-  }
-
-  Future<void> _checkBluetooth(int generation) async {
-    bool current() => mounted && generation == _findGeneration;
-    try {
-      // A denied permission reads as unauthorized.
-      final state = await _environment.bluetoothState(waitForStartup: true);
-      if (!current()) return;
-      switch (state) {
-        case BleAdapterState.poweredOff:
-          setState(() => _bluetooth = _Bluetooth.off);
-        case BleAdapterState.unauthorized:
-          setState(() => _bluetooth = _Bluetooth.denied);
-        case BleAdapterState.unsupported:
-          setState(() => _bluetooth = _Bluetooth.unsupported);
-        case BleAdapterState.poweredOn ||
-            BleAdapterState.unknown ||
-            BleAdapterState.resetting:
-          setState(() {
-            _bluetooth = _Bluetooth.ready;
-            _scanner = NearbyScanner(_environment)..start();
-          });
-      }
-    } on Object catch (e) {
-      if (!current()) return;
-      setState(() {
-        _bluetooth = _Bluetooth.error;
-        _bluetoothError = e;
-      });
-    }
-  }
-
-  void _stopScanner() {
-    _scanner?.dispose();
-    _scanner = null;
-  }
-
-  void _select(NearbyCamera camera) {
-    _findGeneration++;
-    _stopScanner();
-    setState(() {
-      _selected = camera;
-      _page = _Page.instructions;
-    });
-  }
-
   Future<void> _openWifiSetup() async {
-    _findGeneration++;
-    _stopScanner();
+    _pairing.stopFinding();
     final finished = await WifiSetupFlow.push(context);
     if (!mounted) return;
     if (finished == true) {
       Navigator.of(context).pop();
       return;
     }
-    unawaited(_startFinding());
+    unawaited(_pairing.startFinding());
   }
-
-  // --------------------------------------------------------------- pairing
-
-  Future<void> _pair() async {
-    final selected = _selected;
-    if (selected == null || _run != null) return;
-    final run = PairingRun(
-      _environment,
-      target: selected,
-      clientName: Provided.of<AppInfo>(context).clientName,
-    );
-    setState(() {
-      _run = run;
-      _stage = GrPairingStage.scanning;
-      _pairingError = null;
-      _page = _Page.pairing;
-    });
-    switch (_connection.status) {
-      case ConnectionStatus.connecting ||
-          ConnectionStatus.bluetooth ||
-          ConnectionStatus.connected:
-        _droppedSession = true;
-      case ConnectionStatus.offline || ConnectionStatus.failed:
-        break;
-    }
-    // The session may hold a link to this very camera; pairing needs it.
-    await _connection.disconnect();
-    if (run.cancelled) return;
-    final GrPairedCamera paired;
-    try {
-      paired = await run.start(
-        onStage: (stage) {
-          if (mounted && _run == run) setState(() => _stage = stage);
-        },
-      );
-    } on Object catch (e) {
-      if (!mounted || run.cancelled) return;
-      setState(() {
-        _run = null;
-        _pairingError = e;
-        _page = _Page.failed;
-      });
-      return;
-    }
-    if (!mounted || run.cancelled) return;
-    await _finish(paired);
-  }
-
-  Future<void> _finish(GrPairedCamera paired) async {
-    _run = null;
-    _paired = true;
-    final existing = _cameras.cameras
-        .where((c) => c.serial == paired.serialNumber)
-        .firstOrNull;
-    final saved = SavedCamera(
-      paired: paired,
-      // Re-pairing a known camera keeps the name the user gave it, and
-      // what they chose for its geotagging.
-      name: existing?.name ?? SavedCamera.defaultName(paired),
-      pairedAt: DateTime.now(),
-      liveGeotagging: existing?.liveGeotagging ?? false,
-      backgroundGeotagging: existing?.backgroundGeotagging ?? false,
-      syncClock: existing?.syncClock ?? true,
-      storeLocationInfoPending: existing?.storeLocationInfoPending,
-    );
-    Navigator.of(context)
-        .pushReplacement(PairingDoneScreen.route(saved.serial));
-    await _cameras.add(saved);
-    // Connects to the new camera, which saving made the current one; the
-    // Cameras screen shows the steps once Done is pressed.
-    unawaited(_connection.connect());
-  }
-
-  /// Stops the running attempt. Leaving closes the flow; otherwise it
-  /// returns to the instructions, since the next attempt needs Execute
-  /// Pairing reopened anyway.
-  Future<void> _cancelPairing({bool leave = false}) async {
-    final run = _run;
-    _run = null;
-    if (leave) {
-      Navigator.of(context).pop();
-    } else {
-      setState(() => _page = _Page.instructions);
-    }
-    await run?.cancel();
-  }
-
-  void _pairAgain() => setState(() {
-    _pairingError = null;
-    _page = _Page.instructions;
-  });
-
-  // ------------------------------------------------------------ navigation
 
   void _back() {
-    switch (_page) {
-      case _Page.find:
+    switch (_pairing.page) {
+      case PairingPage.find:
         Navigator.of(context).pop();
-      case _Page.instructions || _Page.failed:
-        unawaited(_startFinding());
-      case _Page.pairing:
-        unawaited(_cancelPairing());
+      case PairingPage.instructions || PairingPage.failed:
+        unawaited(_pairing.startFinding());
+      case PairingPage.pairing:
+        unawaited(_pairing.cancelPairing());
     }
   }
 
-  /// Stops a running attempt right away: the route stays mounted during
-  /// its exit animation, long enough for a late OK on the camera to finish
-  /// pairing and save it.
   void _close() {
-    if (_run != null) {
-      unawaited(_cancelPairing(leave: true));
-    } else {
-      Navigator.of(context).pop();
-    }
+    Navigator.of(context).pop();
+    unawaited(_pairing.stopPairing());
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      ListenableBuilder(listenable: _pairing, builder: _build);
+
+  Widget _build(BuildContext context, _) {
     final close = GrIconButton(
       key: const Key('pairing-close'),
       icon: Icons.close_rounded,
@@ -296,52 +108,47 @@ class _PairingFlowState extends State<PairingFlow> {
       tooltip: context.l10n.pairingBack,
       onPressed: _back,
     );
-    final page = switch (_page) {
-      _Page.find => _FindPage(
+    final page = switch (_pairing.page) {
+      PairingPage.find => _FindPage(
         leading: close,
-        bluetooth: _bluetooth,
-        bluetoothError: _bluetoothError,
-        scanner: _scanner,
-        pairedSerials: {for (final c in _cameras.cameras) c.serial},
-        onRetry: _startFinding,
-        onSelect: _select,
+        bluetooth: _pairing.bluetooth,
+        bluetoothError: _pairing.bluetoothError,
+        scanner: _pairing.scanner,
+        pairedSerials: _pairing.pairedSerials,
+        onRetry: _pairing.startFinding,
+        onSelect: _pairing.select,
         onWifiSetup: () => unawaited(_openWifiSetup()),
       ),
-      _Page.instructions => _InstructionsPage(
+      PairingPage.instructions => _InstructionsPage(
         leading: back,
         trailing: close,
-        camera: _selected!,
-        pairAt: _nextAttemptAt(),
-        onPair: _pair,
+        camera: _pairing.selected!,
+        pairAt: _pairing.nextAttemptAt,
+        onPair: _pairing.pair,
       ),
-      _Page.pairing => _PairingPage(
+      PairingPage.pairing => _PairingPage(
         leading: back,
         trailing: close,
-        camera: _selected!,
-        stage: _stage,
-        onCancel: () => _cancelPairing(leave: true),
+        camera: _pairing.selected!,
+        stage: _pairing.stage,
+        onCancel: _close,
       ),
-      _Page.failed => _FailurePage(
+      PairingPage.failed => _FailurePage(
         leading: close,
-        error: _pairingError!,
-        camera: _selected!,
-        pairAt: _nextAttemptAt(),
-        onPairAgain: _pairAgain,
+        error: _pairing.pairingError!,
+        camera: _pairing.selected!,
+        pairAt: _pairing.nextAttemptAt,
+        onPairAgain: _pairing.showInstructions,
       ),
     };
     return PopScope(
-      canPop: _page == _Page.find,
+      canPop: _pairing.page == PairingPage.find,
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) _back();
       },
       child: Scaffold(body: SafeArea(child: page)),
     );
   }
-
-  /// When the selected camera accepts the next pairing attempt; null when
-  /// it does now.
-  DateTime? _nextAttemptAt() =>
-      PairingRun.nextAttemptAt(_environment, _selected!);
 }
 
 /// Builds with the whole seconds left until [until], rebuilding each
@@ -456,7 +263,7 @@ class _FindPage extends StatelessWidget {
   });
 
   final Widget? leading;
-  final _Bluetooth bluetooth;
+  final PairingBluetooth bluetooth;
   final Object? bluetoothError;
   final NearbyScanner? scanner;
   final Set<String> pairedSerials;
@@ -476,7 +283,8 @@ class _FindPage extends StatelessWidget {
         const SizedBox(height: 34),
         RadarHero(
           icon:
-              bluetooth == _Bluetooth.ready || bluetooth == _Bluetooth.checking
+              bluetooth == PairingBluetooth.ready ||
+                  bluetooth == PairingBluetooth.checking
               ? Icons.bluetooth_rounded
               : Icons.bluetooth_disabled_rounded,
         ),
@@ -591,7 +399,7 @@ class _FindPage extends StatelessWidget {
           ),
         );
     switch (bluetooth) {
-      case _Bluetooth.checking:
+      case PairingBluetooth.checking:
         return [
           SectionLabel(l10n.pairingNearbySection),
           GroupBox(
@@ -603,7 +411,7 @@ class _FindPage extends StatelessWidget {
             ],
           ),
         ];
-      case _Bluetooth.off:
+      case PairingBluetooth.off:
         return [
           problem(
             'pairing-bluetooth-off',
@@ -612,7 +420,7 @@ class _FindPage extends StatelessWidget {
             l10n.pairingBluetoothOffBody,
           ),
         ];
-      case _Bluetooth.denied:
+      case PairingBluetooth.denied:
         return [
           problem(
             'pairing-bluetooth-denied',
@@ -621,7 +429,7 @@ class _FindPage extends StatelessWidget {
             l10n.pairingBluetoothDeniedBody,
           ),
         ];
-      case _Bluetooth.unsupported:
+      case PairingBluetooth.unsupported:
         return [
           Padding(
             key: const Key('pairing-bluetooth-unsupported'),
@@ -637,7 +445,7 @@ class _FindPage extends StatelessWidget {
             ),
           ),
         ];
-      case _Bluetooth.error:
+      case PairingBluetooth.error:
         return [
           problem(
             'pairing-bluetooth-error',
@@ -646,7 +454,7 @@ class _FindPage extends StatelessWidget {
             _errorText(l10n, bluetoothError!),
           ),
         ];
-      case _Bluetooth.ready:
+      case PairingBluetooth.ready:
         final scanner = this.scanner!;
         return [
           SectionLabel(l10n.pairingNearbySection),
