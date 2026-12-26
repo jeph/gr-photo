@@ -1,12 +1,14 @@
 import 'dart:async';
-import 'dart:io';
+import 'dart:io' show File;
 import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
 import 'package:gr_camera/gr_camera.dart';
 import 'package:grphoto/l10n/l10n.dart';
+import 'package:grphoto/src/looks/domain/look_save_exception.dart';
 import 'package:grphoto/src/looks/domain/looks_model.dart';
 import 'package:grphoto/src/looks/domain/looks_store.dart';
+import 'package:grphoto/src/looks/domain/saved_look.dart';
 import 'package:grphoto/src/looks/presentation/look_base_stepper.dart';
 import 'package:grphoto/src/looks/presentation/look_compare.dart';
 import 'package:grphoto/src/looks/presentation/look_spec.dart';
@@ -238,10 +240,10 @@ class _LookEditorState extends State<LookEditor>
   /// with; null for a look without a photo.
   PreviewPhoto? _findOwnPhoto() {
     final saved = widget.saved;
-    final file = saved == null ? null : _model.store.photoOf(saved);
-    if (saved == null || file == null) return null;
+    final photo = saved == null ? null : _model.store.photoOf(saved);
+    if (saved == null || photo == null) return null;
     return PreviewPhoto(
-      image: _previewSized(FileImage(file)),
+      image: _previewSized(FileImage(File(photo))),
       rerender: LookRerender(_renderer, source: saved.photoLook),
       orientation: saved.photoOrientation,
     );
@@ -275,7 +277,7 @@ class _LookEditorState extends State<LookEditor>
     } on LookConflict catch (conflict) {
       if (mounted) await showLookConflict(context, conflict);
       return;
-    } on FileSystemException {
+    } on LookSaveException {
       toasts.failed(l10n.looksSaveFailed(name));
       return;
     }
@@ -316,7 +318,7 @@ class _LookEditorState extends State<LookEditor>
         if (saved == null || !await confirmDelete(context, saved)) return;
         try {
           await _model.store.delete(saved);
-        } on FileSystemException {
+        } on LookSaveException {
           toasts.failed(l10n.looksDeleteFailed(saved.name));
           return;
         }

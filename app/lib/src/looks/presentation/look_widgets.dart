@@ -1,10 +1,11 @@
-import 'dart:io';
+import 'dart:io' show File;
 
 import 'package:flutter/services.dart';
 import 'package:gr_camera/gr_camera.dart';
 import 'package:grphoto/l10n/l10n.dart';
 import 'package:grphoto/src/looks/domain/looks_model.dart';
 import 'package:grphoto/src/looks/domain/looks_store.dart';
+import 'package:grphoto/src/looks/domain/saved_look.dart';
 import 'package:grphoto/src/looks/presentation/look_spec.dart';
 import 'package:grphoto/src/shared/theme/tokens.dart';
 import 'package:grphoto/src/shared/widgets/gr_dialog.dart';
@@ -24,7 +25,8 @@ class LookThumb extends StatelessWidget {
     this.orientation,
   });
 
-  final File? photo;
+  /// The path of the photo; null shows the swatch.
+  final String? photo;
   final Look? look;
   final int? orientation;
 
@@ -35,7 +37,7 @@ class LookThumb extends StatelessWidget {
       return ExifOrientation(
         orientation: orientation ?? 1,
         child: Image.file(
-          photo,
+          File(photo),
           fit: BoxFit.cover,
           cacheWidth: 400,
           errorBuilder: (_, _, _) => _Swatch(look: look),

@@ -4,7 +4,10 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gr_fake_camera/gr_fake_camera.dart';
+import 'package:grphoto/src/looks/data/json_look_repository.dart';
+import 'package:grphoto/src/looks/domain/look_save_exception.dart';
 import 'package:grphoto/src/looks/domain/looks_store.dart';
+import 'package:grphoto/src/looks/domain/saved_look.dart';
 
 void main() {
   late Directory dataDir;
@@ -33,13 +36,13 @@ void main() {
   }
 
   Future<List<String>> namesOnDisk() async {
-    final store = await LooksStore.load(dataDir);
+    final store = await LooksStore.load(JsonLookRepository(dataDir));
     return [for (final l in store.looks) l.name];
   }
 
   test('a look with the name, the settings or both of a saved look is not '
       'added, and the conflict names that look', () async {
-    final store = await LooksStore.load(dataDir);
+    final store = await LooksStore.load(JsonLookRepository(dataDir));
     final tokyo = await store.add(name: 'Tokyo Night', data: data);
     // The same settings in other bytes: the header is not part of them.
     final sameSettings = Uint8List.fromList(data)..[1] = data[1] + 1;
@@ -66,7 +69,7 @@ void main() {
 
   test('a look is not renamed or changed into another saved look, but is '
       'saved again as itself', () async {
-    final store = await LooksStore.load(dataDir);
+    final store = await LooksStore.load(JsonLookRepository(dataDir));
     final tokyo = await store.add(name: 'Tokyo Night', data: data);
     final daido = await store.add(name: 'Daido', data: otherData);
 
@@ -92,7 +95,7 @@ void main() {
 
   test("a look with one saved look's settings and another's name is "
       'refused for its settings', () async {
-    final store = await LooksStore.load(dataDir);
+    final store = await LooksStore.load(JsonLookRepository(dataDir));
     final tokyo = await store.add(name: 'Tokyo Night', data: data);
     await store.add(name: 'Daido', data: otherData);
 
@@ -105,13 +108,13 @@ void main() {
   test(
     'a failed write does not stop the next one from reaching disk',
     () async {
-      final store = await LooksStore.load(dataDir);
+      final store = await LooksStore.load(JsonLookRepository(dataDir));
       final look = await store.add(name: 'Tokyo Night', data: data);
 
       final block = blockWrites();
       await expectLater(
         store.update(look.copyWith(name: 'Failed')),
-        throwsA(isA<FileSystemException>()),
+        throwsA(isA<LookSaveException>()),
       );
       expect(store.looks.single.name, 'Tokyo Night', reason: 'rolled back');
 
@@ -123,24 +126,24 @@ void main() {
 
   test('two overlapping updates that both fail leave the stored '
       'version', () async {
-    final store = await LooksStore.load(dataDir);
+    final store = await LooksStore.load(JsonLookRepository(dataDir));
     final look = await store.add(name: 'Tokyo Night', data: data);
 
     blockWrites();
     final first = store.update(look.copyWith(name: 'First'));
     final second = store.update(look.copyWith(name: 'Second'));
-    await expectLater(first, throwsA(isA<FileSystemException>()));
-    await expectLater(second, throwsA(isA<FileSystemException>()));
+    await expectLater(first, throwsA(isA<LookSaveException>()));
+    await expectLater(second, throwsA(isA<LookSaveException>()));
     expect(store.looks.single.name, 'Tokyo Night');
   });
 
   test('a look that could not be added is taken out, and adding it again '
       'stores it once', () async {
-    final store = await LooksStore.load(dataDir);
+    final store = await LooksStore.load(JsonLookRepository(dataDir));
     final block = blockWrites();
     await expectLater(
       store.add(name: 'Daido', data: data, photo: Uint8List(4)),
-      throwsA(isA<FileSystemException>()),
+      throwsA(isA<LookSaveException>()),
     );
     expect(store.looks, isEmpty);
     expect(Directory('${dataDir.path}/looks').listSync(), isEmpty);
@@ -154,7 +157,7 @@ void main() {
   test("a look saved from a photo keeps the photo's own look through edits "
       'and restarts; a look without a photo, or saved before GR Photo kept '
       'it, has none', () async {
-    final store = await LooksStore.load(dataDir);
+    final store = await LooksStore.load(JsonLookRepository(dataDir));
     final fromPhoto = await store.add(
       name: 'Street',
       data: data,
@@ -173,7 +176,7 @@ void main() {
 
     final edited = Uint8List.fromList(FakeLook.presets[2].data);
     await store.update(fromPhoto.copyWith(data: edited));
-    final reloaded = await LooksStore.load(dataDir);
+    final reloaded = await LooksStore.load(JsonLookRepository(dataDir));
     final street = reloaded.looks.singleWhere((l) => l.name == 'Street');
     expect(street.data, edited);
     expect(street.photoData, data, reason: 'the photo did not change');
@@ -191,14 +194,14 @@ void main() {
         ..remove('photoOrientation');
     }
     file.writeAsStringSync(jsonEncode(json));
-    final older = await LooksStore.load(dataDir);
+    final older = await LooksStore.load(JsonLookRepository(dataDir));
     expect(older.looks.map((l) => l.photoLook), [null, null]);
     expect(older.looks.map((l) => l.photoOrientation), [null, null]);
   });
 
   test('a delete that could not be written brings the look and its photo '
       'back', () async {
-    final store = await LooksStore.load(dataDir);
+    final store = await LooksStore.load(JsonLookRepository(dataDir));
     final look = await store.add(
       name: 'Soft Summer',
       data: data,
@@ -206,7 +209,7 @@ void main() {
     );
 
     final block = blockWrites();
-    await expectLater(store.delete(look), throwsA(isA<FileSystemException>()));
+    await expectLater(store.delete(look), throwsA(isA<LookSaveException>()));
     expect(store.looks.single.id, look.id);
     expect(store.photoOf(look), isNotNull);
 

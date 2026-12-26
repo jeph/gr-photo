@@ -7,7 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:gr_camera/gr_camera.dart';
 import 'package:gr_fake_camera/gr_fake_camera.dart';
 import 'package:grphoto/src/app/camera_pages.dart';
-import 'package:grphoto/src/looks/domain/looks_store.dart';
+import 'package:grphoto/src/looks/domain/saved_look.dart';
 import 'package:grphoto/src/looks/presentation/look_compare.dart';
 import 'package:grphoto/src/looks/presentation/look_preview.dart';
 import 'package:grphoto/src/navigation/presentation/camera_top_bar.dart';

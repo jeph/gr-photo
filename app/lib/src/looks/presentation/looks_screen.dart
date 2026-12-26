@@ -1,11 +1,12 @@
 import 'dart:async';
-import 'dart:io';
 
 import 'package:gr_camera/gr_camera.dart';
 import 'package:grphoto/l10n/l10n.dart';
 import 'package:grphoto/src/connection/domain/connection_controller.dart';
+import 'package:grphoto/src/looks/domain/look_save_exception.dart';
 import 'package:grphoto/src/looks/domain/looks_model.dart';
 import 'package:grphoto/src/looks/domain/looks_store.dart';
+import 'package:grphoto/src/looks/domain/saved_look.dart';
 import 'package:grphoto/src/looks/presentation/look_editor.dart';
 import 'package:grphoto/src/looks/presentation/look_spec.dart';
 import 'package:grphoto/src/looks/presentation/look_widgets.dart';
@@ -715,7 +716,7 @@ class _LookRowBody extends StatelessWidget {
 
   final SavedLook saved;
   final Look? look;
-  final File? photo;
+  final String? photo;
 
   /// The slots holding the look, tagged on a camera's page; null on the
   /// phone's, which has no slots to tag.
@@ -877,14 +878,14 @@ class _LookMenu extends StatelessWidget {
           await model.store.update(saved.copyWith(name: name));
         } on LookConflict catch (conflict) {
           if (context.mounted) await showLookConflict(context, conflict);
-        } on FileSystemException {
+        } on LookSaveException {
           toasts.failed(l10n.looksSaveFailed(name));
         }
       case _LookAction.delete:
         if (!await confirmDelete(context, saved)) return;
         try {
           await model.store.delete(saved);
-        } on FileSystemException {
+        } on LookSaveException {
           toasts.failed(l10n.looksDeleteFailed(saved.name));
         }
     }

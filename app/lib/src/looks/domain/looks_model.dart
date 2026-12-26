@@ -5,6 +5,7 @@ import 'package:gr_camera/gr_camera.dart';
 import 'package:grphoto/src/connection/domain/camera_error_code.dart';
 import 'package:grphoto/src/connection/domain/connection_controller.dart';
 import 'package:grphoto/src/looks/domain/looks_store.dart';
+import 'package:grphoto/src/looks/domain/saved_look.dart';
 
 /// Where reading the camera's Custom slots stands.
 enum SlotsState {

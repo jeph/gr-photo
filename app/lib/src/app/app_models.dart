@@ -19,6 +19,7 @@ import 'package:grphoto/src/downloads/domain/save_destination.dart';
 import 'package:grphoto/src/geotag/domain/geotag_controller.dart';
 import 'package:grphoto/src/library/domain/library_model.dart';
 import 'package:grphoto/src/library/presentation/library_context.dart';
+import 'package:grphoto/src/looks/data/json_look_repository.dart';
 import 'package:grphoto/src/looks/domain/looks_store.dart';
 import 'package:grphoto/src/settings/data/json_settings_repository.dart';
 import 'package:grphoto/src/settings/domain/download_album.dart';
@@ -52,7 +53,7 @@ final class AppModels {
     final cameras = await CameraStore.load(
       JsonCameraRepository(services.dataDir),
     );
-    final looks = await LooksStore.load(services.dataDir);
+    final looks = await LooksStore.load(JsonLookRepository(services.dataDir));
     final debugLog = await FileDebugLog.open(
       dir: services.debugLogDir,
       defaultEnabled: DebugLog.defaultEnabledFor(appFlavor),

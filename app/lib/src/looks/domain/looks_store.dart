@@ -1,98 +1,7 @@
-import 'dart:convert';
-import 'dart:io';
-
 import 'package:flutter/foundation.dart';
-import 'package:gr_camera/gr_camera.dart';
-
-import 'package:grphoto/src/shared/storage/json_file.dart';
-
-/// A look in the user's library: an Image Control (base image and
-/// parameters) under a name the user chose, with the photo it came from.
-@immutable
-final class SavedLook {
-  const new({
-    required this.id,
-    required this.name,
-    required this.data,
-    required this.created,
-    this.source,
-    this.photoData,
-    this.photoOrientation,
-  });
-
-  factory fromJson(Map<String, Object?> json) => SavedLook(
-    id: json['id']! as String,
-    name: json['name']! as String,
-    data: base64Decode(json['data']! as String),
-    created: DateTime.parse(json['created']! as String),
-    source: json['source'] as String?,
-    photoData: switch (json['photoData']) {
-      final String data => base64Decode(data),
-      _ => null,
-    },
-    photoOrientation: (json['photoOrientation'] as num?)?.toInt(),
-  );
-
-  final String id;
-  final String name;
-
-  /// The Image Control blob, as the camera's slots and `/imgctrl` carry it.
-  final Uint8List data;
-  final DateTime created;
-
-  /// Where the look came from, as the list shows it ("From …"): the file
-  /// name of the camera photo it was saved from, or the slot (`C1`) it was
-  /// read from; null for a look made in the app.
-  final String? source;
-
-  /// The Image Control blob the look's photo was developed with, which
-  /// stays as it was when the look is edited; null for a look without a
-  /// photo, and for one saved before GR Photo kept this.
-  final Uint8List? photoData;
-
-  /// The EXIF orientation (1–8) that shows the look's photo upright: a
-  /// camera stores its previews in the sensor's layout however it was
-  /// held (`orientationToApply`). Null shows the photo as stored: a look
-  /// without a photo, or one saved before GR Photo kept this.
-  final int? photoOrientation;
-
-  /// [data] read as a look; null when it is not one.
-  Look? get look => Look.fromBytes(data);
-
-  /// The look the photo was developed with ([photoData]), for showing the
-  /// photo under other looks; null when it is not known.
-  Look? get photoLook => switch (photoData) {
-    final data? => Look.fromBytes(data),
-    null => null,
-  };
-
-  /// What the look does to a picture, for telling whether two looks are
-  /// the same ([LookSettings]); null when [data] is not a look.
-  LookSettings? get settings => look?.settings;
-
-  SavedLook copyWith({String? name, Uint8List? data}) => SavedLook(
-    id: id,
-    name: name ?? this.name,
-    data: data ?? this.data,
-    created: created,
-    source: source,
-    photoData: photoData,
-    photoOrientation: photoOrientation,
-  );
-
-  Map<String, Object?> toJson() => {
-    'id': id,
-    'name': name,
-    'data': base64Encode(data),
-    'created': created.toIso8601String(),
-    'source': ?source,
-    'photoData': ?switch (photoData) {
-      final data? => base64Encode(data),
-      null => null,
-    },
-    'photoOrientation': ?photoOrientation,
-  };
-}
+import 'package:grphoto/src/looks/domain/look_repository.dart';
+import 'package:grphoto/src/looks/domain/look_save_exception.dart';
+import 'package:grphoto/src/looks/domain/saved_look.dart';
 
 /// What a look shares with the saved look that keeps it from being saved.
 enum LookConflictKind {
@@ -121,35 +30,15 @@ final class LookConflict implements Exception {
   String toString() => 'LookConflict(${kind.name}, ${other.name})';
 }
 
-/// The user's looks, persisted as `looks.json` in the app data directory,
-/// with each look's photo as `looks/<id>.jpg` beside it. Newest first.
+/// The user's looks, newest first, kept in a [LookRepository].
 final class LooksStore extends ChangeNotifier {
-  new _(this._file, this._photos);
+  new _(this._repository, this._looks);
 
-  static Future<LooksStore> load(Directory dataDir) async {
-    final store = LooksStore._(
-      JsonFile(File('${dataDir.path}/looks.json')),
-      Directory('${dataDir.path}/looks'),
-    );
-    final json = await store._file.read();
-    final list = json?['looks'];
-    if (list is List<Object?>) {
-      for (final item in list) {
-        if (item is! Map<String, Object?>) continue;
-        try {
-          store._looks.add(SavedLook.fromJson(item));
-        } on Object {
-          // A look this version cannot read is left out rather than
-          // failing the whole library.
-        }
-      }
-    }
-    return store;
-  }
+  static Future<LooksStore> load(LookRepository repository) async =>
+      LooksStore._(repository, [...await repository.load()]);
 
-  final JsonFile _file;
-  final Directory _photos;
-  final List<SavedLook> _looks = [];
+  final LookRepository _repository;
+  final List<SavedLook> _looks;
   Future<void> _queue = Future.value();
 
   List<SavedLook> get looks => List.unmodifiable(_looks);
@@ -161,11 +50,8 @@ final class LooksStore extends ChangeNotifier {
     return null;
   }
 
-  /// The photo kept for [look], if it has one.
-  File? photoOf(SavedLook look) {
-    final file = File('${_photos.path}/${look.id}.jpg');
-    return file.existsSync() ? file : null;
-  }
+  /// The path of the photo kept for [look], if it has one.
+  String? photoOf(SavedLook look) => _repository.photoPath(look.id);
 
   /// Adds a look named [name] holding [data], from [source] (see
   /// [SavedLook.source]), with [photo] (a JPEG) of the camera photo it was
@@ -174,7 +60,7 @@ final class LooksStore extends ChangeNotifier {
   /// ([SavedLook.photoOrientation]). Throws [LookConflict], storing
   /// nothing, when a saved look has its name or its settings. Completes
   /// once the look is on disk; when it cannot be written, the look is
-  /// taken out again and the [FileSystemException] is rethrown, so saving
+  /// taken out again and the [LookSaveException] is rethrown, so saving
   /// again stores it once.
   Future<SavedLook> add({
     required String name,
@@ -195,17 +81,13 @@ final class LooksStore extends ChangeNotifier {
     );
     final conflict = _conflictOf(look);
     if (conflict != null) throw conflict;
-    final photoFile = File('${_photos.path}/${look.id}.jpg');
     try {
-      if (photo != null) {
-        await _photos.create(recursive: true);
-        await photoFile.writeAsBytes(photo);
-      }
+      if (photo != null) await _repository.savePhoto(look.id, photo);
       _looks.insert(0, look);
       await _write();
-    } on FileSystemException {
+    } on LookSaveException {
       if (_looks.remove(look)) notifyListeners();
-      if (photoFile.existsSync()) await photoFile.delete();
+      await _repository.deletePhoto(look.id);
       rethrow;
     }
     return look;
@@ -214,7 +96,7 @@ final class LooksStore extends ChangeNotifier {
   /// Replaces the look with [look]'s id. Throws [LookConflict], changing
   /// nothing, when another saved look has its name or its settings.
   /// Completes once it is on disk; when it cannot be written, the earlier
-  /// version comes back and the [FileSystemException] is rethrown.
+  /// version comes back and the [LookSaveException] is rethrown.
   Future<void> update(SavedLook look) => _serial(() async {
     final i = _looks.indexWhere((l) => l.id == look.id);
     if (i < 0) return;
@@ -224,7 +106,7 @@ final class LooksStore extends ChangeNotifier {
     _looks[i] = look;
     try {
       await _write();
-    } on FileSystemException {
+    } on LookSaveException {
       _looks[i] = before;
       notifyListeners();
       rethrow;
@@ -257,7 +139,7 @@ final class LooksStore extends ChangeNotifier {
   }
 
   /// Removes [look]. Completes once the removal is on disk; when it cannot
-  /// be written, the look comes back and the [FileSystemException] is
+  /// be written, the look comes back and the [LookSaveException] is
   /// rethrown. Its photo is deleted only after a successful write.
   Future<void> delete(SavedLook look) => _serial(() async {
     final i = _looks.indexWhere((l) => l.id == look.id);
@@ -265,13 +147,12 @@ final class LooksStore extends ChangeNotifier {
     final removed = _looks.removeAt(i);
     try {
       await _write();
-    } on FileSystemException {
+    } on LookSaveException {
       _looks.insert(i, removed);
       notifyListeners();
       rethrow;
     }
-    final photo = File('${_photos.path}/${look.id}.jpg');
-    if (photo.existsSync()) await photo.delete();
+    await _repository.deletePhoto(look.id);
   });
 
   /// Runs [change] once every earlier change has finished, so a change, its
@@ -286,9 +167,7 @@ final class LooksStore extends ChangeNotifier {
 
   Future<void> _write() {
     notifyListeners();
-    return _file.write({
-      'looks': [for (final l in _looks) l.toJson()],
-    });
+    return _repository.save(looks);
   }
 
   /// Completes when every change so far has finished, whether or not it

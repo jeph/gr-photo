@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io' show File;
 import 'dart:ui' show DisplayFeature, DisplayFeatureState, DisplayFeatureType;
 
 import 'package:flutter/rendering.dart';
@@ -9,7 +10,7 @@ import 'package:gr_fake_camera/gr_fake_camera.dart';
 import 'package:grphoto/src/downloads/domain/media_saver.dart';
 import 'package:grphoto/src/library/presentation/library_screen.dart';
 import 'package:grphoto/src/library/presentation/viewer.dart';
-import 'package:grphoto/src/looks/domain/looks_store.dart';
+import 'package:grphoto/src/looks/domain/saved_look.dart';
 import 'package:grphoto/src/map/presentation/photo_map.dart';
 import 'package:grphoto/src/shared/widgets/group.dart';
 import 'package:grphoto/src/shared/widgets/image_orientation.dart';
@@ -488,7 +489,7 @@ void main() {
       final saved = looks.looks.first;
       await pumpUntilFound(tester, find.text('Saved ${saved.name}'));
       expect(saved.source, from);
-      return (saved, looks.photoOf(saved)!.readAsBytesSync());
+      return (saved, File(looks.photoOf(saved)!).readAsBytesSync());
     }
 
     Future<void> next() async {

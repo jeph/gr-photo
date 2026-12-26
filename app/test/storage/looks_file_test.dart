@@ -4,7 +4,7 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gr_camera/gr_camera.dart';
-import 'package:grphoto/src/looks/domain/looks_store.dart';
+import 'package:grphoto/src/looks/domain/saved_look.dart';
 
 import 'saved_files.dart';
 
@@ -77,7 +77,7 @@ void main() {
     expect(tokyo.photoData, base64Decode(_soft));
     expect(tokyo.photoLook, isA<Look>());
     expect(tokyo.photoOrientation, 6);
-    expect(looks.photoOf(tokyo)?.readAsStringSync(), 'photo of Tokyo');
+    expect(File(looks.photoOf(tokyo)!).readAsStringSync(), 'photo of Tokyo');
 
     expect(daido.id, 'gsuz3m9a40');
     expect(daido.name, 'Daido');
@@ -86,7 +86,7 @@ void main() {
     expect(daido.source, 'C1');
     expect(daido.photoData, isNull);
     expect(daido.photoOrientation, isNull);
-    expect(looks.photoOf(daido)?.readAsStringSync(), 'photo of Daido');
+    expect(File(looks.photoOf(daido)!).readAsStringSync(), 'photo of Daido');
 
     await looks.update(daido.copyWith(name: 'Moriyama'));
     expect(await saved(), {
