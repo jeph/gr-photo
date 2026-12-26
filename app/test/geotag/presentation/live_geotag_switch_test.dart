@@ -2,7 +2,7 @@ import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gr_camera/gr_camera.dart';
 import 'package:gr_fake_camera/gr_fake_camera.dart';
-import 'package:grphoto/src/connection/domain/connection_controller.dart';
+import 'package:grphoto/src/connection/domain/connection_status.dart';
 import 'package:grphoto/src/shared/widgets/gr_dialog.dart';
 import 'package:material_ui/material_ui.dart';
 

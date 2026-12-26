@@ -18,8 +18,12 @@ import 'package:gr_protocol/gr_protocol.dart'
         WifiNetworkControl,
         WifiSecurity;
 import 'package:grphoto/src/cameras/domain/saved_camera.dart';
+import 'package:grphoto/src/connection/domain/camera_tab.dart';
+import 'package:grphoto/src/connection/domain/connect_failure.dart';
 import 'package:grphoto/src/connection/domain/connection_controller.dart';
+import 'package:grphoto/src/connection/domain/connection_status.dart';
 import 'package:grphoto/src/connection/domain/link_state.dart';
+import 'package:grphoto/src/connection/domain/unused_wifi.dart';
 
 import '../../support/test_app.dart';
 

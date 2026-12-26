@@ -3,7 +3,7 @@ import 'dart:math' as math;
 
 import 'package:gr_camera/gr_camera.dart';
 import 'package:grphoto/l10n/l10n.dart';
-import 'package:grphoto/src/connection/domain/connection_controller.dart';
+import 'package:grphoto/src/connection/domain/connection_status.dart';
 import 'package:grphoto/src/connection/presentation/camera_pill.dart';
 import 'package:grphoto/src/connection/presentation/connect_failure_view.dart';
 import 'package:grphoto/src/connection/presentation/connect_steps.dart';

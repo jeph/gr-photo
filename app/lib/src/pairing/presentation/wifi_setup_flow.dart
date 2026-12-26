@@ -8,6 +8,7 @@ import 'package:grphoto/src/cameras/domain/saved_camera.dart';
 import 'package:grphoto/src/cameras/presentation/camera_identity.dart';
 import 'package:grphoto/src/cameras/presentation/camera_rename.dart';
 import 'package:grphoto/src/connection/domain/connection_controller.dart';
+import 'package:grphoto/src/connection/domain/connection_status.dart';
 import 'package:grphoto/src/pairing/presentation/pairing_widgets.dart';
 import 'package:grphoto/src/shared/scope.dart';
 import 'package:grphoto/src/shared/theme/tokens.dart';

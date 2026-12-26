@@ -7,6 +7,8 @@ import 'package:grphoto/src/app/camera_pages.dart';
 import 'package:grphoto/src/app/home_pages.dart';
 import 'package:grphoto/src/cameras/domain/camera_store.dart';
 import 'package:grphoto/src/connection/domain/connection_controller.dart';
+import 'package:grphoto/src/connection/domain/connection_status.dart';
+import 'package:grphoto/src/connection/domain/wifi_consent_request.dart';
 import 'package:grphoto/src/connection/presentation/idle_input.dart';
 import 'package:grphoto/src/connection/presentation/wifi_consent_dialog.dart';
 import 'package:grphoto/src/downloads/presentation/download_background.dart';

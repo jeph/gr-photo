@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gr_camera/gr_camera.dart' show GrSessionOptions;
 import 'package:gr_fake_camera/gr_fake_camera.dart';
-import 'package:grphoto/src/connection/domain/connection_controller.dart';
+import 'package:grphoto/src/connection/domain/connection_status.dart';
 import 'package:grphoto/src/downloads/domain/background_downloads.dart';
 import 'package:grphoto/src/downloads/domain/media_saver.dart';
 import 'package:grphoto/src/library/presentation/library_screen.dart';

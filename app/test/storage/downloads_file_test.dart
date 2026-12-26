@@ -4,7 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gr_camera/gr_camera.dart';
 import 'package:gr_fake_camera/gr_fake_camera.dart';
-import 'package:grphoto/src/connection/domain/connection_controller.dart';
+import 'package:grphoto/src/connection/domain/camera_tab.dart';
 import 'package:grphoto/src/downloads/data/cache_download_staging.dart';
 import 'package:grphoto/src/downloads/data/json_download_repository.dart';
 import 'package:grphoto/src/downloads/domain/download_engine.dart';

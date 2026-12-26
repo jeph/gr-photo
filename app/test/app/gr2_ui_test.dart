@@ -13,7 +13,7 @@ import 'package:grphoto/src/app/app_services.dart';
 import 'package:grphoto/src/cameras/data/json_camera_repository.dart';
 import 'package:grphoto/src/cameras/domain/camera_store.dart';
 import 'package:grphoto/src/cameras/domain/saved_camera.dart';
-import 'package:grphoto/src/connection/domain/connection_controller.dart';
+import 'package:grphoto/src/connection/domain/connection_status.dart';
 import 'package:grphoto/src/debug_log/domain/trace_relay.dart';
 import 'package:grphoto/src/shared/window/window_pose.dart';
 import 'package:grphoto/src/shoot/presentation/shoot_format.dart';

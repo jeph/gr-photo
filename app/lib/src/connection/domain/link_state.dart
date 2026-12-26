@@ -1,6 +1,9 @@
 import 'package:flutter/foundation.dart';
 import 'package:grphoto/l10n/l10n.dart';
+import 'package:grphoto/src/connection/domain/camera_power_change.dart';
+import 'package:grphoto/src/connection/domain/connect_failure.dart';
 import 'package:grphoto/src/connection/domain/connection_controller.dart';
+import 'package:grphoto/src/connection/domain/connection_status.dart';
 
 /// What the camera pill and the camera sheet say about the link, derived
 /// from the controller in this one place.

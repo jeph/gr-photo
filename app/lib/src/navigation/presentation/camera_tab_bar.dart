@@ -1,10 +1,10 @@
 import 'package:grphoto/l10n/l10n.dart';
-import 'package:grphoto/src/connection/domain/connection_controller.dart';
+import 'package:grphoto/src/connection/domain/camera_tab.dart';
 import 'package:grphoto/src/shared/widgets/dock.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The [Dock] switching the camera's pages: [tabs], the ones the camera
-/// has ([ConnectionController.tabs]).
+/// has (`ConnectionController.tabs`).
 class CameraTabBar extends StatelessWidget {
   const new({
     required this.tabs,

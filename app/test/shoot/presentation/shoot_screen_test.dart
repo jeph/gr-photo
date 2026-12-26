@@ -7,7 +7,7 @@ import 'package:gr_camera/gr_camera.dart';
 import 'package:gr_fake_camera/gr_fake_camera.dart';
 // Only to check the simulated camera's Operation Mode.
 import 'package:gr_protocol/gr_protocol.dart' show BleOperationMode;
-import 'package:grphoto/src/connection/domain/connection_controller.dart';
+import 'package:grphoto/src/connection/domain/connection_status.dart';
 import 'package:grphoto/src/library/presentation/library_screen.dart';
 import 'package:grphoto/src/library/presentation/shot_cell.dart';
 import 'package:grphoto/src/library/presentation/viewer.dart';

@@ -1,3 +1,4 @@
+import 'package:grphoto/src/connection/domain/camera_tab.dart';
 import 'package:grphoto/src/connection/domain/connection_controller.dart';
 import 'package:grphoto/src/downloads/presentation/download_bar.dart';
 import 'package:grphoto/src/library/presentation/library_screen.dart';

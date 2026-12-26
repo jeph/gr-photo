@@ -12,7 +12,7 @@ import 'package:gr_protocol/gr_protocol.dart'
         BleTransport,
         grRicohCompanyId;
 import 'package:grphoto/src/cameras/domain/saved_camera.dart';
-import 'package:grphoto/src/connection/domain/connection_controller.dart';
+import 'package:grphoto/src/connection/domain/connection_status.dart';
 import 'package:grphoto/src/library/presentation/library_screen.dart';
 import 'package:grphoto/src/pairing/presentation/pairing_flow.dart';
 import 'package:grphoto/src/shared/theme/tokens.dart';

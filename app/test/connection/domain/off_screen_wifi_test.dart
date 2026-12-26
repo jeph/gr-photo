@@ -6,7 +6,8 @@ import 'package:gr_fake_camera/gr_fake_camera.dart';
 import 'package:gr_protocol/gr_protocol.dart'
     show WifiNetworkControl, WifiSecurity;
 import 'package:grphoto/src/connection/domain/camera_wifi_service.dart';
-import 'package:grphoto/src/connection/domain/connection_controller.dart';
+import 'package:grphoto/src/connection/domain/connection_status.dart';
+import 'package:grphoto/src/connection/domain/unused_wifi.dart';
 import 'package:grphoto/src/library/presentation/library_screen.dart';
 import 'package:grphoto/src/settings/domain/settings.dart';
 import 'package:material_ui/material_ui.dart';
