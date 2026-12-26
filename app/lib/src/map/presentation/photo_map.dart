@@ -2,8 +2,9 @@ import 'dart:async';
 
 import 'package:flutter/services.dart';
 import 'package:gr_camera/gr_camera.dart';
-import 'package:grphoto/src/map/data/map_network.dart';
+import 'package:grphoto/src/map/domain/map_network.dart';
 import 'package:grphoto/src/map/presentation/map_style.dart';
+import 'package:grphoto/src/shared/scope.dart';
 import 'package:grphoto/src/shared/theme/tokens.dart';
 import 'package:maplibre_gl/maplibre_gl.dart';
 import 'package:material_ui/material_ui.dart';
@@ -17,8 +18,8 @@ import 'package:material_ui/material_ui.dart';
 ///
 /// MapLibre draws it from OpenFreeMap's tiles, fetched over the internet:
 /// the only traffic of GR Photo that does not go to a camera
-/// ([useInternetForMap]). Without a connection
-/// the pin stands on the empty ground of the theme.
+/// ([MapNetwork]). Without a connection the pin stands on the empty ground
+/// of the theme.
 class PhotoMap extends StatefulWidget {
   const new({required this.place, required this.zoom, super.key});
 
@@ -37,7 +38,7 @@ class _PhotoMapState extends State<PhotoMap> {
   /// The style's template, once the map can be drawn: its requests are
   /// routed first.
   late final Future<String> _template = () async {
-    await useInternetForMap();
+    await Provided.of<MapNetwork>(context).useInternet();
     return await loadMapStyleTemplate();
   }();
 

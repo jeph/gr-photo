@@ -1,6 +1,8 @@
 import 'package:flutter/widgets.dart';
 import 'package:grphoto/src/app/app_models.dart';
 import 'package:grphoto/src/debug_log/domain/debug_log.dart';
+import 'package:grphoto/src/map/data/platform_map_network.dart';
+import 'package:grphoto/src/map/domain/map_network.dart';
 import 'package:grphoto/src/shared/app_info.dart';
 import 'package:grphoto/src/shared/scope.dart';
 import 'package:grphoto/src/updates/presentation/app_updates.dart';
@@ -36,6 +38,7 @@ class AppScope extends StatelessWidget {
     provide(models.downloads);
     provide(models.library);
     provide(models.routes);
+    provide<MapNetwork>(const PlatformMapNetwork());
     // Null in the other builds, whose code then leaves the updater out.
     provide<AppUpdates?>(AppUpdates.standalone ? models.updates : null);
     return scope;
