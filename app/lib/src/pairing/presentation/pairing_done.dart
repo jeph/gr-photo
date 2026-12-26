@@ -1,7 +1,9 @@
 import 'package:grphoto/l10n/l10n.dart';
-import 'package:grphoto/src/app/app_models.dart';
+import 'package:grphoto/src/cameras/domain/cameras.dart';
 import 'package:grphoto/src/cameras/presentation/camera_rename.dart';
 import 'package:grphoto/src/pairing/presentation/pairing_widgets.dart';
+import 'package:grphoto/src/settings/domain/settings.dart';
+import 'package:grphoto/src/shared/scope.dart';
 import 'package:grphoto/src/shared/theme/tokens.dart';
 import 'package:grphoto/src/shared/widgets/group.dart';
 import 'package:material_ui/material_ui.dart';
@@ -20,14 +22,15 @@ class PairingDoneScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final models = AppScope.of(context);
+    final cameras = Provided.of<CameraStore>(context);
+    final settings = Provided.of<SettingsController>(context);
     final c = GrColors.of(context);
     return Scaffold(
       body: SafeArea(
         child: ListenableBuilder(
-          listenable: Listenable.merge([models.cameras, models.settings]),
+          listenable: Listenable.merge([cameras, settings]),
           builder: (context, _) {
-            final camera = models.cameras.cameras
+            final camera = cameras.cameras
                 .where((c) => c.serial == serial)
                 .firstOrNull;
             final l10n = context.l10n;

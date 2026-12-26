@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:grphoto/l10n/l10n.dart';
-import 'package:grphoto/src/app/app_models.dart';
 import 'package:grphoto/src/connection/domain/connection_controller.dart';
 import 'package:grphoto/src/connection/domain/idle_disconnect.dart'
     show IdleDisconnect;
@@ -14,6 +13,7 @@ import 'package:grphoto/src/navigation/presentation/camera_top_bar.dart';
 import 'package:grphoto/src/pairing/presentation/pairing_widgets.dart'
     show TrailingFit;
 import 'package:grphoto/src/settings/domain/settings.dart';
+import 'package:grphoto/src/shared/scope.dart';
 import 'package:grphoto/src/shared/theme/tokens.dart';
 import 'package:grphoto/src/shared/widgets/group.dart';
 import 'package:grphoto/src/shared/widgets/toast.dart';
@@ -43,7 +43,8 @@ class ShootScreen extends StatefulWidget {
 
 class _ShootScreenState extends State<ShootScreen> {
   late final StreamSubscription<ShootRefusal> _refusals;
-  late final AppModels _app = AppScope.of(context);
+  late final ConnectionController _connection = Provided.of(context);
+  late final IdleDisconnect _idle = Provided.of(context);
   VoidCallback? _release;
   bool _started = false;
 
@@ -86,7 +87,7 @@ class _ShootScreenState extends State<ShootScreen> {
   void _holdWhileStreaming() {
     final streaming = _model.liveView.phase == LiveViewPhase.streaming;
     if (streaming && _release == null) {
-      _release = _app.idle.hold();
+      _release = _idle.hold();
     } else if (!streaming && _release != null) {
       _release!();
       _release = null;
@@ -110,7 +111,7 @@ class _ShootScreenState extends State<ShootScreen> {
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
-    listenable: Listenable.merge([_model, _app.connection]),
+    listenable: Listenable.merge([_model, _connection]),
     builder: (context, _) => switch (_model.mode) {
       ShootMode.remote => _RemoteView(model: _model),
       ShootMode.liveView => LiveViewPage(model: _model),

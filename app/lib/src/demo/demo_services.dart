@@ -81,7 +81,6 @@ Future<AppServices> buildDemoServices() async {
     debugLogDir: Directory('${data.path}/debug-log'),
     // As with a real camera, so the demo shows the same first join.
     askBeforeWifiJoin: Platform.isAndroid,
-    isDemo: true,
     windowPose: PlatformWindowPose(),
   );
 }

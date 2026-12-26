@@ -3,13 +3,14 @@ import 'dart:io';
 
 import 'package:gr_camera/gr_camera.dart';
 import 'package:grphoto/l10n/l10n.dart';
-import 'package:grphoto/src/app/app_models.dart';
+import 'package:grphoto/src/connection/domain/connection_controller.dart';
 import 'package:grphoto/src/looks/domain/looks_model.dart';
 import 'package:grphoto/src/looks/domain/looks_store.dart';
 import 'package:grphoto/src/looks/presentation/look_editor.dart';
 import 'package:grphoto/src/looks/presentation/look_spec.dart';
 import 'package:grphoto/src/looks/presentation/look_widgets.dart';
 import 'package:grphoto/src/navigation/presentation/camera_top_bar.dart';
+import 'package:grphoto/src/shared/scope.dart';
 import 'package:grphoto/src/shared/theme/tokens.dart';
 import 'package:grphoto/src/shared/widgets/group.dart';
 import 'package:grphoto/src/shared/widgets/pressable.dart';
@@ -82,9 +83,9 @@ class _LooksScreenState extends State<LooksScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final app = AppScope.of(context);
+    final connection = Provided.of<ConnectionController>(context);
     return ListenableBuilder(
-      listenable: Listenable.merge([_model, app.connection]),
+      listenable: Listenable.merge([_model, connection]),
       builder: (context, _) {
         final l10n = context.l10n;
         final onCamera = _model.onCamera;

@@ -3,7 +3,6 @@ import 'dart:math';
 
 import 'package:flutter/rendering.dart';
 import 'package:grphoto/l10n/l10n.dart';
-import 'package:grphoto/src/app/app_models.dart';
 import 'package:grphoto/src/connection/domain/connection_controller.dart';
 import 'package:grphoto/src/connection/presentation/connect_failure_view.dart';
 import 'package:grphoto/src/connection/presentation/connect_steps.dart';
@@ -13,11 +12,12 @@ import 'package:grphoto/src/downloads/presentation/download_bar.dart';
 import 'package:grphoto/src/library/domain/library_model.dart';
 import 'package:grphoto/src/library/domain/shot.dart';
 import 'package:grphoto/src/library/presentation/drag_select.dart';
-import 'package:grphoto/src/library/presentation/library_scope.dart';
+import 'package:grphoto/src/library/presentation/library_context.dart';
 import 'package:grphoto/src/library/presentation/shot_cell.dart';
 import 'package:grphoto/src/library/presentation/viewer.dart';
 import 'package:grphoto/src/navigation/presentation/camera_top_bar.dart';
 import 'package:grphoto/src/shared/format/format.dart';
+import 'package:grphoto/src/shared/scope.dart';
 import 'package:grphoto/src/shared/theme/tokens.dart';
 import 'package:grphoto/src/shared/widgets/gr_dialog.dart';
 import 'package:grphoto/src/shared/widgets/group.dart';
@@ -44,7 +44,7 @@ import 'package:material_ui/material_ui.dart';
 /// are whichever shot shows. Full screen there gives the shot the whole
 /// window instead of opening the viewer, and Back takes it back to the
 /// second page before it leaves the Library.
-class LibraryScreen extends StatelessWidget {
+class LibraryScreen extends StatefulWidget {
   const new({super.key, this.onShotWholeWindow});
 
   /// Told, when it changes, whether the shot beside the grid has the
@@ -52,24 +52,12 @@ class LibraryScreen extends StatelessWidget {
   final ValueChanged<bool>? onShotWholeWindow;
 
   @override
-  Widget build(BuildContext context) => LibraryScope(
-    library: AppScope.of(context).library,
-    child: _LibraryView(onShotWholeWindow: onShotWholeWindow),
-  );
+  State<LibraryScreen> createState() => _LibraryScreenState();
 }
 
-class _LibraryView extends StatefulWidget {
-  const new({required this.onShotWholeWindow});
-
-  final ValueChanged<bool>? onShotWholeWindow;
-
-  @override
-  State<_LibraryView> createState() => _LibraryViewState();
-}
-
-class _LibraryViewState extends State<_LibraryView> {
-  late final AppModels _app = AppScope.of(context);
-  late final LibraryContext _library = LibraryScope.of(context);
+class _LibraryScreenState extends State<LibraryScreen> {
+  late final ConnectionController _connection = Provided.of(context);
+  late final LibraryContext _library = Provided.of(context);
   LibraryFilter _filter = LibraryFilter.all;
   final Set<String> _selected = {};
   bool _selecting = false;
@@ -97,7 +85,7 @@ class _LibraryViewState extends State<_LibraryView> {
   /// The camera of the shot [_pane] shows.
   String? _paneSerial;
 
-  /// What [_LibraryView.onShotWholeWindow] was last told.
+  /// What [LibraryScreen.onShotWholeWindow] was last told.
   bool _shotWholeWindow = false;
 
   /// The key of the shot [_pane] showed when the grid last brought its
@@ -300,10 +288,7 @@ class _LibraryViewState extends State<_LibraryView> {
   /// Opens the viewer on the shot of [shots] at [index].
   Future<void> _open(List<Shot> shots, int index) => Navigator.of(context).push(
     MaterialPageRoute<void>(
-      builder: (_) => LibraryScope(
-        library: _library,
-        child: ShotViewer(shots: shots, initialIndex: index),
-      ),
+      builder: (_) => ShotViewer(shots: shots, initialIndex: index),
     ),
   );
 
@@ -450,7 +435,7 @@ class _LibraryViewState extends State<_LibraryView> {
     listenable: Listenable.merge([
       _library.model,
       _library.engine,
-      _app.connection,
+      _connection,
       _pane,
     ]),
     builder: (context, _) => _build(context),
@@ -470,11 +455,11 @@ class _LibraryViewState extends State<_LibraryView> {
     final bottomInset = MediaQuery.paddingOf(context).bottom;
     // Without the camera's Wi-Fi the failure replaces the (cached) photos;
     // its Try again joins again.
-    final failure = _app.connection.failure;
+    final failure = _connection.failure;
     final wifiFailure = !model.connected && failure?.step == ConnectStep.wifi
         ? failure
         : null;
-    final camera = _app.connection.camera;
+    final camera = _connection.camera;
     final showsFailure = wifiFailure != null && camera != null;
     final l10n = context.l10n;
     // Cached photos stay up while their camera connects or is read again.
@@ -534,7 +519,7 @@ class _LibraryViewState extends State<_LibraryView> {
                       child: ConnectFailureView(
                         camera: camera,
                         failure: wifiFailure,
-                        connection: _app.connection,
+                        connection: _connection,
                       ),
                     ),
                   )
@@ -562,7 +547,7 @@ class _LibraryViewState extends State<_LibraryView> {
                       hasScrollBody: false,
                       child: _EmptyState(
                         model: model,
-                        connection: _app.connection,
+                        connection: _connection,
                         filter: _filter,
                       ),
                     ),
@@ -1259,7 +1244,7 @@ class _KindAction extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = GrColors.of(context);
     final l10n = context.l10n;
-    final library = LibraryScope.of(context);
+    final library = Provided.of<LibraryContext>(context);
     final files = [
       for (final s in shots) ...library.engine.filesToDownload(serial, s, kind),
     ];

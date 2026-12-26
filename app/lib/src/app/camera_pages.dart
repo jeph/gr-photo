@@ -1,10 +1,10 @@
-import 'package:grphoto/src/app/app_models.dart';
 import 'package:grphoto/src/connection/domain/connection_controller.dart';
 import 'package:grphoto/src/library/presentation/library_screen.dart';
 import 'package:grphoto/src/looks/domain/looks_model.dart';
 import 'package:grphoto/src/looks/presentation/looks_screen.dart';
 import 'package:grphoto/src/navigation/presentation/camera_tab_bar.dart';
 import 'package:grphoto/src/settings/domain/settings.dart';
+import 'package:grphoto/src/shared/scope.dart';
 import 'package:grphoto/src/shared/widgets/dock.dart';
 import 'package:grphoto/src/shoot/domain/shoot_model.dart';
 import 'package:grphoto/src/shoot/presentation/shoot_screen.dart';
@@ -23,14 +23,14 @@ class CameraPages extends StatefulWidget {
 }
 
 class _CameraPagesState extends State<CameraPages> {
-  late final AppModels _app = AppScope.of(context);
+  late final ConnectionController _connection = Provided.of(context);
   late final ShootModel _shoot = ShootModel(
-    connection: _app.connection,
-    settings: _app.settings,
+    connection: _connection,
+    settings: Provided.of(context),
   );
   late final LooksModel _looks = LooksModel.camera(
-    connection: _app.connection,
-    store: _app.looks,
+    connection: _connection,
+    store: Provided.of(context),
   );
   final Set<CameraTab> _built = {};
 
@@ -46,13 +46,13 @@ class _CameraPagesState extends State<CameraPages> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (_built.isEmpty) {
-      _app.connection.addListener(_onConnection);
+      _connection.addListener(_onConnection);
       _onConnection();
     }
   }
 
   void _onConnection() {
-    final tab = _app.connection.tab;
+    final tab = _connection.tab;
     if (tab != null && (tab != _tab || _built.isEmpty)) {
       _built.add(tab);
       if (mounted) setState(() => _tab = tab);
@@ -63,7 +63,7 @@ class _CameraPagesState extends State<CameraPages> {
 
   @override
   void dispose() {
-    _app.connection.removeListener(_onConnection);
+    _connection.removeListener(_onConnection);
     _shoot.dispose();
     _looks.dispose();
     super.dispose();
@@ -81,9 +81,9 @@ class _CameraPagesState extends State<CameraPages> {
             ? ExcludeSemantics(
                 excluding: _libraryShotWholeWindow,
                 child: CameraTabBar(
-                  tabs: _app.connection.tabs,
+                  tabs: _connection.tabs,
                   tab: _tab,
-                  onSelect: _app.connection.selectTab,
+                  onSelect: _connection.selectTab,
                 ),
               )
             : null,

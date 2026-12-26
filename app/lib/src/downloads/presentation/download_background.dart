@@ -2,10 +2,12 @@ import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 import 'package:grphoto/l10n/l10n.dart';
-import 'package:grphoto/src/app/app_models.dart';
+import 'package:grphoto/src/cameras/domain/cameras.dart';
+import 'package:grphoto/src/connection/domain/idle_disconnect.dart';
 import 'package:grphoto/src/downloads/domain/background_downloads.dart';
 import 'package:grphoto/src/downloads/domain/download_engine.dart';
 import 'package:grphoto/src/shared/format/format.dart';
+import 'package:grphoto/src/shared/scope.dart';
 
 /// How often transfer progress alone refreshes what the platform shows.
 /// Android drops notification updates that come much faster.
@@ -36,9 +38,10 @@ class DownloadBackground extends StatefulWidget {
 }
 
 class _DownloadBackgroundState extends State<DownloadBackground> {
-  late final AppModels _models = AppScope.of(context);
-  late final DownloadEngine _engine = _models.downloads;
-  late final BackgroundDownloads _background = _models.services.background;
+  late final DownloadEngine _engine = Provided.of(context);
+  late final BackgroundDownloads _background = Provided.of(context);
+  late final IdleDisconnect _idle = Provided.of(context);
+  late final CameraStore _cameras = Provided.of(context);
   late final StreamSubscription<BackgroundDownloadAction> _actions;
 
   /// Set by a change of the queue. It waits for the event loop's next turn
@@ -105,9 +108,8 @@ class _DownloadBackgroundState extends State<DownloadBackground> {
     _shown = status;
     final finished = _engine.remaining == 0 && _engine.failedCount == 0;
     final ends = status == null || status.paused;
-    final idle = _models.idle;
     _sent = _sent.then((_) async {
-      if (ends) await idle.leaveOffScreen();
+      if (ends) await _idle.leaveOffScreen();
       if (status != null) {
         await _background.show(status);
       } else {
@@ -131,7 +133,7 @@ class _DownloadBackgroundState extends State<DownloadBackground> {
     final done = _engine.batchDone;
     final total = _engine.batchTotal;
     final failed = _engine.failedCount;
-    final name = _models.cameras.cameras
+    final name = _cameras.cameras
         .where((c) => c.serial == serial)
         .firstOrNull
         ?.name;

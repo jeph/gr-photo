@@ -7,14 +7,14 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:gr_camera/gr_camera.dart';
 import 'package:grphoto/l10n/l10n.dart';
-import 'package:grphoto/src/app/app_models.dart';
+import 'package:grphoto/src/connection/domain/connection_controller.dart';
 import 'package:grphoto/src/connection/domain/idle_disconnect.dart';
 import 'package:grphoto/src/downloads/domain/download_engine.dart';
 import 'package:grphoto/src/geotag/domain/geotag_controller.dart';
 import 'package:grphoto/src/library/domain/library_model.dart';
 import 'package:grphoto/src/library/domain/shot.dart';
 import 'package:grphoto/src/library/domain/shot_over_details.dart';
-import 'package:grphoto/src/library/presentation/library_scope.dart';
+import 'package:grphoto/src/library/presentation/library_context.dart';
 import 'package:grphoto/src/library/presentation/movie_scrubber.dart';
 import 'package:grphoto/src/library/presentation/shot_cell.dart';
 import 'package:grphoto/src/looks/domain/looks_store.dart';
@@ -24,6 +24,7 @@ import 'package:grphoto/src/looks/presentation/look_widgets.dart';
 import 'package:grphoto/src/map/presentation/photo_map.dart';
 import 'package:grphoto/src/navigation/presentation/camera_top_bar.dart';
 import 'package:grphoto/src/shared/format/format.dart';
+import 'package:grphoto/src/shared/scope.dart';
 import 'package:grphoto/src/shared/theme/tokens.dart';
 import 'package:grphoto/src/shared/widgets/group.dart';
 import 'package:grphoto/src/shared/widgets/image_orientation.dart';
@@ -80,7 +81,7 @@ class _ShotViewerState extends State<ShotViewer>
         TickerProviderStateMixin,
         _ShotPages<ShotViewer>,
         _ViewerChrome<ShotViewer> {
-  late final LibraryContext _library = LibraryScope.of(context);
+  late final LibraryContext _library = Provided.of(context);
 
   /// The camera of [_shots]: the listing's camera when the viewer opened.
   late final String? _serial;
@@ -807,7 +808,7 @@ class _ShotPaneState extends State<ShotPane>
         TickerProviderStateMixin,
         _ShotPages<ShotPane>,
         _ViewerChrome<ShotPane> {
-  late final LibraryContext _library = LibraryScope.of(context);
+  late final LibraryContext _library = Provided.of(context);
 
   /// The shot at [_index] when the controller last said which shows.
   late Shot? _shown = widget.controller.shown;
@@ -1434,7 +1435,7 @@ class _ShotMapState extends State<_ShotMap> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _geotag = AppScope.of(context).geotag;
+    _geotag = Provided.of(context);
     _askHistory();
   }
 
@@ -1758,8 +1759,8 @@ class _VideoPage extends StatefulWidget {
 }
 
 class _VideoPageState extends State<_VideoPage> {
-  late final LibraryContext _library = LibraryScope.of(context);
-  late final IdleDisconnect _idle = AppScope.of(context).idle;
+  late final LibraryContext _library = Provided.of(context);
+  late final IdleDisconnect _idle = Provided.of(context);
   VideoPlayerController? _video;
   MovieDownload? _download;
   _MovieProblem? _problem;
@@ -2150,7 +2151,7 @@ class _Details extends StatelessWidget {
           ),
         ),
         if (!shot.isVideo &&
-            AppScope.of(context).connection.body
+            Provided.of<ConnectionController>(context).body
                 .supports(CameraFeature.imageControlRead))
           // Read again when the primary changes: a pair whose JPEG left
           // the camera shows its RAW.
@@ -2174,7 +2175,7 @@ class _ImageControlRow extends StatefulWidget {
 }
 
 class _ImageControlRowState extends State<_ImageControlRow> {
-  late final LibraryContext _library = LibraryScope.of(context);
+  late final LibraryContext _library = Provided.of(context);
   Look? _look;
 
   /// The camera is being asked for the photo's Image Control.
@@ -2235,15 +2236,15 @@ class _ImageControlRowState extends State<_ImageControlRow> {
 
   Future<void> _save(Look look) async {
     final l10n = context.l10n;
-    final models = AppScope.of(context);
-    final store = models.looks;
+    final store = Provided.of<LooksStore>(context);
+    final connection = Provided.of<ConnectionController>(context);
     final toasts = Toasts.of(context);
     final name = await askLookName(context, initial: lookBaseLabel(l10n, look));
     if (name == null || !mounted) return;
     setState(() => _saving = true);
     final file = widget.shot.primary;
     final (photo, layout) = await _photoToKeep(
-      lookRendererFor(models.connection.body).pictureLongSide,
+      lookRendererFor(connection.body).pictureLongSide,
     );
     // How the camera was held is in the shot's info.
     final info = photo == null
@@ -2539,7 +2540,7 @@ class _DownloadAction extends StatelessWidget {
   /// Asks which files of the pair to download (bottom sheet) and queues
   /// them. A choice whose files are all queued already is disabled.
   Future<void> _choose(BuildContext context) async {
-    final model = LibraryScope.of(context).model;
+    final model = Provided.of<LibraryContext>(context).model;
     final picked = await showModalBottomSheet<List<CameraFile>>(
       context: context,
       showDragHandle: true,

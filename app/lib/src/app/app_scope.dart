@@ -1,0 +1,42 @@
+import 'package:flutter/widgets.dart';
+import 'package:grphoto/src/app/app_models.dart';
+import 'package:grphoto/src/shared/app_info.dart';
+import 'package:grphoto/src/shared/scope.dart';
+import 'package:grphoto/src/updates/presentation/app_updates.dart';
+
+/// Installs each of [models] for the widgets under it, which find it with
+/// [Provided.of].
+class AppScope extends StatelessWidget {
+  const new({required this.models, required this.child, super.key});
+
+  final AppModels models;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final services = models.services;
+    var scope = child;
+    void provide<T>(T value) => scope = Provided<T>(value: value, child: scope);
+    provide(services.camera);
+    provide(services.media);
+    provide(services.background);
+    provide(
+      AppInfo(clientName: services.clientName, version: services.appVersion),
+    );
+    provide(models.settings);
+    provide(models.downloadAlbum);
+    provide(models.cameras);
+    provide(models.forgetCamera);
+    provide(models.connection);
+    provide(models.idle);
+    provide(models.debugLog);
+    provide(models.looks);
+    provide(models.geotag);
+    provide(models.downloads);
+    provide(models.library);
+    provide(models.routes);
+    // Null in the other builds, whose code then leaves the updater out.
+    provide<AppUpdates?>(AppUpdates.standalone ? models.updates : null);
+    return scope;
+  }
+}

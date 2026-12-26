@@ -2,12 +2,12 @@ import 'dart:async';
 
 import 'package:gr_camera/gr_camera.dart';
 import 'package:grphoto/l10n/l10n.dart';
-import 'package:grphoto/src/app/app_models.dart';
 import 'package:grphoto/src/cameras/domain/cameras.dart';
 import 'package:grphoto/src/connection/presentation/connect_failure_view.dart';
 import 'package:grphoto/src/geotag/domain/geotag_controller.dart';
 import 'package:grphoto/src/geotag/domain/geotag_need.dart';
 import 'package:grphoto/src/geotag/presentation/geotag_text.dart';
+import 'package:grphoto/src/shared/scope.dart';
 import 'package:grphoto/src/shared/theme/tokens.dart';
 import 'package:grphoto/src/shared/widgets/group.dart';
 import 'package:material_ui/material_ui.dart';
@@ -37,7 +37,7 @@ class LiveGeotagSwitch extends StatefulWidget {
 }
 
 class _LiveGeotagSwitchState extends State<LiveGeotagSwitch> {
-  late final GeotagController _geotag = AppScope.of(context).geotag;
+  late final GeotagController _geotag = Provided.of(context);
 
   /// The phone is being asked; the switch waits.
   bool _asking = false;

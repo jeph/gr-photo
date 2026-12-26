@@ -3,18 +3,18 @@ import 'dart:math' as math;
 
 import 'package:gr_camera/gr_camera.dart';
 import 'package:grphoto/l10n/l10n.dart';
-import 'package:grphoto/src/app/app_models.dart';
 import 'package:grphoto/src/connection/domain/connection_controller.dart';
 import 'package:grphoto/src/connection/presentation/camera_pill.dart';
 import 'package:grphoto/src/connection/presentation/connect_failure_view.dart';
 import 'package:grphoto/src/connection/presentation/connect_steps.dart';
 import 'package:grphoto/src/library/domain/shot.dart';
-import 'package:grphoto/src/library/presentation/library_scope.dart';
+import 'package:grphoto/src/library/presentation/library_context.dart';
 import 'package:grphoto/src/library/presentation/shot_cell.dart';
 import 'package:grphoto/src/library/presentation/viewer.dart';
 import 'package:grphoto/src/navigation/presentation/camera_top_bar.dart';
 import 'package:grphoto/src/settings/domain/settings.dart';
 import 'package:grphoto/src/shared/format/format.dart';
+import 'package:grphoto/src/shared/scope.dart';
 import 'package:grphoto/src/shared/theme/tokens.dart';
 import 'package:grphoto/src/shared/widgets/pressable.dart';
 import 'package:grphoto/src/shared/widgets/toast.dart';
@@ -52,16 +52,13 @@ class LiveViewPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final chosen = GrColors.of(context);
-    return LibraryScope(
-      library: AppScope.of(context).library,
-      child: Theme(
-        data: grTheme(
-          chosen.brightness == Brightness.dark ? chosen : GrColors.dark,
-        ),
-        child: ListenableBuilder(
-          listenable: model.liveView,
-          builder: (context, _) => _LiveLayout(model: model),
-        ),
+    return Theme(
+      data: grTheme(
+        chosen.brightness == Brightness.dark ? chosen : GrColors.dark,
+      ),
+      child: ListenableBuilder(
+        listenable: model.liveView,
+        builder: (context, _) => _LiveLayout(model: model),
       ),
     );
   }
@@ -80,7 +77,7 @@ class _LiveLayoutState extends State<_LiveLayout> {
   /// The readout whose values the dial shows; null hides the dial.
   String? _dialKey;
 
-  late final LibraryContext _library = LibraryScope.of(context);
+  late final LibraryContext _library = Provided.of(context);
 
   /// [LiveViewController.shots] as last grouped into [_grouped].
   List<CameraFile>? _groupedFiles;
@@ -109,10 +106,7 @@ class _LiveLayoutState extends State<_LiveLayout> {
     try {
       await Navigator.of(context).push(
         MaterialPageRoute<void>(
-          builder: (_) => LibraryScope(
-            library: _library,
-            child: ShotViewer(shots: shots, initialIndex: 0),
-          ),
+          builder: (_) => ShotViewer(shots: shots, initialIndex: 0),
         ),
       );
     } finally {

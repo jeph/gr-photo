@@ -28,7 +28,6 @@ final class AppServices {
       Duration(seconds: 15),
     ],
     this.askBeforeWifiJoin = false,
-    this.isDemo = false,
     ValueListenable<WindowPose>? windowPose,
   }) : windowPose = windowPose ?? ValueNotifier(WindowPose.none);
 
@@ -72,7 +71,4 @@ final class AppServices {
 
   /// `ConnectionController.askBeforeWifiJoin`.
   final bool askBeforeWifiJoin;
-
-  /// Running against the simulated camera.
-  final bool isDemo;
 }

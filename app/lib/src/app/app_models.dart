@@ -6,6 +6,7 @@ import 'package:flutter/widgets.dart';
 import 'package:gr_camera/gr_camera.dart';
 import 'package:grphoto/src/app/app_services.dart';
 import 'package:grphoto/src/cameras/domain/cameras.dart';
+import 'package:grphoto/src/cameras/domain/forget_camera.dart';
 import 'package:grphoto/src/connection/domain/camera_link.dart';
 import 'package:grphoto/src/connection/domain/connection_controller.dart';
 import 'package:grphoto/src/connection/domain/idle_disconnect.dart';
@@ -14,13 +15,14 @@ import 'package:grphoto/src/downloads/domain/download_engine.dart';
 import 'package:grphoto/src/downloads/domain/save_destination.dart';
 import 'package:grphoto/src/geotag/domain/geotag_controller.dart';
 import 'package:grphoto/src/library/domain/library_model.dart';
-import 'package:grphoto/src/library/presentation/library_scope.dart';
+import 'package:grphoto/src/library/presentation/library_context.dart';
 import 'package:grphoto/src/looks/domain/looks_store.dart';
+import 'package:grphoto/src/settings/domain/download_album.dart';
 import 'package:grphoto/src/settings/domain/settings.dart';
 import 'package:grphoto/src/updates/presentation/app_updates.dart';
 
 /// App-wide models, created once in `main` and reached through
-/// [AppScope.of]. Widgets listen to the individual notifiers.
+/// `Provided.of`. Widgets listen to the individual notifiers.
 final class AppModels {
   new({
     required this.services,
@@ -33,6 +35,8 @@ final class AppModels {
     required this.geotag,
     required this.downloads,
     required this.library,
+    required this.downloadAlbum,
+    required this.forgetCamera,
   });
 
   static Future<AppModels> load(AppServices services) async {
@@ -80,15 +84,26 @@ final class AppModels {
     // One link for the app: the Library and the download engine see the
     // same camera library.
     final link = ConnectionLink(connection);
+    final downloadAlbum = DownloadAlbum(
+      settings: settings,
+      buildAlbum: DownloadEngine.albumFor(appFlavor),
+    );
     final downloads = DownloadEngine(
       dataDir: services.dataDir,
       cacheDir: services.cacheDir,
       media: services.media,
       link: link,
-      destination: () => settings.saveFolder ?? SaveToAlbum(_album(settings)),
+      destination: () => settings.saveFolder ?? SaveToAlbum(downloadAlbum.name),
       // Background geotagging: a photo the camera gave no location gets
       // one from the phone's history before it is saved.
       beforeSave: geotag.geotagger.tag,
+    );
+    final library = _library(
+      cacheDir: services.cacheDir,
+      cameras: cameras,
+      link: link,
+      downloads: downloads,
+      idle: idle,
     );
     final models = AppModels(
       services: services,
@@ -100,12 +115,11 @@ final class AppModels {
       idle: idle,
       geotag: geotag,
       downloads: downloads,
-      library: _library(
-        cacheDir: services.cacheDir,
+      library: library,
+      downloadAlbum: downloadAlbum,
+      forgetCamera: ForgetCamera(
         cameras: cameras,
-        link: link,
-        downloads: downloads,
-        idle: idle,
+        others: [library.forgetCamera, downloads.forgetCamera],
       ),
     );
     await geotag.start();
@@ -144,8 +158,6 @@ final class AppModels {
 
   final AppServices services;
 
-  // Keep the updater's Flutter routes out of store builds at compile time.
-  static const standalone = appFlavor == 'standalone';
   late final AppUpdates? updates = AppUpdates.forBuild(appFlavor);
 
   final SettingsController settings;
@@ -171,9 +183,10 @@ final class AppModels {
   /// open again.
   final DownloadEngine downloads;
 
-  /// The photo library album downloads are saved to while the user has
-  /// picked no folder: the one they named, or this build's own.
-  String get album => _album(settings);
+  final DownloadAlbum downloadAlbum;
+
+  /// The album [downloadAlbum] names now.
+  String get album => downloadAlbum.name;
 
   /// The current camera's photos, for the Library and the Cameras screen;
   /// its cached listing is read at start.
@@ -183,29 +196,7 @@ final class AppModels {
   /// stops scanning then).
   final routes = RouteObserver<ModalRoute<void>>();
 
-  /// Removes [serial]'s camera from the app with everything kept about it:
-  /// its pairing, cached listing, images and movies, downloads waiting and
-  /// the record of its files saved to the phone. The photos themselves
-  /// stay where they were saved. Forgetting the current camera also ends
-  /// its connection.
-  Future<void> forgetCamera(String serial) => Future.wait([
-    cameras.remove(serial),
-    library.forgetCamera(serial),
-    downloads.forgetCamera(serial),
-  ]);
-}
-
-String _album(SettingsController settings) =>
-    settings.albumName ?? DownloadEngine.albumFor(appFlavor);
-
-class AppScope extends InheritedWidget {
-  const new({required this.models, required super.child, super.key});
-
-  final AppModels models;
-
-  static AppModels of(BuildContext context) =>
-      context.getInheritedWidgetOfExactType<AppScope>()!.models;
-
-  @override
-  bool updateShouldNotify(AppScope oldWidget) => models != oldWidget.models;
+  /// Removes a camera from the app with everything kept about it, the
+  /// library's copies of its files and its downloads included.
+  final ForgetCamera forgetCamera;
 }

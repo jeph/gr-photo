@@ -1,16 +1,19 @@
 import 'dart:async';
 
 import 'package:grphoto/l10n/l10n.dart';
-import 'package:grphoto/src/app/app_models.dart';
 import 'package:grphoto/src/pairing/presentation/pairing_widgets.dart';
+import 'package:grphoto/src/settings/domain/download_album.dart';
 import 'package:grphoto/src/settings/domain/settings.dart';
 import 'package:grphoto/src/settings/presentation/debug_log_group.dart';
 import 'package:grphoto/src/settings/presentation/downloads_group.dart';
 import 'package:grphoto/src/settings/presentation/location_group.dart';
 import 'package:grphoto/src/settings/presentation/privacy_policy_screen.dart';
+import 'package:grphoto/src/shared/app_info.dart';
+import 'package:grphoto/src/shared/scope.dart';
 import 'package:grphoto/src/shared/theme/tokens.dart';
 import 'package:grphoto/src/shared/widgets/group.dart';
 import 'package:grphoto/src/shared/widgets/pressable.dart';
+import 'package:grphoto/src/updates/presentation/app_updates.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// App settings (subset of mock `b-settings`): appearance and language,
@@ -23,8 +26,8 @@ class SettingsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final models = AppScope.of(context);
-    final settings = models.settings;
+    final settings = Provided.of<SettingsController>(context);
+    final updates = Provided.of<AppUpdates?>(context);
     final l10n = context.l10n;
     return Scaffold(
       appBar: AppBar(title: Text(l10n.settingsTitle)),
@@ -89,22 +92,22 @@ class SettingsScreen extends StatelessWidget {
             SectionLabel(l10n.settingsDownloads),
             DownloadsGroup(
               settings: settings,
-              media: models.services.media,
-              album: models.album,
+              media: Provided.of(context),
+              album: Provided.of<DownloadAlbum>(context).name,
             ),
             SectionLabel(l10n.settingsLocation),
-            LocationGroup(geotag: models.geotag),
+            LocationGroup(geotag: Provided.of(context)),
             SectionLabel(l10n.settingsDebugLog),
-            DebugLogGroup(log: models.debugLog),
+            DebugLogGroup(log: Provided.of(context)),
             SectionLabel(context.l10n.privacyAboutSection),
             GroupBox(
               children: [
-                if (AppModels.standalone && models.updates != null)
+                if (AppUpdates.standalone && updates != null)
                   GroupRow(
                     icon: Icons.system_update_rounded,
                     title: l10n.updateTitle,
                     chevron: true,
-                    onTap: () => unawaited(models.updates!.show(context)),
+                    onTap: () => unawaited(updates.show(context)),
                   ),
                 GroupRow(
                   icon: Icons.info_outline_rounded,
@@ -138,7 +141,7 @@ class SettingsScreen extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.fromLTRB(22, 8, 22, 0),
               child: Text(
-                l10n.settingsVersion(models.services.appVersion),
+                l10n.settingsVersion(Provided.of<AppInfo>(context).version),
                 key: const Key('setting-version'),
                 style: TextStyle(
                   fontSize: 12.5,
@@ -161,7 +164,7 @@ String _autoDisconnectLabel(AppLocalizations l10n, AutoDisconnect choice) =>
     };
 
 Future<void> _chooseAutoDisconnect(BuildContext context) {
-  final settings = AppScope.of(context).settings;
+  final settings = Provided.of<SettingsController>(context);
   return _showChoices(
     context,
     title: context.l10n.settingsAutoDisconnectSheetTitle,
@@ -179,7 +182,7 @@ String _languageLabel(AppLocalizations l10n, Locale? language) =>
     language == null ? l10n.settingsLanguageSystem : languageName(language);
 
 Future<void> _chooseLanguage(BuildContext context) {
-  final settings = AppScope.of(context).settings;
+  final settings = Provided.of<SettingsController>(context);
   return _showChoices(
     context,
     title: context.l10n.settingsLanguage,

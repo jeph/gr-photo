@@ -1,15 +1,17 @@
 import 'dart:async';
 
 import 'package:grphoto/l10n/l10n.dart';
-import 'package:grphoto/src/app/app_models.dart';
 import 'package:grphoto/src/cameras/domain/cameras.dart';
+import 'package:grphoto/src/cameras/domain/forget_camera.dart';
 import 'package:grphoto/src/cameras/presentation/camera_drawing.dart';
 import 'package:grphoto/src/cameras/presentation/camera_edit_wifi.dart';
 import 'package:grphoto/src/cameras/presentation/camera_identity.dart';
 import 'package:grphoto/src/cameras/presentation/camera_rename.dart';
+import 'package:grphoto/src/geotag/domain/geotag_controller.dart';
 import 'package:grphoto/src/geotag/presentation/geotag_section.dart';
 import 'package:grphoto/src/pairing/presentation/pairing_widgets.dart';
 import 'package:grphoto/src/shared/format/format.dart';
+import 'package:grphoto/src/shared/scope.dart';
 import 'package:grphoto/src/shared/theme/tokens.dart';
 import 'package:grphoto/src/shared/widgets/gr_dialog.dart';
 import 'package:grphoto/src/shared/widgets/group.dart';
@@ -34,13 +36,13 @@ class CameraDetailsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final models = AppScope.of(context);
+    final cameras = Provided.of<CameraStore>(context);
     return Scaffold(
       body: SafeArea(
         child: ListenableBuilder(
-          listenable: models.cameras,
+          listenable: cameras,
           builder: (context, _) {
-            final camera = models.cameras.cameras
+            final camera = cameras.cameras
                 .where((c) => c.serial == serial)
                 .firstOrNull;
             // Forgotten: the screen is closing.
@@ -204,7 +206,7 @@ class _SyncClockRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final geotag = AppScope.of(context).geotag;
+    final geotag = Provided.of<GeotagController>(context);
     final on = camera.keepsClock;
     final locked = camera.backgroundGeotagging;
     void set({required bool on}) =>
@@ -271,7 +273,7 @@ class _ForgetRow extends StatelessWidget {
   }
 
   Future<void> _forget(BuildContext context) async {
-    final models = AppScope.of(context);
+    final forgetCamera = Provided.of<ForgetCamera>(context);
     final navigator = Navigator.of(context);
     final confirmed = await showDialog<bool>(
       context: context,
@@ -293,6 +295,6 @@ class _ForgetRow extends StatelessWidget {
     );
     if (confirmed != true) return;
     navigator.pop();
-    await models.forgetCamera(camera.serial);
+    await forgetCamera(camera.serial);
   }
 }

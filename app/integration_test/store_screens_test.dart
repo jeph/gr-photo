@@ -285,7 +285,6 @@ Future<AppServices> _services(
     cacheDir: cache,
     debugLogDir: Directory('${data.path}/debug-log'),
     windowPose: pose,
-    isDemo: true,
   );
 }
 

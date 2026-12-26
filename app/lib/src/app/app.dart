@@ -2,12 +2,16 @@ import 'dart:async';
 
 import 'package:grphoto/l10n/l10n.dart';
 import 'package:grphoto/src/app/app_models.dart';
+import 'package:grphoto/src/app/app_scope.dart';
 import 'package:grphoto/src/app/camera_pages.dart';
 import 'package:grphoto/src/app/home_pages.dart';
+import 'package:grphoto/src/cameras/domain/cameras.dart';
 import 'package:grphoto/src/connection/domain/connection_controller.dart';
 import 'package:grphoto/src/connection/domain/idle_disconnect.dart';
 import 'package:grphoto/src/connection/presentation/wifi_consent_dialog.dart';
 import 'package:grphoto/src/downloads/presentation/download_background.dart';
+import 'package:grphoto/src/settings/domain/settings.dart';
+import 'package:grphoto/src/shared/scope.dart';
 import 'package:grphoto/src/shared/theme/tokens.dart';
 import 'package:grphoto/src/shared/widgets/toast.dart';
 import 'package:grphoto/src/shared/widgets/window_layout.dart';
@@ -46,7 +50,7 @@ class GrPhotoApp extends StatelessWidget {
               child: DownloadBackground(child: ToastHost(child: child!)),
             ),
           ),
-          home: AppModels.standalone && models.updates != null
+          home: AppUpdates.standalone && models.updates != null
               ? UpdateHost(updates: models.updates!, child: const RootScreen())
               : const RootScreen(),
         );
@@ -76,7 +80,9 @@ class RootScreen extends StatefulWidget {
 }
 
 class _RootScreenState extends State<RootScreen> {
-  late final AppModels _models = AppScope.of(context);
+  late final ConnectionController _connection = Provided.of(context);
+  late final CameraStore _cameras = Provided.of(context);
+  late final SettingsController _settings = Provided.of(context);
   late final AppLifecycleListener _lifecycle;
 
   /// The Cameras screen connects to the camera used last when it sees it
@@ -96,7 +102,7 @@ class _RootScreenState extends State<RootScreen> {
   @override
   void initState() {
     super.initState();
-    _models.connection.addListener(_onConnection);
+    _connection.addListener(_onConnection);
     _lifecycle = AppLifecycleListener(onStateChange: _onLifecycle);
     // An app started off screen (by a camera being switched on, or by iOS
     // for a Bluetooth event) is not in front until it says so.
@@ -108,7 +114,7 @@ class _RootScreenState extends State<RootScreen> {
   void _onLifecycle(AppLifecycleState state) {
     // `inactive` covers system sheets drawn over the app, including
     // Android's own Wi-Fi approval screen; only leaving the app counts.
-    final connection = _models.connection
+    final connection = _connection
       ..foreground =
           state == AppLifecycleState.resumed ||
           state == AppLifecycleState.inactive;
@@ -127,18 +133,18 @@ class _RootScreenState extends State<RootScreen> {
   @override
   void dispose() {
     _lifecycle.dispose();
-    _models.connection.removeListener(_onConnection);
+    _connection.removeListener(_onConnection);
     super.dispose();
   }
 
   void _onConnection() {
-    final connection = _models.connection;
+    final connection = _connection;
     if (connection.status != ConnectionStatus.offline) {
       _autoConnect = false;
     }
     final pages =
         connection.tab != null &&
-        _models.cameras.current != null &&
+        _cameras.current != null &&
         switch (connection.status) {
           ConnectionStatus.connecting ||
           ConnectionStatus.bluetooth ||
@@ -151,7 +157,7 @@ class _RootScreenState extends State<RootScreen> {
       _cameraRoute = null;
       Navigator.of(context).popUntil((route) => route.isFirst);
     }
-    final request = _models.connection.wifiConsent;
+    final request = _connection.wifiConsent;
     if (identical(request, _shownConsent)) return;
     // Withdrawn or replaced: close that question only, and only while it
     // is still showing (an answered one is already on its way out).
@@ -171,13 +177,13 @@ class _RootScreenState extends State<RootScreen> {
         if (!identical(_cameraRoute, route)) return;
         // Popped by the user (back), not by the session ending.
         _cameraRoute = null;
-        unawaited(_models.connection.closeCamera());
+        unawaited(_connection.closeCamera());
       }),
     );
   }
 
   Future<void> _askWifi(WifiConsentRequest request) async {
-    final connection = _models.connection;
+    final connection = _connection;
     final navigator = Navigator.of(context, rootNavigator: true);
     final route = _consentRoute = DialogRoute<bool>(
       context: context,
@@ -195,9 +201,8 @@ class _RootScreenState extends State<RootScreen> {
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
-    listenable: Listenable.merge([_models.connection, _models.settings]),
-    builder: (context, _) => HomePages(
-      autoConnect: _autoConnect && _models.settings.connectWhenNearby,
-    ),
+    listenable: Listenable.merge([_connection, _settings]),
+    builder: (context, _) =>
+        HomePages(autoConnect: _autoConnect && _settings.connectWhenNearby),
   );
 }

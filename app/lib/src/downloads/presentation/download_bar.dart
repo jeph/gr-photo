@@ -2,9 +2,9 @@ import 'package:gr_camera/gr_camera.dart';
 import 'package:grphoto/l10n/l10n.dart';
 import 'package:grphoto/src/downloads/domain/download_engine.dart';
 import 'package:grphoto/src/downloads/domain/media_saver.dart';
-import 'package:grphoto/src/library/presentation/library_scope.dart';
 import 'package:grphoto/src/library/presentation/shot_cell.dart';
 import 'package:grphoto/src/shared/format/format.dart';
+import 'package:grphoto/src/shared/scope.dart';
 import 'package:grphoto/src/shared/theme/tokens.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -16,7 +16,7 @@ class DownloadBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final engine = LibraryScope.of(context).engine;
+    final engine = Provided.of<DownloadEngine>(context);
     return ListenableBuilder(
       listenable: engine,
       builder: (context, _) {
@@ -182,18 +182,15 @@ class _JobThumb extends StatelessWidget {
 /// The queue: every job with its state, cancel per job and retry for
 /// failed ones.
 Future<void> showDownloadQueue(BuildContext context) {
-  final library = LibraryScope.of(context);
+  final engine = Provided.of<DownloadEngine>(context);
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
-    builder: (_) => LibraryScope(
-      library: library,
-      child: DraggableScrollableSheet(
-        expand: false,
-        maxChildSize: .9,
-        builder: (context, controller) =>
-            _QueueSheet(engine: library.engine, controller: controller),
-      ),
+    builder: (_) => DraggableScrollableSheet(
+      expand: false,
+      maxChildSize: .9,
+      builder: (context, controller) =>
+          _QueueSheet(engine: engine, controller: controller),
     ),
   );
 }

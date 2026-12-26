@@ -1,7 +1,9 @@
 import 'package:grphoto/l10n/l10n.dart';
-import 'package:grphoto/src/app/app_models.dart';
+import 'package:grphoto/src/cameras/domain/cameras.dart';
+import 'package:grphoto/src/connection/domain/connection_controller.dart';
 import 'package:grphoto/src/connection/domain/link_state.dart';
 import 'package:grphoto/src/connection/presentation/camera_sheet.dart';
+import 'package:grphoto/src/shared/scope.dart';
 import 'package:grphoto/src/shared/theme/tokens.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
@@ -17,15 +19,16 @@ class CameraPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final models = AppScope.of(context);
+    final cameras = Provided.of<CameraStore>(context);
+    final connection = Provided.of<ConnectionController>(context);
     return ListenableBuilder(
-      listenable: Listenable.merge([models.cameras, models.connection]),
+      listenable: Listenable.merge([cameras, connection]),
       builder: (context, _) {
-        final camera = models.cameras.current;
+        final camera = cameras.current;
         if (camera == null) return const SizedBox.shrink();
         final c = GrColors.of(context);
-        final link = LinkState.of(models.connection);
-        final battery = models.connection.cameraStatus?.battery;
+        final link = LinkState.of(connection);
+        final battery = connection.cameraStatus?.battery;
         return Semantics(
           button: true,
           label: context.l10n.connectionPillSemantics(

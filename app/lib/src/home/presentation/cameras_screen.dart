@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:gr_camera/gr_camera.dart';
 import 'package:grphoto/l10n/l10n.dart';
-import 'package:grphoto/src/app/app_models.dart';
 import 'package:grphoto/src/cameras/domain/camera_presence.dart';
 import 'package:grphoto/src/cameras/domain/cameras.dart';
 import 'package:grphoto/src/cameras/presentation/camera_drawing.dart';
@@ -19,10 +18,12 @@ import 'package:grphoto/src/navigation/presentation/camera_top_bar.dart';
 import 'package:grphoto/src/pairing/presentation/pairing_flow.dart';
 import 'package:grphoto/src/pairing/presentation/pairing_widgets.dart';
 import 'package:grphoto/src/settings/presentation/settings_screen.dart';
+import 'package:grphoto/src/shared/scope.dart';
 import 'package:grphoto/src/shared/theme/tokens.dart';
 import 'package:grphoto/src/shared/widgets/group.dart';
 import 'package:grphoto/src/shared/widgets/sample_photos.dart';
 import 'package:grphoto/src/shared/widgets/toast.dart';
+import 'package:grphoto/src/updates/presentation/app_updates.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Where the app opens and where it returns whenever no camera is
@@ -48,8 +49,11 @@ class CamerasScreen extends StatefulWidget {
 }
 
 class _CamerasScreenState extends State<CamerasScreen> with RouteAware {
-  late final AppModels _models = AppScope.of(context);
-  late final CameraPresence _presence = CameraPresence(_models.services.camera);
+  late final CameraStore _cameras = Provided.of(context);
+  late final ConnectionController _connection = Provided.of(context);
+  late final RouteObserver<ModalRoute<void>> _routes = Provided.of(context);
+  late final GrCameraEnvironment _environment = Provided.of(context);
+  late final CameraPresence _presence = CameraPresence(_environment);
   ModalRoute<void>? _route;
 
   /// Another route (pairing, details, settings) is on top.
@@ -76,8 +80,8 @@ class _CamerasScreenState extends State<CamerasScreen> with RouteAware {
   @override
   void initState() {
     super.initState();
-    _models.cameras.addListener(_update);
-    _models.connection.addListener(_update);
+    _cameras.addListener(_update);
+    _connection.addListener(_update);
     _presence.addListener(_onPresence);
     _lifecycle = AppLifecycleListener(
       onStateChange: (state) {
@@ -96,18 +100,18 @@ class _CamerasScreenState extends State<CamerasScreen> with RouteAware {
     super.didChangeDependencies();
     final route = ModalRoute.of(context);
     if (route != _route && route is ModalRoute<void>) {
-      if (_route != null) _models.routes.unsubscribe(this);
+      if (_route != null) _routes.unsubscribe(this);
       _route = route;
-      _models.routes.subscribe(this, route);
+      _routes.subscribe(this, route);
     }
   }
 
   @override
   void dispose() {
     _lifecycle.dispose();
-    _models.routes.unsubscribe(this);
-    _models.cameras.removeListener(_update);
-    _models.connection.removeListener(_update);
+    _routes.unsubscribe(this);
+    _cameras.removeListener(_update);
+    _connection.removeListener(_update);
     _presence
       ..removeListener(_onPresence)
       ..dispose();
@@ -142,12 +146,12 @@ class _CamerasScreenState extends State<CamerasScreen> with RouteAware {
   /// camera is paired and no connection attempt needs Bluetooth for itself.
   void _update() {
     if (!mounted) return;
-    final hasBleCamera = _models.cameras.cameras.any((c) => !c.isWifiOnly);
+    final hasBleCamera = _cameras.cameras.any((c) => !c.isWifiOnly);
     final want =
         _visible &&
         _inFront &&
         hasBleCamera &&
-        _models.connection.status != ConnectionStatus.connecting;
+        _connection.status != ConnectionStatus.connecting;
     if (!want) {
       if (_presence.scanning) unawaited(_presence.stop());
       return;
@@ -164,7 +168,7 @@ class _CamerasScreenState extends State<CamerasScreen> with RouteAware {
 
   Future<void> _askPermission() async {
     _askingPermission = true;
-    final granted = await _models.services.camera.requestBluetoothPermission();
+    final granted = await _environment.requestBluetoothPermission();
     _askingPermission = false;
     if (!mounted) return;
     _permission = granted;
@@ -178,12 +182,12 @@ class _CamerasScreenState extends State<CamerasScreen> with RouteAware {
   }
 
   void _onPresence() {
-    final current = _models.cameras.current;
+    final current = _cameras.current;
     if (widget.autoConnect &&
         !_autoConnected &&
         _inFront &&
         current != null &&
-        _models.connection.status == ConnectionStatus.offline &&
+        _connection.status == ConnectionStatus.offline &&
         _presence.of(current) != Presence.away) {
       _autoConnected = true;
       unawaited(_connect(current.serial));
@@ -193,25 +197,21 @@ class _CamerasScreenState extends State<CamerasScreen> with RouteAware {
   /// Stops this screen's scan before the connection starts its own.
   Future<void> _connect(String serial) async {
     await _presence.stop();
-    await _models.connection.connectTo(serial);
+    await _connection.connectTo(serial);
   }
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
-    listenable: Listenable.merge([
-      _models.cameras,
-      _models.connection,
-      _presence,
-    ]),
+    listenable: Listenable.merge([_cameras, _connection, _presence]),
     builder: (context, _) {
-      final cameras = _models.cameras.cameras;
+      final cameras = _cameras.cameras;
       return Scaffold(
         body: cameras.isEmpty
             ? const _Welcome()
             : _CameraList(
                 cameras: cameras,
                 presence: _presence,
-                connection: _models.connection,
+                connection: _connection,
                 onConnect: (serial) => unawaited(_connect(serial)),
               ),
       );
@@ -324,7 +324,8 @@ class _Welcome extends StatelessWidget {
               ),
             ),
             // The APK's update preferences apply before the first pairing.
-            if (AppModels.standalone && AppScope.of(context).updates != null)
+            if (AppUpdates.standalone &&
+                Provided.of<AppUpdates?>(context) != null)
               const Positioned(
                 top: 12,
                 right: 16,

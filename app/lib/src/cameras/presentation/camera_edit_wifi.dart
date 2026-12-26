@@ -1,6 +1,6 @@
 import 'package:grphoto/l10n/l10n.dart';
-import 'package:grphoto/src/app/app_models.dart';
 import 'package:grphoto/src/cameras/domain/cameras.dart';
+import 'package:grphoto/src/shared/scope.dart';
 import 'package:grphoto/src/shared/theme/tokens.dart';
 import 'package:grphoto/src/shared/widgets/gr_dialog.dart';
 import 'package:grphoto/src/shared/widgets/gr_text_field.dart';
@@ -12,7 +12,7 @@ Future<bool> showEditWifiDialog(
   BuildContext context,
   SavedCamera camera,
 ) async {
-  final cameras = AppScope.of(context).cameras;
+  final cameras = Provided.of<CameraStore>(context);
   final result = await showDialog<({String ssid, String passphrase})>(
     context: context,
     builder: (_) => _EditWifiDialog(

@@ -14,6 +14,10 @@ import 'package:material_ui/material_ui.dart';
 final class AppUpdates extends ChangeNotifier {
   new _();
 
+  /// Whether this build offers updates. A constant, so that the updater's
+  /// routes are left out of store builds at compile time.
+  static const standalone = appFlavor == 'standalone';
+
   static AppUpdates? forBuild(String? flavor) =>
       flavor == 'standalone' && defaultTargetPlatform == TargetPlatform.android
       ? AppUpdates._()

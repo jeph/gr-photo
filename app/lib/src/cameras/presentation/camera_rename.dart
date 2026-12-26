@@ -1,6 +1,6 @@
 import 'package:grphoto/l10n/l10n.dart';
-import 'package:grphoto/src/app/app_models.dart';
 import 'package:grphoto/src/cameras/domain/cameras.dart';
+import 'package:grphoto/src/shared/scope.dart';
 import 'package:grphoto/src/shared/widgets/gr_dialog.dart';
 import 'package:grphoto/src/shared/widgets/gr_text_field.dart';
 import 'package:material_ui/material_ui.dart';
@@ -10,7 +10,7 @@ Future<void> showRenameCameraDialog(
   BuildContext context,
   SavedCamera camera,
 ) async {
-  final cameras = AppScope.of(context).cameras;
+  final cameras = Provided.of<CameraStore>(context);
   final name = await showDialog<String>(
     context: context,
     builder: (_) => _RenameDialog(initial: camera.name),

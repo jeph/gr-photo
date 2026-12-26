@@ -1,8 +1,8 @@
 import 'package:grphoto/l10n/l10n.dart';
-import 'package:grphoto/src/app/app_models.dart';
 import 'package:grphoto/src/home/presentation/cameras_screen.dart';
 import 'package:grphoto/src/looks/domain/looks_model.dart';
 import 'package:grphoto/src/looks/presentation/looks_screen.dart';
+import 'package:grphoto/src/shared/scope.dart';
 import 'package:grphoto/src/shared/widgets/dock.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -29,9 +29,7 @@ class HomePages extends StatefulWidget {
 }
 
 class _HomePagesState extends State<HomePages> {
-  late final LooksModel _looks = LooksModel.phone(
-    store: AppScope.of(context).looks,
-  );
+  late final LooksModel _looks = LooksModel.phone(store: Provided.of(context));
   HomeTab _tab = HomeTab.cameras;
 
   @override

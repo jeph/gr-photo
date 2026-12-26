@@ -3,12 +3,12 @@ import 'dart:async';
 import 'package:clock/clock.dart';
 import 'package:gr_camera/gr_camera.dart';
 import 'package:grphoto/l10n/l10n.dart';
-import 'package:grphoto/src/app/app_models.dart';
 import 'package:grphoto/src/cameras/domain/cameras.dart';
 import 'package:grphoto/src/cameras/presentation/camera_identity.dart';
 import 'package:grphoto/src/cameras/presentation/camera_rename.dart';
 import 'package:grphoto/src/connection/domain/connection_controller.dart';
 import 'package:grphoto/src/pairing/presentation/pairing_widgets.dart';
+import 'package:grphoto/src/shared/scope.dart';
 import 'package:grphoto/src/shared/theme/tokens.dart';
 import 'package:grphoto/src/shared/widgets/gr_text_field.dart';
 import 'package:grphoto/src/shared/widgets/group.dart';
@@ -34,7 +34,10 @@ class WifiSetupFlow extends StatefulWidget {
 }
 
 class _WifiSetupFlowState extends State<WifiSetupFlow> {
-  late final AppModels _models = AppScope.of(context);
+  // Read in initState: dispose needs them too, where looking them up is
+  // no longer allowed.
+  late final CameraStore _cameras;
+  late final ConnectionController _connection;
 
   final TextEditingController _ssid = TextEditingController();
   final TextEditingController _pass = TextEditingController();
@@ -49,16 +52,21 @@ class _WifiSetupFlowState extends State<WifiSetupFlow> {
   bool _droppedSession = false;
 
   @override
+  void initState() {
+    super.initState();
+    _cameras = Provided.of(context);
+    _connection = Provided.of(context);
+  }
+
+  @override
   void dispose() {
     _ssid.dispose();
     _pass.dispose();
     final run = _run;
     _run = null;
     final released = run?.cancel() ?? Future<void>.value();
-    if (_droppedSession &&
-        _addedSerial == null &&
-        _models.cameras.current != null) {
-      unawaited(released.whenComplete(_models.connection.connect));
+    if (_droppedSession && _addedSerial == null && _cameras.current != null) {
+      unawaited(released.whenComplete(_connection.connect));
     }
     super.dispose();
   }
@@ -97,14 +105,14 @@ class _WifiSetupFlowState extends State<WifiSetupFlow> {
     final passphrase = _pass.text;
     if (ssid.isEmpty || passphrase.isEmpty) return;
 
-    if (_models.connection.status != ConnectionStatus.offline) {
+    if (_connection.status != ConnectionStatus.offline) {
       _droppedSession = true;
-      await _models.connection.disconnect();
+      await _connection.disconnect();
       if (!mounted) return;
     }
 
     final run = WifiCameraSetup(
-      _models.services.camera,
+      Provided.of(context),
       ssid: ssid,
       passphrase: passphrase,
     );
@@ -130,11 +138,11 @@ class _WifiSetupFlowState extends State<WifiSetupFlow> {
         pairedAt: clock.now(),
         wifiApproved: true,
       );
-      await _models.cameras.add(saved);
+      await _cameras.add(saved);
       if (!mounted) return;
       _addedSerial = saved.serial;
       // Adopt the live Wi-Fi connection without prompting the user again.
-      unawaited(_models.connection.connect());
+      unawaited(_connection.connect());
       setState(() {
         _stage = null;
         _page = _WifiSetupPage.done;
@@ -681,12 +689,12 @@ class _DonePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final models = AppScope.of(context);
+    final cameras = Provided.of<CameraStore>(context);
     final c = GrColors.of(context);
     return ListenableBuilder(
-      listenable: models.cameras,
+      listenable: cameras,
       builder: (context, _) {
-        final camera = models.cameras.cameras
+        final camera = cameras.cameras
             .where((cam) => cam.serial == serial)
             .firstOrNull;
         final l10n = context.l10n;

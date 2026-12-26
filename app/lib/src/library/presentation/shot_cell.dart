@@ -4,8 +4,9 @@ import 'dart:typed_data';
 import 'package:gr_camera/gr_camera.dart';
 import 'package:grphoto/l10n/l10n.dart';
 import 'package:grphoto/src/library/domain/shot.dart';
-import 'package:grphoto/src/library/presentation/library_scope.dart';
+import 'package:grphoto/src/library/presentation/library_context.dart';
 import 'package:grphoto/src/shared/format/format.dart';
+import 'package:grphoto/src/shared/scope.dart';
 import 'package:grphoto/src/shared/theme/tokens.dart';
 import 'package:grphoto/src/shared/widgets/image_orientation.dart';
 import 'package:grphoto/src/shared/widgets/pressable.dart';
@@ -107,7 +108,7 @@ class _CameraImageState extends State<CameraImage> {
   /// Enlargement above which the image looks soft.
   static const _blurry = 1.25;
 
-  late final LibraryContext _library = LibraryScope.of(context);
+  late final LibraryContext _library = Provided.of(context);
   bool _listening = false;
 
   _Loaded? _base;

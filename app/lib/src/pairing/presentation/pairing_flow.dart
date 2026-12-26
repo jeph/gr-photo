@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:clock/clock.dart';
 import 'package:gr_camera/gr_camera.dart';
 import 'package:grphoto/l10n/l10n.dart';
-import 'package:grphoto/src/app/app_models.dart';
 import 'package:grphoto/src/cameras/domain/cameras.dart';
 import 'package:grphoto/src/cameras/presentation/camera_identity.dart';
 import 'package:grphoto/src/connection/domain/connection_controller.dart';
@@ -11,6 +10,8 @@ import 'package:grphoto/src/pairing/presentation/pairing_done.dart';
 import 'package:grphoto/src/pairing/presentation/pairing_failure.dart';
 import 'package:grphoto/src/pairing/presentation/pairing_widgets.dart';
 import 'package:grphoto/src/pairing/presentation/wifi_setup_flow.dart';
+import 'package:grphoto/src/shared/app_info.dart';
+import 'package:grphoto/src/shared/scope.dart';
 import 'package:grphoto/src/shared/theme/tokens.dart';
 import 'package:grphoto/src/shared/widgets/group.dart';
 import 'package:material_ui/material_ui.dart';
@@ -40,7 +41,11 @@ class PairingFlow extends StatefulWidget {
 }
 
 class _PairingFlowState extends State<PairingFlow> {
-  late final AppModels _models = AppScope.of(context);
+  // Read in initState: dispose needs them too, where looking them up is
+  // no longer allowed.
+  late final GrCameraEnvironment _environment;
+  late final CameraStore _cameras;
+  late final ConnectionController _connection;
 
   _Page _page = _Page.find;
   _Bluetooth _bluetooth = _Bluetooth.checking;
@@ -64,6 +69,9 @@ class _PairingFlowState extends State<PairingFlow> {
   @override
   void initState() {
     super.initState();
+    _environment = Provided.of(context);
+    _cameras = Provided.of(context);
+    _connection = Provided.of(context);
     unawaited(_checkBluetooth(++_findGeneration));
   }
 
@@ -75,8 +83,8 @@ class _PairingFlowState extends State<PairingFlow> {
     _run = null;
     // The session comes back once the run has let go of its link.
     final released = run?.cancel() ?? Future<void>.value();
-    if (_droppedSession && !_paired && _models.cameras.current != null) {
-      unawaited(released.whenComplete(_models.connection.connect));
+    if (_droppedSession && !_paired && _cameras.current != null) {
+      unawaited(released.whenComplete(_connection.connect));
     }
     super.dispose();
   }
@@ -96,10 +104,9 @@ class _PairingFlowState extends State<PairingFlow> {
 
   Future<void> _checkBluetooth(int generation) async {
     bool current() => mounted && generation == _findGeneration;
-    final camera = _models.services.camera;
     try {
       // A denied permission reads as unauthorized.
-      final state = await camera.bluetoothState(waitForStartup: true);
+      final state = await _environment.bluetoothState(waitForStartup: true);
       if (!current()) return;
       switch (state) {
         case BleAdapterState.poweredOff:
@@ -113,7 +120,7 @@ class _PairingFlowState extends State<PairingFlow> {
             BleAdapterState.resetting:
           setState(() {
             _bluetooth = _Bluetooth.ready;
-            _scanner = NearbyScanner(camera)..start();
+            _scanner = NearbyScanner(_environment)..start();
           });
       }
     } on Object catch (e) {
@@ -157,9 +164,9 @@ class _PairingFlowState extends State<PairingFlow> {
     final selected = _selected;
     if (selected == null || _run != null) return;
     final run = PairingRun(
-      _models.services.camera,
+      _environment,
       target: selected,
-      clientName: _models.services.clientName,
+      clientName: Provided.of<AppInfo>(context).clientName,
     );
     setState(() {
       _run = run;
@@ -167,8 +174,7 @@ class _PairingFlowState extends State<PairingFlow> {
       _pairingError = null;
       _page = _Page.pairing;
     });
-    final connection = _models.connection;
-    switch (connection.status) {
+    switch (_connection.status) {
       case ConnectionStatus.connecting ||
           ConnectionStatus.bluetooth ||
           ConnectionStatus.connected:
@@ -177,7 +183,7 @@ class _PairingFlowState extends State<PairingFlow> {
         break;
     }
     // The session may hold a link to this very camera; pairing needs it.
-    await connection.disconnect();
+    await _connection.disconnect();
     if (run.cancelled) return;
     final GrPairedCamera paired;
     try {
@@ -202,8 +208,7 @@ class _PairingFlowState extends State<PairingFlow> {
   Future<void> _finish(GrPairedCamera paired) async {
     _run = null;
     _paired = true;
-    final cameras = _models.cameras;
-    final existing = cameras.cameras
+    final existing = _cameras.cameras
         .where((c) => c.serial == paired.serialNumber)
         .firstOrNull;
     final saved = SavedCamera(
@@ -219,10 +224,10 @@ class _PairingFlowState extends State<PairingFlow> {
     );
     Navigator.of(context)
         .pushReplacement(PairingDoneScreen.route(saved.serial));
-    await cameras.add(saved);
+    await _cameras.add(saved);
     // Connects to the new camera, which saving made the current one; the
     // Cameras screen shows the steps once Done is pressed.
-    unawaited(_models.connection.connect());
+    unawaited(_connection.connect());
   }
 
   /// Stops the running attempt. Leaving closes the flow; otherwise it
@@ -288,7 +293,7 @@ class _PairingFlowState extends State<PairingFlow> {
         bluetooth: _bluetooth,
         bluetoothError: _bluetoothError,
         scanner: _scanner,
-        pairedSerials: {for (final c in _models.cameras.cameras) c.serial},
+        pairedSerials: {for (final c in _cameras.cameras) c.serial},
         onRetry: _startFinding,
         onSelect: _select,
         onWifiSetup: () => unawaited(_openWifiSetup()),
@@ -327,7 +332,7 @@ class _PairingFlowState extends State<PairingFlow> {
   /// When the selected camera accepts the next pairing attempt; null when
   /// it does now.
   DateTime? _nextAttemptAt() =>
-      PairingRun.nextAttemptAt(_models.services.camera, _selected!);
+      PairingRun.nextAttemptAt(_environment, _selected!);
 }
 
 /// Builds with the whole seconds left until [until], rebuilding each

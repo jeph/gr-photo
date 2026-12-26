@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:gr_camera/gr_camera.dart';
 import 'package:grphoto/l10n/l10n.dart';
-import 'package:grphoto/src/app/app_models.dart';
 import 'package:grphoto/src/cameras/domain/cameras.dart';
 import 'package:grphoto/src/cameras/presentation/camera_drawing.dart';
 import 'package:grphoto/src/cameras/presentation/camera_identity.dart';
@@ -12,6 +11,7 @@ import 'package:grphoto/src/connection/presentation/connect_failure_view.dart';
 import 'package:grphoto/src/connection/presentation/storage_counts.dart';
 import 'package:grphoto/src/pairing/presentation/pairing_flow.dart';
 import 'package:grphoto/src/pairing/presentation/pairing_widgets.dart';
+import 'package:grphoto/src/shared/scope.dart';
 import 'package:grphoto/src/shared/theme/tokens.dart';
 import 'package:grphoto/src/shared/widgets/group.dart';
 import 'package:material_ui/material_ui.dart';
@@ -39,13 +39,13 @@ class CameraSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final models = AppScope.of(context);
+    final cameras = Provided.of<CameraStore>(context);
+    final connection = Provided.of<ConnectionController>(context);
     return ListenableBuilder(
-      listenable: Listenable.merge([models.cameras, models.connection]),
+      listenable: Listenable.merge([cameras, connection]),
       builder: (context, _) {
-        final camera = models.cameras.current;
+        final camera = cameras.current;
         if (camera == null) return const SizedBox(height: 120);
-        final connection = models.connection;
         final l10n = context.l10n;
         // Bluetooth failures end the link; Wi-Fi ones are kept next to it.
         final failure = switch (connection.status) {

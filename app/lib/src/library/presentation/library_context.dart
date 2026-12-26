@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/widgets.dart';
+import 'package:flutter/foundation.dart';
 import 'package:gr_camera/gr_camera.dart';
 import 'package:grphoto/src/connection/domain/camera_link.dart';
 import 'package:grphoto/src/connection/domain/idle_disconnect.dart';
@@ -175,19 +175,4 @@ final class LibraryCopies implements FileCopies {
     FileInfo now, {
     required bool vouched,
   }) => unawaited(downloads.checkFile(serial, f, now, vouched: vouched));
-}
-
-/// Hands the [LibraryContext] to the Library's widgets and the routes it
-/// opens.
-class LibraryScope extends InheritedWidget {
-  const new({required this.library, required super.child, super.key});
-
-  final LibraryContext library;
-
-  static LibraryContext of(BuildContext context) =>
-      context.getInheritedWidgetOfExactType<LibraryScope>()!.library;
-
-  @override
-  bool updateShouldNotify(LibraryScope oldWidget) =>
-      library != oldWidget.library;
 }

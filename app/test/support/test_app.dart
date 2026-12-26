@@ -17,6 +17,7 @@ import 'package:gr_protocol/gr_protocol.dart'
 import 'package:grphoto/l10n/l10n.dart';
 import 'package:grphoto/src/app/app.dart';
 import 'package:grphoto/src/app/app_models.dart';
+import 'package:grphoto/src/app/app_scope.dart';
 import 'package:grphoto/src/app/app_services.dart';
 import 'package:grphoto/src/cameras/domain/cameras.dart';
 import 'package:grphoto/src/connection/domain/camera_wifi_service.dart';
