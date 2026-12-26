@@ -20,20 +20,14 @@ import 'package:grphoto/src/shared/widgets/toast.dart';
 import 'package:grphoto/src/shared/widgets/window_layout.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Which saved looks the list shows.
 enum LooksFilter { all, mono, colour }
 
-/// A Looks page (mock `b-looks`): the user's saved looks, stored on the
-/// phone whichever camera they came from. On a camera's page the camera's
-/// Custom slots C1–C3 are on top, and a look is dragged onto a slot or
-/// loaded from its menu; on the phone's page (the home dock) the looks are
-/// only kept and edited.
+/// A Looks page: the user's saved looks, whichever camera they came from. A
+/// camera's page also has the camera's Custom slots C1–C3, to load looks into;
+/// on the phone's page (the home dock) they are only kept and edited.
 ///
 /// At a fold that stands upright a camera's page is two \[design\]: the
-/// camera's slots on the page before the fold and the looks saved on the
-/// phone on the page after it, so that the fold lies between the two
-/// places a look can be. In a window with a [VerticalBar] the page's
-/// buttons stand in that ([BarColumn]).
+/// camera's slots before the fold and the looks saved on the phone after it.
 class LooksScreen extends StatefulWidget {
   const new({required this.model, super.key});
 
@@ -113,8 +107,8 @@ class _LooksScreenState extends State<LooksScreen> {
         final page = Scaffold(
           key: const Key('looks'),
           body: SafeArea(
-            // The camera's top bar goes in a status band, beside the
-            // status, which it could not once the band's inset is taken.
+            // The camera's top bar goes in a status band, which it could not
+            // once the band's inset is taken.
             top: !(onCamera && StatusBand.of(context) != null),
             bottom: false,
             // The camera's top bar keeps clear of the corner itself.
@@ -136,8 +130,6 @@ class _LooksScreenState extends State<LooksScreen> {
     );
   }
 
-  /// The page in one column: on a camera's page its top bar, then [title]
-  /// and on a camera's page its slots, then the saved looks.
   Widget _oneColumn(BuildContext context, Widget title) => CustomScrollView(
     slivers: [
       if (_model.onCamera) const SliverCameraTopBar(),
@@ -148,9 +140,6 @@ class _LooksScreenState extends State<LooksScreen> {
     ],
   );
 
-  /// A camera's page at an upright fold ([book]): its top bar, [title] and
-  /// its slots as rows on the page before the fold, the saved looks on the
-  /// page after it. Each page scrolls by itself.
   Widget _twoPages(BuildContext context, BookFold book, Widget title) => Row(
     children: [
       SizedBox(
@@ -184,8 +173,6 @@ class _LooksScreenState extends State<LooksScreen> {
     ],
   );
 
-  /// The chips that filter the saved looks with [aboveChips] over them,
-  /// the looks they leave, and the room under the page.
   List<Widget> _savedLooks(BuildContext context, {required double aboveChips}) {
     final l10n = context.l10n;
     final all = _model.store.looks;
@@ -252,9 +239,8 @@ class _LooksScreenState extends State<LooksScreen> {
   }
 }
 
-/// "On the camera": C1–C3, or why they cannot be shown. The slots are
-/// three cards side by side, or with [asRows] a row each, one under the
-/// other.
+/// "On the camera": C1–C3, or why they cannot be shown. The slots are cards
+/// side by side, or with [asRows] a row each.
 class _SlotsSection extends StatelessWidget {
   const new({required this.model, this.asRows = false});
 
@@ -352,15 +338,9 @@ class _SlotsNote extends StatelessWidget {
   }
 }
 
-/// One Custom slot (mock `.slot`): the photo of the saved look it holds,
-/// its name and base image, or a skeleton of them until the camera's slots
-/// are read. A saved look dropped on it is loaded into it, and the accent
-/// colour outlines it while one is held over it; a tap opens what it holds
-/// in the editor.
-///
-/// It is a card, the picture over the words, or with [asRow] a row as wide
-/// as its page \[design\]: a larger picture, then the words, with what the
-/// look adjusts among them, and a menu.
+/// One Custom slot. A saved look dropped on it is loaded into it; a tap opens
+/// what it holds in the editor. It is a card, or with [asRow] a row as wide as
+/// its page \[design\], which also says what the look adjusts and has a menu.
 class _SlotCard extends StatelessWidget {
   const new({
     required this.model,
@@ -516,7 +496,6 @@ class _SlotCard extends StatelessWidget {
   }
 }
 
-/// What of Custom slot [number] a tap takes, which is [onTap]'s.
 class _SlotTap extends StatelessWidget {
   const new({required this.number, required this.onTap, required this.child});
 
@@ -539,8 +518,6 @@ class _SlotTap extends StatelessWidget {
   );
 }
 
-/// The ground and outline of a Custom slot: in the accent colour while a
-/// saved look is [draggedOver] it.
 class _SlotFrame extends StatelessWidget {
   const new({required this.draggedOver, required this.child});
 
@@ -566,9 +543,8 @@ class _SlotFrame extends StatelessWidget {
   }
 }
 
-/// What a Custom slot holds, in words: its name and base image, or a
-/// skeleton of them until the camera's slots are read. [inRow] there is
-/// room for larger words, and for what the look adjusts.
+/// What a Custom slot holds, in words, or a skeleton of them until the
+/// camera's slots are read. [inRow] also says what the look adjusts.
 class _SlotCaption extends StatelessWidget {
   const new({required this.slot, required this.inRow});
 
@@ -641,8 +617,7 @@ class _SlotCaption extends StatelessWidget {
   }
 }
 
-/// A saved look in the list (mock `.lookcard`). Press and hold to drag it
-/// onto a slot.
+/// A saved look in the list. Press and hold to drag it onto a slot.
 class _LookRow extends StatelessWidget {
   const new({required this.model, required this.saved, super.key});
 

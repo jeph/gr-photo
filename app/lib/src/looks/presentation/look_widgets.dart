@@ -77,7 +77,6 @@ class _Swatch extends StatelessWidget {
   }
 }
 
-/// A small label on a photo (mock `.slot .c`, `.tag`).
 class PhotoTag extends StatelessWidget {
   const new(this.text, {super.key, this.icon});
 
@@ -118,7 +117,6 @@ class PhotoTag extends StatelessWidget {
   }
 }
 
-/// A tag under a look's name (mock `.minitag`): accent for "In C1".
 class MiniTag extends StatelessWidget {
   const new(this.text, {super.key, this.accent = false});
 
@@ -185,7 +183,7 @@ Future<bool> confirmAndLoad(
   return loaded;
 }
 
-/// Asks for a look's name; null when cancelled.
+/// Null when cancelled.
 Future<String?> askLookName(
   BuildContext context, {
   required String initial,
@@ -198,9 +196,8 @@ Future<String?> askLookName(
   return trimmed == null || trimmed.isEmpty ? null : trimmed;
 }
 
-/// The dialog of [askLookName]. It keeps the field's controller for as long
-/// as it is on screen, which is longer than until it answers: it is still
-/// built while it leaves, as when the keyboard closes under it.
+/// The dialog of [askLookName]. It owns the field's controller because it is
+/// still built after it answers, while it leaves the screen.
 class _LookNameDialog extends StatefulWidget {
   const new({required this.initial});
 
@@ -278,7 +275,6 @@ Future<void> showLookConflict(BuildContext context, LookConflict conflict) {
   );
 }
 
-/// Asks before deleting [saved] from the library.
 Future<bool> confirmDelete(BuildContext context, SavedLook saved) async {
   final l10n = context.l10n;
   final ok = await showDialog<bool>(

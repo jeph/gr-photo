@@ -14,10 +14,8 @@ import 'package:grphoto/src/shared/scope.dart';
 const _progressInterval = Duration(seconds: 1);
 
 /// Keeps the download queue going while GR Photo is not in front
-/// ([BackgroundDownloads]), and tells the platform what to show of it: the
-/// download bar's texts, with the camera's name and the progress across
-/// the batch. Wraps the app below its localizations, since the texts are
-/// in the app's language.
+/// ([BackgroundDownloads]). Wraps the app below its localizations, since what
+/// the platform shows is in the app's language.
 ///
 /// The platform's display is up while the connected camera has downloads
 /// to run, paused or not, so its buttons can pause and resume them. It
@@ -44,9 +42,8 @@ class _DownloadBackgroundState extends State<DownloadBackground> {
   late final CameraStore _cameras;
   late final StreamSubscription<BackgroundDownloadAction> _actions;
 
-  /// Set by a change of the queue. It waits for the event loop's next turn
-  /// because the engine reports a finished shot before it starts the next
-  /// one, and the moment between is not worth showing.
+  /// Set by a change of the queue. Fires on the event loop's next turn, as the
+  /// engine reports a finished shot before it starts the next one.
   Timer? _soon;
 
   /// Set by transfer progress.
@@ -121,8 +118,7 @@ class _DownloadBackgroundState extends State<DownloadBackground> {
     unawaited(_sent);
   }
 
-  /// What to show now; null when the connected camera has no download to
-  /// run.
+  /// Null when the connected camera has no download to run.
   BackgroundDownloadStatus? _status() {
     final camera = _engine.link.value;
     if (camera == null) return null;

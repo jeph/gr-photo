@@ -28,23 +28,17 @@ import 'package:grphoto/src/shoot/presentation/shoot_screen.dart';
 import 'package:grphoto/src/shoot/presentation/shoot_widgets.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Live view (mock `b-shoot`): a viewfinder, always dark, in the chosen
-/// theme when that is dark and in the Dark theme otherwise. The picture is
-/// shown whole and as large as the window allows. The controls take the
-/// room it leaves, above and below it or in a rail on each side of it;
-/// where that room is too little they lie over the picture's edges, on a
-/// shade that keeps them legible, and the picture can be tapped to focus
-/// anywhere between them. The exposure readouts edit on a dial; Back goes
-/// to Cameras, as Remote's does, except in the rails of a phone on its
-/// side, which have no room for Remote / Live view: there × goes back to
-/// Remote. The last shot is the newest picture taken since live view was
-/// opened, and a tap on it opens the viewer on all of them.
+/// Live view: a viewfinder, always dark, in the chosen theme when that is
+/// dark and in the Dark theme otherwise. The picture is whole and as large as
+/// the window allows; the controls take the room it leaves, above and below
+/// it or in a rail on each side, and where that is too little they lie over
+/// the picture's edges on a shade.
 ///
 /// In a window with a [VerticalBar] (a foldable iPhone, closed or open and
-/// held wide) Back and the exposure mode stand in the bar, and in a wide
-/// one the shutter and the last shot too: the bar is the rail at its end.
-/// On a foldable that is half-open on a table the picture is in the half
-/// that stands up and every control in the half that lies flat.
+/// held wide) Back and the exposure mode stand in the bar, which in a wide
+/// one is the rail at the end, with the shutter and the last shot too. On a
+/// foldable that is half-open on a table the picture is in the half that
+/// stands up and every control in the half that lies flat.
 class LiveViewPage extends StatelessWidget {
   const new({required this.model, super.key});
 
@@ -98,8 +92,7 @@ class _LiveLayoutState extends State<_LiveLayout> {
     return _grouped;
   }
 
-  /// Opens the viewer on [_taken], at the newest. Live view stops under
-  /// it ([LiveViewController.covered]).
+  /// Live view stops under the viewer ([LiveViewController.covered]).
   Future<void> _viewTaken() async {
     final shots = _taken;
     if (shots.isEmpty) return;
@@ -121,7 +114,7 @@ class _LiveLayoutState extends State<_LiveLayout> {
     onTap: () => unawaited(_viewTaken()),
   );
 
-  /// The `/v1/props` keys of the readouts, left to right.
+  /// `/v1/props` keys, left to right.
   static const _readouts = ['av', 'tv', 'sv', 'xv'];
 
   /// A setting the camera lets the app change now.
@@ -235,8 +228,7 @@ class _LiveLayoutState extends State<_LiveLayout> {
   /// where it has at least this height for it under the camera \[design\].
   static const _minTablePictureHeight = 120.0;
 
-  /// Height of the controls in the flat half of [_table], about: those of
-  /// [_bars] and the room kept for the dial.
+  /// Height of the controls in the flat half of [_table], about.
   static double _tableControlsHeight(TextScaler text, {required bool wide}) =>
       _barsHeight(text, wide: wide) + _dialRoom;
 
@@ -246,14 +238,13 @@ class _LiveLayoutState extends State<_LiveLayout> {
       ? math.min(_maxReadoutsWidth, size.width - 2 * (24 + _shutterSize + 12))
       : size.width - 32;
 
-  /// Whether Back and the exposure mode stand in the window's
-  /// [VerticalBar] ([BarColumn]), and so nowhere among the other controls.
+  /// Whether Back and the exposure mode stand in the window's [VerticalBar].
   bool get _buttonsInBar => VerticalBar.of(context) != null;
 
   bool get _streaming => _live.phase == LiveViewPhase.streaming;
 
-  /// Width over height of the picture as shown: the frame, turned upright
-  /// when the camera is held upright. A GR IV sends 3:2 frames.
+  /// Width over height of the picture as shown, turned as the camera is held.
+  /// A GR IV sends 3:2 frames.
   double get _pictureAspect {
     final d = _live.frame.value?.dimensions;
     final aspect = d == null || d.width == 0 || d.height == 0
@@ -262,16 +253,13 @@ class _LiveLayoutState extends State<_LiveLayout> {
     return _live.orientation?.upright ?? false ? 1 / aspect : aspect;
   }
 
-  /// Whether the controls go in a rail on each side of the picture
-  /// ([_rails]) rather than above and below it ([_bars]), in a window of
-  /// [size] that the picture fills to [picture]. Whichever keeps clear of
-  /// the picture wins, the bars first (an upright window); the rails then
-  /// suit a window as short as a phone on its side. Where both lie over
-  /// the picture, the bars do unless they would hide more than a third of
-  /// its height and the rails less of its width: a row of controls over
-  /// each end of a large picture hides little of it, rails squeezed in
-  /// beside it do not read well \[design\]. They never do in a window with
-  /// a [VerticalBar], which takes the place of a rail.
+  /// Whether the controls go in rails beside the picture ([_rails]) rather
+  /// than above and below it ([_bars]), in a window of [size] that the picture
+  /// fills to [picture]. Whichever keeps clear of the picture wins, the bars
+  /// first. Where both lie over it, the bars do unless they would hide more
+  /// than a third of its height and the rails less of its width: rails
+  /// squeezed in beside a large picture do not read well \[design\]. Never
+  /// rails with a [VerticalBar], which takes the place of one.
   bool _controlsInRails(Size size, Size picture, {required bool wide}) {
     if (VerticalBar.of(context) != null) return false;
     final bars = _barsHeight(MediaQuery.textScalerOf(context), wide: wide);
@@ -286,11 +274,9 @@ class _LiveLayoutState extends State<_LiveLayout> {
     return underBars > 1 / 3 && underRails < underBars;
   }
 
-  /// The fold of a foldable that is half-open on a table, where it leaves
-  /// a window of [window] in size with [insets] a half that stands up with
-  /// room for a picture and a half that lies flat with room for every
-  /// control ([_table]); null otherwise. [wide] is whether the controls
-  /// can take a row each.
+  /// The fold of a foldable half-open on a table, where the upright half has
+  /// room for a picture and the flat one for every control ([_table]); null
+  /// otherwise. [wide] is whether the controls can take a row each.
   Rect? _tableFold(Size window, EdgeInsets insets, {required bool wide}) {
     final fold = WindowFold.table(context);
     if (fold == null) return null;
@@ -311,15 +297,13 @@ class _LiveLayoutState extends State<_LiveLayout> {
     final window = MediaQuery.sizeOf(context);
     final insets = MediaQuery.paddingOf(context);
     final bar = VerticalBar.of(context);
-    // As far in from one side of the screen as from the other: a phone on
-    // its side has its camera cutout at one, and the picture stays in the
-    // middle of the screen. A vertical bar is no cutout but the page's
+    // The same inset on both sides, so a camera cutout at one does not push
+    // the picture off the middle of the screen. A vertical bar is the page's
     // own: the picture is in the middle of what the bar leaves.
     final side = bar == null ? math.max(insets.left, insets.right) : 0.0;
     final wide =
         window.width - math.max(insets.horizontal, 2 * side) >= _wideWidth;
     final tableFold = _tableFold(window, insets, wide: wide);
-    // The bar where it is the rail at the end of the controls.
     final railBar = wide && tableFold == null ? bar : null;
     return BarColumn(
       buttons: [_back(), ?_exposureMode()],
@@ -357,9 +341,8 @@ class _LiveLayoutState extends State<_LiveLayout> {
     );
   }
 
-  /// The controls above and below the [picture], which lies under them
-  /// where a window of [size] leaves them too little room of their own.
-  /// The dial opens over the picture, above the readouts.
+  /// The controls above and below the [picture], which lies under them where
+  /// a window of [size] is too short for both.
   Widget _bars(Size size, Size picture, String? dialKey, {required bool wide}) {
     final text = MediaQuery.textScalerOf(context);
     // Only where it does not push the controls onto the picture.
@@ -381,12 +364,10 @@ class _LiveLayoutState extends State<_LiveLayout> {
     );
   }
 
-  /// [top] and [bottom], the controls above and below the picture, as a
-  /// [_BarsLayout] places them, with [dial] over the picture above
-  /// [bottom]. The picture is [picture] in size; without one it gets the
-  /// room between the controls, of which what shows until frames come
-  /// keeps to the first [stepsWidth]. With [fold] it ends above that and
-  /// [bottom] starts under it.
+  /// [top] and [bottom] around the picture, with [dial] over it, laid out by
+  /// [_BarsLayout]. Without a [picture] size it gets the room between the
+  /// controls; what shows until frames come keeps to the first [stepsWidth] of
+  /// that. The picture ends above [fold], and [bottom] starts under it.
   Widget _barsAround({
     required Widget top,
     required Widget bottom,
@@ -425,15 +406,13 @@ class _LiveLayoutState extends State<_LiveLayout> {
     ],
   );
 
-  /// The controls in a wide window with a [VerticalBar], which is the rail
-  /// at its end ([_barRail]): a row above the picture and a row below it,
-  /// and the picture as large as fits between them, with nothing over it
-  /// \[design\]. Each row is in two parts ([shootPages]), one on each page
-  /// of a display that folds down the middle of the window: the camera and
-  /// Remote / Live view above, the readouts and the chips below. Only the
-  /// picture crosses the fold \[design\]: one cut in two is worse than one
-  /// with a crease in it. The dial opens beside the readouts, in the chips'
-  /// place \[design\]: it keeps off the picture too, and moves nothing.
+  /// The controls in a wide window with a [VerticalBar], which is the rail at
+  /// its end ([_barRail]): a row above the picture and a row below it, with
+  /// nothing over it \[design\]. Each row is in two parts ([shootPages]), one
+  /// on each page of a display that folds down the middle, so only the picture
+  /// crosses the fold \[design\]: one cut in two is worse than one with a
+  /// crease in it. The dial opens in the chips' place \[design\], where it
+  /// covers no picture and moves nothing.
   Widget _barsBesideBar(Size size, String? dialKey) {
     final pages = shootPages(context, size.width);
     final firstPage = pages.first;
@@ -482,9 +461,6 @@ class _LiveLayoutState extends State<_LiveLayout> {
     );
   }
 
-  /// [first] and [second] in a row, each from the start of its part of
-  /// it: [first] in the first [firstWidth], [second] in what [gap] leaves
-  /// after that.
   Widget _inTwoParts({
     required double firstWidth,
     required double gap,
@@ -511,11 +487,9 @@ class _LiveLayoutState extends State<_LiveLayout> {
     ],
   );
 
-  /// The shutter and the last shot in [bar], the rail at the end of
-  /// [_barsBesideBar], under Back and the exposure mode: the shutter halfway
-  /// down a window of [window] in size, where the thumb of the hand that
-  /// holds the phone rests, and the last shot at the bar's foot, clear of
-  /// the system's [bottomInset].
+  /// The shutter and the last shot in [bar], the rail of [_barsBesideBar]:
+  /// the shutter halfway down the [window], under the thumb of the hand that
+  /// holds the phone.
   List<Widget> _barRail(
     VerticalBar bar,
     Size window, {
@@ -541,14 +515,11 @@ class _LiveLayoutState extends State<_LiveLayout> {
     ];
   }
 
-  /// On a foldable that is half-open on a table: the picture in the half
-  /// that stands up, between the camera ([_tableTop]) and [fold], and
-  /// every control in the half that lies flat, where a tap does not rock
-  /// the phone \[design\]. Nothing lies on the fold. The readouts, the
-  /// last shot and the shutter are stacked as on a phone, or in a [wide]
-  /// window whose flat half is too short for that in a row. The dial
-  /// opens in room kept for it above the readouts, and the flat half
-  /// scrolls where the controls still come out taller than it.
+  /// On a foldable half-open on a table: the picture in the half that stands
+  /// up and every control in the half that lies flat, where a tap does not
+  /// rock the phone \[design\]. Nothing lies on the fold. The dial opens in
+  /// room kept for it, and the flat half scrolls where the controls still come
+  /// out taller than it.
   Widget _table(Size size, Rect fold, String? dialKey, {required bool wide}) {
     final text = MediaQuery.textScalerOf(context);
     final flatHeight = size.height - fold.bottom;
@@ -565,8 +536,6 @@ class _LiveLayoutState extends State<_LiveLayout> {
         child: ConstrainedBox(
           constraints: BoxConstraints(minHeight: flatHeight),
           child: Column(
-            // The shutter stays at the near edge, the choices under the
-            // fold, and the dial opens in the room between them.
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               _tableChoices(),
@@ -604,9 +573,8 @@ class _LiveLayoutState extends State<_LiveLayout> {
     );
   }
 
-  /// The camera at the top of [_table], clear of the system's status: in
-  /// the window's [StatusBand] where it has one, which the picture stays
-  /// under.
+  /// The camera at the top of [_table], in the window's [StatusBand] where it
+  /// has one.
   Widget _tableTop() {
     final band = StatusBand.of(context);
     return ConstrainedBox(
@@ -626,15 +594,12 @@ class _LiveLayoutState extends State<_LiveLayout> {
     );
   }
 
-  /// Remote / Live view, with Back and the exposure mode where the window
-  /// has no [VerticalBar] for them, over the chips: what the flat half of
-  /// [_table] starts with.
+  /// What the flat half of [_table] starts with.
   Widget _tableChoices() => Column(
     mainAxisSize: MainAxisSize.min,
     children: [
       if (_model.supportsRemote || !_buttonsInBar)
         Padding(
-          // Clear of the fold above it.
           padding: const EdgeInsets.fromLTRB(18, 12, 18, 0),
           child: Row(
             spacing: 8,
@@ -656,13 +621,11 @@ class _LiveLayoutState extends State<_LiveLayout> {
     ],
   );
 
-  /// The controls in a rail at each end of a window of [size], where the
-  /// hands hold a phone on its side: ×, the camera and the chips at the
-  /// start, the readouts, the shutter and the last shot at the end. The
-  /// [picture] is centred between the rails, and lies under them where
-  /// the window is too narrow. A rail is too narrow for Remote / Live
-  /// view, so × goes back to Remote in place of Back, and for the hint
-  /// \[design\]. The dial opens along the bottom of the picture.
+  /// The controls in a rail at each end of a window of [size], where the hands
+  /// hold a phone on its side. The [picture] is centred between the rails, and
+  /// lies under them where the window is too narrow. A rail is too narrow for
+  /// Remote / Live view, so × goes back to Remote in place of Back, and for
+  /// the hint \[design\].
   Widget _rails(Size size, Size picture, String? dialKey) {
     final railWidth = math.min(
       size.width / 2,
@@ -723,10 +686,9 @@ class _LiveLayoutState extends State<_LiveLayout> {
     );
   }
 
-  /// ×, the exposure mode, the camera and the chips, down from the top
-  /// of the start rail. It scrolls in a window too short for them, by
-  /// dragging a control: the space between the controls is left to the
-  /// picture under it, for a tap there to focus.
+  /// Scrolls in a window too short for it, by dragging a control: the space
+  /// between the controls is left to the picture under it, for a tap there to
+  /// focus.
   Widget _startRail() => SingleChildScrollView(
     key: const Key('live-rail-start'),
     hitTestBehavior: HitTestBehavior.deferToChild,
@@ -752,10 +714,7 @@ class _LiveLayoutState extends State<_LiveLayout> {
     ),
   );
 
-  /// The readouts, two to a row, at the top of the end rail, the last
-  /// shot at the bottom and the shutter between them. It is [height]
-  /// tall, or as tall as they take in a window too short for them, where
-  /// it scrolls as [_startRail] does.
+  /// At least [height] tall; scrolls as [_startRail] does.
   Widget _endRail(String? dialKey, double height) => SingleChildScrollView(
     key: const Key('live-rail-end'),
     hitTestBehavior: HitTestBehavior.deferToChild,
@@ -770,7 +729,7 @@ class _LiveLayoutState extends State<_LiveLayout> {
     ),
   );
 
-  /// Goes back to Cameras, as Remote's [CameraBackButton] does.
+  /// Back to Cameras, as Remote's [CameraBackButton].
   Widget _back() => _RoundButton(
     key: const Key('live-back'),
     icon: Icons.arrow_back_ios_new_rounded,
@@ -779,8 +738,7 @@ class _LiveLayoutState extends State<_LiveLayout> {
     onTap: () => Navigator.of(context).maybePop(),
   );
 
-  /// Goes back to Remote from the rails ([_rails]), which have no room for
-  /// Remote / Live view.
+  /// Back to Remote, from the rails ([_rails]).
   Widget _close() => _RoundButton(
     key: const Key('live-close'),
     icon: Icons.close_rounded,
@@ -812,7 +770,6 @@ class _LiveLayoutState extends State<_LiveLayout> {
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: c.line2),
       ),
-      // As wide as its text takes, in a column as in a row.
       child: Center(
         widthFactor: 1,
         child: Text(
@@ -830,18 +787,15 @@ class _LiveLayoutState extends State<_LiveLayout> {
   Widget _modeSwitch() =>
       ShootModeSwitch(mode: _model.mode, onChanged: (m) => _model.mode = m);
 
-  /// The chips in a row, which scrolls where it is too long.
   Widget _chipsRow() => SingleChildScrollView(
     scrollDirection: Axis.horizontal,
     padding: const EdgeInsets.symmetric(horizontal: 16),
     child: Row(spacing: 8, children: _chips()),
   );
 
-  /// The camera, Remote / Live view and the chips, with Back and the
-  /// exposure mode where the window has no [VerticalBar] for them:
-  /// stacked in three rows, or with Remote / Live view in the top bar
-  /// ([switchInBar]) in two. The top bar is Remote's ([CameraTopBar]),
-  /// with the exposure mode in place of Settings.
+  /// The controls above the picture. The top bar is Remote's
+  /// ([CameraTopBar]), with the exposure mode in place of Settings, and has
+  /// Remote / Live view where [switchInBar].
   Widget _top({required bool switchInBar}) {
     final showSwitch = _model.supportsRemote;
     return Column(
@@ -914,8 +868,6 @@ class _LiveLayoutState extends State<_LiveLayout> {
     ];
   }
 
-  /// The readouts over the last shot and the shutter, and the hint when
-  /// there is room for it ([hint]).
   Widget _bottomStack(String? dialKey, {required bool hint}) => Column(
     mainAxisSize: MainAxisSize.min,
     children: [
@@ -940,9 +892,6 @@ class _LiveLayoutState extends State<_LiveLayout> {
     ],
   );
 
-  /// The last shot, the readouts ([readoutsWidth] wide, in the middle of
-  /// the window) and the shutter in a row, and the hint when there is
-  /// room for it ([hint]).
   Widget _bottomRow(
     String? dialKey, {
     required double readoutsWidth,
@@ -979,7 +928,6 @@ class _LiveLayoutState extends State<_LiveLayout> {
     ],
   );
 
-  /// The readouts, [perRow] of them side by side.
   Widget _readoutsFor(String? dialKey, {int perRow = 4}) => _Readouts(
     live: _live,
     perRow: perRow,
@@ -995,7 +943,6 @@ class _LiveLayoutState extends State<_LiveLayout> {
     onSelect: (v) => unawaited(_set(key, v)),
   );
 
-  /// The shutter, [size] across.
   Widget _shutter({double size = _shutterSize}) => DecoratedBox(
     // Sets the shutter off from a bright picture under it.
     decoration: BoxDecoration(
@@ -1036,26 +983,20 @@ Size _largestWithin(Size size, double aspect) =>
     ? Size(size.height * aspect, size.height)
     : Size(size.width, size.width / aspect);
 
-/// The parts [_BarsLayout] places.
 enum _Bar { picture, top, bottom, dial }
 
-/// Places [_LiveLayoutState._barsAround]: the controls at the top and the
-/// bottom of its box, the dial above the bottom ones, and the picture
-/// centred between them as far as the box allows.
+/// Places [_LiveLayoutState._barsAround]: the picture is centred between the
+/// controls as far as the box allows, and the dial is above the bottom ones.
 class _BarsLayout extends MultiChildLayoutDelegate {
   new({this.picture, this.fold});
 
-  /// The picture's size, which may reach under the controls; null while
-  /// there is none, when what shows in its place (the steps of joining the
-  /// camera's Wi-Fi) gets the room between the controls, and where the
-  /// picture is to be as large as fits in that room.
+  /// The picture's size, which may reach under the controls; null gives the
+  /// picture, or what shows until there is one, the room between them.
   final Size? picture;
 
-  /// The fold of a foldable that is half-open on a table
-  /// ([_LiveLayoutState._table]), in a box that starts at the top of the
-  /// window: the room for the picture ends above it, and the bottom
-  /// controls get the room under it instead of the height they take at
-  /// the bottom of the box.
+  /// The fold of a foldable half-open on a table ([_LiveLayoutState._table]),
+  /// in a box that starts at the top of the window: the picture ends above it,
+  /// and the bottom controls get all the room under it.
   final Rect? fold;
 
   @override
@@ -1104,9 +1045,8 @@ class _BarsLayout extends MultiChildLayoutDelegate {
       old.picture != picture || old.fold != fold;
 }
 
-/// [child] on a shade that is darkest at [edge] of the window and fades
-/// out towards the opposite side, so controls stay legible where the
-/// picture lies under them. Taps between the controls reach the picture.
+/// A shade, darkest at [edge], that keeps controls legible over the picture.
+/// Taps between the controls reach the picture.
 class _Scrim extends StatelessWidget {
   const new({required this.edge, required this.child, super.key});
 
@@ -1143,9 +1083,9 @@ class _Scrim extends StatelessWidget {
   );
 }
 
-/// The picture, whole and centred, turned upright as the camera is held,
-/// with the focus mark; or, until frames come, the steps of joining the
-/// camera's Wi-Fi or why it failed.
+/// The picture, turned upright as the camera is held, with the focus mark;
+/// or, until frames come, the steps of joining the camera's Wi-Fi or why it
+/// failed.
 class _Picture extends StatelessWidget {
   const new({required this.model, this.stepsWidth});
 
@@ -1204,8 +1144,6 @@ class _Picture extends StatelessWidget {
         );
       }
       final stepsWidth = this.stepsWidth;
-      // The picture's room may be short (a landscape window): the steps
-      // scroll then.
       return LayoutBuilder(
         builder: (context, box) => SingleChildScrollView(
           child: ConstrainedBox(
@@ -1218,8 +1156,6 @@ class _Picture extends StatelessWidget {
                 child: Padding(
                   key: Key('live-${phase.name}'),
                   padding: const EdgeInsets.symmetric(horizontal: 32),
-                  // A block in the middle of a wide window, not lines
-                  // across it.
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 420),
                     child: content,
@@ -1359,8 +1295,8 @@ class _FocusMark extends StatelessWidget {
   }
 }
 
-/// Aperture, shutter, ISO and EV, [perRow] side by side; tapping one the
-/// camera lets the app change opens the dial for it.
+/// Aperture, shutter, ISO and EV; tapping one the camera lets the app change
+/// opens the dial for it.
 class _Readouts extends StatelessWidget {
   const new({
     required this.live,
@@ -1466,9 +1402,7 @@ String _readoutLabel(AppLocalizations l10n, String key) => switch (key) {
   _ => key,
 };
 
-/// The values of one setting in a row, the current one centred
-/// (mock `.dial`). It rises into its place above the readouts when it
-/// opens.
+/// The values of one setting in a row, the current one centred.
 class _Dial extends StatefulWidget {
   const new({required this.setting, required this.onSelect, super.key});
 
@@ -1688,9 +1622,8 @@ class _RoundButton extends StatelessWidget {
   }
 }
 
-/// The newest picture taken since live view was opened, the picture the
-/// Library's grid shows of it, so it comes in as it stays: upright and
-/// filling the square. A tap opens the pictures taken.
+/// The newest picture taken since live view was opened, as the Library's grid
+/// shows it.
 class _LastShot extends StatelessWidget {
   const new({required this.serial, required this.shots, required this.onTap});
 
@@ -1700,7 +1633,7 @@ class _LastShot extends StatelessWidget {
   /// The camera of [shots]; null while the library has none.
   final String? serial;
 
-  /// The pictures taken, newest first.
+  /// Newest first.
   final List<Shot> shots;
   final VoidCallback onTap;
 

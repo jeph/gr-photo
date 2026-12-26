@@ -7,7 +7,6 @@ import 'package:grphoto/src/connection/domain/connection_controller.dart';
 import 'package:grphoto/src/looks/domain/looks_store.dart';
 import 'package:grphoto/src/looks/domain/saved_look.dart';
 
-/// Where reading the camera's Custom slots stands.
 enum SlotsState {
   /// Waiting for the Bluetooth link, or for the Looks tab to show; always,
   /// away from a camera.
@@ -64,7 +63,7 @@ final class LooksModel extends ChangeNotifier {
     _sync();
   }
 
-  /// The connection to the camera whose page this is; null on the phone's.
+  /// Null on the phone's page.
   final ConnectionController? connection;
   final LooksStore store;
 
@@ -79,10 +78,8 @@ final class LooksModel extends ChangeNotifier {
   String? _failureCode;
   int? _loading;
 
-  /// A load the camera refused, for a toast.
   Stream<LoadRefusal> get refusals => _refusals.stream;
 
-  /// Whether this is a camera's Looks page, with its slots to load into.
   bool get onCamera => connection != null;
 
   /// A camera's page is shown only for a model with Custom slots
@@ -147,7 +144,6 @@ final class LooksModel extends ChangeNotifier {
     _sync();
   }
 
-  /// Reads the slots again after a failure.
   void retry() {
     if (_state != SlotsState.failed) return;
     _state = SlotsState.idle;

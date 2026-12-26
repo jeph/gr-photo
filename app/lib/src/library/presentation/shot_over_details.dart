@@ -39,7 +39,6 @@ class ShotOverDetails extends MultiChildRenderObjectWidget {
 
 class _ColumnSlot extends ContainerBoxParentData<RenderBox>;
 
-/// Lays out [ShotOverDetails].
 class RenderShotOverDetails extends RenderBox
     with
         ContainerRenderObjectMixin<RenderBox, _ColumnSlot>,

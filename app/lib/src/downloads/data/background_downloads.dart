@@ -12,9 +12,8 @@ import 'package:grphoto/src/downloads/domain/background_downloads.dart';
 /// with a foreground service and its notification, iOS
 /// (`BackgroundDownloadsPlugin.swift`) with a continued processing task,
 /// whose start and end it reports with `continued` (true or false).
-/// A platform that cannot start its background work says why in the
-/// call's error, which goes to the debug log: the download itself carries
-/// on for as long as the system lets the app run.
+/// A platform that cannot start its background work says why in the call's
+/// error; the download itself carries on while the system lets the app run.
 final class PlatformBackgroundDownloads implements BackgroundDownloads {
   new({this._channel = const MethodChannel('io.jeph.grphoto/downloads')}) {
     _channel.setMethodCallHandler(_onCall);

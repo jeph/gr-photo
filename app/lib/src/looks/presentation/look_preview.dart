@@ -5,15 +5,14 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:gr_camera/gr_camera.dart';
 
-/// [image] as it would look developed with [look]: the photo [rerender]
-/// was made for, shown under another look.
+/// [image], the photo [rerender] was made for, as it would look developed with
+/// [look].
 ///
 /// The camera layer works the look out (`LookRerender`); this only draws
-/// \[design\]. Colour and tone are a table the photo is drawn through at
-/// once ([LookTableView]). What a look does to the picture as a whole, such
-/// as shading or grain, is worked out away from the UI's thread and takes
-/// the table's place when it is ready, so while a slider moves the picture
-/// can be a change behind.
+/// \[design\]. Colour and tone are a table the photo is drawn through at once
+/// ([LookTableView]). What a look does to the picture as a whole, such as
+/// shading or grain, is worked out off the UI thread and takes the table's
+/// place when it is ready, so a moving slider can be a change ahead of it.
 class LookPreview extends StatefulWidget {
   const new({
     required this.image,
@@ -27,7 +26,6 @@ class LookPreview extends StatefulWidget {
   /// The photo's own look, to be undone.
   final LookRerender rerender;
 
-  /// The look to show the photo under.
   final Look look;
 
   @override
@@ -70,10 +68,9 @@ class _LookPreviewState extends State<LookPreview> {
     unawaited(_filter());
   }
 
-  /// Listens for the widget's photo. When that is another photo than
-  /// before, the one before and the picture worked out from it go at once:
-  /// until the new one has loaded nothing is shown, and a picture still
-  /// being worked out from the old one is dropped when it arrives.
+  /// Listens for the widget's photo. Another photo than before clears what was
+  /// shown at once, and a picture still being worked out from the old one is
+  /// dropped when it arrives.
   void _resolvePhoto() {
     final stream = widget.image.resolve(createLocalImageConfiguration(context));
     if (stream.key == _stream?.key) return;
@@ -91,9 +88,8 @@ class _LookPreviewState extends State<LookPreview> {
     unawaited(_filter());
   }
 
-  /// Works the whole picture out when the look takes more than the table,
-  /// and again when the photo or the look changed meanwhile: one at a
-  /// time, each for the latest of both.
+  /// Works the whole picture out when the look takes more than the table: one
+  /// at a time, each for the latest photo and look.
   Future<void> _filter() async {
     if (_filtering) {
       _changed = true;
@@ -127,9 +123,7 @@ class _LookPreviewState extends State<LookPreview> {
     }
   }
 
-  /// [photo] as [rerender] renders it under [look], worked out in another
-  /// isolate; null when the photo's pixels cannot be read. Disposes
-  /// [photo].
+  /// Null when the photo's pixels cannot be read. Disposes [photo].
   static Future<ui.Image?> _rendered(
     ui.Image photo,
     LookRerender rerender,
@@ -199,11 +193,10 @@ Uint8List _render((LookRerender, Uint8List, int, int, Look) job) {
   return rerender.render(rgba, width: width, height: height, target: look);
 }
 
-/// [image] drawn through [lut], filling its box as `BoxFit.cover` does,
-/// with a fragment shader that knows nothing about cameras \[design\].
-/// Nothing is drawn until the photo, the table and the shader have loaded,
-/// and a new table replaces the old one when it is ready, so the picture
-/// never shows without its table.
+/// [image] drawn through [lut], filling its box as `BoxFit.cover` does, with a
+/// fragment shader that knows nothing about cameras \[design\]. Nothing is
+/// drawn until photo, table and shader have loaded, and a new table replaces
+/// the old one only when it is ready.
 class LookTableView extends StatefulWidget {
   const new({required this.image, required this.lut, super.key});
 
@@ -345,8 +338,7 @@ class _LookPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     if (size.isEmpty) return;
-    // The part of the photo a box of this shape shows when the photo covers
-    // it: the whole of one side, the middle of the other.
+    // The part of the photo that `BoxFit.cover` shows.
     final photoShape = photo.width / photo.height;
     final boxShape = size.width / size.height;
     final shownWidth = boxShape < photoShape ? boxShape / photoShape : 1.0;

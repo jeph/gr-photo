@@ -14,13 +14,12 @@ abstract interface class LookRepository {
   /// were.
   Future<void> save(List<SavedLook> looks);
 
-  /// The path of the photo kept for the look with [id]; null when it has
-  /// none.
+  /// Null when the look with [id] has no photo.
   String? photoPath(String id);
 
-  /// Keeps [photo], a JPEG, for the look with [id].
+  /// [photo] is a JPEG.
   Future<void> savePhoto(String id, Uint8List photo);
 
-  /// Deletes the photo kept for the look with [id], if it has one.
+  /// Does nothing when the look with [id] has no photo.
   Future<void> deletePhoto(String id);
 }

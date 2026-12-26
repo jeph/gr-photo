@@ -1,22 +1,19 @@
 import 'package:flutter/foundation.dart';
 
-/// Keeps the download queue running while GR Photo is not in front, and
-/// shows it outside the app, each platform in its own way. Android runs a
-/// foreground service, whose notification carries the progress and the
-/// buttons. iOS 26 and later runs a continued processing task, which the
-/// system shows as a Live Activity (Lock Screen and Dynamic Island) with
-/// a stop button; older iOS only gets the short time it gives every app
-/// that leaves the screen (`research/protocol/connection-lifecycle.md`
-/// §9).
+/// Keeps the download queue running while GR Photo is not in front, and shows
+/// it outside the app. Android runs a foreground service with a notification.
+/// iOS 26 and later runs a continued processing task, which the system shows
+/// as a Live Activity with a stop button; older iOS only gets the short time
+/// it gives every app that leaves the screen
+/// (`research/protocol/connection-lifecycle.md` §9).
 abstract interface class BackgroundDownloads {
   /// Shows [status], starting the platform's background work when none is
   /// running.
   Future<void> show(BackgroundDownloadStatus status);
 
-  /// Ends the background work and removes what [show] put up. [finished]
-  /// says the queue ended with nothing left and nothing failed (saved, or
-  /// cancelled by the user), rather than stopping short: iOS closes its
-  /// Live Activity as done or as failed.
+  /// Ends the background work and removes what [show] put up. [finished] is
+  /// true when nothing is left and nothing failed: iOS closes its Live
+  /// Activity as done or as failed accordingly.
   Future<void> hide({required bool finished});
 
   /// What the user pressed outside the app. iOS only reports
@@ -31,11 +28,9 @@ abstract interface class BackgroundDownloads {
   ValueListenable<bool> get continued;
 }
 
-/// A button of the platform's download display.
 enum BackgroundDownloadAction { pause, resume, cancel }
 
-/// The download queue as the platform shows it while GR Photo is not in
-/// front. The texts are in the app's language.
+/// The texts are in the app's language.
 @immutable
 final class BackgroundDownloadStatus {
   const new({
@@ -58,7 +53,6 @@ final class BackgroundDownloadStatus {
   /// `2 of 6 · 31 MB/s`, `4 left`.
   final String detail;
 
-  /// The camera the shots come from, as the user named it.
   final String cameraName;
 
   /// 0..1 across the batch.

@@ -12,11 +12,8 @@ import 'package:grphoto/src/shoot/presentation/shoot_format.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Remote / Live view, at the top of Shoot in both modes (mock `.modeseg`).
-/// Shrinks to fit a narrow window or large text rather than overflowing.
-///
-/// Both modes put it in the same place ([inTopBar], [shootPages]), so
-/// switching between them leaves it where it is.
+/// Remote / Live view. Both modes put it in the same place ([inTopBar],
+/// [shootPages]), so switching between them leaves it where it is.
 class ShootModeSwitch extends StatelessWidget {
   const new({required this.mode, required this.onChanged, super.key});
 
@@ -26,13 +23,11 @@ class ShootModeSwitch extends StatelessWidget {
   /// From this width of the top bar the switch stands in it \[design\].
   static const _inBarWidth = 600.0;
 
-  /// Whether the switch stands in Shoot's top bar, between the camera and
-  /// the buttons at the bar's ends, rather than in a row under it: where
-  /// the bar is at least [_inBarWidth] wide. That is what the window's
-  /// insets leave of it, as far in from one side as from the other (a
-  /// phone on its side has its camera cutout at one), or beside the
-  /// status in a [StatusBand]. [context] is one whose insets are the
-  /// window's.
+  /// Whether the switch stands in Shoot's top bar rather than in a row under
+  /// it: where the bar is at least [_inBarWidth] wide. That is what the
+  /// window's insets leave of it, the larger one taken on both sides (a phone
+  /// on its side has its camera cutout at one), or the room beside the status
+  /// in a [StatusBand]. [context] must have the window's insets.
   static bool inTopBar(BuildContext context) {
     final width = MediaQuery.sizeOf(context).width;
     final insets = MediaQuery.paddingOf(context);
@@ -116,17 +111,15 @@ class ShootModeSwitch extends StatelessWidget {
 }
 
 /// The two parts of Shoot's rows in a wide window with a [VerticalBar],
-/// [width] wide: the pages either side of its fold where each is at least
-/// 280 wide ([WindowFold.book]), or else its two halves \[design\]. In the
-/// top bar of both modes the camera is in the first part and Remote /
-/// Live view starts the second. [context] is one whose insets are the
-/// window's.
+/// [width] wide: the pages either side of its fold where each is at least 280
+/// wide ([WindowFold.book]), or else its two halves \[design\]. [context] must
+/// have the window's insets.
 BookFold shootPages(BuildContext context, double width) =>
     WindowFold.book(context, leastPage: 280) ??
     BookFold(first: width / 2, gap: 0, second: width / 2);
 
-/// The shutter. While a self-timer runs it is a ring counting down the
-/// seconds left, and tapping it cancels (mock `b-remote` notes).
+/// The shutter. While a self-timer runs it is a ring counting down the seconds
+/// left, and tapping it cancels.
 class ShutterButton extends StatefulWidget {
   const new({
     required this.model,
@@ -140,7 +133,6 @@ class ShutterButton extends StatefulWidget {
   final double size;
   final Color color;
 
-  /// Space between the outer ring and the filled disc.
   final double ringGap;
 
   @override
@@ -305,7 +297,6 @@ class _RingPainter extends CustomPainter {
       old.fraction != fraction || old.color != color || old.track != track;
 }
 
-/// Picks a drive mode (bottom sheet); the current one is checked.
 Future<void> showDrivePicker(BuildContext context, ShootModel model) async {
   final current = model.driveAndTimer?.$1;
   final picked = await showModalBottomSheet<ShootDrive>(
@@ -337,7 +328,6 @@ Future<void> showDrivePicker(BuildContext context, ShootModel model) async {
   if (picked != null) await model.setDrive(picked);
 }
 
-/// Picks one of [options] for a `/v1/props` setting (bottom sheet).
 Future<String?> showSettingPicker(
   BuildContext context, {
   required String title,

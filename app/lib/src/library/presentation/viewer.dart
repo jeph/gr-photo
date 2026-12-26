@@ -37,37 +37,16 @@ import 'package:grphoto/src/shared/window/window_pose.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:video_player/video_player.dart';
 
-/// Full-screen viewer: swipe between [shots] and pinch to zoom. A shot
-/// opens with the whole screen and the header over its top: Back to the
-/// Library, the shot's name, Info and Download, which asks a RAW+JPEG pair
-/// whether to download its JPEG, its RAW or both. A tap on a photo puts
-/// the header away and the next one brings it back. Info shows the file's
-/// details below the shot, and Info again or a tap on the photo puts them
-/// away. Below the details of a shot whose place is known is a map of it,
-/// of which only the top shows until the viewer is scrolled up, so that
-/// the shot keeps the screen. A photo shown larger than its preview, or
-/// zoomed, is replaced by the full JPEG once it arrives; a mark in its
-/// corner says so until then.
+/// Full-screen viewer of [shots], which opens without their details. On the
+/// closed foldable iPhone they show from the start \[design\]: a photo is as
+/// wide as that window, which leaves the room below it for them. On the open
+/// one they are the second page at its fold ([pagesAtFold]) \[design\]; an
+/// Android foldable keeps them below the shot.
 ///
-/// The viewer follows the camera's listing: a shot that leaves it (deleted
-/// on the camera, or its card taken out) leaves the swipe list, a pair
-/// that lost one half shows the other, and the viewer closes once no shot
-/// is left. A picture taken a moment ago (the viewer opened from live
-/// view) is in no listing yet: it stays until one has it, and is followed
-/// like the others from then on. The viewer also closes when the Library
-/// switches to another camera: its shots are not on that camera, and it
-/// has no listing of theirs to follow any more \[design\].
-///
-/// In a window with a [VerticalBar] (a foldable iPhone, closed or open and
-/// held wide) Back, Info and Download stand in the bar and the header is
-/// the shot's name alone. On the closed phone the details show from the
-/// start \[design\]: a photo is as wide as that window, which leaves the
-/// room below it for them. On the open one, two pages at its fold
-/// ([pagesAtFold]), the details are the second page, beside the shot on
-/// the first, instead of below it \[design\]; an Android foldable keeps
-/// them below the shot. There the Library opens no viewer: the shot beside
-/// its grid ([ShotPane]) takes the whole window instead, laid out as the
-/// viewer is.
+/// The viewer follows the camera's listing: a shot that leaves it leaves the
+/// swipe list, and the viewer closes once none is left, or when the Library
+/// switches to another camera \[design\]. A picture just taken in live view is
+/// in no listing yet: it stays until one has it.
 class ShotViewer extends StatefulWidget {
   const new({required this.shots, required this.initialIndex, super.key});
 
@@ -99,16 +78,14 @@ class _ShotViewerState extends State<ShotViewer>
   /// Keys of the [_shots] a listing has had: these leave with the listing.
   final Set<String> _listed = {};
 
-  /// The listing [_shots] were last matched against. The library reports
-  /// far more than new listings (each file's info, its refresh starting
-  /// and ending); matching every shot again is for a new listing only.
+  /// The listing [_shots] were last matched against: the library reports far
+  /// more than new listings.
   List<Shot>? _followed;
 
   /// Whether the window the viewer opened in decided [_infoShown].
   bool _opened = false;
 
-  /// Set once nothing is left to show: the route is on its way out and
-  /// shows none of [_shots] any more.
+  /// Nothing is left to show: the route is on its way out.
   bool _closing = false;
 
   @override
@@ -141,12 +118,11 @@ class _ShotViewerState extends State<ShotViewer>
     super.dispose();
   }
 
-  /// Takes each shot as [_serial]'s listing has it now and drops those it
-  /// no longer has. A dropped shown shot gives way to the next one kept,
-  /// or to the last one when none follows. Dropping shots settles the page
-  /// on [_index] at once, ending a swipe under way: its offset and fling
-  /// were measured against pages that moved. Without a listing (still
-  /// being read) the shots stay.
+  /// Takes each shot as [_serial]'s listing has it now and drops those that
+  /// left it; a dropped shown shot gives way to the next one kept, or else to
+  /// the last. Dropping settles the page on [_index] at once, as a swipe under
+  /// way was measured against pages that moved. Without a listing (still being
+  /// read) the shots stay.
   void _followListing() {
     if (_closing) return;
     final model = _library.model;
@@ -226,24 +202,18 @@ class _ShotViewerState extends State<ShotViewer>
   }
 }
 
-/// What the viewer and the Library's [ShotPane] with the whole window
-/// share: the shot with the whole window or beside its details
-/// ([_infoShown]), and the header over it, which a tap on a photo puts
-/// away and brings back with the system's bars.
+/// What the viewer and the Library's [ShotPane] with the whole window share:
+/// the shot with or without its details, and the header over it.
 mixin _ViewerChrome<W extends StatefulWidget> on _ShotPages<W>, TickerProvider {
-  /// The shot's pages under the header's room. They keep their state
-  /// (zoom, playback) when a fold comes or goes and the details change
-  /// sides.
+  /// Keeps the pages' state (zoom, playback) when a fold comes or goes and
+  /// the details change sides.
   final GlobalKey _shotKey = GlobalKey();
 
-  /// The shot's details show below it, so it lies between them and the
-  /// header instead of having the whole screen.
   bool _infoShown = false;
 
-  /// The header shows, and the system's bars with it. Always with the
-  /// details ([_infoShown]), which are reached from it, and on a movie:
-  /// its page takes taps for playback, so a tap there could not bring the
-  /// header back.
+  /// Always true with the details ([_infoShown]), which are reached from the
+  /// header, and on a movie, whose page takes taps for playback: a tap there
+  /// could not bring the header back.
   bool _headerShown = true;
 
   /// 0 with the details in place, 1 once the shot has the whole screen
@@ -254,11 +224,8 @@ mixin _ViewerChrome<W extends StatefulWidget> on _ShotPages<W>, TickerProvider {
   /// 0 with the header away, 1 with it in place ([_headerShown]).
   late final AnimationController _headerVisibility;
 
-  /// The status bar's icons as the app's theme has them, to give back
-  /// when the shot leaves the whole screen. The header has them white
-  /// over a shot with the whole screen, and they stay as the last screen
-  /// to say had them: the Library, which has no app bar, would not set
-  /// them back.
+  /// The app's own status bar style, to give back when the shot leaves the
+  /// whole screen: the Library has no app bar and would not set it itself.
   late SystemUiOverlayStyle _appStatusBar;
 
   @override
@@ -302,15 +269,11 @@ mixin _ViewerChrome<W extends StatefulWidget> on _ShotPages<W>, TickerProvider {
     super.dispose();
   }
 
-  /// Gives the system's bars back as the rest of the app has them, once
-  /// the shot leaves the whole screen.
   void _giveBackSystemUi() {
     if (!_headerShown) _showSystemBars();
     SystemChrome.setSystemUIOverlayStyle(_appStatusBar);
   }
 
-  /// A tap on a photo puts its details away; without them, the header
-  /// goes and comes with each tap.
   void _onPhotoTap() {
     if (_infoShown) {
       _setInfoShown(false);
@@ -325,9 +288,8 @@ mixin _ViewerChrome<W extends StatefulWidget> on _ShotPages<W>, TickerProvider {
     _animate(_immersion, forward: !shown);
   }
 
-  /// Shows or hides the header and, with it, the status and navigation
-  /// bars: shown, they are as the rest of the app has them (Flutter's
-  /// default, edge to edge).
+  /// Shows or hides the header and, with it, the system's bars, which are
+  /// edge to edge when shown, as in the rest of the app.
   void _setHeaderShown(bool shown) {
     if (shown == _headerShown) return;
     setState(() => _headerShown = shown);
@@ -341,10 +303,9 @@ mixin _ViewerChrome<W extends StatefulWidget> on _ShotPages<W>, TickerProvider {
     }
   }
 
-  /// Takes [controller] to its end ([forward]) or back to its start: over
-  /// a moment, or at once when the platform asks for less motion. Its
-  /// status says which of the two it reached, which `animateTo` would not:
-  /// that one ends completed at either.
+  /// Runs [controller] to its end ([forward]) or back to its start, at once
+  /// when the platform asks for less motion. Its status then says which it
+  /// reached; `animateTo` would end completed at either.
   void _animate(AnimationController controller, {required bool forward}) {
     if (MediaQuery.disableAnimationsOf(context)) {
       controller.value = forward ? 1 : 0;
@@ -358,18 +319,14 @@ mixin _ViewerChrome<W extends StatefulWidget> on _ShotPages<W>, TickerProvider {
   void _showSystemBars() =>
       unawaited(SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge));
 
-  /// [button] of the header where it stands in the window's vertical bar:
-  /// it goes and comes with the header.
   Widget _inBar(Widget button) => FadeTransition(
     opacity: _headerVisibility,
     child: IgnorePointer(ignoring: !_headerShown, child: button),
   );
 
-  /// The whole window for [shot], of the camera [serial]: [pages], built
-  /// with [_immersed] and [_headerVisibility], under the header and over
-  /// or beside the shot's details. [context] has the window's insets. Its
-  /// first button is Back, or Exit full screen where [onExitFullScreen]
-  /// is given.
+  /// The whole window for [shot], of the camera [serial]. [pages] are built
+  /// with [_immersed] and [_headerVisibility], and [context] has the window's
+  /// insets. With [onExitFullScreen], Back is Exit full screen.
   Widget _buildViewer(
     BuildContext context, {
     required LibraryContext library,
@@ -465,7 +422,6 @@ mixin _ViewerChrome<W extends StatefulWidget> on _ShotPages<W>, TickerProvider {
           child: Scaffold(
             body: AnimatedBuilder(
               animation: _immersed,
-              // Black around a shot that has the whole screen.
               builder: (context, child) => ColoredBox(
                 color: Colors.black.withValues(alpha: _immersed.value),
                 child: child,
@@ -484,8 +440,7 @@ mixin _ViewerChrome<W extends StatefulWidget> on _ShotPages<W>, TickerProvider {
                     children: [
                       if (book == null)
                         // With a map below the details the column is
-                        // taller than the screen, which shows the map's
-                        // top: a scroll brings the rest of it up.
+                        // taller than the screen.
                         LayoutBuilder(
                           builder: (context, viewer) => SingleChildScrollView(
                             key: const Key('viewer-scroll'),
@@ -553,15 +508,12 @@ mixin _ViewerChrome<W extends StatefulWidget> on _ShotPages<W>, TickerProvider {
 /// What the viewer and the Library's pane ([ShotPane]) share: the pages
 /// their shots are swiped through, and which of them shows.
 mixin _ShotPages<W extends StatefulWidget> on State<W> {
-  /// The shots swiped through, in their order.
   List<Shot> get _shots;
 
-  /// Which of [_shots] shows first.
   int get _firstIndex;
 
   late final PageController _pages;
 
-  /// Which of [_shots] shows.
   late int _index;
 
   /// The photo shown keeps drags to itself ([_PhotoPage.onHold]) instead of
@@ -608,9 +560,6 @@ mixin _ShotPages<W extends StatefulWidget> on State<W> {
     _onShown(_shots[index]);
   }
 
-  /// [_shots], of the camera [serial], as pages to swipe through.
-  /// [immersed], [headerVisibility] and [onPhotoTap] are those of
-  /// [_PhotoPage].
   Widget _buildPages({
     required String serial,
     required Animation<double> immersed,
@@ -652,17 +601,14 @@ mixin _ShotPages<W extends StatefulWidget> on State<W> {
   );
 }
 
-/// The narrowest page the Library and the viewer put beside another at a
-/// fold \[design\]: a small phone's width, which holds three columns of
-/// the grid, or a shot with its details.
+/// The narrowest page put beside another at a fold \[design\]: a small
+/// phone's width, for three columns of the grid or a shot with its details.
 const _leastPageAtFold = 320.0;
 
-/// The two pages of a window with a fold standing upright in it
-/// ([WindowFold.book]), as a page has them that lies beside the window's
-/// [VerticalBar] and reaches the window's other edges: each with the
-/// window's inset on its side, unless that is the bar's strip. Null in a
-/// window that is one page. [context] is one whose insets are the
-/// window's.
+/// The pages either side of an upright fold ([WindowFold.book]) in a window
+/// with a [VerticalBar], each with the window's inset on its side unless that
+/// is the bar's strip. Null in a window that is one page. [context] must have
+/// the window's insets.
 BookFold? pagesAtFold(BuildContext context) {
   final book = WindowFold.book(context, leastPage: _leastPageAtFold);
   if (book == null) return null;
@@ -678,20 +624,15 @@ BookFold? pagesAtFold(BuildContext context) {
   );
 }
 
-/// What the Library's [ShotPane] shows: one of the grid's shots. The
-/// Library opens it on a shot ([show]), keeps it to the grid ([follow])
-/// and closes it; the pane moves it as its shots are swiped through
-/// ([moveTo]). Full screen gives the shot the whole window
-/// ([enterFullScreen]) until Exit full screen or Back takes it back to the
-/// pane ([exitFullScreen]).
+/// Which of the grid's shots the Library's [ShotPane] shows, and whether it
+/// has the whole window.
 final class ShotPaneController extends ChangeNotifier {
   List<Shot> _shots = const [];
   int _index = 0;
   bool _open = false;
   bool _fullScreen = false;
 
-  /// The grid's shots, in its order, as they were when the pane last
-  /// followed them.
+  /// The grid's shots as they were when the pane last followed them.
   List<Shot> get shots => _shots;
 
   /// Which of [shots] the pane shows, or showed last.
@@ -705,8 +646,6 @@ final class ShotPaneController extends ChangeNotifier {
   /// The shot the pane shows; null while it is closed.
   Shot? get shown => _open ? _shots[_index] : null;
 
-  /// Opens the pane on the shot of [shots] at [index], or takes an open
-  /// one there.
   void show(List<Shot> shots, int index) {
     if (_open && identical(shots, _shots) && index == _index) return;
     _shots = shots;
@@ -715,18 +654,15 @@ final class ShotPaneController extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Takes the pane to the shot of [shots] at [index], which was swiped
-  /// to.
   void moveTo(int index) {
     if (!_open || index == _index) return;
     _index = index;
     notifyListeners();
   }
 
-  /// Takes [shots], the grid's as they are now. The shot shown stays, at
-  /// its place among them; one that left the grid gives way to the next
-  /// one that stayed, or to the last one before it when none follows, and
-  /// the pane closes when none of its shots is left.
+  /// Takes [shots], the grid's as they are now. A shown shot that left the
+  /// grid gives way to the next one that stayed, or else to the last one
+  /// before it; the pane closes when none is left.
   void follow(List<Shot> shots) {
     if (!_open || identical(shots, _shots)) return;
     final places = {for (final (i, s) in shots.indexed) s.key: i};
@@ -745,14 +681,12 @@ final class ShotPaneController extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Gives the shot shown the whole window.
   void enterFullScreen() {
     if (!_open || _fullScreen) return;
     _fullScreen = true;
     notifyListeners();
   }
 
-  /// Takes the shot back from the whole window to the pane.
   void exitFullScreen() {
     if (!_fullScreen) return;
     _fullScreen = false;
@@ -772,29 +706,19 @@ final class ShotPaneController extends ChangeNotifier {
 /// width.
 const double _paneShotShape = 3 / 2;
 
-/// A shot of the Library beside its grid, on the second of the two pages
-/// of a window with a fold standing upright in it ([pagesAtFold], mock
-/// `duo-inner-split`): the shot at the top of the page, fitted to its
-/// width, then its name with Download and Full screen, its details and the
-/// map of where it was taken, which scroll when the page is too short for
-/// them. A swipe on the shot moves through the grid's shots and a movie
-/// plays in place; a tap on a photo there does nothing, as a tap on a
-/// movie is for playback \[design\].
+/// A shot beside the Library's grid, on the second page at a fold
+/// ([pagesAtFold]). A swipe moves through the grid's shots; a tap on a photo
+/// does nothing, as a tap on a movie is for playback \[design\].
 ///
-/// Full screen grows the shot from its place to the whole window, over the
-/// Library and its tab bar, where it is laid out as the viewer has it
-/// ([ShotViewer]), with Exit full screen in the place of Back; Exit full
-/// screen, or the system's Back, shrinks it back into its place
-/// \[design\]. Its pages are the same ones all along, so a zoomed photo
-/// stays zoomed and a movie goes on playing. Where the window stops being
-/// two pages while the shot has it ([besideGrid] unset), the shot keeps
-/// the whole window, and leaving it closes the pane: there is no page
-/// beside the grid to go back to.
+/// Full screen grows the shot from its place to the whole window and back
+/// \[design\]. Its pages are the same ones all along, so zoom and playback
+/// carry on. Where the window stops being two pages meanwhile ([besideGrid]
+/// unset), the shot keeps the whole window, and leaving it closes the pane:
+/// there is no page beside the grid to go back to.
 class ShotPane extends StatefulWidget {
   const new({required this.controller, required this.besideGrid, super.key});
 
-  /// Says which shot shows, and is told the one swiped to. The same one
-  /// for as long as the pane is there.
+  /// Must stay the same one for as long as the pane is there.
   final ShotPaneController controller;
 
   /// The pane is the second of two pages, beside the grid; unset, it is
@@ -818,27 +742,23 @@ class _ShotPaneState extends State<ShotPane>
   /// What the controller last said of [ShotPaneController.isFullScreen].
   bool _fullScreen = false;
 
-  /// The shot's pages, which keep their state (zoom, playback) as they
-  /// move from their place in the pane to the whole window and back.
+  /// Keeps the pages' state (zoom, playback) as they move between the pane
+  /// and the whole window.
   final GlobalKey _pagesKey = GlobalKey();
 
-  /// The pages' place in the pane, which keeps its size while they are
-  /// away, and its box: the one laid out before they left, while the
-  /// shot sets off.
+  /// The pages' place in the pane, which keeps its size while they are away.
   final GlobalKey _placeKey = GlobalKey();
 
-  /// Shows the shot over the Library while it is away from its place.
   final _wholeWindow = OverlayPortalController();
 
-  /// How far the shot is on its way to the whole window: 0 in its place in
-  /// the pane, 1 with the whole window. The pane is rebuilt when the shot
-  /// sets off and when it arrives, which is when its pages change parents.
+  /// 0 with the shot in its place in the pane, 1 with the whole window. The
+  /// pane is rebuilt when the shot sets off and when it arrives, which is
+  /// when its pages change parents.
   late final AnimationController _expansion;
   late final CurvedAnimation _expanded;
 
-  /// Where the shot leaves the whole window from, in the overlay: beside
-  /// its details, when they showed. Null while it grows: it grows to the
-  /// whole window beside the vertical bar.
+  /// Where the shot leaves the whole window from, in the overlay: beside its
+  /// details, when they showed. Null while it grows.
   Rect? _leavingFrom;
 
   @override
@@ -871,9 +791,8 @@ class _ShotPaneState extends State<ShotPane>
     super.dispose();
   }
 
-  /// Shows the shot the controller is at. One that was not swiped to (a
-  /// cell of the grid was tapped, or shots before it came or went) has
-  /// its page jumped to, which ends a swipe under way.
+  /// Shows the shot the controller is at. One that was not swiped to has its
+  /// page jumped to, which ends a swipe under way.
   void _onController() {
     final controller = widget.controller;
     final shown = controller.shown;
@@ -897,9 +816,8 @@ class _ShotPaneState extends State<ShotPane>
     if (moved && _pages.hasClients) _pages.jumpToPage(index);
   }
 
-  /// Grows the shot to the whole window, where it shows as the viewer
-  /// opens on a shot: without its details, the header over it. The header
-  /// comes once the shot has arrived.
+  /// Grows the shot to the whole window, without its details; the header
+  /// comes once it has arrived.
   void _enterFullScreen() {
     _fullScreen = true;
     _leavingFrom = null;
@@ -911,8 +829,6 @@ class _ShotPaneState extends State<ShotPane>
     _animate(_expansion, forward: true);
   }
 
-  /// Shrinks the shot back into its place in the pane, and gives the
-  /// system's bars back as the Library has them.
   void _exitFullScreen() {
     _fullScreen = false;
     if (_expansion.isCompleted) _leavingFrom = _inOverlay(_pagesKey);
@@ -927,8 +843,8 @@ class _ShotPaneState extends State<ShotPane>
     setState(() {});
   }
 
-  /// Where the box of [key] is in the overlay the shot is shown in over
-  /// the Library; null while it is not laid out.
+  /// The box of [key] in the overlay over the Library; null while it is not
+  /// laid out.
   Rect? _inOverlay(GlobalKey key) {
     final box = key.currentContext?.findRenderObject();
     final overlay = Overlay.of(context).context.findRenderObject();
@@ -991,15 +907,13 @@ class _ShotPaneState extends State<ShotPane>
               : _buildFlight(context, pages),
         ),
       ),
-      // A screen reader keeps to the shot while it is away from its place,
-      // as it would to a route over the Library. The block is on this
-      // side: the shot's own semantics hang off this portal, so a block in
-      // them would hide them with the Library.
+      // Keeps a screen reader to the shot while it is away from its place,
+      // as a route would. The block is out here because the shot's semantics
+      // hang off this portal: one in them would hide them with the Library.
       child: BlockSemantics(
         blocking: !inPlace,
         child: widget.besideGrid
-            // Out of sight under a shot that has the whole window, the
-            // pane keeps its state: where it was scrolled to, above all.
+            // Keeps the pane's state, its scroll offset above all.
             ? Offstage(
                 offstage: arrived,
                 child: _buildPane(
@@ -1014,9 +928,8 @@ class _ShotPaneState extends State<ShotPane>
     );
   }
 
-  /// [pages] over the Library, between their [_placeKey] in the pane and
-  /// the whole window, on the viewer's ground, which covers the Library as
-  /// the shot grows \[design\].
+  /// [pages] between their [_placeKey] in the pane and the whole window, on a
+  /// ground that covers the Library as the shot grows \[design\].
   Widget _buildFlight(BuildContext context, Widget pages) {
     final insets = MediaQuery.paddingOf(context);
     final barSide = VerticalBar.of(context)?.side;
@@ -1063,9 +976,7 @@ class _ShotPaneState extends State<ShotPane>
     );
   }
 
-  /// The pane: the shot's place at the top, with the pages [inPlace]
-  /// while they are there, then its name with Download and Full screen,
-  /// its details and the map of where it was taken.
+  /// [inPlace] is the shot's pages while they are in the pane.
   Widget _buildPane({
     required LibraryContext library,
     required String serial,
@@ -1140,12 +1051,11 @@ class _ShotPaneState extends State<ShotPane>
   }
 }
 
-/// The viewer's two pages at a fold ([pagesAtFold]): the [shot] on the
-/// first and its [details], which begin [top] down the window, on the
-/// second. As the shot takes the whole screen ([immersed] going from 0 to
-/// 1) it grows across the fold and they leave by the window's far edge.
-/// Away, they are not built: they ask the camera for the photo's Image
-/// Control and draw a map, which nothing shows then.
+/// The viewer's two pages at a fold ([pagesAtFold]): the [shot], and its
+/// [details], which begin [top] down the window. As [immersed] goes to 1 the
+/// shot grows across the fold and the details leave by the far edge. Away,
+/// they are not built: they would ask the camera for the photo's Image
+/// Control and draw a map that nothing shows.
 class _ShotBesideDetails extends StatelessWidget {
   const new({
     required this.immersed,
@@ -1201,15 +1111,10 @@ class _ShotBesideDetails extends StatelessWidget {
   }
 }
 
-/// The viewer's header: Back to the Library, the shot's name, when it was
-/// taken and where it is stored, Info, which shows and hides the shot's
-/// details, and [download]. Over the top of a shot that has the whole
-/// screen ([immersed] at 1) it is white on the scrim of the badges over
-/// photos, so it reads on a bright photo and a dark one, and fades away
-/// and back with [visibility]; above a shot with its details ([immersed]
-/// at 0) it is the app's bar. With its buttons in the window's vertical
-/// bar ([buttonsInBar]) it is the shot's name alone, from the start of
-/// the window. Back is Exit full screen where [onExitFullScreen] is given.
+/// The viewer's header. Over a shot that has the whole screen ([immersed] at
+/// 1) it is white on a scrim, so it reads on a bright photo and a dark one;
+/// above a shot with its details it is the app's bar. Back is Exit full
+/// screen where [onExitFullScreen] is given.
 class _Header extends StatelessWidget {
   const new({
     required this.shown,
@@ -1227,11 +1132,8 @@ class _Header extends StatelessWidget {
   /// Where [visibility] is heading: a header on its way out takes no taps.
   final bool shown;
 
-  /// 0 with the header away, 1 with it in place.
   final Animation<double> visibility;
 
-  /// 0 with the shot's details in place, 1 once the shot has the whole
-  /// screen.
   final Animation<double> immersed;
   final Shot shot;
   final LibraryModel model;
@@ -1322,10 +1224,8 @@ class _ShotName extends StatelessWidget {
   final LibraryModel model;
   final Color? color;
 
-  /// The colour of when it was taken and where it is stored.
   final Color? detailColor;
 
-  /// Where the two lines are across the room they have.
   final CrossAxisAlignment alignment;
 
   @override
@@ -1361,18 +1261,14 @@ class _ShotName extends StatelessWidget {
 }
 
 /// How much of the map below a shot's details shows before the viewer is
-/// scrolled \[design\]: enough to tell that it is a map and that there is
-/// more of it, and no more, so the shot keeps the screen.
+/// scrolled \[design\]: enough to tell that there is a map to scroll to.
 const _mapPeek = 64.0;
 
-/// The height of the map below a shot's details.
 const _mapHeight = 280.0;
 
-/// The shot's details, or what is below them. As the shot takes the whole
-/// screen ([immersed] going from 0 to 1) they slide off the bottom of the
-/// screen and leave their room to it. Away, they are not built: they ask
-/// the camera for the photo's Image Control and draw a map, which nothing
-/// shows then.
+/// The shot's details, or what is below them, which slide off the bottom of
+/// the screen as [immersed] goes to 1. Away, they are not built, for the
+/// reason [_ShotBesideDetails] gives.
 class _DetailsBar extends StatelessWidget {
   const new({required this.immersed, required this.child});
 
@@ -1393,14 +1289,10 @@ class _DetailsBar extends StatelessWidget {
   );
 }
 
-/// What is below a shot's details: a map with a pin where the shot was
-/// taken, and the room the bottom edge of the screen keeps free.
-///
-/// The place is the location the camera saved with the shot, which it had
-/// from live geotagging. A photo without one gets the place background
-/// geotagging gives it when it is downloaded
-/// ([GeotagController.backgroundPlace]), while that is on for the camera.
-/// A shot with neither has no map.
+/// A map of where the shot was taken: the location the camera saved with it,
+/// or else the place background geotagging gives the photo when it is
+/// downloaded ([GeotagController.backgroundPlace]), while that is on for the
+/// camera. A shot with neither has no map.
 class _ShotMap extends StatefulWidget {
   const new({required this.serial, required this.shot, required this.model});
 
@@ -1420,7 +1312,6 @@ class _ShotMapState extends State<_ShotMap> {
   /// when the history is not asked.
   (String, String, DateTime)? _asked;
 
-  /// What the location history has for [_asked].
   GrPhotoLocation? _fromHistory;
 
   /// The location the camera saved with the shot: with the file shown, or
@@ -1449,10 +1340,9 @@ class _ShotMapState extends State<_ShotMap> {
     _askHistory();
   }
 
-  /// Asks the location history where the shot was taken, unless it was
-  /// asked that already. A shot the camera saved a location with is not
-  /// looked up, nor is a movie, which gets none at download, nor a shot
-  /// whose capture time is not known yet.
+  /// Asks the location history where the shot was taken, once. Skips a shot
+  /// the camera saved a location with, a movie (which gets none at download)
+  /// and a shot whose capture time is not known yet.
   void _askHistory() {
     final shot = widget.shot;
     final serial = widget.serial;
@@ -1495,9 +1385,8 @@ class _ShotMapState extends State<_ShotMap> {
                   child: PhotoMap(
                     place: place,
                     // \[design\] The streets around a location the camera
-                    // saved, which the phone took as the photo was; the
-                    // part of town around one from the history, which
-                    // records a place only now and then.
+                    // saved; the part of town around one from the history,
+                    // which records a place only now and then.
                     zoom: saved != null ? 14 : 12,
                   ),
                 ),
@@ -1524,19 +1413,15 @@ class _PhotoPage extends StatefulWidget {
   final String serial;
   final Shot shot;
 
-  /// 0 with the shot's details in place, 1 once the photo has the whole
-  /// screen.
   final Animation<double> immersed;
 
-  /// 0 with the viewer's header away, 1 with it in place.
   final Animation<double> headerVisibility;
 
   /// Whether the photo keeps drags to itself: it is zoomed in, where a
   /// drag moves it, or two fingers are on it for a pinch.
   final ValueChanged<bool> onHold;
 
-  /// The photo was tapped, not pinched or dragged; null where a tap does
-  /// nothing.
+  /// Null where a tap does nothing.
   final VoidCallback? onTap;
 
   @override
@@ -1547,7 +1432,6 @@ class _PhotoPageState extends State<_PhotoPage> {
   final _transform = TransformationController();
   bool _zoomed = false;
 
-  /// The fingers on the photo.
   final _fingers = <int>{};
 
   /// The finger that may be tapping, as it went down; null once it moved
@@ -1640,7 +1524,6 @@ class _PhotoPageState extends State<_PhotoPage> {
                     children: [
                       InteractiveViewer(
                         transformationController: _transform,
-                        // Pinching out ends at the photo fitted to its page.
                         minScale: 1,
                         maxScale: 6,
                         child: SizedBox.expand(child: image),
@@ -1659,10 +1542,9 @@ class _PhotoPageState extends State<_PhotoPage> {
   }
 }
 
-/// Says that the picture shown is a soft stand-in for the sharper copy on
-/// its way, from the top corner of the photo as it lies fitted to its
-/// page ([aspectRatio] is its width over its height; null takes the
-/// page's corner).
+/// Marks the picture shown as a stand-in for the sharper copy on its way, in
+/// the corner of the photo as fitted to its page. [aspectRatio] is its width
+/// over its height; null takes the page's corner.
 class _Sharpening extends StatelessWidget {
   const new({
     required this.aspectRatio,
@@ -1672,11 +1554,8 @@ class _Sharpening extends StatelessWidget {
 
   final double? aspectRatio;
 
-  /// 0 with the shot's details in place, 1 once the photo has the whole
-  /// screen.
   final Animation<double> immersed;
 
-  /// 0 with the viewer's header away, 1 with it in place.
   final Animation<double> headerVisibility;
 
   @override
@@ -1693,9 +1572,8 @@ class _Sharpening extends StatelessWidget {
         builder: (context, mark) => Stack(
           children: [
             PositionedDirectional(
-              // Clear of what the page reaches under once the photo has
-              // the whole screen: the status bar and the camera cut-out,
-              // and the header while it shows.
+              // With the whole screen the page reaches under the status bar,
+              // the camera cut-out and the header.
               top:
                   max(
                     (page.height - photo.height) / 2,
@@ -1752,8 +1630,6 @@ class _VideoPage extends StatefulWidget {
   /// Only the page on screen plays.
   final bool active;
 
-  /// 0 with the shot's details in place, 1 once the movie has the whole
-  /// screen.
   final Animation<double> immersed;
 
   @override
@@ -1962,12 +1838,10 @@ class _VideoPageState extends State<_VideoPage> {
   }
 }
 
-/// Why the movie is not playing.
 enum _MovieProblem { copyFailed, unplayable }
 
-/// Play, over the movie's still, and why it can't play. The reason is in
-/// the app's colour beside the still while the details show, and white
-/// once the movie has the whole screen ([immersed] at 1), where black
+/// Play, over the movie's still, and why it can't play. The reason turns
+/// white as the movie takes the whole screen ([immersed] at 1), where black
 /// surrounds it in every theme.
 class _PlayPrompt extends StatelessWidget {
   const new({
@@ -2020,9 +1894,8 @@ class _PlayPrompt extends StatelessWidget {
   }
 }
 
-/// A panel over the movie's still on the scrim of the badges over photos
-/// ([GrColors.photoBadgeScrim]), so what it holds reads on a bright frame
-/// and a dark one, in every theme. Its content is white.
+/// A panel over the movie's still, on a scrim that lets its white content
+/// read on a bright frame and a dark one.
 class _OverPhoto extends StatelessWidget {
   const new({required this.child});
 
@@ -2082,7 +1955,6 @@ class _Copying extends StatelessWidget {
   );
 }
 
-/// Format, size and date of the shot.
 class _Details extends StatelessWidget {
   const new({required this.shot, required this.model});
 
@@ -2116,9 +1988,8 @@ class _Details extends StatelessWidget {
       children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-          // Cells as wide as their text, which go on to another line once
-          // the row is full: a third of the row each cut the time off a
-          // date, and the date itself in another year or at large text.
+          // Cells as wide as their text, which wrap: a third of the row each
+          // would cut off a date.
           child: SizedBox(
             width: double.infinity,
             child: Wrap(
@@ -2169,10 +2040,9 @@ class _Details extends StatelessWidget {
   }
 }
 
-/// The Image Control the photo was shot with, read from the camera, and
-/// Save look (mock `b-viewer`; GR WORLD's "save image control from
-/// images"). A skeleton of the row while the camera is asked; hidden while
-/// the camera is not connected or has none for the photo.
+/// The Image Control the photo was shot with, read from the camera, and Save
+/// look (GR WORLD's "save image control from images"). Hidden while the
+/// camera is not connected or has none for the photo.
 class _ImageControlRow extends StatefulWidget {
   const new({required this.shot, super.key});
 
@@ -2186,7 +2056,6 @@ class _ImageControlRowState extends State<_ImageControlRow> {
   late final LibraryContext _library = Provided.of(context);
   Look? _look;
 
-  /// The camera is being asked for the photo's Image Control.
   bool _reading = false;
   bool _saving = false;
   bool _started = false;
@@ -2217,12 +2086,10 @@ class _ImageControlRowState extends State<_ImageControlRow> {
     });
   }
 
-  /// The picture of the shot to keep with a look saved from it, no more
-  /// than [longSide] pixels on its long side, and the layout of the JPEG
-  /// it shows as: the shot's full JPEG made smaller, when it has one and
-  /// the camera sends it, and else the camera's own preview of the shot,
-  /// which is small and in the sensor's layout. Nothing away from a
-  /// camera that has neither.
+  /// The picture to keep with a look saved from the shot, and the layout of
+  /// the JPEG it shows as: the full JPEG reduced to [longSide] pixels on its
+  /// long side, or else the camera's own preview, which is small and in the
+  /// sensor's layout. Nulls when the camera sends neither.
   Future<(Uint8List?, JpegLayout?)> _photoToKeep(int longSide) async {
     final serial = _library.model.serial;
     if (serial == null) return (null, null);
@@ -2341,15 +2208,12 @@ class _ImageControlRowState extends State<_ImageControlRow> {
   }
 }
 
-/// Text sizes of [_ImageControlRow], shared with its skeleton and
-/// [_ImageControlRowHeight].
 const _imageControlTitleSize = 14.5;
 const _imageControlSummarySize = 12.0;
 
-/// As tall as [_ImageControlRow]'s title over a summary of two lines, and
-/// of no width: in the row and in its skeleton, it keeps both at that
-/// height whatever the summary's length, so the row replaces the skeleton
-/// without moving the photo above.
+/// Keeps [_ImageControlRow] and its skeleton at the height of the title over
+/// a summary of two lines, so the row replaces the skeleton without moving
+/// the photo above.
 class _ImageControlRowHeight extends StatelessWidget {
   const new();
 
@@ -2369,8 +2233,7 @@ class _ImageControlRowHeight extends StatelessWidget {
   );
 }
 
-/// [_ImageControlRow] while the camera is asked: its icon, its title, its
-/// summary and Save look as blocks.
+/// [_ImageControlRow] while the camera is asked.
 class _ImageControlSkeleton extends StatelessWidget {
   const new();
 
@@ -2403,25 +2266,18 @@ class _ImageControlSkeleton extends StatelessWidget {
 
 /// Where a [_DownloadAction] stands, which decides its shape.
 enum _DownloadLook {
-  /// An icon in the viewer's header.
   header,
 
-  /// A round button in the window's vertical bar.
   bar,
 
-  /// A button that says what it does, beside the shot's name in the
-  /// Library's pane.
+  /// Beside the shot's name in the Library's pane.
   labelled,
 }
 
-/// Downloads the shot: a RAW+JPEG pair asks whether to download its JPEG,
-/// its RAW or both, also after a failed download, so a failed JPEG never
-/// keeps its RAW from being chosen; any other shot starts at once, or
-/// retries its failed job. Its icon and its tooltip, or its text where it
-/// has one ([look]), say that the shot's files are downloading (a ring
-/// fills as they do) or queued, that their job failed, or that they were
-/// downloaded. Saved files can always be downloaded again: the app cannot
-/// see whether they are still on the phone.
+/// Downloads the shot. A RAW+JPEG pair asks which of its files, also after a
+/// failed download, so a failed JPEG never keeps its RAW from being chosen.
+/// Saved files can always be downloaded again: the app cannot see whether
+/// they are still on the phone.
 class _DownloadAction extends StatelessWidget {
   const new({
     required this.serial,
@@ -2472,7 +2328,6 @@ class _DownloadAction extends StatelessWidget {
     } else {
       onTap = () => unawaited(engine.enqueueFiles(serial, shot, addable));
     }
-    // In [color], and fainter over a part not yet downloaded.
     Widget ring(Color? color) => ValueListenableBuilder(
       valueListenable: engine.progress,
       builder: (context, p, _) => CircularProgressIndicator(
@@ -2531,8 +2386,6 @@ class _DownloadAction extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 16),
           ),
           icon: running
-              // In the button's colour, which is fainter while nothing is
-              // left to tap for.
               ? Builder(
                   builder: (context) => SizedBox.square(
                     dimension: 16,
@@ -2545,8 +2398,7 @@ class _DownloadAction extends StatelessWidget {
     }
   }
 
-  /// Asks which files of the pair to download (bottom sheet) and queues
-  /// them. A choice whose files are all queued already is disabled.
+  /// A choice whose files are all queued already is disabled.
   Future<void> _choose(BuildContext context) async {
     final model = Provided.of<LibraryContext>(context).model;
     final picked = await showModalBottomSheet<List<CameraFile>>(

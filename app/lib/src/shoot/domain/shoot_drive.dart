@@ -1,6 +1,5 @@
 import 'package:gr_camera/gr_camera.dart';
 
-/// Self-timer choices of the Shoot screen.
 enum ShootTimer {
   off(null),
   twoSeconds(Duration(seconds: 2)),

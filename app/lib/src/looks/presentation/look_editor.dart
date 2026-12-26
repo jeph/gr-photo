@@ -22,10 +22,9 @@ import 'package:grphoto/src/shared/widgets/toast.dart';
 import 'package:grphoto/src/shared/widgets/window_layout.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Opens the editor on [look] under [name]. [saved] is the library entry
-/// it edits, if any; [slot] is the Custom slot it was opened from, which
-/// its Load button loads into; [source] says where a look that is not
-/// saved yet came from (a slot).
+/// Opens the editor on [look] under [name]. [saved] is the library entry it
+/// edits, if any; [slot] is the Custom slot its Load button loads into;
+/// [source] says where a look that is not saved yet came from.
 Future<void> openLookEditor(
   BuildContext context, {
   required LooksModel model,
@@ -61,28 +60,23 @@ Future<void> openNewLook(BuildContext context, LooksModel model) async {
   );
 }
 
-/// The look editor (mock `b-look-edit`): a photo before and under the look
-/// ([LookCompare]), the base image ([LookBaseStepper]), its parameters
-/// grouped as Tone, Colour, Detail and Effects, then Save and, when it was
-/// opened from a Custom slot, Load into that slot.
+/// The look editor: a preview of the look on a photo ([LookCompare]), the
+/// base image ([LookBaseStepper]) and its parameters, then Save and, when it
+/// was opened from a Custom slot, Load into that slot.
 ///
-/// The preview (mock `look-photos` A) is the picture, with the choice of
-/// comparison and the full-screen button over its top corners, and the
-/// photos to preview on in a strip under it, or down its side in a window
-/// that is short and wide \[design\]. It sits above the controls, beside
-/// them where the screen is wider than it is tall, and scrolls with them
-/// where it is too short for both \[design\]. On a foldable each has one
-/// side of an upright fold, where the photos are a grid of larger pictures
-/// if the page has the height, and half-open on a table the picture has
-/// the upright half and everything else the flat one \[design\]. Its
-/// button grows it to the whole screen, with the choice of photo and of
-/// comparison and nothing else; a tap on its pictures is the comparison's
-/// own there and in its place \[design\].
+/// The photos to preview on are in a strip under the picture, or down its
+/// side in a window that is short and wide \[design\]. The preview sits above
+/// the controls, beside them where the screen is wider than it is tall, and
+/// scrolls with them where it is too short for both \[design\]. On a foldable
+/// each has one side of an upright fold, and half-open on a table the picture
+/// has the upright half and everything else the flat one \[design\]. Full
+/// screen adds only the choices of photo and comparison to the preview, and a
+/// tap on its pictures is the comparison's own there and in its place
+/// \[design\].
 ///
-/// In a window with a [VerticalBar] the way back and the menu stand in
-/// that ([BarColumn]) and the bar across the top is the look's name alone,
-/// over the preview's page only where the fold divides the window
-/// \[design\]: the controls then have their page's whole height.
+/// In a window with a [VerticalBar] the way back and the menu stand in that
+/// ([BarColumn]) and the bar across the top is the look's name alone, over the
+/// preview's page only where the fold divides the window \[design\].
 class LookEditor extends StatefulWidget {
   const new({
     required this.model,
@@ -99,8 +93,7 @@ class LookEditor extends StatefulWidget {
   final Look look;
   final SavedLook? saved;
 
-  /// The Custom slot (1–3) the editor was opened from; null when it was
-  /// opened from the library or on a new look.
+  /// The Custom slot (1–3) the editor was opened from, if any.
   final int? slot;
 
   final String? source;
@@ -118,10 +111,9 @@ class _LookEditorState extends State<LookEditor>
   late SavedLook? _saved = widget.saved;
   LookGroup? _group;
 
-  /// How far the preview is on its way to the whole screen: 0 in its place
-  /// in the editor, 1 with the whole screen. The editor is rebuilt when it
-  /// sets off and when it arrives, which is when the preview changes
-  /// parents.
+  /// 0 with the preview in its place in the editor, 1 with the whole screen.
+  /// The editor is rebuilt when it sets off and when it arrives, which is when
+  /// the preview changes parents.
   late final AnimationController _expansion = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 300),
@@ -150,8 +142,7 @@ class _LookEditorState extends State<LookEditor>
     _showSystemBars();
   }
 
-  /// Grows the preview to the whole screen ([to] 1) or shrinks it back to
-  /// its place ([to] 0); at once where the phone asks for less motion.
+  /// Runs [_expansion], at once where the phone asks for less motion.
   void _expand({required double to}) {
     if (MediaQuery.disableAnimationsOf(context)) {
       _expansion.value = to;
@@ -162,8 +153,6 @@ class _LookEditorState extends State<LookEditor>
     }
   }
 
-  /// Brings back the status and navigation bars, as the rest of the app
-  /// has them (Flutter's default, edge to edge).
   void _showSystemBars() =>
       unawaited(SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge));
 
@@ -179,14 +168,12 @@ class _LookEditorState extends State<LookEditor>
 
   late final LookRenderer _renderer = lookRendererFor(_model.body);
 
-  /// The photos the look can be previewed on: the one it was saved from,
-  /// when it has one, then GR Photo's sample photos, each with the look its
-  /// camera developed it with ([SamplePhoto.look]).
+  /// The photos the look can be previewed on: the one it was saved from, when
+  /// it has one, then GR Photo's sample photos.
   ///
-  /// A sample's own look has nothing to do with the look being edited, so
-  /// the comparison starts from the sample under Standard instead
-  /// \[design\], and shows all of what the look does. The look's own photo
-  /// is compared as it was taken, which is where the look came from.
+  /// A sample's own look has nothing to do with the look being edited, so the
+  /// comparison starts from the sample under Standard instead \[design\]. The
+  /// look's own photo is compared as it was taken.
   late final List<PreviewPhoto> _photos = [
     ?_findOwnPhoto(),
     for (final sample in samplePhotos)
@@ -197,12 +184,11 @@ class _LookEditorState extends State<LookEditor>
       ),
   ];
 
-  /// Whether the first of [_photos] is the look's own; the samples come
-  /// after it.
+  /// Whether the first of [_photos] is the look's own.
   late final bool _hasOwnPhoto = _photos.length > samplePhotos.length;
 
-  /// Which of [_photos] the user picked for the preview; null until they
-  /// pick one, and the editor chooses ([_preview]).
+  /// Which of [_photos] the user picked; null while the editor chooses
+  /// ([_shown]).
   int? _picked;
 
   LookCompareMode _mode = LookCompareMode.slide;
@@ -211,19 +197,16 @@ class _LookEditorState extends State<LookEditor>
   /// bars are hidden, and Back brings the editor back before it closes it.
   bool _fullscreen = false;
 
-  /// The preview and the controls keep their state when the screen turns
-  /// and they change places, and the preview when it leaves its place for
-  /// the whole screen.
+  /// These keep the state of the preview and the controls when they change
+  /// places or parents.
   final GlobalKey _previewKey = GlobalKey();
   final GlobalKey _controlsKey = GlobalKey();
 
-  /// The picture with its two controls keeps its state when the photos
-  /// move from under it to its side, or leave it for the flat half of a
-  /// foldable.
+  /// Keeps the picture's state when the photos move from under it.
   final GlobalKey _paneKey = GlobalKey();
 
   /// The preview's place in the editor and the box the editor fills, for
-  /// working out where on the screen that place is.
+  /// [_placeOnScreen].
   final GlobalKey _placeKey = GlobalKey();
   final GlobalKey _stageKey = GlobalKey();
 
@@ -236,8 +219,7 @@ class _LookEditorState extends State<LookEditor>
     policy: ResizeImagePolicy.fit,
   );
 
-  /// The photo the look was saved from, with the look it was developed
-  /// with; null for a look without a photo.
+  /// Null for a look without a photo.
   PreviewPhoto? _findOwnPhoto() {
     final saved = widget.saved;
     final photo = saved == null ? null : _model.store.photoOf(saved);
@@ -249,9 +231,6 @@ class _LookEditorState extends State<LookEditor>
     );
   }
 
-  /// Stores the look, asking for a name when it is new, and says in a toast
-  /// whether it reached the phone's storage, or in a dialog which saved look
-  /// has its name or settings already.
   Future<void> _save() async {
     final l10n = context.l10n;
     final toasts = Toasts.of(context);
@@ -290,7 +269,6 @@ class _LookEditorState extends State<LookEditor>
 
   void _setBase(LookBase base) => setState(() => _look = _look.withBase(base));
 
-  /// Lists [bases] in a sheet and moves the look to the one picked.
   Future<void> _pickBase(List<LookBase> bases) async {
     final picked = await showLookBaseList(
       context,
@@ -361,9 +339,8 @@ class _LookEditorState extends State<LookEditor>
           key: _stageKey,
           fit: StackFit.expand,
           children: [
-            // Out of sight under a preview that has the whole screen, the
-            // editor keeps its state: where its controls were scrolled to,
-            // above all.
+            // Keeps the editor's state, its scroll offset above all, under a
+            // preview that has the whole screen.
             Offstage(
               offstage: _expansion.isCompleted,
               child: BarColumn(
@@ -410,19 +387,17 @@ class _LookEditorState extends State<LookEditor>
     },
   );
 
-  /// [preview] over the editor, between its place there and the whole
-  /// screen or with the whole screen, on black that covers the editor as
-  /// the preview grows \[design\]. On a foldable half-open on a [table]
-  /// the whole screen is its upright half for the picture, and the flat
-  /// half has the photos to pick from.
+  /// [preview] between its place in the editor and the whole screen, on black
+  /// that covers the editor as it grows \[design\]. On a foldable half-open on
+  /// a [table] the picture has the upright half and the photos to pick from
+  /// the flat one.
   Widget _expanding(
     BuildContext context,
     Widget preview, {
     required Rect? table,
   }) {
     final app = Theme.of(context);
-    // Dark around the pictures: the app's theme when it is a dark one, as
-    // the live view page does.
+    // The app's theme when it is a dark one, as on the live view page.
     final dark = app.brightness == Brightness.dark
         ? app
         : grTheme(GrColors.dark);
@@ -485,8 +460,6 @@ class _LookEditorState extends State<LookEditor>
     return place.localToGlobal(Offset.zero, ancestor: stage) & place.size;
   }
 
-  /// The look's name, the way back and the menu of what else to do with
-  /// the look.
   PreferredSizeWidget _bar(BuildContext context, {required bool canLoad}) =>
       AppBar(
         leading: const BackButton(),
@@ -494,10 +467,10 @@ class _LookEditorState extends State<LookEditor>
         actions: [_menu(context, canLoad: canLoad, round: false)],
       );
 
-  /// The look's name alone, in a window whose [VerticalBar] has the way
-  /// back and the menu. It starts the row \[design\]: nothing is left to
-  /// centre it between. The window has no inset at the top there, so the
-  /// name keeps clear of the display's corner itself.
+  /// The look's name alone, in a window with a [VerticalBar], at the start of
+  /// the row \[design\]: nothing is left to centre it between. The window has
+  /// no inset at the top there, so the name keeps clear of the display's
+  /// corner itself.
   PreferredSizeWidget _nameBar(BuildContext context) => PreferredSize(
     preferredSize: const Size.fromHeight(
       kToolbarHeight + StatusBandBar.cornerMargin,
@@ -514,7 +487,6 @@ class _LookEditorState extends State<LookEditor>
     ),
   );
 
-  /// The way back, as a button of the window's [VerticalBar].
   Widget _backInBar(BuildContext context) => RoundIconButton(
     key: const Key('look-editor-back'),
     icon: Icons.arrow_back_ios_new_rounded,
@@ -523,9 +495,7 @@ class _LookEditorState extends State<LookEditor>
     onTap: () => Navigator.of(context).maybePop(),
   );
 
-  /// The menu of what else to do with the look: a button of the app bar,
-  /// or [round] as the buttons of the window's [VerticalBar] are
-  /// ([RoundIconButton]).
+  /// A button of the app bar, or [round] as those of the [VerticalBar] are.
   Widget _menu(
     BuildContext context, {
     required bool canLoad,
@@ -576,10 +546,9 @@ class _LookEditorState extends State<LookEditor>
     );
   }
 
-  /// The fold of a foldable that is half-open on a table, where the window
-  /// has room for the picture above it and for the controls under it: its
-  /// bounds in the window, and how much of the window's height lies under
-  /// it. [context] is the editor's own, whose insets are the window's.
+  /// The fold of a foldable half-open on a table, in the window's coordinates,
+  /// and the height under it; null where a half lacks room for its part of the
+  /// editor. [context] must have the window's insets.
   static ({Rect fold, double flat})? _tableFold(BuildContext context) {
     final fold = WindowFold.table(context);
     if (fold == null) return null;
@@ -592,14 +561,9 @@ class _LookEditorState extends State<LookEditor>
     return (fold: fold, flat: flat);
   }
 
-  /// [preview] and the controls in a [box]: the preview above the
-  /// controls, beside them where the box is wider than it is tall, and
-  /// scrolling with them where it is too short for both. On a foldable
-  /// whose fold stands upright ([book]) they are beside each other with the
-  /// fold between them, whatever the box's shape, [nameOverPreview] above
-  /// the preview where the window has no bar across its top, and on one
-  /// half-open on a [table] the preview has the upright half and the
-  /// controls, led by the choice of photo, the flat one \[design\].
+  /// [preview] and the controls in a [box], in the arrangements [LookEditor]
+  /// describes. With [nameOverPreview] the name is above the preview, where
+  /// the window has no bar across its top \[design\].
   Widget _layout(
     BuildContext context,
     BoxConstraints box, {
@@ -645,8 +609,6 @@ class _LookEditorState extends State<LookEditor>
     );
     if (scrolls) return controls;
     if (wide) {
-      // The photos and the tags of the picture keep clear of the system's
-      // bar along the bottom edge.
       final besideControls = SafeArea(
         top: false,
         left: false,
@@ -727,10 +689,8 @@ class _LookEditorState extends State<LookEditor>
   static const double _shortUnder = 480;
   static const double _leastHalf = 160;
 
-  /// Whether the photos stand down the side of the picture rather than lie
-  /// under it: in a [window] that is short and wide, as a phone's on its
-  /// side, where a row under the picture would take height it lacks and a
-  /// column beside it width it has to spare \[design\].
+  /// Whether the photos stand down the side of the picture: in a [window] that
+  /// is short and wide, which has width to spare but not height \[design\].
   static bool _stripAtSide(Size window) =>
       window.height < _shortUnder && window.width >= _wideFrom;
 
@@ -738,9 +698,9 @@ class _LookEditorState extends State<LookEditor>
   /// what there is to say about the preview.
   ({int index, LookSourceFit fit, String? note}) _shown(AppLocalizations l10n) {
     final firstSample = _hasOwnPhoto ? 1 : 0;
-    // Until the user picks, the look's own photo when the look it was
-    // taken with can be undone without a rougher result, and the first
-    // sample photo otherwise \[design\]. Any of them can always be picked.
+    // Until the user picks, the look's own photo when the look it was taken
+    // with can be undone without a rougher result, and the first sample photo
+    // otherwise \[design\].
     final ownFit = _hasOwnPhoto ? _photos.first.rerender.fitFor(_look) : null;
     final startsOnOwn =
         ownFit == LookSourceFit.good || ownFit == LookSourceFit.unknown;
@@ -758,13 +718,10 @@ class _LookEditorState extends State<LookEditor>
     return (index: index, fit: fit, note: note);
   }
 
-  /// The picture with its controls over its top corners, then what to know
-  /// about the preview and the photos to pick from, which stand at the
-  /// picture's side instead in a short and wide window ([_stripAtSide]).
-  /// With [photosInGrid] the photos under the picture are a grid of larger
-  /// pictures where that leaves the picture its room ([_gridLeavesPicture]).
-  /// With [pictureAlone] it is the picture and its controls only, and the
-  /// rest is elsewhere ([_photoChoice]).
+  /// The picture with its controls, then a note about the preview and the
+  /// photos to pick from. With [photosInGrid] those are a grid of larger
+  /// pictures where that leaves the picture its room ([_gridLeavesPicture]);
+  /// with [pictureAlone] note and photos are elsewhere ([_photoChoice]).
   Widget _preview(
     BuildContext context, {
     required bool pictureAlone,
@@ -856,19 +813,14 @@ class _LookEditorState extends State<LookEditor>
     return place.maxHeight - underPicture >= place.maxWidth / _widePhotoShape;
   }
 
-  /// Around the photos to pick from where they lie under the picture.
   static const _aroundPhotosAcross = EdgeInsets.fromLTRB(16, 12, 16, 4);
 
-  /// Width over height of a photo held the way the camera is built: wider
-  /// than tall.
   static const double _widePhotoShape = 3 / 2;
 
-  /// How far the controls over the picture are from its place's corners.
   static const double _overPicture = 8;
 
-  /// What to know about the preview and the photos to pick from, where
-  /// they are not part of the preview: on the flat half of a foldable
-  /// half-open on a table.
+  /// The note and the photos on the flat half of a foldable half-open on a
+  /// table.
   Widget _photoChoice(BuildContext context) {
     final shown = _shown(context.l10n);
     return Column(
@@ -880,7 +832,6 @@ class _LookEditorState extends State<LookEditor>
     );
   }
 
-  /// [note] as the preview says it; null without one.
   Widget? _note(BuildContext context, String? note) => note == null
       ? null
       : Padding(
@@ -892,17 +843,14 @@ class _LookEditorState extends State<LookEditor>
           ),
         );
 
-  /// Around what the preview says about itself.
   static const _aroundNote = EdgeInsets.fromLTRB(20, 8, 20, 0);
 
-  /// How [_note] is written.
   static TextStyle _noteStyle(BuildContext context) =>
       TextStyle(fontSize: 12.5, color: GrColors.of(context).t2);
 
-  /// How tall [_note] is with [note] in a [width]; nothing without one.
-  /// The photos' layout is chosen before the note is laid out, so its
-  /// words are laid out here as [Text] lays them out. [context] has the
-  /// text style the note is under.
+  /// How tall [_note] is with [note] in a [width]; nothing without one. The
+  /// photos' layout is chosen before the note is laid out, so this lays its
+  /// words out as [Text] does. [context] must have the note's text style.
   double _noteHeight(
     BuildContext context,
     String? note, {
@@ -930,8 +878,6 @@ class _LookEditorState extends State<LookEditor>
     return height;
   }
 
-  /// The photos to preview on, [shown] picked: in a row or a grid that
-  /// fills the width, or a column that fills the height.
   Widget _photoSwitch(
     BuildContext context,
     int shown,
@@ -963,7 +909,6 @@ class _LookEditorState extends State<LookEditor>
     );
   }
 
-  /// Grows the preview to the whole screen, and brings it back.
   Widget _fullscreenButton(BuildContext context) {
     final l10n = context.l10n;
     return Tooltip(
@@ -995,11 +940,9 @@ class _LookEditorState extends State<LookEditor>
     );
   }
 
-  /// The flat half of a foldable half-open on a table: the choice of photo
-  /// ([_photoChoice]), then the controls. Where it is wide enough for two
-  /// columns, the photos, the base images and Save and Load have one and
-  /// the groups with their parameters the other, so that more than one
-  /// parameter is in view in half a screen's height \[design\].
+  /// The flat half of a foldable half-open on a table. Where it is wide enough
+  /// the parameters have a column of their own, so that more than one is in
+  /// view in half a screen's height \[design\].
   Widget _onTable(BuildContext context, {required bool canLoad}) =>
       LayoutBuilder(
         builder: (context, box) {
@@ -1039,8 +982,6 @@ class _LookEditorState extends State<LookEditor>
                     ?parts.groups,
                     Expanded(
                       child: ListView(
-                        // Its last parameter scrolls clear of the system's
-                        // bar along the bottom edge.
                         padding: EdgeInsets.only(
                           top: 6,
                           bottom: 12 + MediaQuery.paddingOf(context).bottom,
@@ -1056,10 +997,8 @@ class _LookEditorState extends State<LookEditor>
         },
       );
 
-  /// What the controls are made of: the base images, the groups (null for
-  /// a look without parameters to show), the group's parameters, the note
-  /// for a look the camera does not offer (null otherwise), and Save and
-  /// Load clear of the system's bar.
+  /// What the controls are made of. The groups are null for a look without
+  /// parameters to show, the note for a look the camera offers.
   ({
     Widget bases,
     Widget? groups,
@@ -1143,8 +1082,7 @@ class _LookEditorState extends State<LookEditor>
     );
   }
 
-  /// The base images, the groups and the group's parameters, then Save
-  /// and Load. [leading] scrolls with them, ahead of the base images.
+  /// [leading] scrolls with the controls, ahead of the base images.
   Widget _controls(
     BuildContext context, {
     required bool canLoad,
@@ -1223,9 +1161,9 @@ class _LookEditorState extends State<LookEditor>
   }
 }
 
-/// One parameter (mock `.slider`): a slider for a signed adjustment, a
-/// segmented control for a choice, or just the value when its range is
-/// not known and it stays as the camera set it.
+/// One parameter: a slider for a signed adjustment, a segmented control for a
+/// choice, or just the value when its range is not known and it stays as the
+/// camera set it.
 class _ParameterRow extends StatelessWidget {
   const new({
     required this.parameter,
@@ -1297,8 +1235,7 @@ class _ParameterRow extends StatelessWidget {
   }
 }
 
-/// A slider for a signed adjustment whose fill runs from 0 to the knob,
-/// with a mark at 0 (mock `.track`).
+/// A slider for a signed adjustment whose fill runs from 0 to the knob.
 class _StepSlider extends StatelessWidget {
   const new({
     required this.parameter,

@@ -44,21 +44,17 @@ abstract interface class FileCopies {
 
 /// The current camera's ([CameraStore.current]) photos as shots, kept per
 /// camera serial in [listings] so the grid appears at once and offline.
-/// Refreshes whenever the camera connects and when its listing may have
-/// changed ([CameraLibrary.listingChanges]).
 ///
 /// A camera path can come back with another file (a card swapped, a shot
 /// deleted and taken again), and the listing gives names only. So on each
 /// link, and again on a refresh the user asks for, the camera's `/info` of
-/// every listed file with cached info or a record in [copies] is read
-/// again in the background, and a cell shown asks for its own at once.
-/// When the answer differs from the cached info ([FileInfo.sameContent]),
-/// or the file left the listing, [copies] drops what it keeps of the file
-/// and [revision] changes. Until the answer comes, and offline, what is
-/// cached shows. When the first info of a file arrives, copies of it made
+/// every listed file with cached info or a record in [copies] is read again
+/// in the background. When the answer differs from the cached info
+/// ([FileInfo.sameContent]), or the file left the listing, [copies] drops what
+/// it keeps of the file and [revision] changes; until then, and offline, what
+/// is cached shows. When the first info of a file arrives, copies of it made
 /// on an earlier link go, as nothing told what they were of. \[design\]
-/// Not checked: a path reused while one link lasts (until the user
-/// refreshes).
+/// Not checked: a path reused while one link lasts (until the user refreshes).
 final class LibraryModel extends ChangeNotifier {
   new({
     required this.listings,
@@ -75,14 +71,10 @@ final class LibraryModel extends ChangeNotifier {
     _followCurrent();
   }
 
-  /// Told what the checks find, so it drops what it keeps of a file that
-  /// is gone or replaced.
   final FileCopies? copies;
 
-  /// Where the listings are kept between runs.
   final ListingRepository listings;
 
-  /// The paired cameras; the model shows the current one's library.
   final CameraStore cameras;
   final ValueListenable<CameraLibrary?> link;
 
@@ -139,7 +131,6 @@ final class LibraryModel extends ChangeNotifier {
   /// When the shown listing was read from the camera.
   DateTime? get listedAt => _listedAt;
 
-  /// The camera of the listing is connected.
   bool get connected => _ownLink != null;
 
   bool get refreshing => _refreshing;
@@ -155,9 +146,8 @@ final class LibraryModel extends ChangeNotifier {
   int revision(CameraFile f) => _revisions[f.key] ?? 0;
 
   /// Changes each time the capture date known for a file of [shots]
-  /// ([FileInfo.taken]) does, so the days of the grid, which every shot's
-  /// date goes into, are worked out again only then. A new listing is
-  /// another [shots] and leaves this as it is.
+  /// ([FileInfo.taken]) does, so the grid's days are worked out again only
+  /// then. A new listing is another [shots] and leaves this as it is.
   int get datesRevision => _datesRevision;
 
   /// Completes when the model has switched to the current camera's
@@ -165,11 +155,10 @@ final class LibraryModel extends ChangeNotifier {
   /// refresh has started.
   Future<void> get switched => _switched;
 
-  /// The link when it belongs to the camera of the listing ([serial]),
-  /// else null. The one place that matches the connection to the listing:
-  /// the link follows whichever camera is connected, and [serial] can lag
-  /// behind it while a switch saves and reads cached listings, so nothing
-  /// for one camera reaches another's listing.
+  /// The link when it belongs to the camera of the listing ([serial]), else
+  /// null. [serial] can lag behind the connected camera while a switch saves
+  /// and reads listings, so everything that asks the camera goes through here:
+  /// nothing for one camera then reaches another's listing.
   CameraLibrary? get _ownLink {
     final current = link.value;
     return current != null && current.serial == _serial ? current : null;
@@ -196,9 +185,7 @@ final class LibraryModel extends ChangeNotifier {
     _switched = _switchTo(serial);
   }
 
-  /// Switches to [serial]'s library, showing its cached listing at once and
-  /// refreshing it if that camera is connected. A switch superseded while
-  /// it saves the previous listing stops there.
+  /// A switch superseded while it saves the previous listing stops there.
   Future<void> _switchTo(String? serial) async {
     if (serial == _serial) return;
     await _flushSave();
@@ -296,9 +283,8 @@ final class LibraryModel extends ChangeNotifier {
     }
   }
 
-  /// Fetches a file's info from the camera if it is not known, or not
-  /// confirmed on this link yet. Returns the info, the cached info when the
-  /// request failed, or null when offline and nothing is cached.
+  /// As [requestInfo], but gives the cached info, or null without it, when the
+  /// request fails.
   Future<FileInfo?> ensureInfo(CameraFile f) {
     final known = _info[f.key];
     final ticket = requestInfo(f);
@@ -368,8 +354,8 @@ final class LibraryModel extends ChangeNotifier {
   }
 
   /// Reads again, in the background, the info of every listed file not
-  /// confirmed on [current] yet that has cached info or a record in
-  /// [copies]. Without either, there is nothing the answer could disprove.
+  /// confirmed on [current] yet, except one without cached info or a record in
+  /// [copies]: there is nothing the answer could disprove.
   void _revalidate(CameraLibrary current) {
     if (!identical(_confirming(), current)) return;
     for (final f in _files) {
@@ -500,7 +486,6 @@ final class LibraryModel extends ChangeNotifier {
   }
 }
 
-/// Shots counted per filter chip and the filtered lists.
 @immutable
 final class FilteredShots {
   const new(this.shots, this.counts);
@@ -538,7 +523,6 @@ final class FilteredShots {
   final Map<LibraryFilter, int> counts;
 }
 
-/// Shots of one day in the grid.
 @immutable
 final class DaySection {
   const new(this.day, this.shots);
@@ -570,16 +554,14 @@ List<DaySection> daySections(List<Shot> shots, DateTime? Function(Shot) taken) {
   return sections;
 }
 
-/// One line of the grid, top to bottom. The grid is a list of these so it
-/// builds only the lines near the screen: a card holds many days, and a
-/// grid of its own per day would build each day's label and first cell
-/// (and ask the camera for its picture) wherever the day is.
+/// One line of the grid. The grid is a list of these so it builds only the
+/// lines near the screen: a grid per day would build each day's first cell,
+/// and ask the camera for its picture, wherever the day is.
 @immutable
 sealed class GridLine {
   const new();
 
-  /// Tells the line from the grid's others, and stays the same while
-  /// lines above it come and go (a label, when a day's date arrives), so
+  /// Unique in the grid, and the same while lines above it come and go, so
   /// what the line shows is kept through that.
   String get id;
 }
@@ -595,7 +577,6 @@ final class GridDayLine extends GridLine {
   String get id => 'day|${section.shots.first.key}';
 }
 
-/// Up to a row of one day's shots.
 final class GridShotsLine extends GridLine {
   const new(this.first, this.shots, {required this.endsDay});
 

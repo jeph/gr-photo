@@ -9,8 +9,6 @@ typedef SavedDownloads = ({
   Map<String, Map<String, FileInfo?>> downloaded,
 });
 
-/// Keeps the download queue and the record of downloaded files between runs
-/// of the app.
 abstract interface class DownloadRepository {
   /// Hands over what was saved last: every job to [onJob], then every
   /// camera's records to [onRecords], which may keep and change the map. A

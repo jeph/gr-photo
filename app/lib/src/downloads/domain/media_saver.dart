@@ -19,7 +19,6 @@ abstract interface class MediaSaver {
   Future<void> forgetFolder(SaveFolder folder);
 }
 
-/// Why a shot was not saved.
 enum MediaSaveFailure {
   /// The user has not allowed GR Photo to add to the photo library.
   permissionDenied,
@@ -42,8 +41,7 @@ final class MediaSaveException implements Exception {
 
   final MediaSaveFailure failure;
 
-  /// What went wrong, for the debug log. Never shown to the user: the app
-  /// describes [failure].
+  /// For the debug log, never shown to the user.
   final String? detail;
 
   /// No shot can be saved until the user acts: every save would fail the

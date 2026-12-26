@@ -26,33 +26,23 @@ import 'package:grphoto/src/shared/widgets/window_layout.dart';
 import 'package:grphoto/src/shared/window/window_pose.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The camera's photos (mocks `b-library-ios` / `b-library-android`): the
-/// top bar with the camera pill and settings, filter chips, a grid by day,
-/// selection with a download bar, and the download mini bar.
+/// The camera's photos in a grid by day, with filters, selection and
+/// download.
 ///
-/// A long press on a shot starts choosing shots; dragging on from it, or,
-/// while choosing, sideways from a shot, chooses every shot between
-/// ([DragSelect]). A button in the selection bar chooses, a step at a
-/// time, the shots the filter leaves that are not downloaded yet, then all
-/// of them, then none ([_BulkSelect]).
-///
-/// In a window of two pages at a fold ([pagesAtFold]: a foldable held
-/// open like a book, mock `duo-inner-split`) the Library keeps the first
-/// page, laid out as on a phone, and the second shows the shot last
-/// tapped in the grid ([ShotPane]), or asks for one ([_NoShotShown]).
-/// Tapping a shot never moves the grid \[design\]: the pages stay as they
-/// are whichever shot shows. Full screen there gives the shot the whole
-/// window instead of opening the viewer, and Back takes it back to the
-/// second page before it leaves the Library.
+/// In a window of two pages at a fold ([pagesAtFold]) the Library keeps the
+/// first page, laid out as on a phone, and the second shows the shot last
+/// tapped in the grid ([ShotPane]). Tapping a shot never moves the grid
+/// \[design\]. Full screen there gives the shot the whole window instead of
+/// opening the viewer, and Back takes it back to the second page before it
+/// leaves the Library.
 class LibraryScreen extends StatefulWidget {
   const new({required this.downloadBar, super.key, this.onShotWholeWindow});
 
-  /// Floats over the bottom of the grid while no shots are being chosen:
-  /// the downloads feature's bar, which this feature may not import.
+  /// The downloads feature's bar, which this feature may not import.
   final Widget downloadBar;
 
-  /// Told, when it changes, whether the shot beside the grid has the
-  /// whole window, over the camera's tab bar.
+  /// Told, when it changes, whether the shot beside the grid has the whole
+  /// window.
   final ValueChanged<bool>? onShotWholeWindow;
 
   @override
@@ -68,46 +58,37 @@ class _LibraryScreenState extends State<LibraryScreen> {
   bool _saveProblemDialogOpen = false;
   bool _listening = false;
 
-  /// While a drag chooses shots: the selection before it began, which the
-  /// shots it passes over change.
+  /// The selection before the drag under way began.
   Set<String>? _beforeDrag;
 
   /// The grid's shots when the drag began, and the place of each by key.
   List<Shot> _dragShots = const [];
   Map<String, int> _dragOrder = const {};
 
-  /// The place of the shot the drag began on.
   int _dragAnchor = 0;
 
   /// Whether the drag chooses the shots it passes over, or leaves them
   /// out: the shot it began on was not chosen yet, or was.
   bool _dragChooses = true;
 
-  /// The shot on the second page, in a window of two pages at a fold.
   final _pane = ShotPaneController();
 
   /// The camera of the shot [_pane] shows.
   String? _paneSerial;
 
-  /// What [LibraryScreen.onShotWholeWindow] was last told.
   bool _shotWholeWindow = false;
 
-  /// The key of the shot [_pane] showed when the grid last brought its
-  /// line into view; null with nothing shown.
+  /// The key of the shot of [_pane] whose line the grid last brought into
+  /// view.
   String? _revealedShotKey;
 
-  /// The top bar, for how much of the grid it covers when it is back.
   final GlobalKey _topBarKey = GlobalKey();
 
-  /// The grid, for where its lines are.
   final GlobalKey _gridKey = GlobalKey();
 
-  /// The bar that floats over the bottom of the page, for how much of the
-  /// grid it covers.
   final GlobalKey _bottomBarKey = GlobalKey();
 
-  /// How many shots wide, and how tall, the grid's lines of shots were
-  /// last laid out.
+  /// The columns, and the height, of the grid's lines as last laid out.
   int _columns = 3;
   double _cellExtent = 0;
 
@@ -168,10 +149,9 @@ class _LibraryScreenState extends State<LibraryScreen> {
     _beforeDrag = null;
   });
 
-  /// What the selection bar's button does next to [shown], the grid's
-  /// shots of [serial]: chooses those not downloaded yet, then all of
-  /// them, then none. Not downloaded is a step only while it is some of
-  /// the shots shown, not all or none of them.
+  /// What the selection bar's button does next to [shown]: chooses those not
+  /// downloaded yet, then all, then none. Not downloaded is a step only while
+  /// it is some of the shots shown, not all or none of them.
   _BulkSelect _nextBulkSelect(String serial, List<Shot> shown) {
     bool chosen(Shot s) => _selected.contains(s.key);
     if (shown.every(chosen)) return _BulkSelect.none;
@@ -189,9 +169,8 @@ class _LibraryScreenState extends State<LibraryScreen> {
       if (!_library.engine.isShotDownloaded(serial, s)) s,
   ];
 
-  /// Does [step] to [shown], the grid's shots of [serial], adding to the
-  /// shots chosen. None leaves every shot out, still choosing \[design\]:
-  /// the bar's close button stops choosing.
+  /// Adds to the shots chosen, except that none leaves every shot out, still
+  /// choosing \[design\]: the bar's close button stops choosing.
   void _bulkSelect(String serial, List<Shot> shown, _BulkSelect step) =>
       setState(() {
         switch (step) {
@@ -204,8 +183,6 @@ class _LibraryScreenState extends State<LibraryScreen> {
         }
       });
 
-  /// A drag across [shots], the grid's, began on the shot [key]: it
-  /// chooses that shot, or leaves it out when it was chosen.
   void _startDrag(List<Shot> shots, String key) {
     final order = {for (final (i, s) in shots.indexed) s.key: i};
     final anchor = order[key];
@@ -221,9 +198,8 @@ class _LibraryScreenState extends State<LibraryScreen> {
     });
   }
 
-  /// The drag moved on to the shot [key]: every shot from the one it began
-  /// on to that one is chosen, or left out, and every other shot is as it
-  /// was before the drag.
+  /// Every shot from the one the drag began on to [key] is chosen, or left
+  /// out, and every other shot is as it was before the drag.
   void _updateDrag(String key) {
     final to = _dragOrder[key];
     if (_beforeDrag == null || to == null) return;
@@ -246,8 +222,8 @@ class _LibraryScreenState extends State<LibraryScreen> {
     }
   }
 
-  /// The drag ended: with no shot left chosen, choosing ends, as when the
-  /// last chosen shot is tapped.
+  /// With no shot left chosen, choosing ends, as when the last chosen shot is
+  /// tapped.
   void _endDrag() {
     if (_beforeDrag == null) return;
     setState(() {
@@ -256,9 +232,8 @@ class _LibraryScreenState extends State<LibraryScreen> {
     });
   }
 
-  /// How much of the grid's scrollable the top bar and the bar that
-  /// floats over the bottom cover now: the bottom bar's room at the
-  /// grid's end until it is laid out.
+  /// How much of the grid's scrollable the top bar and the floating bottom
+  /// bar cover now.
   EdgeInsets _coveredEdges() {
     final topBar = _topBarKey.currentContext?.findRenderObject();
     final top = topBar is RenderSliver
@@ -273,7 +248,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
     return EdgeInsets.only(top: top, bottom: max(bottom, 0));
   }
 
-  /// The grid's scrollable, once the grid is built.
+  /// Null until the grid is built.
   ScrollableState? _gridScrollable() {
     final grid = _gridKey.currentContext;
     return grid == null ? null : Scrollable.maybeOf(grid);
@@ -289,23 +264,19 @@ class _LibraryScreenState extends State<LibraryScreen> {
     _followGrid();
   }
 
-  /// Opens the viewer on the shot of [shots] at [index].
   Future<void> _open(List<Shot> shots, int index) => Navigator.of(context).push(
     MaterialPageRoute<void>(
       builder: (_) => ShotViewer(shots: shots, initialIndex: index),
     ),
   );
 
-  /// Shows the shot of [shots], the grid's, at [index] beside the grid.
   void _showBeside(List<Shot> shots, int index) {
     _paneSerial = _library.model.serial;
     _pane.show(shots, index);
   }
 
-  /// Tells the camera's pages when the shot beside the grid takes or
-  /// leaves the whole window. One that left it in a window that is one
-  /// page is closed: there is no page beside the grid for it to go back
-  /// to.
+  /// A shot that leaves the whole window in a window that is one page is
+  /// closed: there is no page beside the grid for it to go back to.
   void _onPaneFullScreen() {
     final wholeWindow = _pane.isFullScreen;
     if (wholeWindow != _shotWholeWindow) {
@@ -315,8 +286,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
     if (!wholeWindow && pagesAtFold(context) == null) _pane.close();
   }
 
-  /// Keeps the shot beside the grid to the grid's shots: those of its
-  /// camera that the filter leaves.
+  /// Keeps the shot beside the grid to the shots the filter leaves.
   void _followGrid() {
     if (!_pane.isOpen) return;
     final shots = _library.model.serial == _paneSerial
@@ -329,9 +299,8 @@ class _LibraryScreenState extends State<LibraryScreen> {
     }
   }
 
-  /// Another shot shows beside the grid, or none does any more: once the
-  /// grid is laid out for that, the shot's line is brought into view. A
-  /// shot tapped in the grid is already in view and is not.
+  /// Brings the shot's line into view once the grid is laid out for it. A
+  /// shot tapped in the grid is already in view.
   void _onPaneShot() {
     final key = _pane.shown?.key;
     if (key == _revealedShotKey) return;
@@ -339,13 +308,10 @@ class _LibraryScreenState extends State<LibraryScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) => _revealPaneShot());
   }
 
-  /// Scrolls the grid, when it has to, so that the line of the shot
-  /// [_pane] shows, or showed last, is in view, clear of the bars that
-  /// float over the grid's top and bottom: a swipe beside the grid goes on
-  /// to shots further along, and the grid has other columns once the
-  /// window is one page again. A line too far away to be built is first
-  /// jumped to where it is worked out to be ([afterJump] is set from then
-  /// on).
+  /// Scrolls the grid, when it has to, so that the line of the shot [_pane]
+  /// shows, or showed last, is in view, clear of the bars over its top and
+  /// bottom. A line too far away to be built is first jumped to where it is
+  /// worked out to be ([afterJump] is set from then on).
   void _revealPaneShot({bool afterJump = false}) {
     final grid = _gridKey.currentContext;
     final shots = _library.grid.filtered(_filter)?.shots;
@@ -476,8 +442,6 @@ class _LibraryScreenState extends State<LibraryScreen> {
         : l10n.libraryConnecting;
     final c = GrColors.of(context);
     final bar = VerticalBar.of(context);
-    // The two pages at a fold: the Library has the first, and the shot
-    // shown beside the grid the second.
     final book = pagesAtFold(context);
     final showsGrid =
         !showsFailure && shots != null && shots.isNotEmpty && serial != null;
@@ -588,8 +552,6 @@ class _LibraryScreenState extends State<LibraryScreen> {
 
     return PopScope(
       canPop: !_selecting && !_pane.isFullScreen,
-      // Back takes a shot with the whole window back beside the grid, then
-      // ends choosing shots.
       onPopInvokedWithResult: (didPop, _) {
         if (didPop) return;
         if (_pane.isFullScreen) {
@@ -599,7 +561,6 @@ class _LibraryScreenState extends State<LibraryScreen> {
         }
       },
       child: CameraBarColumn(
-        // Under a shot that has the whole window.
         buttonsCovered: _pane.isFullScreen,
         child: Scaffold(
           // Beside the window's vertical bar, not under it.
@@ -621,8 +582,8 @@ class _LibraryScreenState extends State<LibraryScreen> {
                   width: book?.first,
                   child: _FirstPage(besideSecond: book != null, child: page),
                 ),
-                // Kept, with no room, while the shot beside the grid has
-                // the whole window of a window that is one page.
+                // Kept, with no room, for a shot that has the whole window
+                // of a window that is one page.
                 if (book != null || _pane.isFullScreen)
                   PositionedDirectional(
                     top: 0,
@@ -648,10 +609,9 @@ class _LibraryScreenState extends State<LibraryScreen> {
     );
   }
 
-  /// [shots] by day, a line at a time ([gridLines]), in a grid [width]
-  /// wide: five shots to a line from 600 wide and three in a narrower one
-  /// \[design\]. A tap on a shot opens it in the viewer, or beside the
-  /// grid when [tapShowsBeside].
+  /// [shots] by day in a grid [width] wide: five to a line from 600 wide and
+  /// three in a narrower one \[design\]. A tap opens the viewer, or shows the
+  /// shot beside the grid when [tapShowsBeside].
   Widget _grid(
     BuildContext context,
     String serial,
@@ -693,7 +653,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
         onLongPress: () => _selecting ? _toggle(shot) : _startSelecting(shot),
       ),
     );
-    // The line of [row], which starts at [first] among the shots.
+    // [first] is where [row] starts among the shots.
     Widget cells(List<Shot> row, int first) => Row(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -719,8 +679,8 @@ class _LibraryScreenState extends State<LibraryScreen> {
     return SliverList.builder(
       key: _gridKey,
       itemCount: lines.length,
-      // A line that moves, as the lines under a label that just appeared
-      // do, keeps its cells and the pictures they loaded or wait for.
+      // A line that moves, as under a label that just appeared, keeps its
+      // cells and their pictures.
       findChildIndexCallback: (key) => indexOf[(key as ValueKey<String>).value],
       itemBuilder: (context, i) =>
           KeyedSubtree(key: ValueKey(lines[i].id), child: line(lines[i])),
@@ -742,36 +702,23 @@ class _LibraryScreenState extends State<LibraryScreen> {
   }
 }
 
-/// What the selection bar's button does next to the shots the grid shows.
-enum _BulkSelect {
-  /// Chooses those not downloaded yet.
-  notDownloaded,
+enum _BulkSelect { notDownloaded, all, none }
 
-  /// Chooses all of them.
-  all,
-
-  /// Leaves every shot out.
-  none,
-}
-
-/// Space between the grid's cells.
 const double _cellGap = 2;
 
 /// Over the grid's leading shots without a date, when dated days follow
 /// them.
 const double _undatedGap = 8;
 
-/// About as tall as a day's label is at the default text size: its height
-/// while no label is laid out to measure.
+/// A day label's height at the default text size, about, until one is laid
+/// out to measure.
 const double _dayLabelExtentGuess = 44;
 
-/// At the grid's end, for the bar that floats over the bottom of the
-/// Library.
+/// At the grid's end, for the bar that floats over it.
 const double _bottomBarRoom = 96;
 
-/// The second page at a fold while no shot shows there: a line that asks
-/// for one when the grid has shots to tap ([asks]), and nothing while it
-/// has none.
+/// The second page at a fold while no shot shows there; it asks for one when
+/// the grid has shots to tap ([asks]).
 class _NoShotShown extends StatelessWidget {
   const new({required this.asks});
 
@@ -823,9 +770,7 @@ class _FirstPage extends StatelessWidget {
   }
 }
 
-/// Says why no download can be saved and what to do about it: how to allow
-/// photo-library access after the OS refused it, or, for
-/// [MediaSaveFailure.folderUnavailable], to pick the folder again.
+/// Says why no download can be saved and what to do about it.
 Future<void> showSaveProblem(BuildContext context, MediaSaveFailure failure) {
   final ios = Theme.of(context).platform == TargetPlatform.iOS;
   final l10n = context.l10n;
@@ -854,9 +799,8 @@ Future<void> showSaveProblem(BuildContext context, MediaSaveFailure failure) {
   );
 }
 
-/// A spinner and what it waits for, beside the title: there it comes and
-/// goes without moving the photos. Where the title leaves less than its
-/// width, the text is scaled down and the spinner keeps its size.
+/// A spinner and what it waits for, beside the title, where it comes and goes
+/// without moving the photos.
 class _Progress extends StatelessWidget {
   const new(this.text);
 
@@ -1107,13 +1051,11 @@ class _EmptyState extends StatelessWidget {
   }
 }
 
-/// 'N selected' with a download action per kind of file (mock `.selbar`):
-/// JPEG and RAW, plus Video when movies are selected. A RAW+JPEG pair
+/// 'N selected' with a download action per kind of file; a RAW+JPEG pair
 /// counts for both. Each action shows what it would fetch: the files of its
-/// kind that are not already queued, including files downloaded before
-/// (they may have been deleted from the phone). Its button names the step
-/// it takes next ([bulkSelect]): Select not downloaded, Select all or
-/// Deselect all.
+/// kind that are not already queued, including files downloaded before (they
+/// may have been deleted from the phone). The button names the step it takes
+/// next ([bulkSelect]).
 class _SelectionBar extends StatelessWidget {
   const new({
     required this.serial,
@@ -1172,8 +1114,6 @@ class _SelectionBar extends StatelessWidget {
                       ),
                     ),
                   ),
-                  // At the end of the row, its name on a second line when
-                  // it is long.
                   Expanded(
                     child: Align(
                       alignment: AlignmentDirectional.centerEnd,
@@ -1296,7 +1236,6 @@ class _KindAction extends StatelessWidget {
             children: [
               const Icon(Icons.download_rounded, size: 16),
               const SizedBox(width: 4),
-              // Shortened when large text leaves the button no room.
               Flexible(
                 child: Text(
                   switch (kind) {

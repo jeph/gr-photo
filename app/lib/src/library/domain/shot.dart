@@ -17,12 +17,11 @@ final class Shot {
   final CameraFile? raw;
   final CameraFile? movie;
 
-  /// The file the grid and viewer show: the JPEG of a pair.
+  /// The file shown for the shot: the JPEG of a pair.
   CameraFile get primary => movie ?? jpeg ?? raw!;
 
-  /// What the viewer's header calls the shot: its file's name as the camera
-  /// lists it, or for a pair the JPEG's name and the RAW's extension
-  /// (`R0001234.JPG + DNG`).
+  /// The file's name as the camera lists it, or for a pair
+  /// `R0001234.JPG + DNG`.
   String get name =>
       isPair ? '${jpeg!.name} + ${raw!.extension}' : primary.name;
 
@@ -45,9 +44,8 @@ final class Shot {
   bool get hasJpeg => jpeg != null;
   bool get hasRaw => raw != null;
 
-  /// The image a grid cell shows, and the Cameras card reuses. One size
-  /// only, so a cell never swaps pictures: a photo's `view` (a `thumb` is
-  /// smaller than a phone's cell), a movie's `thumb`.
+  /// The image a grid cell shows. One size only, so a cell never swaps
+  /// pictures; a photo's `thumb` is smaller than a phone's cell.
   GrImageSize get gridSize => isVideo ? GrImageSize.thumb : GrImageSize.view;
 
   /// Identifies the shot within one camera. Movies get their own key so a
@@ -55,7 +53,6 @@ final class Shot {
   String get key =>
       '${storage ?? ''}|$dir/$base${movie != null ? '.${movie!.extension}' : ''}';
 
-  /// The shot's files of [kind]: a pair has one JPEG and one RAW.
   List<CameraFile> filesOf(FileKind kind) => switch (kind) {
     FileKind.jpeg => [?jpeg],
     FileKind.raw => [?raw],
@@ -76,8 +73,6 @@ final class Shot {
   String toString() => 'Shot($key ${format.name})';
 }
 
-/// What a camera file holds, by its extension; what the selection
-/// downloads per action.
 enum FileKind { jpeg, raw, movie }
 
 /// The kind of a file with [extension]; null for files the app cannot
@@ -89,12 +84,9 @@ FileKind? fileKind(String extension) => switch (extension) {
   _ => null,
 };
 
-/// Groups camera files into shots, newest first. Files the app cannot show
-/// (other extensions) are left out.
-///
-/// The listing carries no dates, so order follows the camera's numbering:
-/// later folders first, then higher file numbers. Both storages are merged
-/// by that numbering.
+/// Groups camera files into shots, newest first, leaving out those the app
+/// cannot show. The listing carries no dates, so order follows the camera's
+/// numbering, with both storages merged by it.
 List<Shot> groupShots(Iterable<CameraFile> files) {
   final stills = <String, ({CameraFile? jpeg, CameraFile? raw})>{};
   final shots = <Shot>[];

@@ -4,9 +4,8 @@ import 'dart:ui' as ui;
 import 'package:flutter/foundation.dart';
 import 'package:image/image.dart' as img;
 
-/// The quality the copy of a photo kept with a look is encoded at: a file
-/// of a few hundred kilobytes whose compression does not show under a look
-/// \[design\].
+/// JPEG quality: a file of a few hundred kilobytes whose compression does not
+/// show under a look \[design\].
 const int _quality = 90;
 
 /// [jpeg] as the picture to keep with a look saved from it: no more than
@@ -54,8 +53,8 @@ Future<Uint8List?> lookPhotoOf(Uint8List jpeg, {required int longSide}) async {
   }
 }
 
-/// A JPEG of a picture given as its RGBA pixels, its width and its height.
-/// Flutter has no JPEG encoder of its own.
+/// A JPEG of RGBA pixels, a width and a height; Flutter has no JPEG encoder of
+/// its own.
 Uint8List _encoded((Uint8List, int, int) job) {
   final (rgba, width, height) = job;
   return img.encodeJpg(

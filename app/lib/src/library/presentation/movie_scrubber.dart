@@ -4,20 +4,16 @@ import 'package:grphoto/src/shared/theme/tokens.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:video_player/video_player.dart';
 
-/// How far [video] has played, as a bar in the theme's accent along the
-/// bottom of the movie; a tap or a drag along it seeks.
+/// How far [video] has played; a tap or a drag along it seeks.
 ///
 /// It stands in for `video_player`'s `VideoProgressIndicator`, which is red
-/// whatever the theme and changes colour under a moving finger: its
-/// translucent bar lies over a "buffered" bar that comes and goes with each
-/// seek. This one has two opaque colours and no buffered part, as the movie
-/// plays from a file on the phone.
+/// whatever the theme and changes colour with each seek, as its translucent
+/// bar lies over a "buffered" one that comes and goes.
 class MovieScrubber extends StatefulWidget {
   const new(this.video, {super.key});
 
   final VideoPlayerController video;
 
-  /// The bar's thickness. The area that takes the finger is [touchHeight].
   static const barHeight = 4.0;
   static const touchHeight = 28.0;
 

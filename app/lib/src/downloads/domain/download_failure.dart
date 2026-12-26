@@ -1,12 +1,10 @@
 import 'package:gr_camera/gr_camera.dart';
 import 'package:grphoto/src/downloads/domain/media_saver.dart';
 
-/// Why a job failed; the queue puts it into words.
 sealed class DownloadFailure {
   const new();
 }
 
-/// Copying a file from the camera failed.
 final class DownloadTransferFailed extends DownloadFailure {
   const new(this.reason);
   final TransferFailure reason;

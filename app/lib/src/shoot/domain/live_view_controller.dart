@@ -6,9 +6,7 @@ import 'package:grphoto/src/connection/domain/camera_error_code.dart';
 import 'package:grphoto/src/connection/domain/connection_controller.dart';
 import 'package:grphoto/src/connection/domain/connection_status.dart';
 
-/// Where live view is.
 enum LiveViewPhase {
-  /// Not wanted.
   off,
 
   /// Waiting for the camera's Wi-Fi (joining, or the join failed:
@@ -18,7 +16,6 @@ enum LiveViewPhase {
   /// Wi-Fi is up; opening the stream, or opening it again after it ended.
   starting,
 
-  /// Frames are coming in.
   streaming,
 }
 
@@ -27,12 +24,10 @@ sealed class SettingRefusal {
   const new();
 }
 
-/// The phone is not on the camera's Wi-Fi, so settings cannot change.
 final class SettingRefusalNotOnWifi extends SettingRefusal {
   const new();
 }
 
-/// The camera did not take the new value.
 final class SettingRefusalByCamera extends SettingRefusal {
   const new(this.code);
 
@@ -40,9 +35,8 @@ final class SettingRefusalByCamera extends SettingRefusal {
   final String? code;
 }
 
-/// Live view on the Shoot tab (mock `b-shoot`): wanting it joins the
-/// camera's Wi-Fi, and the session's [CameraLiveView] runs while the Wi-Fi
-/// is up. A focus result shows for 2 s.
+/// Live view on the Shoot tab: wanting it joins the camera's Wi-Fi, and the
+/// session's [CameraLiveView] runs while the Wi-Fi is up.
 ///
 /// Not wanting it (another tab or mode, or the app no longer in front)
 /// stops live view and leaves the Wi-Fi up for the next page that needs it
@@ -92,22 +86,22 @@ final class LiveViewController extends ChangeNotifier {
   /// not answered yet.
   GrProps? get props => _live?.props;
 
-  /// Whether [key] can be changed in the camera's current exposure mode.
+  /// Whether the camera's current exposure mode lets [key] change.
   bool isSettingEditable(String key) => _live?.isSettingEditable(key) ?? false;
 
   /// Whether an HTTP shutter release ([shoot]) can fire now (GR II).
   bool get canShoot => _live?.canShoot ?? false;
 
-  /// Whether an HTTP shutter release is currently running (GR II).
+  /// Whether an HTTP shutter release is running (GR II).
   bool get capturing => _live?.capturing ?? false;
 
   /// Whether tap-to-focus is allowed in the camera's current mode.
   bool get canFocus => _live?.canFocus ?? false;
 
-  /// Whether focus is currently locked on a GR II (`focusLocked`).
+  /// Whether focus is locked on a GR II (`focusLocked`).
   bool get focusLocked => _live?.focusLocked ?? false;
 
-  /// Releases the shutter over HTTP on cameras that support it (GR II).
+  /// Releases the shutter over HTTP (GR II).
   Future<void> shoot() async {
     await _live?.shoot();
   }
@@ -128,17 +122,15 @@ final class LiveViewController extends ChangeNotifier {
   /// first; see [CameraLiveView.shots].
   List<CameraFile> get shots => _live?.shots ?? const [];
 
-  /// Forgets [shots]: live view was left.
   void forgetShots() => _live?.forgetShots();
 
-  /// How the camera is held; see [CameraLiveView.orientation].
+  /// See [CameraLiveView.orientation].
   GrCameraOrientation? get orientation => _live?.orientation;
 
   /// Whether [CameraLiveView.modeSettings] are as the camera reported them
   /// for the current mode dial position.
   bool get modeSettled => _live?.modeSettled ?? false;
 
-  /// Whether live view is wanted; see the class comment.
   bool get wanted => _wanted;
 
   set wanted(bool value) {
@@ -162,14 +154,12 @@ final class LiveViewController extends ChangeNotifier {
     _sync();
   }
 
-  /// Joins again after a failed join.
   void retryJoin() {
     if (!_wanted) return;
     unawaited(connection.joinWifi());
   }
 
-  /// The session's live view, for the page to focus where the picture is
-  /// tapped ([CameraLiveView.focusAt]); null without a session.
+  /// Null without a session.
   CameraLiveView? get cameraLiveView => _live;
 
   /// Sets an exposure setting to one of the values its list offers. The

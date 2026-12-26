@@ -11,9 +11,8 @@ import 'package:grphoto/src/shared/scope.dart';
 import 'package:grphoto/src/shared/theme/tokens.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Mini download bar floating over the grid (mock `.mini`): what is being
-/// downloaded, "2 of 6 · 31 MB/s", pause/resume and cancel. Tapping it
-/// opens the queue. Hidden while the queue is empty.
+/// The download bar over the grid; tapping it opens the queue. Hidden while
+/// the queue is empty.
 class DownloadBar extends StatelessWidget {
   const new({super.key});
 
@@ -182,8 +181,6 @@ class _JobThumb extends StatelessWidget {
   }
 }
 
-/// The queue: every job with its state, cancel per job and retry for
-/// failed ones.
 Future<void> showDownloadQueue(BuildContext context) {
   final engine = Provided.of<DownloadEngine>(context);
   return showModalBottomSheet<void>(
@@ -337,7 +334,6 @@ class _JobRow extends StatelessWidget {
   }
 }
 
-/// Why [failure] stopped a download, in words for the queue.
 String _failureMessage(AppLocalizations l10n, DownloadFailure failure) =>
     switch (failure) {
       DownloadSaveFailed(:final reason) => switch (reason) {

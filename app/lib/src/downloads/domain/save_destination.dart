@@ -1,5 +1,3 @@
-/// Where a downloaded shot is saved: the phone's photo library
-/// ([SaveToAlbum]) or a folder the user picked ([SaveFolder]).
 sealed class SaveDestination {
   const new();
 }

@@ -5,11 +5,9 @@ import 'package:grphoto/src/shared/theme/tokens.dart';
 import 'package:grphoto/src/shared/widgets/pressable.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// A look's base image in the look editor: [name] and its place among
-/// [bases], between arrows that move the look to the base before and the
-/// base after it, so bases can be tried one after another with the eyes on
-/// the preview \[design\]. A tap on the name is [onList]'s, which lists
-/// them all ([showLookBaseList]).
+/// A look's base image in the look editor, between arrows to the base before
+/// and the one after, so bases can be tried with the eyes on the preview
+/// \[design\].
 ///
 /// [selected] is null, or not one of [bases], for a base the camera does
 /// not offer or GR Photo does not know: [name] then stands without a place,
@@ -161,11 +159,10 @@ class _Arrow extends StatelessWidget {
   }
 }
 
-/// Lists [bases] in a sheet, in two columns that read downwards in the
-/// order of the camera's menu, with [selected] marked. Returns the one
-/// tapped; null when the sheet is dismissed. Each has the swatch of its
-/// colours ([swatchColors]) where swatches tell the bases apart: the
-/// monochrome ones all share one.
+/// Lists [bases] in a sheet, in two columns that read downwards in the order
+/// of the camera's menu. Returns the one tapped; null when the sheet is
+/// dismissed. Each has its swatch ([swatchColors]) where swatches tell the
+/// bases apart: the monochrome ones all share one.
 Future<LookBase?> showLookBaseList(
   BuildContext context, {
   required List<LookBase> bases,
@@ -227,7 +224,6 @@ Future<LookBase?> showLookBaseList(
   },
 );
 
-/// One base image of [showLookBaseList].
 class _BaseCell extends StatelessWidget {
   const new({
     required this.base,
@@ -240,7 +236,6 @@ class _BaseCell extends StatelessWidget {
   final LookBase base;
   final bool selected;
 
-  /// Whether the base's colours are shown before its name.
   final bool swatch;
   final VoidCallback onTap;
 

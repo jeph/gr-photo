@@ -11,7 +11,6 @@ import 'package:grphoto/src/shared/widgets/pressable.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// A photo looks are previewed on, with what undoes its own rendering.
 @immutable
 final class PreviewPhoto {
   const new({
@@ -24,9 +23,8 @@ final class PreviewPhoto {
   final ImageProvider image;
   final LookRerender rerender;
 
-  /// The look a comparison shows the photo under as its "before", so that
-  /// the look the photo was developed with is not part of what it is
-  /// compared from; null sets the comparison against the photo as it is.
+  /// The look a comparison shows the photo under as its "before"; null shows
+  /// the photo as it is.
   final Look? before;
 
   /// The EXIF orientation (1–8) that shows [image] upright; null shows it
@@ -34,26 +32,19 @@ final class PreviewPhoto {
   final int? orientation;
 }
 
-/// How [LookCompare] sets a photo against the same photo under a look.
 enum LookCompareMode {
   /// One over the other, with a divider the user slides across.
   slide,
 
-  /// Both whole, next to each other.
   sideBySide,
 
   /// One at a time; a tap swaps them.
   single,
 }
 
-/// [photo] before and as it would look under [look], whole and upright,
-/// as large as the box allows and set against each other as [mode] says
-/// \[design\]. Before is the photo as it is, or under its
-/// [PreviewPhoto.before]. Without a [look] it is the photo as it is, alone.
-///
-/// A tap on a picture is the mode's own: it brings the divider of
-/// [LookCompareMode.slide] there, and swaps the pictures of
-/// [LookCompareMode.single], as their tag does.
+/// [photo] before and as it would look under [look], set against each other
+/// as [mode] says \[design\]. Without a [look] it is the photo as it is,
+/// alone.
 class LookCompare extends StatefulWidget {
   const new({
     required this.photo,
@@ -64,8 +55,7 @@ class LookCompare extends StatefulWidget {
 
   final PreviewPhoto photo;
 
-  /// The look to show the photo under; null when the photo cannot be shown
-  /// under one.
+  /// Null when the photo cannot be shown under a look.
   final Look? look;
   final LookCompareMode mode;
 
@@ -74,15 +64,13 @@ class LookCompare extends StatefulWidget {
 }
 
 class _LookCompareState extends State<LookCompare> {
-  /// The gap between the two pictures of [LookCompareMode.sideBySide].
   static const double _gap = 2;
 
   /// How far a step of the divider goes for assistive technology.
   static const double _step = .1;
 
-  /// The photo under the look, and the one under its
-  /// [PreviewPhoto.before], keep what they worked out when
-  /// [LookCompare.mode] moves them to another place.
+  /// These keep what the pictures worked out when [LookCompare.mode] moves
+  /// them to another place.
   final GlobalKey _lookKey = GlobalKey();
   final GlobalKey _beforeKey = GlobalKey();
 
@@ -96,11 +84,10 @@ class _LookCompareState extends State<LookCompare> {
   /// loaded.
   double? _stored;
 
-  /// How much of the picture's width, from the left, shows the photo as it
-  /// is in [LookCompareMode.slide].
+  /// The divider's place, as a fraction of the picture's width from the left.
   double _split = .5;
 
-  /// Whether [LookCompareMode.single] shows the photo as it is.
+  /// Whether [LookCompareMode.single] shows the "before".
   bool _before = false;
 
   @override
@@ -115,8 +102,7 @@ class _LookCompareState extends State<LookCompare> {
     if (widget.photo.image != old.photo.image) _resolvePhoto();
   }
 
-  /// Listens for the photo, to learn its shape; another photo than before
-  /// has none until it loads.
+  /// Listens for the photo, to learn its shape.
   void _resolvePhoto() {
     final stream = widget.photo.image.resolve(
       createLocalImageConfiguration(context),
@@ -149,7 +135,6 @@ class _LookCompareState extends State<LookCompare> {
 
   void _swap() => setState(() => _before = !_before);
 
-  /// The photo upright, as it is or under [look].
   Widget _picture({Look? look, Key? key}) => ExifOrientation(
     orientation: widget.photo.orientation ?? 1,
     // The box has the photo's shape, so filling it shows the whole photo.
@@ -163,15 +148,13 @@ class _LookCompareState extends State<LookCompare> {
           ),
   );
 
-  /// What [look] is compared with: the photo under its
-  /// [PreviewPhoto.before], or as it is when it has none or cannot be shown
-  /// under [look] either, so that both pictures are the photo as taken.
+  /// The photo under its [PreviewPhoto.before], or as it is when it has none
+  /// or cannot be shown under [look] either.
   Widget _beforePicture(Look look) => _picture(
     look: widget.photo.rerender.shows(look) ? widget.photo.before : null,
     key: _beforeKey,
   );
 
-  /// A picture with its [tag] in a bottom corner.
   Widget _tagged(Widget picture, Widget tag, {bool right = false}) => Stack(
     fit: StackFit.expand,
     children: [
@@ -185,8 +168,8 @@ class _LookCompareState extends State<LookCompare> {
     ],
   );
 
-  /// How far a tag is from its corner of the picture, and how far beyond
-  /// the tag a tap still counts as one on it.
+  /// A tag's distance from its corner, and how far beyond the tag a tap still
+  /// counts as one on it.
   static const double _tagInset = 8;
   static const double _tagReach = 14;
 
@@ -270,8 +253,7 @@ class _LookCompareState extends State<LookCompare> {
       case LookCompareMode.sideBySide:
         return LayoutBuilder(
           builder: (context, box) {
-            // Next to each other or one above the other, whichever shows
-            // the pictures larger.
+            // Whichever shows the pictures larger.
             final across = _fitted(
               shape,
               Size((box.maxWidth - _gap) / 2, box.maxHeight),
@@ -363,7 +345,6 @@ class _LookCompareState extends State<LookCompare> {
   }
 }
 
-/// Keeps the part of a box left of [split] of its width.
 class _LeftPart extends CustomClipper<Rect> {
   const new(this.split);
 
@@ -377,8 +358,6 @@ class _LeftPart extends CustomClipper<Rect> {
   bool shouldReclip(_LeftPart old) => old.split != split;
 }
 
-/// The line between the two pictures of [LookCompareMode.slide], with the
-/// handle that says it slides.
 class _Divider extends StatelessWidget {
   const new();
 
@@ -416,9 +395,8 @@ class _Divider extends StatelessWidget {
   );
 }
 
-/// The ground of a control that lies over a picture (mock `look-photos`
-/// A): the app's surface, with the picture showing through it blurred, so
-/// that the control reads as lying on the picture \[design\].
+/// The ground of a control that lies over a picture: the app's surface, with
+/// the picture showing through it blurred \[design\].
 class OverPicture extends StatelessWidget {
   const new({required this.child, super.key, this.padding = EdgeInsets.zero});
 
@@ -448,8 +426,6 @@ class OverPicture extends StatelessWidget {
   }
 }
 
-/// The choice of [LookCompareMode], one sign each (mock `.segc`), on the
-/// ground of a control over a picture ([OverPicture]).
 class LookCompareModeSwitch extends StatelessWidget {
   const new({required this.selected, required this.onSelect, super.key});
 
@@ -499,7 +475,6 @@ class LookCompareModeSwitch extends StatelessWidget {
                         LookCompareMode.slide => const Icon(
                           Icons.compare_rounded,
                         ),
-                        // Two panes next to each other.
                         LookCompareMode.sideBySide => const RotatedBox(
                           quarterTurns: 1,
                           child: Icon(Icons.splitscreen_rounded),
@@ -519,26 +494,13 @@ class LookCompareModeSwitch extends StatelessWidget {
   }
 }
 
-/// How [PreviewPhotoSwitch] lays its small pictures out.
-enum PreviewPhotoLayout {
-  /// In a row, which shares the width it is given.
-  row,
+enum PreviewPhotoLayout { row, column, grid }
 
-  /// In a column, which shares the height it is given.
-  column,
-
-  /// In rows of larger pictures, across the width it is given.
-  grid,
-}
-
-/// The photos a look can be previewed on, as small pictures to pick from
-/// (mock `look-photos` A). In a row or a column they share its length
-/// between them, each up to a largest size, so that every photo is in view
-/// and none of them scrolls \[design\]. In a grid they are larger, in the
-/// shape of the camera's photos, and fill the width in two rows, each
-/// again up to a largest size \[design\]. With [ownFirst] the first is the
-/// look's own photo: it carries a mark, and in a row or a column a line
-/// sets it apart from the others.
+/// The photos a look can be previewed on, as small pictures to pick from. In
+/// a row or a column they share its length, each up to a largest size, so that
+/// none of them scrolls \[design\]. In a grid they are larger and fill the
+/// width in two rows \[design\]. With [ownFirst] the first is the look's own
+/// photo, which is marked as such.
 class PreviewPhotoSwitch extends StatelessWidget {
   const new({
     required this.photos,
@@ -559,25 +521,20 @@ class PreviewPhotoSwitch extends StatelessWidget {
   final PreviewPhotoLayout layout;
   final bool ownFirst;
 
-  /// The most a small picture takes in a row and in a column; it gives up
-  /// length along the row or the column when the photos have less than
-  /// that each.
+  /// The most a small picture takes in a row and in a column.
   static const Size _largestAcross = Size(58, 40);
   static const Size _largestDown = Size(52, 52);
 
   static const double _gap = 2;
 
-  /// The most a picture of a grid takes, which is also its shape: a photo
-  /// wider than tall, as the camera takes it.
+  /// The most a picture of a grid takes, which is also its shape.
   static const Size _largestInGrid = Size(150, 100);
 
   static const int _gridRows = 2;
   static const double _gridGap = 8;
 
-  /// How many pictures each row of a grid of [count] photos has.
   static int _gridColumns(int count) => math.max(1, (count / _gridRows).ceil());
 
-  /// The size of each picture of a grid of [columns] in a [width].
   static Size _gridPictureSize(int columns, double width) {
     final pictureWidth = ui.clampDouble(
       (width - (columns - 1) * _gridGap) / columns,
@@ -587,7 +544,6 @@ class PreviewPhotoSwitch extends StatelessWidget {
     return Size(pictureWidth, pictureWidth / _largestInGrid.aspectRatio);
   }
 
-  /// How tall a grid of [count] photos is in a [width].
   static double gridHeight({required int count, required double width}) {
     final columns = _gridColumns(count);
     final rows = (count / columns).ceil();
@@ -628,7 +584,6 @@ class PreviewPhotoSwitch extends StatelessWidget {
     );
   }
 
-  /// The photos in rows of [_gridColumns] pictures, which share the width.
   Widget _grid(GrColors c) => LayoutBuilder(
     builder: (context, box) {
       final columns = _gridColumns(photos.length);
@@ -656,8 +611,8 @@ class PreviewPhotoSwitch extends StatelessWidget {
     },
   );
 
-  /// The small picture of photo [i], which picks it; ringed when it is the
-  /// one picked. It is decoded [longSide] pixels on its long side.
+  /// The small picture of photo [i], decoded [longSide] pixels on its long
+  /// side.
   Widget _small(GrColors c, int i, {required int longSide}) => Tooltip(
     message: labels[i],
     child: Semantics(
@@ -718,9 +673,8 @@ class PreviewPhotoSwitch extends StatelessWidget {
     ),
   );
 
-  /// [photo] decoded no larger than a small picture needs, [longSide]
-  /// pixels on its long side, however large the preview asks for it: there
-  /// may be several of them.
+  /// [photo] decoded [longSide] pixels on its long side, however large the
+  /// preview asks for it.
   static ImageProvider _decodedSmall(ImageProvider photo, int longSide) =>
       ResizeImage(
         switch (photo) {

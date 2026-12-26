@@ -6,13 +6,11 @@ import 'package:material_ui/material_ui.dart';
 /// Chooses shots by dragging across them, over a scrolling grid whose
 /// shots are each in a [DragSelectSlot].
 ///
-/// A long press on a shot starts a drag there; while [selecting], so does
-/// a sideways drag that starts on a shot, leaving drags up and down to
-/// scroll the grid \[design\]. The finger then names the shot it is over
-/// ([onUpdate]) until it lifts ([onEnd]); between shots, it still names
-/// the last. Held near the top or the bottom of the grid's [scrollable],
-/// clear of the bars that cover its edges ([coveredEdges]), it scrolls
-/// the grid on, faster the nearer the edge.
+/// A long press on a shot starts a drag there; while [selecting], so does a
+/// sideways drag that starts on a shot, leaving drags up and down to scroll
+/// the grid \[design\]. Between shots, the finger still names the last. Held
+/// near the top or the bottom of the grid, clear of the bars that cover its
+/// edges ([coveredEdges]), it scrolls the grid on, faster the nearer the edge.
 ///
 /// The recognizers are the region's, not the cells': a cell scrolled far
 /// enough away is no longer built, and would end a drag that began on it.
@@ -28,10 +26,9 @@ class DragSelect extends StatefulWidget {
     super.key,
   });
 
-  /// Whether shots are being chosen, so that a sideways drag chooses them.
   final bool selecting;
 
-  /// The grid's scrollable, once it is built.
+  /// Null until the grid is built.
   final ScrollableState? Function() scrollable;
 
   /// How much of the top and the bottom of [scrollable] bars cover.
@@ -43,7 +40,7 @@ class DragSelect extends StatefulWidget {
   /// The finger moved on to the shot with this [DragSelectSlot.id].
   final ValueChanged<String> onUpdate;
 
-  /// The finger lifted, or the drag was cancelled.
+  /// Also when the drag is cancelled.
   final VoidCallback onEnd;
 
   final Widget child;
@@ -64,8 +61,7 @@ class DragSelectSlot extends StatelessWidget {
       MetaData(metaData: _Slot(id), child: child);
 }
 
-/// What a [DragSelectSlot] leaves in the render tree, for a hit test to
-/// find.
+/// Marks a [DragSelectSlot] in the render tree, for a hit test to find.
 final class _Slot {
   const new(this.id);
 
@@ -84,13 +80,11 @@ class _DragSelectState extends State<DragSelect>
     with SingleTickerProviderStateMixin {
   late final Ticker _ticker = createTicker(_onTick);
 
-  /// Where the finger is, while it drags.
   Offset? _finger;
 
   /// The shot last named to [DragSelect.onUpdate].
   String? _over;
 
-  /// When [_ticker] last scrolled the grid.
   Duration _lastTick = Duration.zero;
 
   @override
@@ -106,7 +100,6 @@ class _DragSelectState extends State<DragSelect>
     super.dispose();
   }
 
-  /// The shot under [global], if a cell is there.
   String? _slotAt(Offset global) {
     final result = HitTestResult();
     WidgetsBinding.instance.hitTestInView(
@@ -140,8 +133,7 @@ class _DragSelectState extends State<DragSelect>
     _scrollNearEdge();
   }
 
-  /// Starts scrolling the grid when the finger is near one of its edges:
-  /// [_onTick] stops once it is not.
+  /// [_onTick] stops the scrolling once the finger is not near an edge.
   void _scrollNearEdge() {
     if (_ticker.isActive || _edgeDepth() == 0) return;
     _lastTick = Duration.zero;
@@ -156,7 +148,6 @@ class _DragSelectState extends State<DragSelect>
     widget.onEnd();
   }
 
-  /// Names the shot under the finger, when it is another.
   void _follow() {
     final finger = _finger;
     if (finger == null) return;
@@ -186,8 +177,6 @@ class _DragSelectState extends State<DragSelect>
     return 0;
   }
 
-  /// Scrolls the grid while the finger is near one of its edges, and
-  /// follows the shots that pass under it.
   void _onTick(Duration elapsed) {
     final seconds = (elapsed - _lastTick).inMicroseconds / 1e6;
     _lastTick = elapsed;

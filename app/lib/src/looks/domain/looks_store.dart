@@ -23,7 +23,6 @@ final class LookConflict implements Exception {
 
   final LookConflictKind kind;
 
-  /// The saved look in the way.
   final SavedLook other;
 
   @override
@@ -50,18 +49,15 @@ final class LooksStore extends ChangeNotifier {
     return null;
   }
 
-  /// The path of the photo kept for [look], if it has one.
   String? photoOf(SavedLook look) => _repository.photoPath(look.id);
 
   /// Adds a look named [name] holding [data], from [source] (see
   /// [SavedLook.source]), with [photo] (a JPEG) of the camera photo it was
-  /// saved from, which [data] is therefore the look of
-  /// ([SavedLook.photoData]) and which [photoOrientation] shows upright
-  /// ([SavedLook.photoOrientation]). Throws [LookConflict], storing
-  /// nothing, when a saved look has its name or its settings. Completes
-  /// once the look is on disk; when it cannot be written, the look is
-  /// taken out again and the [LookSaveException] is rethrown, so saving
-  /// again stores it once.
+  /// saved from, which [photoOrientation] shows upright
+  /// ([SavedLook.photoOrientation]). Throws [LookConflict], storing nothing,
+  /// when a saved look has its name or its settings. Completes once the look
+  /// is on disk; when it cannot be written, the look is taken out again and
+  /// the [LookSaveException] is rethrown.
   Future<SavedLook> add({
     required String name,
     required Uint8List data,
@@ -114,9 +110,8 @@ final class LooksStore extends ChangeNotifier {
   });
 
   /// The saved look, other than [look] itself, that keeps [look] from being
-  /// saved. One with both its name and its settings comes first: the look
-  /// already exists. Then one with its settings, which no other name gets
-  /// around, then one with its name.
+  /// saved: one with both its name and its settings first, then one with its
+  /// settings, which no other name gets around, then one with its name.
   LookConflict? _conflictOf(SavedLook look) {
     final settings = look.settings;
     SavedLook? sameSettings;
@@ -155,10 +150,9 @@ final class LooksStore extends ChangeNotifier {
     await _repository.deletePhoto(look.id);
   });
 
-  /// Runs [change] once every earlier change has finished, so a change, its
-  /// write and its undo never interleave with another's: an undo then
-  /// always restores what is on disk. The returned future fails when
-  /// [change] does; the queue carries on.
+  /// Runs [change] once every earlier change has finished, so that an undo
+  /// always restores what is on disk. The returned future fails when [change]
+  /// does; the queue carries on.
   Future<T> _serial<T>(Future<T> Function() change) {
     final done = _queue.then((_) => change());
     _queue = done.then<void>((_) {}, onError: (Object _) {});

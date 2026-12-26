@@ -3,7 +3,7 @@ import 'package:grphoto/l10n/l10n.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The tabs of the look editor (mock `b-look-edit`).
+/// The tabs of the look editor.
 enum LookGroup { tone, colour, detail, effects }
 
 /// The editor tab [parameter] is on; null for the custom filter's R, G
@@ -64,7 +64,6 @@ String groupLabel(AppLocalizations l10n, LookGroup group) => switch (group) {
   LookGroup.effects => l10n.looksGroupEffects,
 };
 
-/// Whether [base] makes black-and-white pictures.
 bool isMonoBase(LookBase base) => switch (base) {
   LookBase.monotone ||
   LookBase.softMonotone ||
@@ -198,9 +197,8 @@ String _choiceLabel(AppLocalizations l10n, LookChoice choice) =>
       LookChoice.type3 => l10n.looksValueType(3),
     };
 
-/// One line about [look] (mock `.lookcard .d`): the base image, then each
-/// adjustment that is not neutral, as `Contrast +1`. [withBase] false
-/// leaves the base out.
+/// One line about [look]: the base image, then each adjustment that is not
+/// neutral, as `Contrast +1`.
 String lookSummary(AppLocalizations l10n, Look look, {bool withBase = true}) {
   final parts = [
     if (withBase) lookBaseLabel(l10n, look),

@@ -8,7 +8,6 @@ import 'package:grphoto/src/settings/domain/settings.dart';
 import 'package:grphoto/src/shoot/domain/live_view_controller.dart';
 import 'package:grphoto/src/shoot/domain/shoot_drive.dart';
 
-/// Whether the camera can take a picture from the app.
 enum ShootPower {
   /// Not linked yet, or not asked to turn on yet.
   idle,
@@ -26,15 +25,12 @@ enum ShootPower {
   failed,
 }
 
-/// Why turning the camera on for shooting failed.
 enum ShootPowerFailure {
-  /// Bluetooth is off on the phone.
   bluetoothOff,
 
   /// The camera refused this phone's bond; only pairing again helps.
   needsPairing,
 
-  /// The Bluetooth link dropped.
   linkLost,
 
   /// The camera did not turn on, or did not answer in time.
@@ -76,9 +72,7 @@ final class ShootRefusal {
   final String? code;
 }
 
-/// The Shoot tab's state for one visit to the camera's pages: the camera
-/// turned on in shooting mode, the session's [CameraRemote] readouts, the
-/// shutter, self-timer and drive (mock `b-remote`), and [liveView].
+/// The Shoot tab's state for one visit to the camera's pages.
 ///
 /// Like GR WORLD's Remote button, showing Shoot turns an off camera on in
 /// capture mode, or switches a camera that is on to capture
@@ -105,27 +99,23 @@ final class ShootModel extends ChangeNotifier {
   ShootPower _power = ShootPower.idle;
   ShootPowerFailure? _powerFailure;
 
-  /// A shutter or drive change the camera refused, for a toast.
   Stream<ShootRefusal> get refusals => _refusals.stream;
 
   ShootPower get power => _power;
 
-  /// Why turning the camera on failed; null unless [power] is
-  /// [ShootPower.failed].
+  /// Null unless [power] is [ShootPower.failed].
   ShootPowerFailure? get powerFailure => _powerFailure;
 
   /// Mode dial position, from Shooting Mode.
   BleShootingMode? get exposure => _remote?.exposure;
 
-  /// Battery percent, as the session's camera status has it.
+  /// Battery percent.
   int? get battery => connection.cameraStatus?.battery;
 
-  /// The camera's storages, each with the pictures that fit on it, as the
-  /// session's camera status has them.
+  /// The camera's storages, each with the pictures that fit on it.
   List<CameraStorage> get storages =>
       connection.cameraStatus?.storages ?? const [];
 
-  /// Drive Mode as the camera reports it.
   BleEnumValue<BleDriveMode>? get drive => _remote?.drive;
 
   /// [drive] split into drive and self-timer; null when unknown or outside
@@ -153,7 +143,6 @@ final class ShootModel extends ChangeNotifier {
       ? (_power == ShootPower.ready && linked)
       : liveView.canShoot;
 
-  /// The Bluetooth link is up ([ConnectionController.bleLinked]).
   bool get linked => connection.bleLinked;
 
   ShootMode get mode =>
@@ -166,8 +155,8 @@ final class ShootModel extends ChangeNotifier {
     // visit only.
     if (value != ShootMode.liveView) liveView.forgetShots();
     _updateLiveView();
-    // Back to Remote stops a join still under way (mock `b-shoot`); Wi-Fi
-    // that is up stays up for the next page that needs it.
+    // Back to Remote stops a join still under way; Wi-Fi that is up stays up
+    // for the next page that needs it.
     if (value == ShootMode.remote && _visible) {
       unawaited(connection.cancelWifiJoin());
     }
@@ -216,7 +205,6 @@ final class ShootModel extends ChangeNotifier {
     }
   }
 
-  /// Sets the self-timer, keeping the drive.
   Future<void> setTimer(ShootTimer timer) {
     final drive = driveAndTimer?.$1 ?? ShootDrive.single;
     return _setDrive(drive.withTimer(timer));
@@ -308,18 +296,15 @@ final class ShootModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// The readouts follow the camera while Shoot shows and the camera is on
-  /// in shooting mode.
   void _updateRemote() {
     _remote?.watching = _visible && _power == ShootPower.ready;
   }
 
-  /// Live view waits for the camera to be on in shooting mode: the wake
-  /// and a Wi-Fi join must not overlap. It stops while the app is not in
-  /// front ([ConnectionController.foreground]: the phone locked, or
-  /// another app showing) and starts again on return \[design\]: the tab
-  /// still counts as showing then, and the camera would go on sending a
-  /// picture nobody sees for as long as the app's process runs.
+  /// Live view waits for the camera to be on in shooting mode: the wake and a
+  /// Wi-Fi join must not overlap. It stops while the app is not in front
+  /// ([ConnectionController.foreground]) and starts again on return
+  /// \[design\]: the tab still counts as showing then, and the camera would go
+  /// on sending a picture nobody sees for as long as the app's process runs.
   void _updateLiveView() {
     liveView.wanted =
         _visible &&

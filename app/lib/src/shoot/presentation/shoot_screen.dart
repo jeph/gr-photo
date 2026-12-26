@@ -31,9 +31,7 @@ import 'package:material_ui/material_ui.dart';
 /// not, so the hint only promises them on Android.
 bool get volumeShutter => defaultTargetPlatform == TargetPlatform.android;
 
-/// The Shoot page: Remote over Bluetooth (mock `b-remote`) or Live view
-/// over the camera's Wi-Fi (mock `b-shoot`), with the switch between them
-/// at the top of both.
+/// The Shoot page: Remote over Bluetooth or Live view over the camera's Wi-Fi.
 class ShootScreen extends StatefulWidget {
   const new({required this.model, super.key});
 
@@ -122,13 +120,10 @@ class _ShootScreenState extends State<ShootScreen> {
   );
 }
 
-/// A remote control, not a viewfinder: the camera's mode, shots left and
-/// battery, one large shutter, the self-timer and the drive. They are
-/// stacked ([_stack]), or in a window too short for that and wide enough
-/// (a phone on its side) the shutter goes beside the rest ([_beside]).
-/// In a window with a [VerticalBar], Back and Settings stand in that
-/// ([CameraBarColumn]). Remote / Live view is where live view has it
-/// ([ShootModeSwitch.inTopBar]), so switching moves it nowhere.
+/// A remote control, not a viewfinder. Everything is stacked ([_stack]), or in
+/// a window too short for that and wide enough (a phone on its side) the
+/// shutter goes beside the rest ([_beside]). Remote / Live view is where live
+/// view has it ([ShootModeSwitch.inTopBar]), so switching moves it nowhere.
 class _RemoteView extends StatelessWidget {
   const new({required this.model});
 
@@ -166,8 +161,7 @@ class _RemoteView extends StatelessWidget {
       child: Scaffold(
         key: const Key('shoot-remote'),
         body: SafeArea(
-          // A status band is not kept clear: the top bar goes in it, beside
-          // the status ([_topBar]).
+          // The top bar goes in a status band ([_topBar]).
           top: StatusBand.of(context) == null,
           child: LayoutBuilder(
             builder: (context, box) {
@@ -196,19 +190,14 @@ class _RemoteView extends StatelessWidget {
     );
   }
 
-  /// The top bar, with [middle] in it, clear of the system's status: in
-  /// the window's status band where it has one, and under the rounded
-  /// corners of a window with a [VerticalBar], whose [pages] it is split
-  /// in.
   Widget _topBar({Widget? middle, BookFold? pages}) => StatusBandBar(
     barHeight: CameraTopBar.height,
     child: CameraTopBar(middle: middle, pages: pages),
   );
 
-  /// Everything in one column, which scrolls in a window of [height] too
-  /// short for it even with the smallest shutter. Remote / Live view is
-  /// in the top bar, split in [pages], where [switchInBar], else in a row
-  /// under it. The shutter gets what [restHeight] leaves.
+  /// Everything in one column, which scrolls in a window of [height] too short
+  /// for it even with the smallest shutter. The shutter gets what [restHeight]
+  /// leaves.
   Widget _stack(
     BuildContext context,
     double height, {
@@ -219,7 +208,6 @@ class _RemoteView extends StatelessWidget {
     child: ConstrainedBox(
       constraints: BoxConstraints(minHeight: height),
       child: Column(
-        // The shutter sits in the middle of the room the rest leaves.
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Column(
@@ -248,12 +236,10 @@ class _RemoteView extends StatelessWidget {
     ),
   );
 
-  /// Remote / Live view in the top bar, split in [pages], and under it the
-  /// readouts, the self-timer and the drive in one half of the window and
-  /// the shutter in the other, each centred in its half. A phone on its
-  /// side leaves the halves about 225 of height, so the self-timer's label
-  /// goes on the line of its choices. When the taller half does not fit,
-  /// the halves scroll behind the bar, which stays where it is: it has no
+  /// The shutter in one half of the window and the rest in the other, under
+  /// the top bar. A phone on its side leaves the halves about 225 of height, so
+  /// the self-timer's label goes on the line of its choices. When the taller
+  /// half does not fit, the halves scroll behind the bar, which has no
   /// background, so they show between its buttons \[design\].
   Widget _beside(BuildContext context, {required BookFold? pages}) =>
       CustomScrollView(
@@ -263,7 +249,6 @@ class _RemoteView extends StatelessWidget {
           ),
           SliverLayoutBuilder(
             builder: (context, sliver) {
-              // What the bar leaves of the window.
               final height =
                   sliver.viewportMainAxisExtent - sliver.precedingScrollExtent;
               return SliverToBoxAdapter(
@@ -300,8 +285,6 @@ class _RemoteView extends StatelessWidget {
   Widget _modeSwitch() =>
       ShootModeSwitch(mode: model.mode, onChanged: (m) => model.mode = m);
 
-  /// The camera's mode, the shots left on each of its storages and its
-  /// battery, in readouts of one height.
   Widget _stats(BuildContext context) {
     final l10n = context.l10n;
     final exposure = model.exposure;
@@ -349,7 +332,6 @@ class _RemoteView extends StatelessWidget {
     );
   }
 
-  /// The shutter, as large as [room] allows, over what to do with it.
   Widget _shutter(BuildContext context, {required double room}) => Padding(
     padding: const EdgeInsets.symmetric(vertical: 16),
     child: Column(
@@ -370,8 +352,6 @@ class _RemoteView extends StatelessWidget {
     ),
   );
 
-  /// The self-timer's choices: under their label, or with [labelInline]
-  /// after it on one line.
   Widget _selfTimer(BuildContext context, {required bool labelInline}) {
     final l10n = context.l10n;
     final split = model.driveAndTimer;
@@ -442,7 +422,6 @@ class _RemoteView extends StatelessWidget {
   }
 }
 
-/// A readout card (mock `.stats`).
 class _Stat extends StatelessWidget {
   const new({required this.label, required this.value, super.key});
 
@@ -479,7 +458,6 @@ class _Stat extends StatelessWidget {
   }
 }
 
-/// A [_Stat]'s value when it is one short text.
 class _StatText extends StatelessWidget {
   const new(this.text, {this.color});
 
@@ -578,7 +556,6 @@ class ShootPowerLine extends StatelessWidget {
   }
 }
 
-/// The toast for a request the camera refused.
 String shootRefusalMessage(AppLocalizations l10n, ShootRefusal refusal) =>
     switch ((refusal.request, refusal.code)) {
       (ShootRequest.shutter, null) => l10n.shootShutterFailed,

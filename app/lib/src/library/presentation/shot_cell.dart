@@ -31,11 +31,9 @@ typedef CameraImageBuilder = Widget Function(
 /// and drops its pending requests when it goes away.
 ///
 /// It appears only once it can be shown upright: a GR's thumbnails and
-/// previews are stored unrotated, so the shot's `/info` orientation (kept
-/// in the library's cache) is fetched alongside the image, unless the
-/// image carries a tag the decoder applies (see [orientationToApply]).
-/// Failed requests are retried after a short pause while the widget is
-/// mounted; after repeated failures it shows a retry button.
+/// previews are stored unrotated, so the shot's `/info` orientation is
+/// fetched alongside the image, unless the image carries a tag the decoder
+/// applies (see [orientationToApply]).
 ///
 /// With [sharper], an image that would be enlarged on screen, or any image
 /// while [wantSharper], is followed by that size, loaded behind other
@@ -63,9 +61,9 @@ class CameraImage extends StatefulWidget {
   final bool wantSharper;
   final BoxFit fit;
 
-  /// The logical size the image is decoded for; null takes the box it is
-  /// laid out in. For an image whose box changes size while it shows: each
-  /// new size would decode the whole image again.
+  /// The logical size the image is decoded for; null takes the box it is laid
+  /// out in. For an image whose box changes size while it shows, as each new
+  /// size would decode the whole image again.
   final Size? decodeSize;
 
   /// Images are decoded at most at that size in physical pixels times
@@ -73,10 +71,8 @@ class CameraImage extends StatefulWidget {
   final double zoomHeadroom;
   final Widget? placeholder;
 
-  /// Shows a spinner over [placeholder] while loading.
   final bool showProgress;
 
-  /// Wraps the image, e.g. to say that a sharper copy is coming.
   final CameraImageBuilder? builder;
 
   @override
@@ -170,7 +166,6 @@ class _CameraImageState extends State<CameraImage> {
     return model.serial == widget.serial ? model.revision(widget.file) : 0;
   }
 
-  /// Drops what is shown and loads the image again.
   void _restart() {
     _stop();
     _base = null;
@@ -210,14 +205,13 @@ class _CameraImageState extends State<CameraImage> {
         (_infoKnown || !_infoAvailable || shown.layout?.decoderOrients == true);
   }
 
-  /// The image shown is a stand-in for the sharper copy, which is waited
-  /// for, being read, or read and not drawn yet.
+  /// The sharper copy is waited for, being read, or read and not drawn yet.
   bool get _sharpening =>
       _sharpTimer != null ||
       _sharpRequest != null ||
       (_sharp != null && !_sharp!.drawn);
 
-  /// Reads the file's info from the library; true when it changed.
+  /// True when the info changed.
   bool _readInfo() {
     final model = _library.model;
     final available = model.serial == widget.serial;
@@ -477,8 +471,6 @@ class _CameraImageState extends State<CameraImage> {
         }
         final ready = _ready;
         final image = ready
-            // The sharper copy covers the first once decoded; until then
-            // the first one shows through.
             ? Stack(
                 fit: StackFit.expand,
                 children: [
@@ -558,9 +550,6 @@ class _CameraImageState extends State<CameraImage> {
   }
 }
 
-/// One grid item: thumbnail, format tag and a status badge (mock `.cell`).
-/// The cell of the shot that shows beside the grid ([shown]) is outlined
-/// like a selected one.
 class ShotCell extends StatelessWidget {
   const new({
     required this.serial,
@@ -691,7 +680,6 @@ class _Dot extends StatelessWidget {
   );
 }
 
-/// Small monospace label over a photo (mock `.tag`).
 class PhotoTag extends StatelessWidget {
   const new(this.text, {super.key});
 

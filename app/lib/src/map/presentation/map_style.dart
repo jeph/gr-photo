@@ -8,15 +8,9 @@ Future<String> loadMapStyleTemplate() =>
     rootBundle.loadString('assets/map/style.json');
 
 /// [template] as a MapLibre style in the colours of the app's theme
-/// \[design\]: the map is drawn on the theme's own surfaces, so that it is
-/// one more card of the screen it is on rather than a picture from
-/// elsewhere.
-///
-/// Positron is grey: water is darker than land, and roads are the lightest
-/// thing on it. A light theme keeps that on its surfaces. A dark theme has
-/// water as its darkest surface and land above it, and roads lighter than
-/// both, since a dark map with roads darker than the land reads as a
-/// negative.
+/// \[design\]. In every theme water is darker than land and roads are lighter
+/// than both, as in Positron: a dark map with roads darker than the land reads
+/// as a negative.
 String mapStyle(String template, GrColors colors) {
   final dark = colors.brightness == Brightness.dark;
   final land = colors.s2;

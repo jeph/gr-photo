@@ -27,13 +27,11 @@ final class DownloadJob {
 
   final String id;
 
-  /// The camera the files are on.
   final String serial;
   final Shot shot;
   List<CameraFile> _files;
   DownloadState state;
 
-  /// Why the job failed.
   DownloadFailure? failure;
 
   /// The files this job saves: the kinds asked for, for a pair one or

@@ -11,7 +11,6 @@ import 'package:grphoto/src/downloads/domain/media_saver.dart';
 import 'package:grphoto/src/downloads/domain/save_destination.dart';
 import 'package:grphoto/src/library/domain/shot.dart';
 
-/// Why the running transfer is being stopped.
 enum _Stop { cancel, pause }
 
 final class _StopSignal implements Exception {
@@ -19,24 +18,22 @@ final class _StopSignal implements Exception {
   final _Stop reason;
 }
 
-/// Downloads shots from the camera to where the user has them saved, the
-/// phone's photo library or a folder they picked, one file at a time.
+/// Downloads shots from the camera to where the user has them saved, one file
+/// at a time.
 ///
-/// The queue and the record of downloaded files are kept in [repository],
-/// so the queue survives restarts and badges know what is already on the
-/// phone. A camera path can come back with another file, so each record
-/// keeps what the camera reported of the file saved, and the library's
-/// checks ([fileStale], [checkFile]) drop a record that no longer matches.
-/// Files are copied to [staging] first; once a shot's files are all there
-/// [beforeSave] may change them (it gives them a location), and they are
-/// then handed to [MediaSaver] per shot. A transfer interrupted by a pause
-/// restarts that file from the beginning (the camera has no ranged
-/// downloads) and keeps the shot's files finished before it; after a lost
-/// connection the whole shot is copied again, as the camera may hold other
-/// files at those paths by then. A shot the app stopped while saving comes
-/// back failed with [DownloadSaveInterrupted] instead of being saved again,
-/// as neither the photo library nor a folder can be asked whether it took
-/// the shot.
+/// The queue and the record of downloaded files are kept in [repository]. A
+/// camera path can come back with another file, so each record keeps what the
+/// camera reported of the file saved, and the library's checks ([fileStale],
+/// [checkFile]) drop a record that no longer matches.
+///
+/// A shot's files are all copied to [staging] before [beforeSave] and
+/// [MediaSaver] get them. A transfer interrupted by a pause restarts that file
+/// from the beginning (the camera has no ranged downloads) and keeps the
+/// shot's files finished before it; after a lost connection the whole shot is
+/// copied again, as the camera may hold other files at those paths by then. A
+/// shot the app stopped while saving comes back failed with
+/// [DownloadSaveInterrupted] instead of being saved again, as neither the
+/// photo library nor a folder can be asked whether it took the shot.
 final class DownloadEngine extends ChangeNotifier {
   new({
     required this.repository,
@@ -49,8 +46,6 @@ final class DownloadEngine extends ChangeNotifier {
     this.progressInterval = const Duration(milliseconds: 100),
   }) {
     _ready = _load().whenComplete(() {
-      // Restored jobs start if their camera is already connected, and the
-      // loaded records show as badges.
       if (_disposed) return;
       _kick();
       _notify();
@@ -63,22 +58,19 @@ final class DownloadEngine extends ChangeNotifier {
   final MediaSaver media;
   final ValueListenable<CameraLibrary?> link;
 
-  /// Called with the serial number of the camera a shot came from and the
-  /// paths of the shot's copies once they are all on the phone, before they
-  /// are saved; it may rewrite the files in place. Saving waits for it, and
-  /// a shot is saved as it is when this fails. It can get the same copies
-  /// again, when a save that failed is retried.
+  /// Called with a camera's serial number and the paths of a shot's copies
+  /// once they are all on the phone; it may rewrite the files in place. Saving
+  /// waits for it, and a shot is saved as it is when this fails. It gets the
+  /// same copies again when a save that failed is retried.
   final Future<void> Function(String serial, List<String> paths)? beforeSave;
 
-  /// Where a shot is saved, asked for each shot so a change in Settings
-  /// takes the next one. The app passes the folder the user picked, or the
-  /// photo library album: the one they named, or [albumFor] its flavor.
+  /// Where a shot is saved, asked for each shot so a change in Settings takes
+  /// effect with the next one.
   final SaveDestination Function() destination;
 
-  /// The album a build saves to. The dev build has its own, so what it
-  /// downloads while testing stays out of the album of the released app
-  /// installed next to it. An unflavored build (`flutter test`) counts as
-  /// dev. Pass `appFlavor` from `package:flutter/services.dart`.
+  /// The album a build saves to unless the user named one. The dev build has
+  /// its own, so its test downloads stay out of the released app's album; an
+  /// unflavored build (`flutter test`) counts as dev.
   static String albumFor(String? flavor) =>
       flavor == null || flavor == 'dev' ? 'GR Photo Dev' : 'GR Photo';
 
@@ -123,19 +115,16 @@ final class DownloadEngine extends ChangeNotifier {
 
   List<DownloadJob> get jobs => List.unmodifiable(_jobs);
 
-  /// The job being transferred or saved.
   DownloadJob? get current => _current;
 
-  /// Paused by the user.
   bool get paused => _paused;
 
-  /// Jobs not yet done (queued or running).
+  /// Jobs queued or running.
   int get remaining => _jobs.where((j) => j.active).length;
   int get failedCount =>
       _jobs.where((j) => j.state == DownloadState.failed).length;
 
-  /// Shots finished since the queue was last empty: "Downloading
-  /// [batchDone] + 1 of [batchTotal]".
+  /// Shots finished since the queue was last empty.
   int get batchDone => _batchDone;
   int get batchTotal => _batchDone + remaining;
 
@@ -145,10 +134,9 @@ final class DownloadEngine extends ChangeNotifier {
       _current == null &&
       _jobs.any((j) => j.state == DownloadState.queued);
 
-  /// Set when no shot can be saved until the user acts
-  /// ([MediaSaveException.blocksEverySave]): the photo library refused
-  /// access, or the folder they picked cannot be used. The queue was
-  /// failed. Shown once, then cleared with [dismissSaveProblem].
+  /// Set, with the queue failed, when no shot can be saved until the user acts
+  /// ([MediaSaveException.blocksEverySave]). Shown once, then cleared with
+  /// [dismissSaveProblem].
   MediaSaveException? get saveProblem => _saveProblem;
 
   void dismissSaveProblem() {
@@ -164,16 +152,12 @@ final class DownloadEngine extends ChangeNotifier {
   /// is counted over a whole card is counted again only then.
   int get downloadedRevision => _downloadedRevision;
 
-  /// Some file of [shot] was saved to the phone: the grid's mark and the
-  /// "Not downloaded" filter use this. The app cannot see whether it is
-  /// still where it was saved, so this is a hint only: it never stops a
-  /// download.
+  /// Some file of [shot] was saved to the phone. The app cannot see whether it
+  /// is still there, so this is a hint only: it never stops a download.
   bool isShotDownloaded(String serial, Shot shot) =>
       shot.files.any((f) => isFileDownloaded(serial, f));
 
-  /// Every one of [files] (one kind of a shot) was saved to the phone: the
-  /// viewer's per-kind download buttons use this, so a RAW+JPEG pair with
-  /// only the JPEG saved still offers its RAW.
+  /// Every one of [files] was saved to the phone.
   bool areFilesDownloaded(String serial, Iterable<CameraFile> files) =>
       files.every((f) => isFileDownloaded(serial, f));
 
@@ -252,7 +236,6 @@ final class DownloadEngine extends ChangeNotifier {
   bool isFileQueued(String serial, CameraFile f) =>
       _jobs.any((j) => j.active && j.serial == serial && j.files.contains(f));
 
-  /// The job holding [shot], if any.
   DownloadJob? jobFor(String serial, Shot shot) {
     for (final j in _jobs) {
       if (j.serial == serial && j.shot.key == shot.key) return j;
@@ -260,8 +243,8 @@ final class DownloadEngine extends ChangeNotifier {
     return null;
   }
 
-  /// What downloading [shot]'s files of [kind] would fetch: those not
-  /// already waiting in the queue. Files saved before come again.
+  /// [shot]'s files of [kind] not already waiting in the queue. Files saved
+  /// before come again.
   List<CameraFile> filesToDownload(String serial, Shot shot, FileKind kind) => [
     for (final f in shot.filesOf(kind))
       if (!isFileQueued(serial, f)) f,
@@ -340,8 +323,7 @@ final class DownloadEngine extends ChangeNotifier {
     return files.length;
   }
 
-  /// Removes [job]; a running transfer stops and its partial files are
-  /// deleted.
+  /// Removes [job] and its staged copies; a running transfer stops.
   void cancel(DownloadJob job) {
     if (identical(job, _current)) {
       _stopRunning(_Stop.cancel);
@@ -353,7 +335,6 @@ final class DownloadEngine extends ChangeNotifier {
     _changed();
   }
 
-  /// Removes every job.
   void cancelAll() {
     for (final j in _jobs.toList()) {
       if (identical(j, _current)) continue;
@@ -381,7 +362,6 @@ final class DownloadEngine extends ChangeNotifier {
     _notify();
   }
 
-  /// Queues a failed [job] again.
   void retry(DownloadJob job) {
     if (job.state != DownloadState.failed || !_jobs.contains(job)) return;
     job
@@ -402,7 +382,7 @@ final class DownloadEngine extends ChangeNotifier {
     if (any) _changed();
   }
 
-  /// Stops transferring; the running file restarts on [resume].
+  /// The running file restarts from its beginning on [resume].
   void pause() {
     if (_paused) return;
     _paused = true;
@@ -566,11 +546,10 @@ final class DownloadEngine extends ChangeNotifier {
   }
 
   /// Writes the queue with [job] marked as being saved before the photo
-  /// library gets it, so a crash before the save is recorded leaves a job
-  /// that asks instead of one that saves the shot again. When that write
-  /// fails (the [repository] logs it), the shot is not saved: the job fails
-  /// as a write failure and keeps its copies for a retry, since a save the
-  /// queue cannot record could be repeated after a restart.
+  /// library gets it, so a crash before the save is recorded leaves a job that
+  /// asks instead of one that saves the shot again. When that write fails, the
+  /// job fails unsaved and keeps its copies for a retry, since a save the queue
+  /// cannot record could be repeated after a restart.
   Future<void> _markSaving(DownloadJob job) async {
     job.saving = true;
     _save();
@@ -600,8 +579,8 @@ final class DownloadEngine extends ChangeNotifier {
       ..failure = failure;
   }
 
-  /// Network errors usually mean the camera's Wi-Fi went away; give the
-  /// connection a moment to notice before blaming the job.
+  /// Network errors usually mean the camera's Wi-Fi went away, so this gives
+  /// the connection [transportGrace] to notice before blaming the job.
   Future<bool> _connectionLost(Object error, CameraLibrary current) async {
     if (!identical(link.value, current)) return true;
     if (!isConnectionError(error)) return false;
@@ -609,9 +588,8 @@ final class DownloadEngine extends ChangeNotifier {
     return !identical(link.value, current);
   }
 
-  /// The size and capture time [current]'s camera reports for [f], kept
-  /// with its record; null when the camera does not answer, or the
-  /// transfer is stopped meanwhile.
+  /// What [current]'s camera reports for [f]; null when it does not answer or
+  /// the transfer is stopped meanwhile.
   Future<FileInfo?> _identify(CameraFile f, CameraLibrary current) async {
     try {
       return _identity(await current.fileInfo(f, abort: _abort?.future));
@@ -670,9 +648,8 @@ final class DownloadEngine extends ChangeNotifier {
   }
 
   /// A job saved while [DownloadJob.saving] comes back failed with
-  /// [DownloadSaveInterrupted]: the platforms give no way to ask the photo
-  /// library whether the save happened, so the user decides instead of the
-  /// shot being saved twice.
+  /// [DownloadSaveInterrupted], so the user decides instead of the shot being
+  /// saved twice.
   void _restore(DownloadJob job) {
     if (job.saving) {
       job

@@ -9,12 +9,10 @@ import 'package:grphoto/src/shared/theme/tokens.dart';
 import 'package:maplibre_gl/maplibre_gl.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// A map with a pin on [place], where a photo was taken, in the colours of
-/// the app's theme ([mapStyle]).
+/// A map with a pin on [place], where a photo was taken.
 ///
-/// The map is a picture to look at \[design\]: it is not dragged, zoomed
-/// or turned, so that a drag over it scrolls the screen it is on. The pin
-/// is drawn over its centre, which stays on [place].
+/// The map is a picture to look at \[design\]: it is not dragged, zoomed or
+/// turned, so that a drag over it scrolls the screen it is on.
 ///
 /// MapLibre draws it from OpenFreeMap's tiles, fetched over the internet:
 /// the only traffic of GR Photo that does not go to a camera
@@ -23,7 +21,6 @@ import 'package:material_ui/material_ui.dart';
 class PhotoMap extends StatefulWidget {
   const new({required this.place, required this.zoom, super.key});
 
-  /// Where the pin stands.
   final GrPhotoLocation place;
 
   /// MapLibre's zoom level: 14 shows the streets around [place], 12 the
@@ -69,7 +66,6 @@ class _PhotoMapState extends State<PhotoMap> {
     }
   }
 
-  /// Moves the map to [PhotoMap.place], once there is one.
   Future<void> _show() async {
     try {
       await _map?.moveCamera(_view);
@@ -113,7 +109,6 @@ class _PhotoMapState extends State<PhotoMap> {
               );
             },
           ),
-          // Its tip on the centre of the map.
           IgnorePointer(
             child: Center(
               child: FractionalTranslation(
@@ -137,7 +132,6 @@ class _PhotoMapState extends State<PhotoMap> {
   }
 }
 
-/// A map pin: a drop standing on its tip, with a dot in its head.
 class _PinPainter extends CustomPainter {
   const new({required this.fill, required this.dot, required this.outline});
 
