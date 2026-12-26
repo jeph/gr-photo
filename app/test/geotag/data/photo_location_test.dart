@@ -3,7 +3,7 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gr_camera/gr_camera.dart';
-import 'package:grphoto/src/geotag/data/photo_location.dart';
+import 'package:grphoto/src/geotag/data/exif_photo_location.dart';
 
 import '../photo_files.dart';
 

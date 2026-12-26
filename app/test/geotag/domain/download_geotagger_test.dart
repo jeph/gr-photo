@@ -4,7 +4,7 @@ import 'dart:typed_data';
 import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gr_camera/gr_camera.dart';
-import 'package:grphoto/src/geotag/data/location_history.dart';
+import 'package:grphoto/src/geotag/data/file_location_history.dart';
 import 'package:grphoto/src/geotag/domain/download_geotagger.dart';
 
 import '../photo_files.dart';

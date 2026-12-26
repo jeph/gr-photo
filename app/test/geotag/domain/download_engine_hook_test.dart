@@ -10,7 +10,7 @@ import 'package:gr_protocol/gr_protocol.dart' show GrHttpClient;
 import 'package:grphoto/src/downloads/domain/download_engine.dart';
 import 'package:grphoto/src/downloads/domain/media_saver.dart';
 import 'package:grphoto/src/downloads/domain/save_destination.dart';
-import 'package:grphoto/src/geotag/data/location_history.dart';
+import 'package:grphoto/src/geotag/data/file_location_history.dart';
 import 'package:grphoto/src/geotag/domain/download_geotagger.dart';
 import 'package:grphoto/src/library/domain/shot.dart';
 

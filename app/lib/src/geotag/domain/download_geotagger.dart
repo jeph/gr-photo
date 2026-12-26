@@ -2,8 +2,8 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 
-import 'package:grphoto/src/geotag/data/location_history.dart';
-import 'package:grphoto/src/geotag/data/photo_location.dart';
+import 'package:grphoto/src/geotag/data/exif_photo_location.dart';
+import 'package:grphoto/src/geotag/data/file_location_history.dart';
 
 /// Background geotagging at download: gives a shot's photos the place the
 /// phone was at when they were taken, from the [LocationHistory].

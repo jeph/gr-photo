@@ -6,7 +6,7 @@ import 'package:gr_camera/gr_camera.dart';
 import 'package:grphoto/src/cameras/domain/camera_store.dart';
 import 'package:grphoto/src/cameras/domain/saved_camera.dart';
 import 'package:grphoto/src/connection/domain/connection_controller.dart';
-import 'package:grphoto/src/geotag/data/location_history.dart';
+import 'package:grphoto/src/geotag/data/file_location_history.dart';
 import 'package:grphoto/src/geotag/domain/download_geotagger.dart';
 import 'package:grphoto/src/geotag/domain/geotag_need.dart';
 import 'package:grphoto/src/geotag/presentation/geotag_text.dart';
