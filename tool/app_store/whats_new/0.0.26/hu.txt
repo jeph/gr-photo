@@ -1,0 +1,1 @@
+Frissítettük a függőségeket a jobb stabilitás érdekében.

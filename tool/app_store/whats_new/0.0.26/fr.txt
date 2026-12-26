@@ -1,0 +1,1 @@
+Dépendances mises à jour pour améliorer la stabilité.
