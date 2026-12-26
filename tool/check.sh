@@ -54,6 +54,7 @@ done
 step "analyze tool" dart analyze --fatal-infos tool
 
 step "camera layer boundary" "$root/tool/check_boundary.sh"
+step "app layers" dart run tool/check_layers.dart app/lib
 step "translated text" dart run tool/check_strings.dart app/lib
 step "translations" dart run tool/check_translations.dart app/lib/l10n
 
@@ -66,6 +67,7 @@ if [[ "$static_only" == false ]]; then
       step "test $p" bash -c "cd '$p' && flutter test --no-pub"
     fi
   done
+  step "test tool/check_layers" dart run tool/check_layers_test.dart
   step "test tool/app_store" python3 -m unittest discover -s tool/app_store -p '*_test.py'
   # The website's types, lint, formatting and build, which also fails on a
   # missing translation. Not in --static: the app's builds don't need Node.
