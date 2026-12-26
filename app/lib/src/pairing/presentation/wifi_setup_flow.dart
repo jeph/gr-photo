@@ -1,14 +1,11 @@
 import 'dart:async';
 
-import 'package:clock/clock.dart';
 import 'package:gr_camera/gr_camera.dart';
 import 'package:grphoto/l10n/l10n.dart';
 import 'package:grphoto/src/cameras/domain/camera_store.dart';
-import 'package:grphoto/src/cameras/domain/saved_camera.dart';
 import 'package:grphoto/src/cameras/presentation/camera_identity.dart';
 import 'package:grphoto/src/cameras/presentation/camera_rename.dart';
-import 'package:grphoto/src/connection/domain/connection_controller.dart';
-import 'package:grphoto/src/connection/domain/connection_status.dart';
+import 'package:grphoto/src/pairing/domain/wifi_setup_controller.dart';
 import 'package:grphoto/src/pairing/presentation/pairing_widgets.dart';
 import 'package:grphoto/src/shared/scope.dart';
 import 'package:grphoto/src/shared/theme/tokens.dart';
@@ -22,10 +19,9 @@ import 'package:grphoto/src/shared/widgets/status_badge.dart';
 import 'package:grphoto/src/shared/widgets/trailing_fit.dart';
 import 'package:material_ui/material_ui.dart';
 
-enum _WifiSetupPage { turnOn, credentials, done }
-
 /// Wi-Fi setup flow for Ricoh GR II (steps 2–4 of adding a camera, after
-/// selecting Ricoh GR II on step 1 of `PairingFlow`).
+/// selecting Ricoh GR II on step 1 of `PairingFlow`). [WifiSetupController]
+/// does the work.
 ///
 /// Pops `true` when the flow finishes (camera added or close tapped) so
 /// `PairingFlow` closes too; pops `false` when Back is pressed on step 2 to
@@ -42,147 +38,55 @@ class WifiSetupFlow extends StatefulWidget {
 }
 
 class _WifiSetupFlowState extends State<WifiSetupFlow> {
-  // Read in initState: dispose needs them too, where looking them up is
-  // no longer allowed.
-  late final GrCameraEnvironment _environment;
-  late final CameraStore _cameras;
-  late final ConnectionController _connection;
-
   final TextEditingController _ssid = TextEditingController();
   final TextEditingController _pass = TextEditingController();
   bool _obscurePass = true;
 
-  _WifiSetupPage _page = _WifiSetupPage.turnOn;
-  WifiCameraSetup? _run;
-  WifiSetupStage? _stage;
-  WifiSetupException? _error;
-  String? _addedSerial;
-
-  bool _droppedSession = false;
+  late final WifiSetupController _setup;
 
   @override
   void initState() {
     super.initState();
-    _environment = Provided.of(context);
-    _cameras = Provided.of(context);
-    _connection = Provided.of(context);
+    _setup = WifiSetupController(
+      environment: Provided.of(context),
+      cameras: Provided.of(context),
+      connection: Provided.of(context),
+    );
   }
 
   @override
   void dispose() {
     _ssid.dispose();
     _pass.dispose();
-    final run = _run;
-    _run = null;
-    final released = run?.cancel() ?? Future<void>.value();
-    if (_droppedSession && _addedSerial == null && _cameras.current != null) {
-      unawaited(released.whenComplete(_connection.connect));
-    }
+    _setup.dispose();
     super.dispose();
   }
 
   void _back() {
-    switch (_page) {
-      case _WifiSetupPage.turnOn:
+    switch (_setup.page) {
+      case WifiSetupPage.turnOn:
         Navigator.of(context).pop(false);
-      case _WifiSetupPage.credentials:
-        unawaited(_cancelRun());
-        setState(() {
-          _page = _WifiSetupPage.turnOn;
-          _error = null;
-        });
-      case _WifiSetupPage.done:
+      case WifiSetupPage.credentials:
+        _setup.showTurnOn();
+      case WifiSetupPage.done:
         Navigator.of(context).pop(true);
     }
   }
 
   void _close() {
-    unawaited(_cancelRun());
+    unawaited(_setup.cancel());
     Navigator.of(context).pop(true);
   }
 
-  Future<void> _cancelRun() async {
-    final run = _run;
-    if (run == null) return;
-    _run = null;
-    if (mounted) setState(() => _stage = null);
-    await run.cancel();
-  }
-
-  Future<void> _connect() async {
-    if (_run != null) return;
-    final ssid = _ssid.text.trim();
-    final passphrase = _pass.text;
-    if (ssid.isEmpty || passphrase.isEmpty) return;
-
-    if (_connection.status != ConnectionStatus.offline) {
-      _droppedSession = true;
-      await _connection.disconnect();
-      if (!mounted) return;
-    }
-
-    final run = WifiCameraSetup(
-      _environment,
-      ssid: ssid,
-      passphrase: passphrase,
-    );
-    setState(() {
-      _run = run;
-      _stage = WifiSetupStage.joining;
-      _error = null;
-    });
-
-    try {
-      final paired = await run.start(
-        onStage: (stage) {
-          if (mounted && identical(_run, run)) {
-            setState(() => _stage = stage);
-          }
-        },
-      );
-      if (!mounted || !identical(_run, run)) return;
-      _run = null;
-      final saved = SavedCamera(
-        paired: paired,
-        name: SavedCamera.defaultName(paired),
-        pairedAt: clock.now(),
-        wifiApproved: true,
-      );
-      await _cameras.add(saved);
-      if (!mounted) return;
-      _addedSerial = saved.serial;
-      // Adopt the live Wi-Fi connection without prompting the user again.
-      unawaited(_connection.connect());
-      setState(() {
-        _stage = null;
-        _page = _WifiSetupPage.done;
-      });
-    } on WifiSetupException catch (e) {
-      if (!mounted || !identical(_run, run)) return;
-      _run = null;
-      if (e.reason == WifiSetupFailure.cancelled) {
-        setState(() => _stage = null);
-        return;
-      }
-      setState(() {
-        _stage = null;
-        _error = e;
-      });
-    } on Object {
-      if (!mounted || !identical(_run, run)) return;
-      _run = null;
-      setState(() {
-        _stage = null;
-        _error = const WifiSetupException(
-          WifiSetupFailure.joinFailed,
-          'Unexpected Wi-Fi setup error',
-        );
-      });
-    }
-  }
+  void _connect() => unawaited(
+    _setup.connect(networkName: _ssid.text, passphrase: _pass.text),
+  );
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      ListenableBuilder(listenable: _setup, builder: _build);
+
+  Widget _build(BuildContext context, _) {
     final l10n = context.l10n;
     final back = GrIconButton(
       key: const Key('wifi-setup-back'),
@@ -196,30 +100,30 @@ class _WifiSetupFlowState extends State<WifiSetupFlow> {
       tooltip: l10n.pairingClose,
       onPressed: _close,
     );
-    final Widget page = switch (_page) {
-      _WifiSetupPage.turnOn => _TurnOnPage(
+    final Widget page = switch (_setup.page) {
+      WifiSetupPage.turnOn => _TurnOnPage(
         leading: back,
         trailing: close,
-        onNext: () => setState(() => _page = _WifiSetupPage.credentials),
+        onNext: _setup.showCredentials,
       ),
-      _WifiSetupPage.credentials => _CredentialsPage(
+      WifiSetupPage.credentials => _CredentialsPage(
         leading: back,
         trailing: close,
         ssid: _ssid,
         pass: _pass,
         obscurePass: _obscurePass,
         onToggleObscure: () => setState(() => _obscurePass = !_obscurePass),
-        stage: _stage,
-        error: _error,
-        onConnect: () => unawaited(_connect()),
+        stage: _setup.stage,
+        error: _setup.error,
+        onConnect: _connect,
       ),
-      _WifiSetupPage.done => _DonePage(
-        serial: _addedSerial!,
+      WifiSetupPage.done => _DonePage(
+        serial: _setup.addedSerial!,
         onDone: () => Navigator.of(context).pop(true),
       ),
     };
     return PopScope(
-      canPop: _page == _WifiSetupPage.turnOn,
+      canPop: _setup.page == WifiSetupPage.turnOn,
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) _back();
       },
