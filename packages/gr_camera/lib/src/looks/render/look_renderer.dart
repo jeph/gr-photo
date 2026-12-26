@@ -36,13 +36,12 @@ enum LookSourceFit {
 /// How one camera generation renders looks
 /// (research/image-control-processing.md §10). Colour and tone are per
 /// pixel and come in two halves that meet in scene-linear RGB, so a photo
-/// developed with one look can be shown under another; what a look does
-/// to the picture as a whole (shading, clarity, grain) comes as filters
-/// to run before and after them.
+/// developed with one look can be shown under another. What a look does to
+/// the picture as a whole (shading, clarity, grain) comes as filters.
 ///
 /// Each generation has its own implementation, which shares no camera
-/// knowledge with the others \[design\]: a new generation is added beside
-/// them, and none changes when another does.
+/// knowledge with the others, so none changes when another does
+/// \[design\].
 abstract interface class LookRenderer {
   /// How well a photo developed with [source] can be shown under [target].
   /// Never [LookSourceFit.unknown], which is for a photo without a known
@@ -69,9 +68,8 @@ abstract interface class LookRenderer {
   /// the photo is still in it. Null when it does nothing.
   LookFilter? filter(Look target, {required Look source});
 
-  /// The long side, in pixels, of the picture the filters come out best
-  /// on. They work on a small copy of the photo, and how closely they
-  /// follow the camera depends on that copy's size.
+  /// The long side, in pixels, of the copy of the photo on which the filters
+  /// follow the camera most closely.
   int get pictureLongSide;
 }
 
@@ -81,8 +79,8 @@ abstract interface class LookRenderer {
 /// (image-control-processing.md §9), and a camera that is not known.
 LookRenderer lookRendererFor(CameraBody camera) => const Gr4LookRenderer();
 
-/// A table of the colour a renderer gives for each colour of a photo: the
-/// whole per-pixel effect of showing the photo under another look.
+/// The whole per-pixel effect of showing a photo under another look, as a
+/// table of colours.
 @immutable
 final class LookLut {
   /// A table of [size] steps per channel holding [rgba].
@@ -192,9 +190,9 @@ final class LookRerender {
   /// The long side, in pixels, of the copy of the photo to give [render].
   int get pictureLongSide => renderer.pictureLongSide;
 
-  /// Works out now what every target look shares, which is otherwise
-  /// left until the first one is asked for: a copy of this object, such
-  /// as another isolate gets, would work it out again.
+  /// Works out now what every target look shares, instead of at the first
+  /// one: a copy of this object, such as another isolate gets, would work
+  /// it out again.
   void prepare() {
     if (_decoder != null) _scene ??= _decodeGrid();
   }
@@ -224,10 +222,8 @@ final class LookRerender {
           renderer.filter(target, source: _source) != null);
 
   /// The photo in [rgba], [width] by [height] pixels of 8-bit R, G, B and
-  /// alpha row by row, as it would look developed with [target]: the
-  /// photo's own look taken out, [target]'s colour and tone put in and
-  /// then what [target] does to the picture as a whole. A photo that
-  /// cannot be shown under [target] comes back as it is.
+  /// alpha row by row, as it would look developed with [target]. A photo
+  /// that cannot be shown under [target] comes back as it is.
   Uint8List render(
     Uint8List rgba, {
     required int width,
@@ -260,9 +256,8 @@ final class LookRerender {
     return picture.toRgba();
   }
 
-  /// The table that shows the photo under [target]. It changes nothing
-  /// when the photo cannot be shown under it ([LookSourceFit.unusable]) or
-  /// the renderer does not know [target]'s base image.
+  /// The table that shows the photo under [target]; it changes nothing
+  /// where [shows] is false.
   LookLut lutFor(Look target) {
     final encoder = renderer.encoder(target);
     if (encoder == null || !shows(target)) {

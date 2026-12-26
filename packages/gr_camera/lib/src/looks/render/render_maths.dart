@@ -1,6 +1,6 @@
 /// The arithmetic every camera's look rendering shares: 3×3 matrices,
 /// BT.601 YCbCr, monotone cubics and sampled curves. Nothing here knows a
-/// camera; what a camera does with it lives in that camera's renderer.
+/// camera.
 library;
 
 import 'dart:typed_data';
@@ -24,9 +24,8 @@ Float64List mat3Multiply(List<double> a, List<double> b) {
   return out;
 }
 
-/// The inverse of the 3×3 matrix [m]. A matrix without one (determinant
-/// zero) gives non-finite entries; callers invert only matrices they know
-/// have one.
+/// The inverse of the 3×3 matrix [m], with non-finite entries when it has
+/// none.
 Float64List mat3Inverse(List<double> m) {
   final c0 = m[4] * m[8] - m[5] * m[7];
   final c1 = m[5] * m[6] - m[3] * m[8];
@@ -162,7 +161,7 @@ double curveAt(Float64List curve, double position) {
 /// [value]: the inverse of [curveAt]. A value below the curve's start gives
 /// 0. Across a flat stretch the answer is where the stretch begins, and a
 /// value above the curve's end counts as its end, so what a curve clipped
-/// stays at the clip point however far above it the value lies.
+/// stays at the clip point.
 double curveInverse(Float64List curve, double value) {
   final last = curve.length - 1;
   if (value <= curve[0]) return 0;

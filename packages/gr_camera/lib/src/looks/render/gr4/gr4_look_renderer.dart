@@ -59,11 +59,9 @@ final class Gr4LookRenderer implements LookRenderer {
         effects.apply(picture, scale: _scaleOf(picture), over: over);
   }
 
-  /// A quarter of the frame: the size of the third level of the camera's
-  /// pyramids, so the effects start on a level of their own and not
-  /// between two, and about as many pixels as a phone's screen shows
-  /// \[design\]. Half the frame would take four times as long to work
-  /// out.
+  /// A quarter of the frame \[design\]: the size of the third level of the
+  /// camera's pyramids, so the effects start on a level of their own, and
+  /// about as many pixels as a phone's screen shows.
   @override
   int get pictureLongSide => gr4FrameLongSide >> 2;
 
@@ -76,8 +74,7 @@ final class Gr4LookRenderer implements LookRenderer {
     final stages = _undoing(source);
     if (stages == null) return LookSourceFit.unusable;
     if (_isMonochrome(source)) {
-      // A grey photo has its tones to offer another black-and-white look,
-      // and nothing to offer a colour one.
+      // A grey photo has no colour to offer a colour look.
       return _isMonochrome(target)
           ? LookSourceFit.rough
           : LookSourceFit.unusable;
@@ -87,8 +84,7 @@ final class Gr4LookRenderer implements LookRenderer {
         : LookSourceFit.good;
   }
 
-  /// The stages of [source] when its rendering can be undone; null when
-  /// it cannot.
+  /// Null when [source]'s rendering cannot be undone.
   static _Stages? _undoing(Look source) {
     if (!_canUndo(source)) return null;
     final stages = _Stages.of(source);
@@ -300,10 +296,8 @@ final class _HueAxes {
     return (radius * math.cos(a), radius * math.sin(a));
   }
 
-  /// Applies the correction to the linear R, G, B in [v].
   void apply(Float64List v) => _map(v, _from, _forward);
 
-  /// Undoes [apply].
   void undo(Float64List v) => _map(v, _to, _inverse);
 
   static void _map(Float64List v, Float64List starts, List<Float64List> maps) {
@@ -665,12 +659,11 @@ final class _Stages {
     (curve) => curveInverse(curve, curve.last) < _leastCurveRange * _curveScale,
   );
 
-  /// The luma this look gives a grey scene, at each of the tone curve's
-  /// points (point `i` is a scene value of `i / _curveScale`), through the
-  /// base's matrix, its curves and its black-and-white mix: a filter whose
-  /// values do not add up to 100 % brightens or darkens the photo, and
-  /// undoing the look has to take that out as well. Where the luma would
-  /// fall as the scene brightens it stays level, so it can be inverted.
+  /// The luma this look gives a grey scene of `i / _curveScale` at point
+  /// `i`. It includes the black-and-white mix, because a filter whose
+  /// values do not add up to 100 % brightens or darkens the photo. Where
+  /// the luma would fall as the scene brightens it stays level, so it can
+  /// be inverted.
   late final Float64List greyResponse = () {
     final response = Float64List(gr4CurvePoints);
     final v = Float64List(3);
@@ -684,8 +677,7 @@ final class _Stages {
     return response;
   }();
 
-  /// Whether a black-and-white photo of this look has tones to undo: its
-  /// brightest grey is above [_leastGreyRange], by more than rounding. A
+  /// Whether a black-and-white photo of this look has tones to undo. A
   /// filter whose values add up to little, nothing or less leaves a photo
   /// too dark to read a scene from.
   bool get undoesGrey => greyResponse.last - _leastGreyRange > 1e-9;

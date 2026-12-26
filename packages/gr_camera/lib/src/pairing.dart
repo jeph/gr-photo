@@ -6,8 +6,7 @@ import 'package:gr_camera/src/nearby.dart';
 import 'package:gr_protocol/gr_protocol.dart';
 
 /// One attempt to pair [target], a camera on Execute Pairing picked from a
-/// [NearbyScanner]. Create the run, then [start] it; [cancel] stops it at
-/// whatever stage it is in, and the user can start a new run.
+/// [NearbyScanner].
 ///
 /// Pairing never retries by itself: camera firmware deletes the entry of a
 /// device that requests pairing outside Execute Pairing
@@ -61,7 +60,7 @@ final class PairingRun {
   final _CancellableTransport _transport;
   bool _started = false;
 
-  /// [cancel] was called.
+  /// Whether [cancel] was called.
   bool get cancelled => _transport.cancelled;
 
   /// Pairs and returns what to save; reports progress to [onStage]. The
@@ -128,10 +127,10 @@ final class PairingRun {
   }
 }
 
-/// Wraps the shared transport for one `pairCamera` run so the user can
-/// cancel it: `pairCamera` has no cancellation of its own, so [cancel]
-/// fails the scan and drops every link the run opened, which makes the run
-/// end with an error at whatever stage it is in.
+/// Wraps the shared transport for one `pairCamera` run, which has no
+/// cancellation of its own: [cancel] fails the scan and drops every link
+/// the run opened, so the run ends with an error at whatever stage it is
+/// in.
 ///
 /// [onlyDeviceId] restricts the run's scan to one peripheral, for a camera
 /// picked from an advertisement without a serial number (which
@@ -147,7 +146,6 @@ final class _CancellableTransport implements BleTransport {
 
   bool get cancelled => _cancel.isCompleted;
 
-  /// Completes when [cancel] is called.
   Future<void> get whenCancelled => _cancel.future;
 
   static const _cancelledError = BleException(

@@ -4,10 +4,7 @@ import 'package:gr_protocol/gr_protocol.dart';
 
 /// Wraps a [PhoneLocation] so every call, with its arguments, outcome and
 /// duration, every position taken for a camera, every change of access and
-/// every stop of the run reaches [TraceChannel.location]. The environment
-/// applies it to whatever location service it is given (the device's
-/// native one or a simulated phone's), so a log shows the same steps in
-/// both.
+/// every stop of the run reaches [TraceChannel.location].
 ///
 /// The positions of the recorded history are never traced: [takeHistory]
 /// records only how many it handed over.
@@ -145,8 +142,7 @@ final class TracingPhoneLocation implements PhoneLocation {
     result: (fixes) => {'count': fixes.length},
   );
 
-  /// Runs [run], recording [call] with [arguments] before it and its
-  /// outcome ([result]'s fields, or the error) and duration after it.
+  /// [result] gives the fields recorded for a successful outcome.
   Future<T> _traced<T>(
     String call,
     Future<T> Function() run, {

@@ -35,15 +35,12 @@ final class WifiJoinException implements Exception {
 ///
 /// iOS applies a persistent `NEHotspotConfiguration`; the OS picks WPA2 or
 /// WPA3 itself, so [WifiSecurity] only matters on Android. The
-/// configuration outlives the app when iOS suspends or ends it, so iOS also
-/// gives the app time to leave the network once it is off screen
-/// ([beginBackgroundTime]) and removes what an ended app left installed
-/// ([forgetLeftovers]).
+/// configuration outlives the app when iOS suspends or ends it, which
+/// [beginBackgroundTime] and [forgetLeftovers] are for.
 ///
 /// Native events (`approvalShown`), every line the native code logs and the
 /// native errors this class turns into a null or a no-op go to
-/// [TraceChannel.wifi]: what the OS did during a join is otherwise
-/// invisible in a tester's log. Calls and their outcomes are traced by the
+/// [TraceChannel.wifi]. Calls and their outcomes are traced by the
 /// environment's `TracingWifiControl`.
 final class PlatformWifiControl implements WifiNetworkControl {
   /// A control on the native method channel, logging to the trace sink.
@@ -51,10 +48,8 @@ final class PlatformWifiControl implements WifiNetworkControl {
     required this._trace,
     this._channel = const MethodChannel('io.jeph.grphoto/wifi'),
   }) {
-    // Android calls `lost` when the joined camera network goes away and
-    // `approvalShown` when its network screen covers a join; iOS has
-    // neither, so there the streams never emit. Both log their steps
-    // (`log`).
+    // Only Android calls `lost` and `approvalShown`; on iOS those streams
+    // never emit.
     _channel.setMethodCallHandler((call) async {
       switch (call.method) {
         case 'lost':
@@ -137,13 +132,12 @@ final class PlatformWifiControl implements WifiNetworkControl {
   }
 
   /// Turns the native Wi-Fi code's logging on or off: its logcat or unified
-  /// log lines and the `log` lines it sends here. It follows the app's debug
-  /// logging setting and is off until this is called.
+  /// log lines and the `log` lines it sends here. Off until this is called.
   Future<void> setLogging({required bool enabled}) async {
     try {
       await _channel.invokeMethod<void>('setLogging', enabled);
     } on MissingPluginException {
-      // No native code, so nothing to log.
+      // No native code.
     }
   }
 

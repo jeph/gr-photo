@@ -22,7 +22,6 @@ final class SettingWrites {
   /// Counts [clear]s, so a read from before one is dropped.
   var _epoch = 0;
 
-  /// Counts started reads.
   var _reads = 0;
 
   /// The newest started read whose result is in [_confirmed]: reads are
@@ -48,10 +47,9 @@ final class SettingWrites {
   /// result.
   ReadMark startRead() => (epoch: _epoch, answered: _answered, read: ++_reads);
 
-  /// Settings read from the camera by a read that started at [since]. A
-  /// change answered since then may be missing from it (the camera may
-  /// have read its settings before taking the change), so it is dropped,
-  /// as is a read started before one already used.
+  /// Takes the settings of a read that started at [since]. It is dropped
+  /// when a change was answered since then, which it may be missing, or
+  /// when a read started later was already used.
   void read(GrProps next, {required ReadMark since}) {
     if (since.epoch != _epoch || _answered != since.answered) return;
     if (since.read < _readApplied) return;

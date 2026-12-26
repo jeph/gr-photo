@@ -80,13 +80,11 @@ final class CameraStorage {
   };
 }
 
-/// The camera's battery and storages for one session, from wherever the
-/// camera reports them: the Battery Level and Storage Information
-/// notifications, watched on every Bluetooth link for the whole session
-/// \[design\] (GR WORLD has a battery level notifier too,
-/// research/notes/ble/WfbChars.md), and every `/v1/props` the session
-/// reads over Wi-Fi (`GrSession.props`). Every screen reads these values
-/// from here.
+/// The camera's battery and storages for one session: from the Battery
+/// Level and Storage Information notifications, watched on every Bluetooth
+/// link for the whole session \[design\] (GR WORLD has a battery level
+/// notifier too, research/notes/ble/WfbChars.md), and from every
+/// `/v1/props` the session reads over Wi-Fi.
 ///
 /// While the Bluetooth watch reports a value, readings of it over Wi-Fi
 /// are ignored, so the two never take turns \[design\]; when Bluetooth is
@@ -116,8 +114,7 @@ final class CameraStatus extends ChangeNotifier {
   StreamSubscription<GrBleNotification<Object>>? _watching;
   bool _closed = false;
 
-  /// The current Bluetooth watch delivered Battery Level / Storage
-  /// Information.
+  /// The current Bluetooth watch delivered this reading.
   bool _batteryOverBle = false;
   bool _storagesOverBle = false;
 

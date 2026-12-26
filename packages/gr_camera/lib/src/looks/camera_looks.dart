@@ -17,8 +17,7 @@ final lookNameCharacters = RegExp(
 );
 
 /// [CameraLooks.load] refused a look the connected camera does not offer
-/// ([Look.offeredBy]): its base image is not one the camera's model has,
-/// or is one GR Photo does not know. Nothing was written.
+/// ([Look.offeredBy]). Nothing was written.
 final class LookNotOffered implements Exception {
   /// A look on [base] refused by a camera of [model].
   const new({required this.base, required this.model});
@@ -72,7 +71,6 @@ final class CameraLooks extends ChangeNotifier {
   final GrSession _session;
   final GrCameraEnvironment _camera;
 
-  /// The camera's model and firmware, as `CameraSession.body` has them.
   final CameraBody Function() _body;
   List<LookSlot>? _slots;
   bool _closed = false;
@@ -116,14 +114,12 @@ final class CameraLooks extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Loads [look] into slot [number] (1–3) under [name]: the data first,
-  /// then the name, as GR WORLD writes them, then reads the slot back into
-  /// [slots] and returns it. The camera may keep the look in a form of its
-  /// own, so the slot read back can differ from [look]; the trace records
-  /// whether it does. Throws [LookNotOffered], before writing anything,
-  /// when the camera's model does not offer [look]'s base image; throws
-  /// when a write or the read fails, or without a link ([BleException]
-  /// `notConnected`).
+  /// Loads [look] into slot [number] (1–3) under [name], then reads the
+  /// slot back into [slots] and returns it. The camera may keep the look in
+  /// a form of its own, so the slot read back can differ from [look].
+  /// Throws [LookNotOffered], before writing anything, when the camera's
+  /// model does not offer [look]'s base image; throws when a write or the
+  /// read fails, or without a link ([BleException] `notConnected`).
   Future<LookSlot> load(
     int number, {
     required String name,

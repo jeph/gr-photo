@@ -15,12 +15,12 @@ const int gr4FrameLongSide = 6192;
 /// HDR Tone's tone mapping, in the camera's order, on the luma and chroma
 /// of the developed picture.
 ///
-/// The camera works these on its full frame and a preview on a picture a
-/// fraction of that size, so each effect is worked as the picture's share
-/// of it \[design\]: the pyramids start at the level whose size is nearest
-/// the picture's, and grain is the noise that is left of the camera's when
-/// its pixels are averaged down to the picture's. `scale` is how many of
-/// the frame's pixels lie across one of the picture's.
+/// The camera works these on its full frame, a preview on a fraction of
+/// it, so each effect is scaled to the picture \[design\]: the pyramids
+/// start at the level nearest the picture's size, and grain is the noise
+/// left when the camera's pixels are averaged down to the picture's.
+/// `scale` is how many of the frame's pixels lie across one of the
+/// picture's.
 ///
 /// Sharpness is left out \[design\]: the camera sharpens edges one to a few
 /// pixels wide, which a picture a quarter of the frame's size or smaller
@@ -332,9 +332,8 @@ final class _GrainAt {
   }
 }
 
-/// Adds [grain] to [picture], less the grain [already] in it: deviations
-/// add as squares, so what is added has the difference of the squares, and
-/// a photo with as much grain or more gets none.
+/// Adds [grain] to [picture], less the grain [already] in it. Deviations
+/// add as squares, so what is added has the difference of the squares.
 void _addGrain(LookPicture picture, _GrainAt grain, _GrainAt? already) {
   final count = picture.width * picture.height;
   final lumaNoise = _noise(count, 0x9e3779b9);

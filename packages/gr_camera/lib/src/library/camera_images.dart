@@ -10,11 +10,6 @@ import 'package:gr_camera/src/library/request_queue.dart';
 import 'package:gr_protocol/gr_protocol.dart';
 
 /// A pending image load; [cancel] drops it while it waits for the camera.
-///
-/// [future] completes with the image, with null when the camera is not
-/// connected or the load was cancelled, and with an error when the camera
-/// failed to send it (an error answer, a timeout, or bytes that are not a
-/// JPEG).
 final class ImageRequest {
   new _();
 
@@ -26,7 +21,9 @@ final class ImageRequest {
   RequestTicket<Uint8List>? _ticket;
   bool _cancelled = false;
 
-  /// The image, or null when not connected or cancelled; see the class doc.
+  /// The image, or null when the camera is not connected or the load was
+  /// cancelled. Fails when the camera did not send it (an error answer, a
+  /// timeout, or bytes that are not a JPEG).
   Future<Uint8List?> get future => _result.future;
 
   /// Drops the load if it is still waiting; [future] then completes with
@@ -55,8 +52,7 @@ final class NotAnImageException implements Exception {
 /// Images of camera files: thumbnails (`size=thumb`) and previews
 /// (`size=view`), cached on disk under `<cacheDir>/<serial>/thumbs|views` so
 /// the grid shows them offline, plus full-size JPEGs for zooming, which
-/// stay in memory only. Each camera request has a deadline ([timeouts]).
-/// The disk copies are kept within [diskBytes].
+/// stay in memory only.
 final class CameraImages {
   /// Images of [link]'s camera, fetched through [queue], cached under
   /// [cacheDir].
@@ -108,9 +104,8 @@ final class CameraImages {
   final int memoryFull;
 
   /// \[design\] Budget for the images on disk, in bytes, across cameras.
-  /// Past it the least recently used are deleted, at start and after each
-  /// new one, except images in memory; a deleted image is fetched again
-  /// when shown. The default holds a few thousand previews.
+  /// Past it the least recently used are deleted, except images in memory.
+  /// The default holds a few thousand previews.
   final int diskBytes;
 
   /// Deadline for one camera request of each image size.
@@ -262,12 +257,11 @@ final class CameraImages {
   /// while neither [forget] dropped the file nor [cameraDropped] says
   /// [forgetCamera] dropped the camera since the request went out.
   ///
-  /// A file forgotten meanwhile left the camera, or its path now holds
-  /// another shot, but the camera still answers the request it accepted
-  /// with the file it had (\[inferred\] from the GR IV firmware:
-  /// `GetAndSendSmallImage` copies the image before sending it). Those
-  /// bytes are what the callers asked for, so they get them, but a cached
-  /// copy would outlive the file: the next [load] asks the camera again.
+  /// The camera answers a request it accepted with the file it had, also
+  /// when that file is gone meanwhile (\[inferred\] from the GR IV
+  /// firmware: `GetAndSendSmallImage` copies the image before sending it).
+  /// The callers get the bytes they asked for, but a cached copy would
+  /// outlive the file.
   Future<Uint8List> _fetch(
     CameraLibrary library,
     CameraFile f,
@@ -307,14 +301,13 @@ final class CameraImages {
     if (!_onDisk(size)) return _remember(size, key, bytes);
     final stored = await _store(file, bytes);
     if (cameraDropped()) {
-      // Forgotten while it was written. One request at a time has this
-      // path, so the file is this copy.
+      // One request at a time has this path, so the file is this copy.
       await _disk.discard(file);
       return bytes;
     }
     if (fileDropped()) {
-      // Written after [forget] deleted the path; the file is this copy,
-      // which the disk budget has not counted yet.
+      // Written after [forget] deleted the path, and not yet counted by the
+      // disk budget.
       if (stored) await _unstore(file);
       return _forgottenMeanwhile(library, f, size, bytes);
     }
@@ -325,8 +318,6 @@ final class CameraImages {
     return bytes;
   }
 
-  /// Records that [f]'s image came in after [forget] dropped the file;
-  /// the bytes go to the callers only.
   Uint8List _forgottenMeanwhile(
     CameraLibrary library,
     CameraFile f,
@@ -341,8 +332,8 @@ final class CameraImages {
     return bytes;
   }
 
-  /// Deletes [file], which [_store] wrote but the disk budget never heard
-  /// of; [forget] may have deleted it already.
+  /// Deletes [file], which the disk budget never heard of; [forget] may
+  /// have deleted it already.
   Future<void> _unstore(File file) async {
     try {
       if (file.existsSync()) await file.delete();
@@ -429,10 +420,9 @@ final class CameraImages {
     }
   }
 
-  /// Forgets each image of [f] not fetched from [current], the link whose
-  /// camera just gave the first info of [f]: an image cached on an earlier
-  /// link may be of another file that was at its path then. True when one
-  /// was dropped.
+  /// Forgets each image of [f] not fetched from [current]: one cached on an
+  /// earlier link may be of another file that was at its path then. True
+  /// when one was dropped.
   bool forgetUnlessFrom(CameraLibrary current, CameraFile f) {
     final serial = current.serial;
     var dropped = false;
@@ -459,9 +449,8 @@ final class CameraImages {
   }
 
   /// Forgets every image of [serial]'s camera, in memory and on disk, with
-  /// the rest of its folder in [cacheDir]: the camera was removed from the
-  /// app. A load still running for it keeps its image off disk. Completes
-  /// once the folder is gone.
+  /// the rest of its folder in [cacheDir]. A load still running for it
+  /// keeps its image off disk. Completes once the folder is gone.
   Future<void> forgetCamera(String serial) {
     _forgottenCameras[serial] = (_forgottenCameras[serial] ?? 0) + 1;
     _forgotten.removeWhere((id, _) => id.startsWith('$serial|'));

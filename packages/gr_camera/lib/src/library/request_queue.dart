@@ -179,10 +179,10 @@ final class _Flight<T> {
 
 /// Queued requests that every caller asking for the same key shares. A
 /// request leaves the queue once all its callers cancelled before it
-/// started. Each run has a deadline: past it the callers get an error at
-/// once and the run is aborted, but its queue slot stays taken until the
-/// run has ended, so a camera that stops answering never has more requests
-/// open than the queue allows.
+/// started. Past its deadline a run's callers get an error at once and the
+/// run is aborted, but its queue slot stays taken until it has ended, so a
+/// camera that stops answering never has more requests open than the queue
+/// allows.
 final class SharedRequests<T> {
   /// Shared requests run on [queue].
   new(this.queue);
@@ -232,9 +232,8 @@ final class SharedRequests<T> {
     return ticket;
   }
 
-  /// Runs [task] for [flight]. Past [timeout] its callers fail at once and
-  /// its signal is abandoned, but the run holds its queue slot until
-  /// [task] has ended (aborted, or by its own HTTP deadline).
+  /// Completes, freeing the queue slot, only once [task] has ended, also
+  /// when [timeout] already failed its callers.
   Future<T> _run(
     String key,
     _Flight<T> flight,

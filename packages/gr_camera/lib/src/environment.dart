@@ -11,30 +11,19 @@ import 'package:gr_camera/src/platform/tracing_wifi_control.dart';
 import 'package:gr_camera/src/platform/wifi_control.dart';
 import 'package:gr_protocol/gr_protocol.dart';
 
-/// Everything the camera layer needs from the phone, built once at start-up:
-/// the Bluetooth transport, the Wi-Fi control, the phone's location
-/// service, where the camera serves HTTP and the [TraceSink] every
-/// exchange goes to.
-///
+/// Everything the camera layer needs from the phone, built once at start-up.
 /// The real device uses [GrCameraEnvironment.device]; the demo and tests
 /// build one from a simulated camera's transport, Wi-Fi control and HTTP
-/// client. Sessions, pairing runs and scanners are created from it
-/// (`CameraSession`, `PairingRun`, `NearbyScanner`, `PresenceScanner`).
+/// client.
 final class GrCameraEnvironment {
-  /// [ble], [wifi] and [location] are wrapped so every Bluetooth exchange,
-  /// Wi-Fi call and location call reaches [trace]. Without [location] the
-  /// app may never locate the phone.
-  /// [httpFactory] overrides the HTTP client a session builds (the demo
-  /// camera serves on a loopback port). [wifiApprovalShown] emits when the
-  /// OS's own network screen covers the app during a join (Android's
-  /// approval list). [ensureBluetoothPermission] asks for the Bluetooth
-  /// permission where the OS requires one; without it permission is
-  /// assumed. [setNativeLogging] turns logging in the native code on or off.
-  /// `beginBackgroundTime` asks the OS for time to finish work off screen
-  /// ([backgroundTime]) and `forgetLeftoverWifi` removes camera networks an
-  /// earlier run left joined ([forgetLeftoverWifi]), where
-  /// [wifiOutlivesApp]; without them the time is unlimited and nothing is
-  /// removed.
+  /// [ble], [wifi] and [location] are wrapped so that every exchange reaches
+  /// [trace]. Without [location] the app may never locate the phone.
+  /// [httpFactory] overrides the HTTP client a session builds.
+  /// [ensureBluetoothPermission] asks for the Bluetooth permission where the
+  /// OS requires one; without it permission is assumed. `beginBackgroundTime`
+  /// backs [backgroundTime] and `forgetLeftoverWifi` backs
+  /// [forgetLeftoverWifi], where [wifiOutlivesApp]; without them the time is
+  /// unlimited and nothing is removed.
   new({
     required BleTransport ble,
     required WifiNetworkControl wifi,
@@ -57,8 +46,8 @@ final class GrCameraEnvironment {
        ),
        _nativeLocation = location is PlatformPhoneLocation ? location : null;
 
-  /// The real device: Bluetooth through `universal_ble`; the camera network
-  /// joined and the phone located by this package's native code.
+  /// The real device, through `universal_ble` and this package's native
+  /// code.
   factory device({required TraceSink trace}) {
     final wifi = PlatformWifiControl(trace: trace);
     return GrCameraEnvironment(
@@ -75,9 +64,8 @@ final class GrCameraEnvironment {
     );
   }
 
-  /// Direct HTTP camera at [uri] without platform Wi-Fi joining or Bluetooth
-  /// (for testing Wi-Fi-only cameras against a standalone local HTTP emulator
-  /// from an emulator or simulator over loopback/host networking).
+  /// A camera served over HTTP at [uri], without Wi-Fi joining or Bluetooth,
+  /// for testing Wi-Fi-only cameras against a local emulator.
   factory directHttp({
     required Uri uri,
     required TraceSink trace,
@@ -112,10 +100,8 @@ final class GrCameraEnvironment {
   final GrSessionOptions sessionOptions;
 
   /// Emits when the OS's own network screen covers the app while a join is
-  /// in progress (Android's approval list). It also comes back for a camera
-  /// that was approved before, after its network was disconnected by hand
-  /// in Wi-Fi settings; a join that then fails is explained and retried
-  /// only if the user agrees (see `WifiConsent.askAgain`).
+  /// in progress (Android's approval list), which can also happen for a
+  /// camera approved before (see `WifiConsent`).
   final Stream<void> wifiApprovalShown;
 
   /// A camera network joined for the app stays joined when the OS suspends
@@ -132,7 +118,7 @@ final class GrCameraEnvironment {
   final BleTransport _ble;
   final WifiNetworkControl _wifi;
 
-  /// The location service when it is this package's native one, whose
+  /// Set when the location service is this package's native one, whose
   /// logging [setNativeLogging] switches.
   final PlatformPhoneLocation? _nativeLocation;
   final GrHttpClient Function(String host, TraceSink? trace)? _httpFactory;
@@ -175,10 +161,9 @@ final class GrCameraEnvironment {
     });
   }
 
-  /// Turns logging in the phone-side native code (the Wi-Fi joining code
-  /// and the location code) on or off, following the
-  /// app's debug logging setting. Native code logs nothing until this
-  /// turns it on; environments without native code ignore it.
+  /// Turns logging in the native Wi-Fi and location code on or off. Native
+  /// code logs nothing until this turns it on; environments without native
+  /// code ignore it.
   Future<void> setNativeLogging({required bool enabled}) async {
     await _setNativeLogging?.call(enabled: enabled);
     await _nativeLocation?.setLogging(enabled: enabled);
@@ -242,10 +227,10 @@ final class GrCameraEnvironment {
   );
 }
 
-/// The phone's own location service without a camera environment around
-/// it, for the demo: a simulated camera given the phone's real location
-/// (`GrCameraEnvironment`'s `location`). Its native log lines go to [trace],
-/// and the environment it is given to switches its logging.
+/// The phone's own location service without a camera environment around it,
+/// to give a simulated camera the phone's real location. Its native log
+/// lines go to [trace], and the environment it is given to switches its
+/// logging.
 PhoneLocation devicePhoneLocation({required TraceSink trace}) =>
     PlatformPhoneLocation(trace: trace);
 

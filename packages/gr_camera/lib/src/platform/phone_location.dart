@@ -10,14 +10,11 @@ import 'package:gr_protocol/gr_protocol.dart';
 /// going with a foreground service of the location type, whose notification
 /// is the run's notice; iOS uses Core Location, and the app shows the notice
 /// as a Live Activity. Only a Live Activity can outlive the app, so only iOS
-/// ever has a Stop to hand over later ([takeRunStop]). Only Android sends
-/// the user to a settings page for location at all times
-/// ([alwaysSettingsChoice]); iOS asks over the app. Only Android has a
-/// battery optimisation to be exempted from
-/// ([backgroundUnrestricted]); iOS always answers that nothing restricts
-/// the app, because it has no such setting. Both record the history
-/// natively, so it goes on with no Flutter engine running, and hand it over
-/// through [takeHistory].
+/// ever has a Stop to hand over later ([takeRunStop]). Only Android has a
+/// settings page for location at all times ([alwaysSettingsChoice]) and a
+/// battery optimisation to be exempted from ([backgroundUnrestricted],
+/// always true on iOS). Both record the history natively, so it goes on
+/// with no Flutter engine running.
 ///
 /// Every line the native code logs and the native errors this class turns
 /// into an inert answer go to [TraceChannel.location]. Calls, their
@@ -162,13 +159,13 @@ final class PlatformPhoneLocation implements PhoneLocation {
   }
 
   /// Turns the native location code's logging on or off: its logcat or
-  /// unified log lines and the `log` lines it sends here. It follows the
-  /// app's debug logging setting and is off until this is called.
+  /// unified log lines and the `log` lines it sends here. Off until this is
+  /// called.
   Future<void> setLogging({required bool enabled}) async {
     try {
       await _channel.invokeMethod<void>('setLogging', {'enabled': enabled});
     } on MissingPluginException {
-      // No native code, so nothing to log.
+      // No native code.
     }
   }
 

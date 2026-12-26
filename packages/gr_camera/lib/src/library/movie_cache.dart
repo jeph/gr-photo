@@ -9,8 +9,7 @@ import 'package:gr_camera/src/library/disk_budget.dart';
 
 /// Thrown by [MovieDownload.done] after [MovieDownload.cancel], and when
 /// the movie or its camera was forgotten while it was copied
-/// ([MovieCache.forget], [MovieCache.forgetCamera]): the copy is not kept,
-/// and the next attempt copies whatever the camera has at the path then.
+/// ([MovieCache.forget], [MovieCache.forgetCamera]). The copy is not kept.
 final class MovieDownloadCancelled implements Exception {
   /// The only instance; carries no detail.
   const new();
@@ -47,8 +46,7 @@ final class MovieDownload {
 /// The camera serves plain GETs without byte ranges, which iOS's player
 /// requires for network playback, and on Android the player's own HTTP
 /// stack would not be bound to the camera's network. Playing a local file
-/// avoids both; a copied movie plays again without the camera. The copies
-/// are kept within [maxBytes].
+/// avoids both.
 final class MovieCache {
   /// Movies cached under [cacheDir].
   new({required this.cacheDir, this.maxBytes = 1 << 30}) {
@@ -66,10 +64,8 @@ final class MovieCache {
   final Directory cacheDir;
 
   /// \[design\] Budget for the copies, in bytes, across cameras. Past it
-  /// the least recently played are deleted, at start, after each new copy
-  /// and when a hold ends, except a copy in progress and copies [hold]
-  /// holds (a movie on screen); a deleted movie is copied again when
-  /// played.
+  /// the least recently played are deleted, except a copy in progress and
+  /// copies [hold] holds.
   final int maxBytes;
 
   /// Per destination, the latest attempt settling (success or failure).
@@ -124,9 +120,8 @@ final class MovieCache {
   /// previous attempt for the same movie has settled, so a cancelled copy
   /// that is still unwinding cannot delete or overwrite a retry's data.
   ///
-  /// A copy [forget] dropped the movie during ends with
-  /// [MovieDownloadCancelled] and leaves nothing on disk: the movie left
-  /// the camera, or its path now holds another one, but the camera may
+  /// A copy during which [forget] dropped the movie ends with
+  /// [MovieDownloadCancelled] and leaves nothing on disk: the camera may
   /// still finish sending the file it had (\[inferred\], as webapid's
   /// `GetAndSendSmallImage` does for images).
   MovieDownload download(CameraLibrary library, CameraFile f) {
@@ -174,9 +169,8 @@ final class MovieCache {
       } catch (_) {
         if (staging.existsSync()) await staging.delete();
         if (cameraDropped()) {
-          // The camera was forgotten meanwhile, its folder deleted. A later
-          // copy of this movie waits for this one, so the file is this
-          // copy.
+          // A later copy of this movie waits for this one, so the file is
+          // this copy.
           await _disk.discard(file);
           throw const MovieDownloadCancelled();
         }
@@ -203,10 +197,9 @@ final class MovieCache {
     return download;
   }
 
-  /// Deletes [serial]'s copy of [f], at once so [cached] no longer finds
-  /// it: the file is gone from the camera, or its path now holds another
-  /// movie. A copy in progress is not kept either: it may be of the file
-  /// that was there, and ends with [MovieDownloadCancelled].
+  /// Deletes [serial]'s copy of [f] before returning: the file is gone from
+  /// the camera, or its path now holds another movie. A copy in progress
+  /// ends with [MovieDownloadCancelled].
   void forget(String serial, CameraFile f) {
     final file = fileFor(serial, f);
     _forgotten[file.path] = (_forgotten[file.path] ?? 0) + 1;
@@ -230,10 +223,9 @@ final class MovieCache {
     _disk.removed(file);
   }
 
-  /// Deletes the copy of [f] unless it was made from [current], the link
-  /// whose camera just gave the first info of [f]: a copy made on an
-  /// earlier link may be of another movie that was at its path then. True
-  /// when one was deleted.
+  /// Deletes the copy of [f] unless it was made from [current]: one made on
+  /// an earlier link may be of another movie that was at its path then.
+  /// True when one was deleted.
   bool forgetUnlessFrom(CameraLibrary current, CameraFile f) {
     final file = fileFor(current.serial, f);
     if (identical(_copiedFrom[file.path], current)) return false;
@@ -243,9 +235,8 @@ final class MovieCache {
   }
 
   /// Deletes every copy of [serial]'s camera, with the rest of its folder
-  /// in [cacheDir]: the camera was removed from the app. A copy still in
-  /// progress for it is not kept: it ends with [MovieDownloadCancelled].
-  /// Completes once the folder is gone.
+  /// in [cacheDir]. A copy still in progress for it ends with
+  /// [MovieDownloadCancelled]. Completes once the folder is gone.
   Future<void> forgetCamera(String serial) {
     _forgottenCameras[serial] = (_forgottenCameras[serial] ?? 0) + 1;
     final prefix = '${cacheDir.path}/$serial/';

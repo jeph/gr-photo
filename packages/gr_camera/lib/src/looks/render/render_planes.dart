@@ -1,6 +1,5 @@
 /// Pictures as planes of numbers, and the resizing and filtering every
-/// camera's look rendering shares. Nothing here knows a camera; what a
-/// camera does with it lives in that camera's renderer.
+/// camera's look rendering shares. Nothing here knows a camera.
 library;
 
 import 'dart:math' as math;
@@ -67,9 +66,8 @@ final class Plane {
     return out;
   }
 
-  /// This plane at twice the size, cut to [width] by [height], with
-  /// straight lines between its values. Each value sits where
-  /// [everyOther] would pick it up again.
+  /// Like [doubled], but each value sits where [everyOther] would pick it
+  /// up again.
   Plane spread(int width, int height) => _doubled(width, height, 0);
 
   /// Position `x` of the doubled plane reads position `(x + shift) / 2`
@@ -233,7 +231,7 @@ final class LookPicture {
     return rgba;
   }
 
-  /// Stores the R, G, B (0 to 255) in [pixel] as pixel [index].
+  /// [pixel] holds R, G, B of 0 to 255, and is overwritten.
   void _store(int index, Float64List pixel) {
     pixel[0] /= 255;
     pixel[1] /= 255;

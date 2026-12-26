@@ -2,10 +2,10 @@ import 'dart:async';
 import 'dart:io';
 
 /// Keeps the files of one on-disk cache within [maxBytes]: past it the
-/// least recently used files are deleted, once the existing files have been
-/// indexed at start and after each new file, except those [keep] protects
-/// and those [hold] holds. When a file was last used is kept in its
-/// modification time, so the order survives a restart.
+/// least recently used are deleted, at start and after each new file,
+/// except those [keep] protects and those [hold] holds. When a file was
+/// last used is kept in its modification time, so the order survives a
+/// restart.
 ///
 /// The files are those in `<cacheDir>/<camera>/<folder>/` for each of
 /// [folders]. Staging files ([isStaging]) count only once nothing has
@@ -87,8 +87,7 @@ final class DiskBudget {
   });
 
   /// Deletes [camera]'s folder in the cache, with every cache's files in
-  /// it, held ones included: the camera was removed from the app.
-  /// Completes once it is gone.
+  /// it, held ones included. Completes once it is gone.
   Future<void> forgetCamera(String camera) {
     _run(() async {
       final dir = Directory('${cacheDir.path}/$camera');

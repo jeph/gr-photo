@@ -7,10 +7,9 @@ import 'package:gr_protocol/gr_protocol.dart';
 /// Control Custom slot (C1–C3) holds it and `/imgctrl` reports it for a
 /// photo (research/protocol/image-control.md §1).
 ///
-/// A look keeps everything its bytes held: the header (format version and
-/// byte 1) and any base or parameter GR Photo does not know. A look read from
-/// a camera therefore writes back unchanged, and only what GR Photo knows is
-/// shown: [base], [values].
+/// A look keeps everything its bytes held, including the header (format
+/// version and byte 1) and any base or parameter GR Photo does not know, so
+/// one read from a camera writes back unchanged.
 @immutable
 final class Look {
   new _(this._blob);
@@ -53,8 +52,8 @@ final class Look {
   int? get unknownBaseNumber => base == null ? _blob.base.raw : null;
 
   /// The parameters GR Photo knows and their values, in the order the look
-  /// lists them; unmodifiable. Parameters it does not know are kept, but
-  /// left out here. A parameter listed twice has its first value.
+  /// lists them; unmodifiable. A parameter listed twice has its first
+  /// value.
   late final Map<LookParameter, int> values = _knownValues();
 
   /// The value of [parameter], or null when the look does not have it.
@@ -73,14 +72,13 @@ final class Look {
   }
 
   /// This look on [base] instead: the parameters [base] has, in wire-id
-  /// order, each keeping its value when this look has it and starting at
-  /// its initial value when not. Only a value the camera refuses on [base]
-  /// ([LookRange.refused]) is not kept: HDR Tone's Black & White toning on
-  /// the Monochrome's HDR Tone. A value the editor merely does not offer,
-  /// such as HDR Tone Level 0 in a look from a camera, stays, so setting
-  /// the base a look already has changes nothing the camera takes. The
-  /// header stays. That the camera wants exactly its base's parameters is
-  /// \[inferred\] from the firmware's per-base settings.
+  /// order, each keeping its value when this look has one and starting at
+  /// its initial value when not. A value the camera refuses on [base]
+  /// ([LookRange.refused]) is not kept, but one the editor merely does not
+  /// offer, such as HDR Tone Level 0, is, so setting the base a look
+  /// already has changes nothing the camera takes. The header stays. That
+  /// the camera wants exactly its base's parameters is \[inferred\] from
+  /// the firmware's per-base settings.
   Look withBase(LookBase base) => Look._(
     BleImageControlBlob(
       version: _blob.version,
@@ -102,8 +100,7 @@ final class Look {
   }
 
   /// What this look does to a picture, apart from how its bytes lay it
-  /// out: compare two looks' settings with `==` to tell whether they are
-  /// the same look.
+  /// out; equal for two looks that are the same.
   late final LookSettings settings = LookSettings._(_blob);
 
   /// The look as the Custom slots and `/imgctrl` carry it: the header, each
@@ -156,9 +153,9 @@ final class Look {
 /// by value: two looks with equal settings are the same look, whatever
 /// their bytes.
 ///
-/// The settings are derived from a look's bytes and never stored, so what
-/// counts as the same look can change without converting saved looks. Only
-/// what the look means is compared \[design\]:
+/// They are never stored, so what counts as the same look can change
+/// without converting saved looks. Only what the look means is compared
+/// \[design\]:
 ///
 /// - the header (format version and byte 1) is left out, so a look still
 ///   matches after a camera stored it in its own format version;

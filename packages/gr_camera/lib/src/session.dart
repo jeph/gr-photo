@@ -14,17 +14,11 @@ import 'package:gr_protocol/gr_protocol.dart';
 /// What a [CameraSession] asks the app before and around joining the
 /// camera's Wi-Fi.
 ///
-/// [ask] runs before the first join of the session (the join loop retries,
-/// so once is enough); answering false ends the Wi-Fi start with
-/// [GrSessionException.wifiDeclined]. [joined] records a successful join
-/// so the app can skip the question next time.
-///
 /// Android can still show its network list for a network it approved
 /// before (after the user disconnected it in Wi-Fi settings). When that
 /// list covered a failed join of a camera approved before
 /// ([cameraApproved]), [askAgain] explains it and, if the user agrees, the
-/// join runs again, bringing the list back. Joins of an approved camera tell
-/// the platform so (`WifiNetworkControl.join`'s `approved`).
+/// join runs again, bringing the list back.
 final class WifiConsent {
   /// The app's answers; see the class doc for when each runs.
   const new({
@@ -35,7 +29,8 @@ final class WifiConsent {
   });
 
   /// Asks the user before the session's first join of the camera network
-  /// (its SSID is passed); false declines.
+  /// (its SSID is passed); false ends the Wi-Fi start with
+  /// [GrSessionException.wifiDeclined].
   final Future<bool> Function(String ssid) ask;
 
   /// Explains a failed join of an approved camera's network (SSID passed)
@@ -45,7 +40,7 @@ final class WifiConsent {
   /// The user approved this camera's network before.
   final bool Function() cameraApproved;
 
-  /// Records a successful join.
+  /// Records a successful join, so the app can skip the question next time.
   final Future<void> Function() joined;
 }
 
@@ -121,16 +116,13 @@ final class CameraSession {
   /// The camera's battery and storages, for the whole session.
   late final CameraStatus status;
 
-  /// Live geotagging and clock sync for this camera, for the whole
-  /// session: it does nothing until the app gives it its settings
-  /// (`CameraGeotagging.configure`), and stops when the session closes.
+  /// Live geotagging and clock sync, for the whole session; does nothing
+  /// until `CameraGeotagging.configure` gives it its settings.
   late final CameraGeotagging geotagging;
 
-  /// The paired camera's serial number, which [connectBluetooth] links to.
   String? _serial;
 
-  /// The model and firmware recorded for the camera, which fill in what a
-  /// link does not read ([body]).
+  /// Fills in what a link does not read ([body]).
   CameraBody _saved = CameraBody.unknown;
   CameraLibrary? _library;
 
@@ -162,9 +154,8 @@ final class CameraSession {
   /// those drops are the camera's own and no loss.
   bool get bleReconnecting => _session.bleReconnecting;
 
-  /// This session turned the camera off and the camera has not settled
-  /// yet: until it is linked again in its off state, or the time for that
-  /// runs out.
+  /// This session turned the camera off, and it is not yet linked again in
+  /// its off state, nor has the time for that run out.
   bool get turningOff => _session.turningOff;
 
   /// The session let go of a camera that is off and only reads its
@@ -184,9 +175,8 @@ final class CameraSession {
   bool get wifiOnly => _session.wifiOnly;
 
   /// The camera's model and firmware, for what it supports: as it reported
-  /// them over Bluetooth or `/v1/props` when it last linked, with what it
-  /// did not report (or before the first link, everything) from the `saved`
-  /// record given to [connectBluetooth] or [connectWifi].
+  /// them when it last linked, and the rest from the `saved` record given
+  /// to [connectBluetooth] or [connectWifi].
   CameraBody get body {
     if (_session.identity case final identity?) {
       return CameraBody.reported(identity).completedBy(_saved);
@@ -304,14 +294,12 @@ final class CameraSession {
   Stream<GrChangeEvent>? get changes => _session.changes?.events;
 
   /// The camera's photos while its Wi-Fi is verified; null otherwise. Each
-  /// verified Wi-Fi link gives a new [CameraLibrary] (the same one for as
-  /// long as that link lasts), so a view-model tells a rejoin apart with
-  /// `identical` and drops work begun on the link that went.
+  /// verified Wi-Fi link gives a new [CameraLibrary], so a rejoin can be
+  /// told apart with `identical`.
   CameraLibrary? get library {
     final http = _session.http;
     // The session keeps its HTTP client across a recovered link but opens
-    // a new change socket for each verified one, so the socket marks the
-    // link.
+    // a new change socket for each, so the socket marks the link.
     final link = _session.changes;
     final serial = _serial;
     if (http == null ||
@@ -331,11 +319,9 @@ final class CameraSession {
       http,
       serial: serial,
       props: () => _session.props,
-      // Read when a view-model listens; a later link's socket must not
-      // reach this library.
+      // A later link's socket must not reach this library.
       changes: () => identical(_session.changes, link) ? link : null,
-      // A request on a link that has gone failed with it; only the current
-      // link is probed.
+      // Only the current link is probed.
       checkWifi: () async =>
           identical(_session.changes, link) && await _session.checkWifi(),
       event: _environment.event,
@@ -366,9 +352,8 @@ final class CameraSession {
   );
 }
 
-/// The camera layer's Wi-Fi control: asks [WifiConsent] first and handles
-/// Android's approval list coming back for an approved camera (see
-/// [WifiConsent]).
+/// Asks [WifiConsent] before joining, and again when Android's approval
+/// list came back for an approved camera.
 final class _ConsentWifi implements WifiNetworkControl {
   new(this._inner, {required this.approvalShown, required this.consent});
 

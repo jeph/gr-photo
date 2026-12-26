@@ -40,7 +40,7 @@ enum WifiSetupFailure {
 
 /// Failure reported by [WifiCameraSetup.start].
 final class WifiSetupException implements Exception {
-  /// Creates a setup failure with [reason] and optional diagnostic details.
+  /// A failure for [reason].
   const new(
     this.reason,
     this.message, {
@@ -79,8 +79,7 @@ final class WifiSetupException implements Exception {
 /// can take it over without prompting the user again. On failure or [cancel],
 /// any Wi-Fi join opened by this run is released.
 final class WifiCameraSetup {
-  /// Creates one setup attempt for [ssid] and [passphrase] on the given camera
-  /// environment.
+  /// One attempt to set up the camera on network [ssid].
   new(
     this._camera, {
     required String ssid,
@@ -123,8 +122,7 @@ final class WifiCameraSetup {
   /// Whether [cancel] was called.
   bool get cancelled => _cancelled;
 
-  /// Joins the camera's Wi-Fi, verifies `/v1/props`, and returns the
-  /// [GrPairedCamera] record to persist. Throws [WifiSetupException] on
+  /// Completes with the record to persist. Throws [WifiSetupException] on
   /// failure or cancellation.
   Future<GrPairedCamera> start({
     void Function(WifiSetupStage stage)? onStage,

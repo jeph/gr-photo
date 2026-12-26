@@ -43,8 +43,7 @@ final class NearbyCamera {
 }
 
 /// Lists GR cameras advertising nearby, for picking one to pair. The model,
-/// serial and power state come from the Ricoh manufacturer data, so nobody
-/// picks a model by hand.
+/// serial and power state come from the Ricoh manufacturer data.
 final class NearbyScanner extends ChangeNotifier {
   /// A scanner on [camera]'s Bluetooth.
   new(GrCameraEnvironment camera) : _transport = camera.ble;

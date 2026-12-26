@@ -6,10 +6,10 @@ import 'package:gr_camera/src/library/camera_file.dart';
 import 'package:gr_camera/src/looks/look.dart';
 import 'package:gr_protocol/gr_protocol.dart';
 
-/// The photos of one camera over one verified Wi-Fi link: listing, file
-/// info, listing-change notices and transfers. A `CameraSession` gives a
-/// new one each time its Wi-Fi comes up (`CameraSession.library`), so work
-/// begun on a link that has since gone is told apart with `identical`.
+/// The photos of one camera over one verified Wi-Fi link. A `CameraSession`
+/// gives a new one each time its Wi-Fi comes up (`CameraSession.library`),
+/// so work begun on a link that has since gone is told apart with
+/// `identical`.
 final class CameraLibrary {
   new _(
     this._http, {
@@ -21,11 +21,9 @@ final class CameraLibrary {
     this._supportsNonJpegThumb = true,
   });
 
-  /// A library over [http] directly, without a session: for tests that
-  /// drive a simulated camera's HTTP server. [changes] stands for the
-  /// session's `/v1/changes` socket and [checkWifi] for its Wi-Fi check
-  /// (without one the camera counts as answering). Camera-layer decisions
-  /// go to [trace].
+  /// A library over [http] directly, without a session. [changes] stands
+  /// for the session's `/v1/changes` socket and [checkWifi] for its Wi-Fi
+  /// check; without one the camera counts as answering.
   @visibleForTesting
   factory overHttp(
     GrHttpClient http, {
@@ -138,8 +136,6 @@ final class CameraLibrary {
         }
         files.addAll(found);
       } on GrApiException catch (e) {
-        // [listedStorages] leaves out storages the camera reports as not
-        // available, so this one should list; another storage still does.
         _event('library.storageSkipped', {'storage': storage, 'error': '$e'});
         failed.add(storage);
         failure = e;
@@ -179,8 +175,7 @@ final class CameraLibrary {
 
   /// A request failed ([after] says which): asks the camera once whether
   /// its Wi-Fi still works. When it does not, the session counts the link
-  /// as lost and recovers it (the app leaves the camera's pages). True
-  /// while the camera answers.
+  /// as lost and recovers it. True while the camera answers.
   Future<bool> checkWifi({required String after}) async {
     final check = _checkWifi;
     final answers = check == null || await check();
@@ -232,8 +227,6 @@ final class CameraLibrary {
       final f = files[i];
       final folder = Directory('${dir.path}/${f.storage ?? 'x'}_${f.dir}');
       final out = File('${folder.path}/${f.name}');
-      // A file finished before a pause stays; only the interrupted one
-      // starts over.
       if (out.existsSync()) {
         _event('download.kept', {'file': '$f', 'path': out.path});
       } else {
@@ -337,9 +330,8 @@ bool isConnectionError(Object error) =>
     error is TimeoutException ||
     error is GrMalformedResponseException;
 
-/// Why a transfer from the camera failed. The app puts it into words; the
-/// fields carry what the camera answered. The thrown error itself, with the
-/// platform's description, is for the debug log.
+/// Why a transfer from the camera failed; the fields carry what the camera
+/// answered.
 sealed class TransferFailure {
   const new();
 

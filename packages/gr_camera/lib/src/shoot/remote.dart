@@ -4,15 +4,12 @@ import 'package:flutter/foundation.dart';
 import 'package:gr_camera/src/environment.dart';
 import 'package:gr_protocol/gr_protocol.dart';
 
-/// Remote shooting over Bluetooth for one session (mock `b-remote`): the
-/// camera turned on in shooting mode, its readouts, the shutter, the
-/// self-timer and the drive mode. Battery and shots left are the
-/// session's `CameraStatus`.
+/// Remote shooting over Bluetooth for one session. Battery and shots left
+/// are the session's `CameraStatus`.
 ///
 /// Every readout and control is BLE (ble.md, Camera Control and Camera
 /// State services); the shutter is Operation Request `01 01` (release with
-/// AF), in live view too. The readouts are those of the session's camera:
-/// a new session starts with none.
+/// AF), in live view too.
 final class CameraRemote extends ChangeNotifier {
   new _(this._session, this._camera, this._onModeChanged) {
     _events = _session.events.listen((e) {
@@ -24,7 +21,6 @@ final class CameraRemote extends ChangeNotifier {
   final GrSession _session;
   final GrCameraEnvironment _camera;
 
-  /// Tells the session's live view that the mode dial moved.
   final void Function() _onModeChanged;
 
   late final StreamSubscription<GrSessionEvent> _events;
@@ -76,8 +72,8 @@ final class CameraRemote extends ChangeNotifier {
     }
   }
 
-  /// The camera was switched off: it takes no picture and runs no
-  /// countdown any more. The other readouts keep their last values.
+  /// Ends a capture and a countdown; the other readouts keep their last
+  /// values.
   void cameraSwitchedOff() {
     _capturing = false;
     _countdownEnds = null;

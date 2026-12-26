@@ -29,9 +29,8 @@ final class InertBleTransport implements BleTransport {
   Future<void> close() async {}
 }
 
-/// A [WifiNetworkControl] for direct-HTTP testing environments (such as a
-/// standalone local HTTP emulator reachable over `10.0.2.2` or `127.0.0.1`
-/// without a Wi-Fi radio): validates non-empty credentials and reports joined
+/// A [WifiNetworkControl] for the same environments as [InertBleTransport]:
+/// checks that the credentials are not empty and reports joined
 /// immediately.
 final class DirectHttpWifiControl implements WifiNetworkControl {
   /// Creates a direct-HTTP Wi-Fi control.

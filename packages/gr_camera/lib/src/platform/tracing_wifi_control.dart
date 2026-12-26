@@ -3,10 +3,7 @@ import 'dart:async';
 import 'package:gr_protocol/gr_protocol.dart';
 
 /// Wraps a [WifiNetworkControl] so every call, with its arguments and
-/// outcome, and every reported loss reaches [TraceChannel.wifi]. The
-/// environment applies it to whatever control it is given (the device's
-/// native one or a simulated camera's), so a log shows the same Wi-Fi steps
-/// in both.
+/// outcome, and every reported loss reaches [TraceChannel.wifi].
 ///
 /// The join arguments include the camera's passphrase: the log is meant to
 /// show exactly what was asked of the OS.

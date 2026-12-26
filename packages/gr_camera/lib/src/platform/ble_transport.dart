@@ -9,13 +9,12 @@ import 'package:universal_ble/universal_ble.dart';
 /// Windows, Linux). `universal_ble` is a process-wide singleton, so create
 /// one transport per app.
 ///
-/// The phone holds one link per camera, which `universal_ble` addresses by
-/// device id, so owners asking for the same camera share it. Each
-/// [connect] hands out its own [BleConnection]; the link is only closed by
-/// the newest one, so a run that was cancelled while connecting cannot
-/// drop the link a newer session or pairing run has been given. Connects
-/// and disconnects of one device run one after another, so a connect never
-/// gets a link that is still being set up or closed.
+/// The phone holds one link per camera, so owners asking for the same
+/// camera share it. Each [connect] hands out its own [BleConnection]; only
+/// the newest one closes the link, so a run cancelled while connecting
+/// cannot drop the link a newer session or pairing run has been given.
+/// Connects and disconnects of one device run one after another, so a
+/// connect never gets a link that is still being set up or closed.
 final class UniversalBleTransport implements BleTransport {
   /// GR WORLD requests a 512-byte MTU right after connecting (ble.md
   /// §Connection, pairing and reconnect).
@@ -23,7 +22,6 @@ final class UniversalBleTransport implements BleTransport {
 
   final Map<String, _UniversalBleLink> _links = {};
 
-  /// Connects and disconnects, one device at a time.
   final _deviceOps = _Serial();
 
   /// Everyone scanning now; one platform scan serves them all.
@@ -33,10 +31,8 @@ final class UniversalBleTransport implements BleTransport {
   _ScanNeed? _scanning;
   StreamSubscription<BleDevice>? _results;
 
-  /// Starts and stops of the platform scan, one after another: a scan
-  /// asked for while the previous one is stopping (the Cameras screen's
-  /// nearby scan ending as a connection starts its own) starts once that
-  /// has completed.
+  /// Starts and stops of the platform scan, one after another: a scan asked
+  /// for while the previous one is stopping starts once that has completed.
   Future<void> _scanOp = Future.value();
 
   @override
@@ -56,17 +52,14 @@ final class UniversalBleTransport implements BleTransport {
   /// scanning (Android 12+ nearby-devices); a no-op elsewhere.
   Future<void> requestPermissions() => _guard(UniversalBle.requestPermissions);
 
-  /// Scans share the one platform scan `universal_ble` has: a session
-  /// that reads the advertisements of a camera it let go of scans for as
-  /// long as it lasts, next to the Cameras screen's scan or a pairing
-  /// run's. Each listener gets the advertisements its [serviceUuids] ask
-  /// for; the platform filters only while every listener has a filter, and
-  /// listens as much of the time as the listener that asks for most.
+  /// Scans share the one platform scan `universal_ble` has. Each listener
+  /// gets the advertisements its [serviceUuids] ask for; the platform
+  /// filters only while every listener has a filter, and listens as much
+  /// of the time as the listener that asks for most.
   ///
-  /// Without a [rate], a search (no filter: a screen shows the results, or
-  /// a connection looks for its camera) listens all the time, because
-  /// Android's low-power mode misses cameras, and a filtered scan is a
-  /// watch at low power.
+  /// Without a [rate], a scan without a filter listens all the time,
+  /// because Android's low-power mode misses cameras, and a filtered one
+  /// is a watch at low power.
   @override
   Stream<BleAdvertisement> scan({
     List<String> serviceUuids = const [],
@@ -220,7 +213,6 @@ final class UniversalBleTransport implements BleTransport {
   );
 }
 
-/// One listener of [UniversalBleTransport.scan].
 final class _Scanner {
   new(this.controller, this.services, this.rate);
 
@@ -229,7 +221,6 @@ final class _Scanner {
   /// The services it asked for, canonical; empty for every advertisement.
   final Set<String> services;
 
-  /// How much of the time it wants the scan to listen.
   final BleScanRate rate;
 
   bool wants(BleAdvertisement advertisement) =>
@@ -242,8 +233,7 @@ final class _ScanNeed {
   const new(this.services, this.rate);
 
   /// Null without listeners. One listener without a filter makes the whole
-  /// scan unfiltered; otherwise the platform filters to every service
-  /// asked for. It listens as much as the listener that asks for most.
+  /// scan unfiltered.
   static _ScanNeed? of(List<_Scanner> scanners) {
     if (scanners.isEmpty) return null;
     final rate = scanners
@@ -258,7 +248,6 @@ final class _ScanNeed {
   /// The services the platform filters to; empty for no filter.
   final Set<String> services;
 
-  /// How much of the time the platform scan listens.
   final BleScanRate rate;
 
   @override
@@ -396,7 +385,6 @@ final class _UniversalBleLink {
     return false;
   }
 
-  /// Set when a disconnect carried a [_isBondRejection] code.
   bool bondRejected = false;
 
   final String deviceId;
@@ -418,7 +406,6 @@ final class _UniversalBleLink {
   /// notifications per characteristic, not per listener.
   final Map<String, int> _subscribers = {};
 
-  /// Enables and disables, one characteristic at a time.
   final _notifyOps = _Serial();
 
   bool get isClosed => _disconnected.isCompleted;
@@ -427,8 +414,7 @@ final class _UniversalBleLink {
 
   Future<BleDisconnect> get disconnected => _disconnected.future;
 
-  /// A new connection for a new owner; older ones can no longer close the
-  /// link.
+  /// Older connections can no longer close the link.
   _UniversalBleConnection handOut() => _newest = _UniversalBleConnection(this);
 
   /// [connection]'s owner is done with the link: the newest connection
@@ -670,7 +656,7 @@ String _canonicalOrSelf(String uuid) {
   }
 }
 
-/// Runs a `universal_ble` call, translating its errors into [BleException].
+/// Translates `universal_ble` errors into [BleException].
 Future<T> _guard<T>(Future<T> Function() op) async {
   try {
     return await op();

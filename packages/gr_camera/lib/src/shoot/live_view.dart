@@ -28,28 +28,26 @@ final class FocusMark {
   /// A mark at [at] in [state].
   const new(this.at, this.state);
 
-  /// 0..1 of the frame as the camera sends it (before any turn for
-  /// [CameraLiveView.orientation]), origin top-left.
+  /// 0..1 of the frame as the camera sends it, before any turn for
+  /// [CameraLiveView.orientation]; origin top-left.
   final Offset at;
 
   /// How the focus at [at] went.
   final FocusState state;
 }
 
-/// Live view over the camera's Wi-Fi for one session (mock `b-shoot`,
-/// remote-shooting.md): the MJPEG picture from `GET /v1/liveview`, tap to
-/// focus (`POST /v1/lens/focus pos=X,Y`), the exposure settings from
-/// `/v1/props` and their lists, changed with `PUT /v1/params/camera`, and
-/// the pictures taken meanwhile, from the change WebSocket.
+/// Live view over the camera's Wi-Fi for one session
+/// (remote-shooting.md): the MJPEG picture from `GET /v1/liveview`, tap to
+/// focus, the exposure settings, and the pictures taken meanwhile, from the
+/// change WebSocket.
 ///
-/// It runs between [start] and [stop]: the app starts it while live view
-/// is wanted and the camera's Wi-Fi is up, and stops it otherwise. The
-/// pictures it has ([shots]) are followed while stopped too.
+/// It runs between [start] and [stop]; [shots] are followed while stopped
+/// too.
 final class CameraLiveView extends ChangeNotifier {
   new _(this._session, this._camera, this.settingsPoll, this._body) {
     _sessionEvents = _session.events.listen((e) {
-      // Each Wi-Fi join opens a new socket; [start] takes it while live
-      // view runs, and the [shots] of a stopped one need it here.
+      // Each Wi-Fi join opens a new socket, which the [shots] of a stopped
+      // live view need too.
       if (e.kind == 'changes.open' && _shots.isNotEmpty) _watchChanges();
     });
   }
@@ -73,8 +71,8 @@ final class CameraLiveView extends ChangeNotifier {
   int _run = 0;
   Timer? _retry;
 
-  /// The focus the camera is running: its point, and the `captureId` of
-  /// its answer once that came. One at a time; see [focusAt].
+  /// The point of the focus the camera is running, and the `captureId` of
+  /// its answer once that came.
   (Offset, String?)? _focusing;
 
   /// The newest tap made while [_focusing]; sent when that ends.
@@ -83,21 +81,21 @@ final class CameraLiveView extends ChangeNotifier {
   /// Ends [_focusing] if no `lens` change comes.
   Timer? _focusWait;
 
-  /// `lens` changes that came while [_focusing] waited for its answer:
-  /// they travel on the WebSocket, the answer on another connection, so
-  /// either may come first. Matched by `captureId` once the answer is in.
+  /// `lens` changes that came before [_focusing]'s answer: they travel on
+  /// different connections, so either may come first. Matched by
+  /// `captureId` once the answer is in.
   final _earlyLens = <(String?, bool)>[];
 
   /// Bumped by [stop] and each focus request, so an answer from an earlier
   /// request or before a stop is dropped.
   int _focusRun = 0;
 
-  /// Counts focus lock/unlock/shoot mutations and WebSocket focus changes so
-  /// an older `/v1/props` read does not overwrite newer GR II focus-lock state.
+  /// Counts focus-lock changes, so that an older `/v1/props` read does not
+  /// overwrite newer GR II focus-lock state.
   int _focusChanges = 0;
 
-  /// True while a GR II [focusAt] started from an already-locked state has not
-  /// yet observed the camera drop the previous lock (`focusLocked: false`).
+  /// A GR II [focusAt] began while focus was locked, and the camera has not
+  /// yet reported dropping that lock (`focusLocked: false`).
   bool _focusAwaitingUnlock = false;
 
   /// Completes when the active focus chain ([_focusing] and any queued
@@ -107,7 +105,7 @@ final class CameraLiveView extends ChangeNotifier {
   final _settings = SettingWrites();
   FocusMark? _focus;
 
-  /// See [shots]; replaced when it changes, never changed in place.
+  /// Replaced when it changes, never changed in place.
   List<CameraFile> _shots = const [];
   String? _streamError;
 
@@ -120,8 +118,8 @@ final class CameraLiveView extends ChangeNotifier {
   /// Why the last stream ended; cleared by the next frame.
   String? get streamError => _streamError;
 
-  /// `/v1/props` with the exposure settings and their lists, and changes
-  /// not answered yet.
+  /// `/v1/props` with changes the camera has not answered yet applied; null
+  /// until read.
   GrProps? get props => _settings.props;
 
   /// The focus running or waiting ([FocusState.focusing], at the newest
@@ -129,13 +127,10 @@ final class CameraLiveView extends ChangeNotifier {
   /// without a result, and after [stop].
   FocusMark? get focus => _focus;
 
-  /// The files the camera reported as added while live view ran (pictures
-  /// taken from the app or on the camera), oldest first, without those it
-  /// reported deleted since, also after [stop]: a deleted file is not a
-  /// picture to show on the next [start]. A RAW+JPEG picture is two of
-  /// them. Each is named as the library lists it, so its image and info
-  /// come from there. They stay through [stop] and the next [start];
-  /// [forgetShots] empties them. Another list each time it changes.
+  /// The files the camera reported as added while live view ran, oldest
+  /// first, without those it reported deleted since, also after [stop]. A
+  /// RAW+JPEG picture is two of them. Each is named as the library lists it.
+  /// They stay until [forgetShots]; the list is replaced when it changes.
   ///
   /// Deletes are known from the change WebSocket only, so a file deleted
   /// while the Wi-Fi was down stays.
@@ -193,11 +188,11 @@ final class CameraLiveView extends ChangeNotifier {
     }
   }
 
-  /// Whether [key] can be changed in the camera's current mode. Cameras with
-  /// [CameraFeature.modeFilteredExposureLists] (GR III/IV) narrow each list
-  /// to the editable choices; GR II firmware 3.00 always returns the full
-  /// `avList`, `tvList` and `xvList` in still modes even when the mode fixes
-  /// them (research/protocol/gr2-http-api.md §5.2, §5.4).
+  /// Whether [key] can be changed in the camera's current mode. The lists
+  /// alone say so only on cameras with
+  /// [CameraFeature.modeFilteredExposureLists]; GR II firmware 3.00 always
+  /// returns the full `avList`, `tvList` and `xvList` in still modes
+  /// (research/protocol/gr2-http-api.md §5.2, §5.4).
   bool isSettingEditable(String key) {
     if (!modeSettled && modeSettings.contains(key)) return false;
     final props = _settings.props;
@@ -233,10 +228,10 @@ final class CameraLiveView extends ChangeNotifier {
         p.exposureMode != 'movie';
   }
 
-  /// Releases the shutter over HTTP on cameras with [CameraFeature.httpShutter]
-  /// (GR II). In movie mode, toggles recording with `/v1/camera/shoot/start`
-  /// and `/v1/camera/shoot/finish`. In still mode, calls `/v1/camera/shoot`
-  /// with `af=camera` when focus is locked or `af=on` otherwise.
+  /// Releases the shutter over HTTP on cameras with
+  /// [CameraFeature.httpShutter] (GR II); in movie mode, starts or stops
+  /// recording. A still keeps a locked focus (`af=camera`) and focuses
+  /// otherwise (`af=on`).
   Future<void> shoot() async {
     final http = _http;
     if (http == null ||
@@ -259,10 +254,8 @@ final class CameraLiveView extends ChangeNotifier {
           _log('httpShutter.movieStart', {'ms': watch.elapsedMilliseconds});
         }
       } else {
-        // Wait for any in-flight tap-to-focus lock to settle so the shutter
-        // sends `af=camera` on the tapped point instead of `af=on`, which
-        // would drop the touch focus and refocus elsewhere
-        // (research/protocol/gr2-http-api.md §8.2).
+        // Wait for a tap's focus lock to settle: `af=on` would drop it and
+        // refocus elsewhere (research/protocol/gr2-http-api.md §8.2).
         while (_focusDone != null) {
           await _focusDone!.future;
           if (_closed || _http == null) return;
@@ -279,11 +272,10 @@ final class CameraLiveView extends ChangeNotifier {
           'focused': result.focused,
           'focusLocked': result.fields.boolean('focusLocked'),
         });
-        // Do not force `_focusLocked = false` here: `af=camera` releases with
-        // the held lock (research/protocol/gr2-http-api.md §8.2) and the HTTP
-        // reply reports pre-capture state. Subsequent WebSocket `camera`
-        // changes and `/v1/props` reads keep `_focusLocked` aligned with the
-        // camera.
+        // `_focusLocked` is left alone: `af=camera` releases with the held
+        // lock (research/protocol/gr2-http-api.md §8.2) and the HTTP reply
+        // reports pre-capture state. Later `camera` changes and `/v1/props`
+        // reads keep it right.
         unawaited(_refreshProps(activeHttp, 'shoot'));
         return;
       }
@@ -300,13 +292,11 @@ final class CameraLiveView extends ChangeNotifier {
     }
   }
 
-  /// The camera's HTTP client while live view runs.
   GrHttpClient? get _http => _started && !_closed ? _session.http : null;
 
-  /// Live view is wanted and the camera's Wi-Fi is up: opens the stream
-  /// (and opens it again 2 s after it ends), reads the settings, polls them
-  /// every [settingsPoll] and follows the change WebSocket. Call again
-  /// after the Wi-Fi comes back; calls while running change nothing.
+  /// Opens the stream (and opens it again 2 s after it ends), polls the
+  /// settings every [settingsPoll] and follows the change WebSocket. Call
+  /// again after the Wi-Fi comes back; calls while running change nothing.
   void start() {
     if (_closed) return;
     if (!_started) _camera.event('shoot.liveview.start');
@@ -319,9 +309,8 @@ final class CameraLiveView extends ChangeNotifier {
   }
 
   /// Stops the stream, the polls and every focus, and forgets the
-  /// settings: they are read again on the next [start] (the mode dial or
-  /// another session may change them meanwhile). The change WebSocket is
-  /// still followed for deletes of [shots].
+  /// settings, which may change meanwhile. The change WebSocket is still
+  /// followed for deletes of [shots].
   void stop() {
     if (!_started) return;
     _camera.event('shoot.liveview.stop');
@@ -332,11 +321,11 @@ final class CameraLiveView extends ChangeNotifier {
 
   /// Focuses on [at] (0..1 of the frame as sent, see [FocusMark.at]: Image
   /// Sync sends the point in the frame's own layout, remote-shooting.md
-  /// §3.2), one focus at a time. The GR IV holds a focus sent while one
-  /// runs until that one ends, and live view
-  /// stalls through all of them (GR IV HDF, 2026-11-08: a 0.9-2 s gap per
-  /// focus, 8.8 s after a quick series of taps). A tap meanwhile moves the
-  /// mark and is sent when the running focus ends; only the newest one.
+  /// §3.2), one focus at a time: the GR IV holds a focus sent while one
+  /// runs until that one ends, and live view stalls through all of them
+  /// (GR IV HDF, 2026-11-08: a 0.9-2 s gap per focus, 8.8 s after a quick
+  /// series of taps). Of the taps made meanwhile only the newest is sent,
+  /// when the running focus ends.
   Future<void> focusAt(Offset at) async {
     final http = _http;
     if (http == null || !canFocus) {
@@ -384,12 +373,11 @@ final class CameraLiveView extends ChangeNotifier {
       if (run != _focusRun || _closed || _focusing == null) return;
       if (useLock) {
         _focusChanges++;
-        // GR II posts focus/lock to the capture task and answers immediately
-        // without waiting for AF to finish (research/protocol/gr2-http-api.md
-        // §8.1, §8.4), so `focusLocked: false` is the pre-lock state rather
-        // than a miss. Only accept the HTTP reply as the result when it
-        // transitioned from unlocked to locked; otherwise wait for the
-        // WebSocket `camera` change or a subsequent `/v1/props` poll.
+        // GR II answers without waiting for AF to finish
+        // (research/protocol/gr2-http-api.md §8.1, §8.4), so
+        // `focusLocked: false` is the pre-lock state, not a miss. The reply
+        // counts as the result only when it went from unlocked to locked;
+        // otherwise a `camera` change or `/v1/props` poll brings it.
         if (!wasLocked && r.focusLocked == true && r.focused != null) {
           _focusAwaitingUnlock = false;
           _focusLocked = true;
@@ -400,12 +388,11 @@ final class CameraLiveView extends ChangeNotifier {
         _focusEnded(focused ? FocusState.focused : FocusState.missed);
         return;
       }
-      // GR II answers `POST /v1/lens/focus/lock` immediately and reports the
-      // result over WebSocket `camera` (`focused`, `focusLocked`,
-      // research/protocol/gr2-http-api.md §8.4, §10) and `/v1/props`.
-      // GR IV answers `POST /v1/lens/focus` with a `captureId` only
-      // (`ShootResponse`, remote-shooting.md §3.1); the result is a `lens`
-      // change, which may already be here.
+      // GR II reports the result over WebSocket `camera` (`focused`,
+      // `focusLocked`, research/protocol/gr2-http-api.md §8.4, §10) and
+      // `/v1/props`. GR IV answers with a `captureId` only (`ShootResponse`,
+      // remote-shooting.md §3.1); the result is a `lens` change, which may
+      // already be here.
       final id = r.captureId;
       _focusing = (at, id);
       if (!useLock) {
@@ -449,8 +436,7 @@ final class CameraLiveView extends ChangeNotifier {
     if (done != null && !done.isCompleted) done.complete();
   }
 
-  /// The running focus ended with [result] (null: unknown). Sends the
-  /// tap that waited, if any.
+  /// A null [result] means unknown. Sends the tap that waited, if any.
   void _focusEnded(FocusState? result) {
     final at = _focusing?.$1;
     _focusWait?.cancel();
@@ -607,8 +593,8 @@ final class CameraLiveView extends ChangeNotifier {
     }
   }
 
-  /// The stream ended (the camera stopped it, or Wi-Fi went): open it
-  /// again after a pause while live view still runs. \[design\]
+  /// Opens the stream again after a pause while live view still runs.
+  /// \[design\]
   void _ended(int run) {
     if (!_current(run)) return;
     _log('liveview.ended', {'error': _streamError});
@@ -630,8 +616,6 @@ final class CameraLiveView extends ChangeNotifier {
     _stream = null;
     if (stream != null) unawaited(stream.close());
     _frame.value = null;
-    // Read again on the next start: the settings may change meanwhile
-    // (mode dial, or another session).
     _settings.clear();
     _focus = null;
     _focusLocked = false;
@@ -758,7 +742,6 @@ final class CameraLiveView extends ChangeNotifier {
 
   bool _settling = false;
 
-  /// The last settings read, as logged.
   String? _lastProps;
 
   /// The mode dial moved (BLE Shooting Mode): locks [modeSettings] at once
@@ -791,7 +774,7 @@ final class CameraLiveView extends ChangeNotifier {
     }
   }
 
-  /// Reads the settings; false when the camera did not answer.
+  /// False when the camera did not answer.
   Future<bool> _refreshProps(GrHttpClient http, String reason) async {
     final since = _settings.startRead();
     final changes = _orientationChanges;
@@ -824,7 +807,6 @@ final class CameraLiveView extends ChangeNotifier {
       return true;
     } on Object catch (e) {
       _log('props.failed', {'reason': reason, 'error': '$e'});
-      // The next change or setting tries again.
       return false;
     }
   }
@@ -873,7 +855,7 @@ final class CameraLiveView extends ChangeNotifier {
     }
   }
 
-  /// Takes [value] as how the camera is held; true when that changed it.
+  /// True when [value] changed the orientation.
   bool _setOrientation(GrCameraOrientation? value, String reason) {
     if (value == _orientation) return false;
     _log('orientation', {
@@ -907,7 +889,6 @@ final class CameraLiveView extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// The camera deleted [file] (on the body, or by another app).
   void _shotDeleted(CameraFile file) {
     if (!_shots.contains(file)) return;
     _shots = List.unmodifiable([

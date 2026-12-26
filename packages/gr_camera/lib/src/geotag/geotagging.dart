@@ -8,18 +8,16 @@ import 'package:gr_camera/src/environment.dart';
 import 'package:gr_protocol/gr_protocol.dart';
 
 /// The oldest position that may be written, by its own fix time
-/// \[design\]: the camera does not check a position's age and keeps any it
-/// accepts for 600 s (research/protocol/geotagging.md §1.3), so the age is
-/// judged here.
+/// \[design\]: the camera does not check a position's age
+/// (research/protocol/geotagging.md §1.3).
 const _maxFixAge = Duration(seconds: 60);
 
 /// The least accurate position that may be written, in metres \[design\].
 const _maxFixAccuracy = 100.0;
 
-/// How far the phone has to move from the last written position, in
-/// metres, before another is written; a fix less accurate than that has to
-/// move by its own accuracy instead, or the noise of the positioning would
-/// count as movement \[design\].
+/// How far the phone has to move, in metres, before another position is
+/// written \[design\]. A fix less accurate than that has to move by its own
+/// accuracy, or positioning noise would count as movement.
 const _minMove = 5.0;
 
 /// The shortest time between two writes \[design\]; GR WORLD's fastest
@@ -61,16 +59,14 @@ const _clockSettle = Duration(seconds: 2);
 /// a camera that is not on before it is released \[design\].
 const _cameraWait = Duration(minutes: 60);
 
-/// How long the phone stays located after a camera it was located for
-/// turned off or dropped the link \[design\]: a camera switched off between
-/// two pictures is on again within minutes, and then gets a position with
-/// its first link instead of seconds later. It also keeps the app running
-/// meanwhile on phones that stop one that neither holds a link nor locates
-/// the phone (research/protocol/geotagging.md §6.5).
+/// How long the phone stays located after the camera turned off or dropped
+/// the link \[design\], so that one switched on again soon gets a position
+/// with its first link. It also keeps the app running on phones that stop
+/// one that neither holds a link nor locates the phone
+/// (research/protocol/geotagging.md §6.5).
 const _standby = Duration(minutes: 5);
 
-/// How long after a failed read of the camera's Store Location Info it is
-/// read again \[design\].
+/// When a failed read of Store Location Info is tried again \[design\].
 const _settingRetry = Duration(seconds: 10);
 
 /// What live geotagging is doing for one camera.
@@ -110,26 +106,22 @@ enum GeotagStatus {
 /// What the app decides for one camera.
 @immutable
 final class GeotagSettings {
-  /// Settings with live geotagging on or off ([live]), the clock kept or
-  /// not ([syncClock]) and a Store Location Info value still to write
-  /// ([storeLocationInfoPending]).
+  /// The settings [CameraGeotagging.configure] applies.
   const new({
     required this.live,
     required this.syncClock,
     this.storeLocationInfoPending,
   });
 
-  /// Live geotagging is on: the phone's position is written to the camera
-  /// while the camera is on.
+  /// The phone's position is written to the camera while the camera is on.
   final bool live;
 
   /// The camera's clock is kept on the phone's time, with or without
   /// [live].
   final bool syncClock;
 
-  /// The value of the camera's Store Location Info the app still has to
-  /// write (the user flipped the switch while the camera was off or away);
-  /// null when nothing is pending.
+  /// The Store Location Info value still to write, because the user flipped
+  /// the switch while the camera was off or away; null when none is.
   final bool? storeLocationInfoPending;
 
   @override
@@ -162,14 +154,9 @@ final class GeotagSettings {
 /// (GEO Tag) is on, keeps it for 600 s and saves it in every picture it
 /// takes meanwhile, without checking how old it is
 /// (research/protocol/geotagging.md §1). So a position is judged here
-/// before it is written, a written one is never sent again, and with no
-/// position good enough nothing is written and the camera's runs out.
-///
-/// The phone is located while the camera is on, linked and has the setting
-/// on, and for [_standby] after such a camera turned off, so a position is
-/// at hand when it is switched on again soon; nothing is ever written to a
-/// camera that is off. Every decision is traced on [TraceChannel.session]
-/// (`geotag.…`, `clock.…`).
+/// before it is written, a written one is never sent again, and with none
+/// good enough the camera's is left to run out. Every decision is traced
+/// on [TraceChannel.session] (`geotag.…`, `clock.…`).
 final class CameraGeotagging extends ChangeNotifier {
   new _(this._session, this._camera, this._body) {
     _events = _session.events.listen(_onSessionEvent);
@@ -178,7 +165,6 @@ final class CameraGeotagging extends ChangeNotifier {
   final GrSession _session;
   final GrCameraEnvironment _camera;
 
-  /// The camera's model and firmware, as `CameraSession.body` has them.
   final CameraBody Function() _body;
 
   late final StreamSubscription<GrSessionEvent> _events;
@@ -208,14 +194,13 @@ final class CameraGeotagging extends ChangeNotifier {
   /// for a camera that turned off not long ago; null while it is not.
   String? _locatingWhy;
 
-  /// The newest position taken for a camera that is off (`standby`): the
-  /// first one written when it is on again, if it is still good enough.
-  /// Never one a camera was written before: no position is sent twice.
+  /// The newest position taken in `standby`: the first one written when the
+  /// camera is on again, if still good enough. Never one already written:
+  /// no position is sent twice.
   LocationFix? _standbyFix;
 
-  /// Until when the phone stays located for a camera that turned off
-  /// ([_standby]), and the timer that ends it. The time counts, not the
-  /// timer: a timer stands still while the phone sleeps.
+  /// The end of [_standby]. This time counts, not the timer: a timer stands
+  /// still while the phone sleeps.
   DateTime? _standbyUntil;
   Timer? _standbyTimer;
 
@@ -227,13 +212,11 @@ final class CameraGeotagging extends ChangeNotifier {
   /// Location Info is turned off when the camera is next on and linked.
   bool _turnOffWanted = false;
 
-  /// The user ended live geotagging from the platform's notice: it counts
-  /// as off from then on, until the app, asked through the `onStopped` of
-  /// [configure], has turned the setting off.
+  /// The user pressed Stop on the platform's notice: live geotagging counts
+  /// as off from then on, before the app has turned the setting off.
   bool _stopped = false;
 
-  /// The app is saving that live geotagging is off after the user's Stop;
-  /// the run is kept meanwhile.
+  /// The app is saving the user's Stop; the run is kept meanwhile.
   bool _stopBeingSaved = false;
 
   /// The phone refused the run because the app is not on screen. Asked
@@ -252,12 +235,10 @@ final class CameraGeotagging extends ChangeNotifier {
   /// What was last asked of the phone's run; null when none is asked for.
   _RunRequest? _runAsked;
 
-  /// The phone holds a run for this session.
   bool _runHeld = false;
 
-  /// The HTTP client instance for which Wi-Fi clock sync
-  /// (`CameraFeature.httpClockSync`) has already been checked in this session;
-  /// reset when Wi-Fi disconnects.
+  /// The HTTP client [_syncHttpClock] has already checked; reset when Wi-Fi
+  /// disconnects.
   GrHttpClient? _httpClockSyncedFor;
 
   /// What live geotagging is doing now.
@@ -266,9 +247,8 @@ final class CameraGeotagging extends ChangeNotifier {
   /// When the last position was written to the camera in this session.
   DateTime? get lastSentAt => _lastSentAt;
 
-  /// Completes each time the pending Store Location Info value was written
-  /// to the camera, with the value written, so the app can clear what it
-  /// persisted.
+  /// The pending Store Location Info value each time it was written to the
+  /// camera, so the app can clear what it persisted.
   Stream<bool> get storeLocationInfoWritten => _storeLocationInfoWritten.stream;
 
   /// Every position taken for the camera while live runs, written or not
@@ -281,13 +261,12 @@ final class CameraGeotagging extends ChangeNotifier {
   /// [GeotagStatus.waitingForCamera], [GeotagStatus.offOnCamera]), in the
   /// user's language.
   ///
-  /// [onStopped] is called when the user ends live geotagging from the
-  /// platform's notice (its Stop button): it turns the camera's setting
-  /// off, as the app's switch does, and completes once that is saved.
-  /// Nothing is located or written from the Stop on, and the run is kept
-  /// until [onStopped] has completed, because a phone may end the app with
-  /// the run (Android, once the app's window is closed). Live geotagging
-  /// starts again only when the user turns it on.
+  /// [onStopped] is called when the user presses Stop on the platform's
+  /// notice. It turns the setting off, as the app's switch does, and
+  /// completes once that is saved. Nothing is located or written from the
+  /// Stop on, but the run is kept until then, because a phone may end the
+  /// app with the run (Android, once the app's window is closed). Live
+  /// geotagging starts again only when the user turns it on.
   ///
   /// A pending Store Location Info value is written as soon as the camera
   /// is on and linked. Turning [GeotagSettings.live] off without one turns
@@ -329,16 +308,13 @@ final class CameraGeotagging extends ChangeNotifier {
     _reconcile();
   }
 
-  /// Writes Store Location Info on (from [GeotagStatus.offOnCamera], the
-  /// user asked for it in the app). Throws [BleException] when the camera
-  /// is not on and linked, or refuses.
+  /// Throws [BleException] when the camera is not on and linked, or
+  /// refuses.
   Future<void> turnOnStoreLocationInfo() async {
     final period = _period;
     if (period == null) throw _notOn;
     await _setStoreLocationInfo(period, on: true, why: 'user');
   }
-
-  // ---------------------------------------------------------------- state
 
   static const _notOn = BleException(
     BleErrorCode.notConnected,
@@ -350,8 +326,6 @@ final class CameraGeotagging extends ChangeNotifier {
     GrBleCatalog.geoTag,
   ];
 
-  /// Live geotagging is on: the app's setting, unless the user has ended
-  /// it from the notice since.
   bool get _live => !_stopped && (_settings?.live ?? false);
 
   bool get _clockWanted => _settings?.syncClock ?? false;
@@ -365,21 +339,16 @@ final class CameraGeotagging extends ChangeNotifier {
       return true;
     }
     final body = _body();
-    // Before the first link of a camera nothing is recorded for, nothing
-    // says what it is.
+    // Nothing recorded and not linked yet: the model is still unknown.
     if (body.model == null && _session.identity == null) return false;
     return !body.supports(CameraFeature.geotagging);
   }
 
-  /// Live geotagging runs: it is on, the camera can take a position and
-  /// the phone may be located.
   bool get _active =>
       !_closed && _live && !_unsupported && (_access?.usable ?? false);
 
-  /// [period] is still the camera's current time on: the link is the
-  /// session's and the camera has not reported turning off, nor is the
-  /// session turning it off. Checked before every write, so nothing
-  /// reaches a camera that is off.
+  /// Checked before every write, so nothing reaches a camera that is off or
+  /// turning off.
   bool _isCurrent(_OnPeriod period) =>
       !_closed &&
       !period.ended &&
@@ -413,8 +382,8 @@ final class CameraGeotagging extends ChangeNotifier {
     _reconcile();
   }
 
-  /// The user pressed Stop on the platform's notice, which is gone; the
-  /// run is still held ([PhoneLocation.runStops]).
+  /// The notice is gone, but the run is still held
+  /// ([PhoneLocation.runStops]).
   void _onRunStopped() {
     final onStopped = _onStopped;
     if (_closed || !_live || onStopped == null) return;
@@ -425,7 +394,6 @@ final class CameraGeotagging extends ChangeNotifier {
     unawaited(_saveStop(onStopped));
   }
 
-  /// Has the app turn the setting off, then lets go of the run.
   Future<void> _saveStop(Future<void> Function() onStopped) async {
     try {
       await onStopped();
@@ -437,9 +405,8 @@ final class CameraGeotagging extends ChangeNotifier {
   }
 
   /// Brings everything in line with the settings, the phone's access and
-  /// the session: the camera's time on, what is asked of the camera, the
-  /// locating of the phone, the run and the status. Runs after every
-  /// change of any of them, and on every session event.
+  /// the session. Runs after every change of any of them, and on every
+  /// session event.
   void _reconcile({bool notify = false}) {
     if (_closed || _settings == null) return;
     _followCamera();
@@ -462,7 +429,6 @@ final class CameraGeotagging extends ChangeNotifier {
     if (!_live) return GeotagStatus.off;
     if (_unsupported) return GeotagStatus.unsupported;
     final access = _access;
-    // The phone has not answered yet: nothing new to say.
     if (access == null) return _status;
     if (access.permission == LocationPermission.denied) {
       return GeotagStatus.permissionDenied;
@@ -479,8 +445,8 @@ final class CameraGeotagging extends ChangeNotifier {
   GeotagStatus _runningStatus() {
     final period = _period;
     if (period == null) return GeotagStatus.waitingForCamera;
-    // Until the camera's setting is read it counts as on, as it is on
-    // most links: the status does not pass through another on the way.
+    // Until it is read the setting counts as on, as it is on most links, so
+    // the status does not flicker.
     if (period.storeLocationInfo == false) return GeotagStatus.offOnCamera;
     final writtenAt = period.writtenAt;
     if (writtenAt != null &&
@@ -489,8 +455,6 @@ final class CameraGeotagging extends ChangeNotifier {
     }
     return GeotagStatus.waitingForLocation;
   }
-
-  // --------------------------------------------------------------- camera
 
   /// Starts a period when the camera is on and linked, and ends it when
   /// the camera turns off, the link goes or another link took its place.
@@ -516,10 +480,9 @@ final class CameraGeotagging extends ChangeNotifier {
     _camera.event('geotag.cameraOn');
   }
 
-  /// Asks of the camera what the settings want for [period], in this
-  /// order: a Store Location Info value still to write, the camera's own
-  /// setting (read and followed), and its clock. One at a time; each is
-  /// asked for once per period.
+  /// Asks of the camera what the settings want, once per period each and one
+  /// at a time: a Store Location Info value still to write, then the
+  /// camera's own setting, then its clock.
   void _serve(_OnPeriod period) {
     final wanted = _settingWanted;
     if (wanted != null &&
@@ -555,17 +518,14 @@ final class CameraGeotagging extends ChangeNotifier {
         why: pending ? 'pending' : 'liveOff',
       );
     } on Object {
-      // Traced where it failed. Tried again on the next link, the camera's
-      // next power-on or the next configure, not in a loop.
+      // Tried again on the next link, power-on or configure, not in a loop.
       period.settingRefused = on;
     }
     period.settingBeingWritten = false;
     _reconcile();
   }
 
-  /// Writes Store Location Info and takes note of the camera's new
-  /// setting; reports a pending value as written. Throws when the camera
-  /// is not on and linked, or refuses.
+  /// Throws when the camera is not on and linked, or refuses.
   Future<void> _setStoreLocationInfo(
     _OnPeriod period, {
     required bool on,
@@ -602,7 +562,6 @@ final class CameraGeotagging extends ChangeNotifier {
         (n) {
           final on = n.decoded.value;
           if (on == null || period.ended) return;
-          // The user changed it in the camera's menu.
           _camera.event('geotag.storeLocationInfo', {
             'value': on,
             'source': 'notified',
@@ -627,7 +586,7 @@ final class CameraGeotagging extends ChangeNotifier {
     });
   }
 
-  /// Reads the camera's Store Location Info; false when the read failed.
+  /// False when the read failed.
   Future<bool> _readSetting(_OnPeriod period, {required String source}) async {
     final bool? on;
     try {
@@ -647,26 +606,21 @@ final class CameraGeotagging extends ChangeNotifier {
     return true;
   }
 
-  /// The camera's Store Location Info is [on]. Turned off, the camera
-  /// cleared the location it held (geotagging.md §1.3), so the next
-  /// position after it is turned on again is the first.
+  /// Turning Store Location Info off clears the location the camera held
+  /// (geotagging.md §1.3), so the next position written is the first again.
   void _onSetting(_OnPeriod period, {required bool on}) {
     if (period.storeLocationInfo == on) return;
     period.storeLocationInfo = on;
     if (!on) period.forgetWritten();
   }
 
-  // ---------------------------------------------------------------- clock
-
-  /// Compares the camera's clock with the phone's and sets it when it is
-  /// off, then holds position writes until the camera has settled and
-  /// writes a newly taken position; checks again [_clockCheckEvery] later.
+  /// After setting the clock, holds position writes until the camera has
+  /// settled ([_clockSettle]) and writes a newly taken position.
   Future<void> _checkClock(_OnPeriod period) async {
     final written = await _syncClock(period);
     if (period.ended) return;
     if (written) {
-      // A GR IV clears the location it holds; the next position is the
-      // first again.
+      // A GR IV clears the location it holds.
       period.forgetWritten();
       _reconcile();
       await period.pause(_clockSettle);
@@ -744,9 +698,8 @@ final class CameraGeotagging extends ChangeNotifier {
     time.millisecond,
   );
 
-  /// Syncs the camera clock over HTTP (`PUT /v1/params/device` `datetime=…`)
-  /// when Wi-Fi connects on cameras with [CameraFeature.httpClockSync] (GR II,
-  /// research/protocol/gr2-http-api.md §7.2). Checked once per Wi-Fi link.
+  /// Syncs the clock of cameras with [CameraFeature.httpClockSync] (GR II,
+  /// research/protocol/gr2-http-api.md §7.2), once per Wi-Fi link.
   void _syncHttpClock() {
     final http = _session.http;
     if (http == null || _session.phase != GrSessionPhase.connected) {
@@ -801,8 +754,6 @@ final class CameraGeotagging extends ChangeNotifier {
         'T${two(t.hour)}:${two(t.minute)}:${two(t.second)}';
   }
 
-  // ------------------------------------------------------------ positions
-
   /// Locates the phone while the camera is on, linked and has Store
   /// Location Info on, and for [_standby] after such a camera turned off
   /// or dropped the link, as long as live geotagging runs.
@@ -814,7 +765,7 @@ final class CameraGeotagging extends ChangeNotifier {
         ? period
         : null;
     // A camera that is on again has not said yet whether its setting is
-    // still on: the phone stays located until it has.
+    // still on; the phone stays located until it has.
     final standby =
         allowed &&
         forCamera == null &&
@@ -849,7 +800,6 @@ final class CameraGeotagging extends ChangeNotifier {
     if (taken != null) _consider(forCamera, taken);
   }
 
-  /// The phone is still located for a camera that turned off.
   bool get _standingBy {
     final until = _standbyUntil;
     return until != null && clock.now().isBefore(until);
@@ -873,8 +823,7 @@ final class CameraGeotagging extends ChangeNotifier {
     final period = _locatingFor;
     if (period == null) {
       _standbyFix = fix;
-      // Located for a camera that is off: over when its time is, also
-      // when the timer has not fired because the phone slept.
+      // The timer may not have fired because the phone slept.
       if (!_standingBy) _reconcile();
       return;
     }
@@ -926,7 +875,6 @@ final class CameraGeotagging extends ChangeNotifier {
         ? Duration.zero
         : _minWriteGap - now.difference(attemptedAt);
     if (wait > Duration.zero) {
-      // Written when its turn comes, unless a newer one arrives first.
       _skipped(fix, 'tooSoon', {'waitMs': wait.inMilliseconds});
       period.deferred?.cancel();
       period.deferred = Timer(wait, () => _consider(period, fix, first: first));
@@ -971,7 +919,6 @@ final class CameraGeotagging extends ChangeNotifier {
     required String reason,
   }) async {
     if (!_isCurrent(period)) {
-      // The camera is turning off, or the link went, a moment ago.
       _skipped(fix, 'cameraAway');
       return;
     }
@@ -1007,9 +954,9 @@ final class CameraGeotagging extends ChangeNotifier {
     _reconcile(notify: true);
   }
 
-  /// A position write failed. With the link still up the camera refused
-  /// it, which it does while Store Location Info is off (geotagging.md
-  /// §1.2): the setting is read again, and the link is left alone.
+  /// With the link still up the camera refused the write, which it does
+  /// while Store Location Info is off (geotagging.md §1.2): the setting is
+  /// read again, and the link is left alone.
   Future<void> _onWriteFailed(_OnPeriod period, Object error) async {
     // A link that dropped under the write reaches the session a moment
     // later.
@@ -1045,11 +992,9 @@ final class CameraGeotagging extends ChangeNotifier {
       _skipped(null, 'noFix');
     } else {
       _fixes.add(fix);
-      // It is newer than a position that waited for its turn.
       period.deferred?.cancel();
       _consider(period, fix, first: reason == 'clock' ? reason : 'first');
     }
-    // The next one is asked for when nothing is written for as long again.
     _armKeepAlive(period);
   }
 
@@ -1066,8 +1011,6 @@ final class CameraGeotagging extends ChangeNotifier {
         math.cos(latitudeA) * math.cos(latitudeB) * sinLongitude * sinLongitude;
     return 2 * earthRadius * math.asin(math.min(1, math.sqrt(h)));
   }
-
-  // ------------------------------------------------------------------ run
 
   /// Starts the wait for a camera that is not on while a run is wanted,
   /// and releases the run when it lasts [_cameraWait].
@@ -1086,9 +1029,8 @@ final class CameraGeotagging extends ChangeNotifier {
     });
   }
 
-  /// Holds the run while live geotagging runs, with the notice of the
-  /// current status and the processor kept on while the camera is on;
-  /// releases it otherwise.
+  /// Holds the run while live geotagging runs, with the processor kept on
+  /// only while the camera is on; releases it otherwise.
   void _syncRun() {
     final notice = _notice;
     final wanted = notice == null || !_active || _waitedOut
@@ -1098,8 +1040,8 @@ final class CameraGeotagging extends ChangeNotifier {
     if (wanted == null) {
       if (asked == null && !_runHeld) return;
       // Releasing the run may end the app (Android, with its window
-      // closed): not before the app has saved what the user's Stop means,
-      // nor while the camera's setting is being written.
+      // closed), so not before the app has saved the user's Stop, nor while
+      // the camera's setting is being written.
       if (_stopBeingSaved || (_period?.settingBeingWritten ?? false)) return;
       _runAsked = null;
       _runHeld = false;
@@ -1172,32 +1114,25 @@ final class CameraGeotagging extends ChangeNotifier {
 
 /// One stretch of the camera being on and linked over one Bluetooth link.
 /// What the camera said and what was written to it count for that stretch
-/// only: a camera that comes on again, or a new link, starts over, with
-/// its setting read, its clock checked and the next good position written
-/// as the first.
+/// only.
 final class _OnPeriod {
   new(this.ble);
 
-  /// The link the camera is reached over.
   final GrBleClient ble;
 
-  /// The camera turned off, or the link went or was replaced.
   bool ended = false;
   Future<void> _work = Future.value();
 
-  /// The camera's Store Location Info as it last said; null until read.
+  /// Null until read.
   bool? storeLocationInfo;
 
-  /// The setting's read and notifications were asked for.
   bool settingFollowed = false;
   StreamSubscription<GrBleNotification<bool>>? settingWatch;
   Timer? settingRetry;
 
-  /// A wanted value is being written, and the one the camera refused.
   bool settingBeingWritten = false;
   bool? settingRefused;
 
-  /// The clock check runs for this period, and its next turn.
   bool clockFollowed = false;
   Timer? clockTimer;
 
@@ -1208,18 +1143,16 @@ final class _OnPeriod {
   Timer? _pause;
   Completer<void>? _paused;
 
-  /// The last position written and when; null before the first, and after
-  /// the camera cleared its location.
+  /// Null before the first write, and after the camera cleared its
+  /// location.
   LocationFix? written;
   DateTime? writtenAt;
 
   /// When a write was last tried, taken or refused.
   DateTime? attemptedAt;
 
-  /// A position write is under way.
   bool writing = false;
 
-  /// A new position is being asked of the phone.
   bool fetching = false;
   Timer? keepAlive;
 
@@ -1230,7 +1163,7 @@ final class _OnPeriod {
   Timer? _expiry;
 
   /// Runs [task] after every task given before it, unless the period has
-  /// ended by then: what is asked of the camera goes in one order.
+  /// ended by then.
   void run(Future<void> Function() task) {
     _work = _work.then((_) async {
       if (!ended) await task();
@@ -1252,7 +1185,6 @@ final class _OnPeriod {
     _expiry = expires;
   }
 
-  /// The camera holds no position of this period any more.
   void forgetWritten() {
     written = null;
     writtenAt = null;
@@ -1260,7 +1192,6 @@ final class _OnPeriod {
     _expiry = null;
   }
 
-  /// The phone is no longer located for this period.
   void stopLocating() {
     keepAlive?.cancel();
     keepAlive = null;
@@ -1269,7 +1200,6 @@ final class _OnPeriod {
     heldFix = null;
   }
 
-  /// Stops everything the period started.
   void end() {
     ended = true;
     stopLocating();
@@ -1283,15 +1213,12 @@ final class _OnPeriod {
   }
 }
 
-/// What is asked of the phone's run: its notice and whether the processor
-/// is kept on.
 final class _RunRequest {
   const new(this.notice, {required this.awake});
 
   final LocationRunNotice notice;
   final bool awake;
 
-  /// The phone would show and do the same for [other].
   bool sameAs(_RunRequest other) =>
       awake == other.awake &&
       notice.run == other.notice.run &&
