@@ -2,8 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
-
-import 'package:grphoto/src/app/app_services.dart';
+import 'package:grphoto/src/downloads/domain/background_downloads.dart';
 
 /// [BackgroundDownloads] over the `io.jeph.grphoto/downloads` method channel.
 ///

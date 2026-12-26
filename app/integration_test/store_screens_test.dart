@@ -13,6 +13,7 @@ import 'package:grphoto/src/app/app_models.dart';
 import 'package:grphoto/src/app/app_services.dart';
 import 'package:grphoto/src/app/device_services.dart';
 import 'package:grphoto/src/connection/data/camera_wifi_service.dart';
+import 'package:grphoto/src/debug_log/domain/trace_relay.dart';
 import 'package:grphoto/src/downloads/data/background_downloads.dart';
 import 'package:grphoto/src/downloads/data/media_saver.dart';
 import 'package:grphoto/src/library/presentation/shot_cell.dart';

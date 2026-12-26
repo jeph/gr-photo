@@ -1,7 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:grphoto/src/app/app_services.dart';
+import 'package:grphoto/src/downloads/domain/media_saver.dart';
+import 'package:grphoto/src/downloads/domain/save_destination.dart';
 import 'package:grphoto/src/settings/domain/settings.dart';
 import 'package:grphoto/src/settings/presentation/settings_screen.dart';
 import 'package:grphoto/src/shared/theme/tokens.dart';

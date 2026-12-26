@@ -6,6 +6,7 @@ import 'package:gr_camera/gr_camera.dart';
 import 'package:gr_fake_camera/gr_fake_camera.dart';
 import 'package:grphoto/src/app/app_models.dart';
 import 'package:grphoto/src/app/app_services.dart';
+import 'package:grphoto/src/debug_log/domain/trace_relay.dart';
 
 import '../support/test_app.dart'
     show

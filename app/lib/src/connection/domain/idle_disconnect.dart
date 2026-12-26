@@ -6,7 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:gr_camera/gr_camera.dart';
 import 'package:grphoto/l10n/l10n.dart';
-import 'package:grphoto/src/app/app_services.dart';
+import 'package:grphoto/src/connection/domain/camera_wifi_service.dart';
 import 'package:grphoto/src/connection/domain/connection_controller.dart';
 import 'package:grphoto/src/settings/domain/settings.dart';
 
@@ -32,14 +32,14 @@ import 'package:grphoto/src/settings/domain/settings.dart';
 /// setting, in background time asked of iOS for it, and sooner when iOS
 /// gives less than [backgroundGrace] and [backgroundMargin] together.
 /// It is kept while iOS keeps the app running for the download queue
-/// ([BackgroundDownloads.continued]), also between two downloads; a queue
+/// (`BackgroundDownloads.continued`), also between two downloads; a queue
 /// that ends off screen leaves it at once ([leaveOffScreen]), and when iOS
 /// ends the task the [backgroundGrace] that has passed counts. \[design\]
 ///
 /// Everywhere else (Android) the phone stays on the camera's network only
 /// while the app runs, but the app can be frozen off screen, and its timer
 /// with it. So from the start of a join until the Wi-Fi is left the app
-/// holds [AppServices.cameraWifi], a foreground service that keeps it
+/// holds its [CameraWifiService], a foreground service that keeps it
 /// running and shows the Wi-Fi, first as joining and then as connected
 /// with when it is left, with a Disconnect button, and off screen
 /// it keeps the phone awake until the Wi-Fi is due to be left and
@@ -47,9 +47,14 @@ import 'package:grphoto/src/settings/domain/settings.dart';
 /// slept regardless, says how long the app was really unused.
 /// (research/protocol/connection-lifecycle.md §9, "What GR Photo does")
 final class IdleDisconnect {
-  new({required this.connection, required this.settings})
-    : _last = clock.now(),
-      _outlivesApp = connection.services.camera.wifiOutlivesApp {
+  new({
+    required this.connection,
+    required this.settings,
+    required this._environment,
+    required this._service,
+    required this._continued,
+  }) : _last = clock.now(),
+       _outlivesApp = _environment.wifiOutlivesApp {
     connection.addListener(_update);
     settings.addListener(_schedule);
     _continued.addListener(_schedule);
@@ -76,13 +81,15 @@ final class IdleDisconnect {
 
   final ConnectionController connection;
   final SettingsController settings;
+  final GrCameraEnvironment _environment;
+  final CameraWifiService _service;
+
+  /// True while iOS keeps the app running for the download queue.
+  final ValueListenable<bool> _continued;
   final bool _outlivesApp;
 
   /// Counts every route change as use. Add to `navigatorObservers`.
   late final NavigatorObserver observer = _NavigationUse(this);
-
-  ValueListenable<bool> get _continued =>
-      connection.services.background.continued;
 
   DateTime _last;
   Timer? _timer;
@@ -101,7 +108,6 @@ final class IdleDisconnect {
   Future<void> _leaving = Future.value();
   bool _leavingOffScreen = false;
 
-  CameraWifiService get _service => connection.services.cameraWifi;
   StreamSubscription<void>? _disconnects;
 
   /// What [_service] shows while it is held; null when it is not.
@@ -233,7 +239,7 @@ final class IdleDisconnect {
   }
 
   void _trace(String kind, [Map<String, Object?> fields = const {}]) =>
-      connection.services.trace(
+      _environment.trace(
         TraceEvent(
           channel: TraceChannel.session,
           direction: TraceDirection.internal,
@@ -300,9 +306,7 @@ final class IdleDisconnect {
   void _askTime() {
     if (_time != null) return;
     final asked = clock.now();
-    final time = _time = connection.services.camera.backgroundTime(
-      'leave camera Wi-Fi',
-    );
+    final time = _time = _environment.backgroundTime('leave camera Wi-Fi');
     unawaited(_granted(time, asked));
   }
 

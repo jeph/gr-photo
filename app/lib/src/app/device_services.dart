@@ -6,6 +6,7 @@ import 'package:grphoto/src/app/app_dirs.dart';
 import 'package:grphoto/src/app/app_services.dart';
 import 'package:grphoto/src/connection/data/camera_wifi_service.dart';
 import 'package:grphoto/src/debug_log/data/debug_log.dart';
+import 'package:grphoto/src/debug_log/domain/trace_relay.dart';
 import 'package:grphoto/src/downloads/data/background_downloads.dart';
 import 'package:grphoto/src/downloads/data/media_saver.dart';
 import 'package:grphoto/src/shared/window/window_pose.dart';

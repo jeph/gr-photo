@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:gr_camera/gr_camera.dart';
-import 'package:grphoto/src/app/app_services.dart';
 import 'package:grphoto/src/cameras/domain/cameras.dart';
 
 enum ConnectionStatus {
@@ -201,16 +200,32 @@ final class WifiConsentRequest {
 /// camera's pages turns a camera the app turned on back off, once its
 /// Wi-Fi is left too. A join that failed, or a lost Wi-Fi that could not
 /// be got back, while the app was in the background is tried again on
-/// return ([AppServices.redialDelays]), since the OS only joins camera
+/// return ([redialDelays]), since the OS only joins camera
 /// networks for the app in front.
 final class ConnectionController extends ChangeNotifier {
-  new({required this.services, required this.cameras}) {
+  new({
+    required this.environment,
+    required this.cameras,
+    required this.askBeforeWifiJoin,
+    required this.redialDelays,
+  }) {
     cameras.addListener(_onCamerasChanged);
     _cameraSerial = cameras.current?.serial;
   }
 
-  final AppServices services;
+  /// The camera layer: Bluetooth, the camera's Wi-Fi and its tracing.
+  final GrCameraEnvironment environment;
   final CameraStore cameras;
+
+  /// Explain the camera network before the first join of each camera.
+  /// Android's approval screen names only the network, and on some phones
+  /// fills the screen like a settings page; iOS asks in a small alert.
+  final bool askBeforeWifiJoin;
+
+  /// Pauses before each quiet retry of a Wi-Fi join that failed because
+  /// the app was in the background; its length is the number of tries
+  /// before the failure is shown.
+  final List<Duration> redialDelays;
 
   ConnectionStatus _status = ConnectionStatus.offline;
   ConnectStep? _step;
@@ -487,7 +502,7 @@ final class ConnectionController extends ChangeNotifier {
   }
 
   /// Non-null while a join waits for the user to agree to the camera
-  /// network (see [AppServices.askBeforeWifiJoin]).
+  /// network (see [askBeforeWifiJoin]).
   WifiConsentRequest? get wifiConsent => _consent;
 
   /// The camera this controller connects to.
@@ -782,7 +797,7 @@ final class ConnectionController extends ChangeNotifier {
     await _closing;
     if (generation != _generation) return;
 
-    final adapter = await services.camera.bluetoothState();
+    final adapter = await environment.bluetoothState();
     if (generation != _generation) return;
     if (adapter == BleAdapterState.poweredOff) {
       return _fail(
@@ -805,7 +820,7 @@ final class ConnectionController extends ChangeNotifier {
     }
 
     final session = CameraSession(
-      services.camera,
+      environment,
       consent: WifiConsent(
         ask: (ssid) => _askWifi(generation, target, ssid),
         askAgain: (ssid) => _askWifi(generation, target, ssid, again: true),
@@ -853,7 +868,7 @@ final class ConnectionController extends ChangeNotifier {
     if (stale()) return;
 
     final session = CameraSession(
-      services.camera,
+      environment,
       consent: WifiConsent(
         ask: (s) => _askWifi(generation, target, s),
         askAgain: (s) => _askWifi(generation, target, s, again: true),
@@ -976,7 +991,7 @@ final class ConnectionController extends ChangeNotifier {
     String ssid, {
     bool again = false,
   }) {
-    if (!services.askBeforeWifiJoin) return Future.syncValue(!again);
+    if (!askBeforeWifiJoin) return Future.syncValue(!again);
     if (!again && _wifiApproved(target)) return Future.syncValue(true);
     if (generation != _generation) return Future.syncValue(false);
     _declineConsent();
@@ -1201,7 +1216,7 @@ final class ConnectionController extends ChangeNotifier {
 
   /// Shows a quiet rejoin as pending; false when the tries are used up.
   bool _scheduleRedial() {
-    if (_foreground && _redials >= services.redialDelays.length) return false;
+    if (_foreground && _redials >= redialDelays.length) return false;
     final generation = _generation;
     _status = ConnectionStatus.connecting;
     _step = ConnectStep.wifi;
@@ -1212,7 +1227,7 @@ final class ConnectionController extends ChangeNotifier {
       _redialOnResume = true;
       return true;
     }
-    final delay = services.redialDelays[_redials++];
+    final delay = redialDelays[_redials++];
     _redialTimer = Timer(delay, () {
       _redialTimer = null;
       if (generation != _generation) return;

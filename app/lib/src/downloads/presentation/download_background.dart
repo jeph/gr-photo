@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:grphoto/l10n/l10n.dart';
 import 'package:grphoto/src/app/app_models.dart';
-import 'package:grphoto/src/app/app_services.dart';
+import 'package:grphoto/src/downloads/domain/background_downloads.dart';
 import 'package:grphoto/src/downloads/domain/download_engine.dart';
 import 'package:grphoto/src/shared/format/format.dart';
 

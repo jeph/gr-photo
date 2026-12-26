@@ -2,8 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
-
-import 'package:grphoto/src/app/app_services.dart';
+import 'package:grphoto/src/connection/domain/camera_wifi_service.dart';
 
 /// [CameraWifiService] over the `io.jeph.grphoto/camera-wifi` method
 /// channel.

@@ -2,8 +2,9 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:grphoto/src/app/app_services.dart';
 import 'package:grphoto/src/downloads/data/media_saver.dart';
+import 'package:grphoto/src/downloads/domain/media_saver.dart';
+import 'package:grphoto/src/downloads/domain/save_destination.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

@@ -12,6 +12,7 @@ import 'package:grphoto/src/app/app_models.dart';
 import 'package:grphoto/src/app/app_services.dart';
 import 'package:grphoto/src/cameras/domain/cameras.dart';
 import 'package:grphoto/src/connection/domain/connection_controller.dart';
+import 'package:grphoto/src/debug_log/domain/trace_relay.dart';
 import 'package:grphoto/src/shared/window/window_pose.dart';
 import 'package:grphoto/src/shoot/presentation/shoot_format.dart';
 import 'package:material_ui/material_ui.dart';

@@ -2,7 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/services.dart';
 import 'package:grphoto/l10n/l10n.dart';
-import 'package:grphoto/src/app/app_services.dart';
+import 'package:grphoto/src/downloads/domain/media_saver.dart';
+import 'package:grphoto/src/downloads/domain/save_destination.dart';
 import 'package:grphoto/src/pairing/presentation/pairing_widgets.dart';
 import 'package:grphoto/src/settings/domain/settings.dart';
 import 'package:grphoto/src/shared/widgets/gr_dialog.dart';

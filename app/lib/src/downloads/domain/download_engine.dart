@@ -3,7 +3,8 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:gr_camera/gr_camera.dart';
-import 'package:grphoto/src/app/app_services.dart';
+import 'package:grphoto/src/downloads/domain/media_saver.dart';
+import 'package:grphoto/src/downloads/domain/save_destination.dart';
 import 'package:grphoto/src/library/domain/shot.dart';
 import 'package:grphoto/src/shared/storage/json_file.dart';
 

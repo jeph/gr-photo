@@ -4,7 +4,6 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:gr_camera/gr_camera.dart';
 import 'package:grphoto/l10n/l10n.dart';
-import 'package:grphoto/src/app/app_services.dart';
 import 'package:grphoto/src/cameras/domain/cameras.dart';
 import 'package:grphoto/src/connection/domain/connection_controller.dart';
 import 'package:grphoto/src/geotag/data/location_history.dart';
@@ -49,12 +48,13 @@ final class GeotagController extends ChangeNotifier {
     required this._location,
   });
 
-  /// Opens the location history under [AppServices.dataDir] and follows
+  /// Opens the location history under [dataDir] and follows
   /// the connection, the paired cameras, the settings and the phone from
   /// now on. [start] then puts the phone in line with the cameras'
   /// settings.
   static Future<GeotagController> open({
-    required AppServices services,
+    required Directory dataDir,
+    required PhoneLocation location,
     required ConnectionController connection,
     required CameraStore cameras,
     required SettingsController settings,
@@ -63,9 +63,9 @@ final class GeotagController extends ChangeNotifier {
     cameras: cameras,
     settings: settings,
     history: await LocationHistory.open(
-      Directory('${services.dataDir.path}/location-history'),
+      Directory('${dataDir.path}/location-history'),
     ),
-    location: services.camera.location,
+    location: location,
   ).._listen();
 
   /// How long a recorded position is kept: a photo downloaded later than

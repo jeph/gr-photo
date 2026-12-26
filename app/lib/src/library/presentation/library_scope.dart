@@ -2,8 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 import 'package:gr_camera/gr_camera.dart';
-import 'package:grphoto/src/app/app_services.dart';
-import 'package:grphoto/src/cameras/domain/cameras.dart';
 import 'package:grphoto/src/connection/domain/camera_link.dart';
 import 'package:grphoto/src/connection/domain/idle_disconnect.dart';
 import 'package:grphoto/src/downloads/domain/download_engine.dart';
@@ -14,7 +12,7 @@ import 'package:grphoto/src/library/domain/shot.dart';
 /// models (`AppModels.library`) for the app's lifetime: the Library and
 /// the Cameras screen's card show the same listing and images.
 final class LibraryContext {
-  new _({
+  new({
     required this.link,
     required this.model,
     required this.images,
@@ -25,40 +23,6 @@ final class LibraryContext {
     engine.addListener(_holdWhileDownloading);
     // The app's engine may already be running a resumed job.
     _holdWhileDownloading();
-  }
-
-  factory create({
-    required AppServices services,
-    required CameraStore cameras,
-    required ConnectionLink link,
-    required DownloadEngine downloads,
-    required IdleDisconnect idle,
-  }) {
-    final queue = RequestQueue();
-    final images = CameraImages(
-      cacheDir: services.cacheDir,
-      link: link,
-      queue: queue,
-    );
-    final movies = MovieCache(cacheDir: services.cacheDir);
-    return LibraryContext._(
-      idle: idle,
-      link: link,
-      model: LibraryModel(
-        cacheDir: services.cacheDir,
-        cameras: cameras,
-        link: link,
-        queue: queue,
-        copies: LibraryCopies(
-          images: images,
-          movies: movies,
-          downloads: downloads,
-        ),
-      ),
-      images: images,
-      movies: movies,
-      engine: downloads,
-    );
   }
 
   /// The camera's library while connected; the app's one link, which the

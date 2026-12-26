@@ -1,8 +1,8 @@
 import 'dart:io';
 
 import 'package:flutter/services.dart';
-
-import 'package:grphoto/src/app/app_services.dart';
+import 'package:grphoto/src/downloads/domain/media_saver.dart';
+import 'package:grphoto/src/downloads/domain/save_destination.dart';
 
 /// [MediaSaver] over the `io.jeph.grphoto/media` method channel.
 ///

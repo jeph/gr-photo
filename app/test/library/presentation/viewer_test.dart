@@ -6,7 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gr_camera/gr_camera.dart';
 import 'package:gr_fake_camera/gr_fake_camera.dart';
-import 'package:grphoto/src/app/app_services.dart';
+import 'package:grphoto/src/downloads/domain/media_saver.dart';
 import 'package:grphoto/src/library/presentation/library_screen.dart';
 import 'package:grphoto/src/library/presentation/viewer.dart';
 import 'package:grphoto/src/looks/domain/looks_store.dart';

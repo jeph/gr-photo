@@ -1,7 +1,9 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
+import 'package:gr_camera/gr_camera.dart';
 import 'package:grphoto/src/app/app_services.dart';
 import 'package:grphoto/src/cameras/domain/cameras.dart';
 import 'package:grphoto/src/connection/domain/camera_link.dart';
@@ -9,7 +11,9 @@ import 'package:grphoto/src/connection/domain/connection_controller.dart';
 import 'package:grphoto/src/connection/domain/idle_disconnect.dart';
 import 'package:grphoto/src/debug_log/data/debug_log.dart';
 import 'package:grphoto/src/downloads/domain/download_engine.dart';
+import 'package:grphoto/src/downloads/domain/save_destination.dart';
 import 'package:grphoto/src/geotag/domain/geotag_controller.dart';
+import 'package:grphoto/src/library/domain/library_model.dart';
 import 'package:grphoto/src/library/presentation/library_scope.dart';
 import 'package:grphoto/src/looks/domain/looks_store.dart';
 import 'package:grphoto/src/settings/domain/settings.dart';
@@ -54,12 +58,21 @@ final class AppModels {
     // A run that iOS ended while on a camera's Wi-Fi left the phone on it.
     await services.camera.forgetLeftoverWifi();
     final connection = ConnectionController(
-      services: services,
+      environment: services.camera,
       cameras: cameras,
+      askBeforeWifiJoin: services.askBeforeWifiJoin,
+      redialDelays: services.redialDelays,
     );
-    final idle = IdleDisconnect(connection: connection, settings: settings);
+    final idle = IdleDisconnect(
+      connection: connection,
+      settings: settings,
+      environment: services.camera,
+      service: services.cameraWifi,
+      continued: services.background.continued,
+    );
     final geotag = await GeotagController.open(
-      services: services,
+      dataDir: services.dataDir,
+      location: services.camera.location,
       connection: connection,
       cameras: cameras,
       settings: settings,
@@ -87,8 +100,8 @@ final class AppModels {
       idle: idle,
       geotag: geotag,
       downloads: downloads,
-      library: LibraryContext.create(
-        services: services,
+      library: _library(
+        cacheDir: services.cacheDir,
         cameras: cameras,
         link: link,
         downloads: downloads,
@@ -97,6 +110,36 @@ final class AppModels {
     );
     await geotag.start();
     return models;
+  }
+
+  static LibraryContext _library({
+    required Directory cacheDir,
+    required CameraStore cameras,
+    required ConnectionLink link,
+    required DownloadEngine downloads,
+    required IdleDisconnect idle,
+  }) {
+    final queue = RequestQueue();
+    final images = CameraImages(cacheDir: cacheDir, link: link, queue: queue);
+    final movies = MovieCache(cacheDir: cacheDir);
+    return LibraryContext(
+      idle: idle,
+      link: link,
+      model: LibraryModel(
+        cacheDir: cacheDir,
+        cameras: cameras,
+        link: link,
+        queue: queue,
+        copies: LibraryCopies(
+          images: images,
+          movies: movies,
+          downloads: downloads,
+        ),
+      ),
+      images: images,
+      movies: movies,
+      engine: downloads,
+    );
   }
 
   final AppServices services;
