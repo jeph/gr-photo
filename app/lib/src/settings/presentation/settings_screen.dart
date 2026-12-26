@@ -15,7 +15,8 @@ import 'package:grphoto/src/shared/theme/tokens.dart';
 import 'package:grphoto/src/shared/widgets/group.dart';
 import 'package:grphoto/src/shared/widgets/pressable.dart';
 import 'package:grphoto/src/shared/widgets/trailing_fit.dart';
-import 'package:grphoto/src/updates/presentation/app_updates.dart';
+import 'package:grphoto/src/updates/domain/app_updates.dart';
+import 'package:grphoto/src/updates/presentation/update_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// App settings (subset of mock `b-settings`): appearance and language,
@@ -104,7 +105,7 @@ class SettingsScreen extends StatelessWidget {
             SectionLabel(context.l10n.privacyAboutSection),
             GroupBox(
               children: [
-                if (AppUpdates.standalone && updates != null)
+                if (offersUpdates && updates != null)
                   GroupRow(
                     icon: Icons.system_update_rounded,
                     title: l10n.updateTitle,

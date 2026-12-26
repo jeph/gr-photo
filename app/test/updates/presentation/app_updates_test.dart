@@ -1,21 +1,24 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:grphoto/src/updates/presentation/app_updates.dart';
+import 'package:grphoto/src/updates/data/platform_app_updater.dart';
+import 'package:grphoto/src/updates/domain/app_updates.dart';
+import 'package:grphoto/src/updates/presentation/update_host.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../support/test_app.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  const updater = PlatformAppUpdater();
   test('only the standalone Android build offers updates', () {
     try {
       for (final platform in [TargetPlatform.iOS, TargetPlatform.android]) {
         debugDefaultTargetPlatformOverride = platform;
         for (final flavor in ['dev', 'prod', null]) {
-          expect(AppUpdates.forBuild(flavor), isNull);
+          expect(AppUpdates.forBuild(flavor, updater), isNull);
         }
-        final standalone = AppUpdates.forBuild('standalone');
+        final standalone = AppUpdates.forBuild('standalone', updater);
         expect(standalone != null, platform == TargetPlatform.android);
         standalone?.dispose();
       }
@@ -34,7 +37,7 @@ void main() {
   ) async {
     final app = (await tester.runAsync(createTestApp))!;
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
-    final updates = AppUpdates.forBuild('standalone')!;
+    final updates = AppUpdates.forBuild('standalone', updater)!;
     var seen = false;
     messenger.setMockMethodCallHandler(channel, (call) async {
       expect(call.method, anyOf('resume', 'seen'));
@@ -59,7 +62,7 @@ void main() {
       'verified downloads offer installation', (tester) async {
     final app = (await tester.runAsync(createTestApp))!;
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
-    final updates = AppUpdates.forBuild('standalone')!;
+    final updates = AppUpdates.forBuild('standalone', updater)!;
     final state = <String, Object?>{'open': true, 'current': true};
     var attempts = 0;
     var installs = 0;

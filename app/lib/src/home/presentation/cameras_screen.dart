@@ -24,7 +24,8 @@ import 'package:grphoto/src/shared/widgets/gr_icon_button.dart';
 import 'package:grphoto/src/shared/widgets/group.dart';
 import 'package:grphoto/src/shared/widgets/sample_photos.dart';
 import 'package:grphoto/src/shared/widgets/toast.dart';
-import 'package:grphoto/src/updates/presentation/app_updates.dart';
+import 'package:grphoto/src/updates/domain/app_updates.dart';
+import 'package:grphoto/src/updates/presentation/update_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Where the app opens and where it returns whenever no camera is
@@ -326,8 +327,7 @@ class _Welcome extends StatelessWidget {
               ),
             ),
             // The APK's update preferences apply before the first pairing.
-            if (AppUpdates.standalone &&
-                Provided.of<AppUpdates?>(context) != null)
+            if (offersUpdates && Provided.of<AppUpdates?>(context) != null)
               const Positioned(
                 top: 12,
                 right: 16,

@@ -16,7 +16,8 @@ import 'package:grphoto/src/shared/scope.dart';
 import 'package:grphoto/src/shared/theme/tokens.dart';
 import 'package:grphoto/src/shared/widgets/toast.dart';
 import 'package:grphoto/src/shared/widgets/window_layout.dart';
-import 'package:grphoto/src/updates/presentation/app_updates.dart';
+import 'package:grphoto/src/updates/presentation/update_host.dart';
+import 'package:grphoto/src/updates/presentation/update_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
 class GrPhotoApp extends StatelessWidget {
@@ -51,7 +52,7 @@ class GrPhotoApp extends StatelessWidget {
               child: DownloadBackground(child: ToastHost(child: child!)),
             ),
           ),
-          home: AppUpdates.standalone && models.updates != null
+          home: offersUpdates && models.updates != null
               ? UpdateHost(updates: models.updates!, child: const RootScreen())
               : const RootScreen(),
         );
