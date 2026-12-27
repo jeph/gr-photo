@@ -183,6 +183,24 @@ void main() {
       await connection.openCamera(CameraTab.library);
       expect(connection.status, ConnectionStatus.connected);
     });
+
+    for (final poweredOn in [true, false]) {
+      test('turning the camera off waits for a Wi-Fi being left, with the '
+          'camera ${poweredOn ? 'on before' : 'turned on for it'}', () async {
+        final app = await createTestApp(
+          config: FakeCameraConfig(bonded: true, poweredOn: poweredOn),
+          saveCamera: true,
+        );
+        addTearDown(app.dispose);
+        final connection = app.models.connection;
+        await connection.joinWifi();
+        expect(connection.status, ConnectionStatus.connected);
+
+        unawaited(connection.disconnectWifi());
+        expect(await connection.powerOff(), isTrue);
+        expect(connection.cameraOff, isTrue);
+      });
+    }
   });
 
   group('Wi-Fi asked for while Bluetooth links', () {

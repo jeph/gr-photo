@@ -272,7 +272,11 @@ final class ConnectionController extends ChangeNotifier {
     return _changePower(CameraPowerChange.off, (session) async {
       if (session.cameraOff) return true;
       await _leaveWifi(reason: WifiStopReason.powerOff, powerOff: false);
+      // The user may have left it a moment ago, which turns a camera the app
+      // turned on back off.
+      await _stoppingWifi;
       if (!identical(session, _session)) return false;
+      if (session.cameraOff) return true;
       return await session.powerOff();
     });
   }
