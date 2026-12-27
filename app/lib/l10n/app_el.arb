@@ -276,7 +276,6 @@
   "libraryDesktopDownloaded": "Έχει ληφθεί",
   "libraryDesktopOpen": "Άνοιγμα",
   "libraryDesktopPanelEmpty": "Κάντε κλικ σε μια φωτογραφία ή ένα βίντεο για να δείτε λεπτομέρειες.",
-  "libraryDesktopPicturesFolder": "Εικόνες/{folder}",
   "libraryDesktopSavesTo": "Αποθήκευση σε: {folder}",
   "libraryDesktopThumbnailSize": "Μέγεθος μικρογραφιών",
   "libraryDurationHours": "{hours}:{minutes}:{seconds}",

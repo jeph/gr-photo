@@ -276,7 +276,6 @@
   "libraryDesktopDownloaded": "Hämtad",
   "libraryDesktopOpen": "Öppna",
   "libraryDesktopPanelEmpty": "Klicka på en bild eller video för att se detaljer.",
-  "libraryDesktopPicturesFolder": "Bilder/{folder}",
   "libraryDesktopSavesTo": "Sparas i {folder}",
   "libraryDesktopThumbnailSize": "Miniatyrstorlek",
   "libraryDurationHours": "{hours}:{minutes}:{seconds}",

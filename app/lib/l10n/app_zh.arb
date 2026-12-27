@@ -276,7 +276,6 @@
   "libraryDesktopDownloaded": "已下载",
   "libraryDesktopOpen": "打开",
   "libraryDesktopPanelEmpty": "点按照片或影片即可查看详细信息。",
-  "libraryDesktopPicturesFolder": "图片/{folder}",
   "libraryDesktopSavesTo": "存储到：{folder}",
   "libraryDesktopThumbnailSize": "缩略图大小",
   "libraryDurationHours": "{hours}:{minutes}:{seconds}",

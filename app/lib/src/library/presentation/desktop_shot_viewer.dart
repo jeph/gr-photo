@@ -33,8 +33,6 @@ class DesktopShotViewer extends StatefulWidget {
   /// Completes when the viewer is closed.
   static Future<void> open(BuildContext context, ShotSelection selection) =>
       Navigator.of(context).push(
-        // Not a MaterialPageRoute, which on a desktop keeps the title bar to
-        // itself; this page has its own there.
         PageRouteBuilder<void>(
           settings: const RouteSettings(name: 'desktop-viewer'),
           transitionDuration: const Duration(milliseconds: 160),
@@ -313,7 +311,12 @@ class _Header extends StatelessWidget {
                       children: [
                         TextSpan(
                           text: shot.base,
-                          style: const TextStyle(fontWeight: FontWeight.w600),
+                          style: GrFonts.monoStyle(
+                            context,
+                            size: 13,
+                            weight: FontWeight.w500,
+                            color: c.t1,
+                          ),
                         ),
                         TextSpan(
                           text: '   ${facts.format} · ${facts.taken}',
@@ -323,6 +326,7 @@ class _Header extends StatelessWidget {
                     ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.center,
                   );
                 },
               ),

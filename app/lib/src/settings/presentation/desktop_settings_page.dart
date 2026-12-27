@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:grphoto/l10n/l10n.dart';
 import 'package:grphoto/src/debug_log/domain/debug_log.dart';
@@ -9,6 +10,7 @@ import 'package:grphoto/src/downloads/domain/save_destination.dart';
 import 'package:grphoto/src/settings/domain/download_album.dart';
 import 'package:grphoto/src/settings/domain/settings.dart';
 import 'package:grphoto/src/settings/presentation/debug_log_group.dart';
+import 'package:grphoto/src/settings/presentation/desktop_licenses.dart';
 import 'package:grphoto/src/settings/presentation/privacy_policy_screen.dart';
 import 'package:grphoto/src/settings/presentation/save_folder.dart';
 import 'package:grphoto/src/settings/presentation/settings_l10n.dart';
@@ -26,11 +28,11 @@ import 'package:grphoto/src/shared/widgets/desktop_switch.dart';
 import 'package:grphoto/src/shared/widgets/toast.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// What the settings page shows; [about] and [privacy] have a way back.
-enum _View { settings, about, privacy }
+/// What the settings page shows; all but [settings] have a way back.
+enum _View { settings, about, privacy, licenses, license }
 
-/// Settings in the desktop window, with About and the privacy policy on the
-/// same page.
+/// Settings in the desktop window, with About, the privacy policy and
+/// the licenses on the same page.
 class DesktopSettingsPage extends StatefulWidget {
   const new({super.key});
 
@@ -41,7 +43,24 @@ class DesktopSettingsPage extends StatefulWidget {
 class _DesktopSettingsPageState extends State<DesktopSettingsPage> {
   _View _view = _View.settings;
 
+  /// Loaded when they are first shown.
+  Future<void>? _loadingLicenses;
+  Map<String, List<LicenseEntry>> _licenses = const {};
+
+  /// The package [_View.license] shows.
+  String _package = '';
+
   void _show(_View view) => setState(() => _view = view);
+
+  void _showLicenses() {
+    _loadingLicenses ??= _loadLicenses();
+    _show(_View.licenses);
+  }
+
+  Future<void> _loadLicenses() async {
+    final licenses = await loadPackageLicenses();
+    if (mounted) setState(() => _licenses = licenses);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -49,7 +68,8 @@ class _DesktopSettingsPageState extends State<DesktopSettingsPage> {
     final back = switch (_view) {
       _View.settings => null,
       _View.about => () => _show(_View.settings),
-      _View.privacy => () => _show(_View.about),
+      _View.privacy || _View.licenses => () => _show(_View.about),
+      _View.license => () => _show(_View.licenses),
     };
     return DesktopShortcuts(
       bindings: {const SingleActivator(LogicalKeyboardKey.escape): ?back},
@@ -59,17 +79,22 @@ class _DesktopSettingsPageState extends State<DesktopSettingsPage> {
             : DesktopIconButton(
                 key: const Key('settings-back'),
                 icon: Icons.arrow_back_rounded,
-                tooltip: l10n.camerasBack,
+                tooltip: MaterialLocalizations.of(context).backButtonTooltip,
                 onPressed: back,
               ),
         title: switch (_view) {
           _View.settings => l10n.settingsTitle,
           _View.about => l10n.privacyAboutSection,
           _View.privacy => l10n.privacyPolicyTitle,
+          _View.licenses => l10n.privacyLicensesRow,
+          _View.license => _package,
         },
         body: switch (_view) {
           _View.settings => _Settings(onAbout: () => _show(_View.about)),
-          _View.about => _About(onPrivacy: () => _show(_View.privacy)),
+          _View.about => _About(
+            onPrivacy: () => _show(_View.privacy),
+            onLicenses: _showLicenses,
+          ),
           _View.privacy => LayoutBuilder(
             builder: (context, constraints) => PrivacyPolicyText(
               padding: EdgeInsets.symmetric(
@@ -80,6 +105,17 @@ class _DesktopSettingsPageState extends State<DesktopSettingsPage> {
                 vertical: 16,
               ),
             ),
+          ),
+          _View.licenses => _Licenses(
+            licenses: _licenses,
+            onOpen: (package) => setState(() {
+              _package = package;
+              _view = _View.license;
+            }),
+          ),
+          _View.license => DesktopLicenseText(
+            entries: _licenses[_package]!,
+            width: _Column.width,
           ),
         },
       ),
@@ -201,6 +237,39 @@ class _Settings extends StatelessWidget {
               onPressed: onAbout,
               trailing: const [_Chevron()],
             ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+/// The packages the app ships; one opens the text of its licenses.
+class _Licenses extends StatelessWidget {
+  const new({required this.licenses, required this.onOpen});
+
+  final Map<String, List<LicenseEntry>> licenses;
+  final ValueChanged<String> onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    if (licenses.isEmpty) {
+      return const Center(child: CircularProgressIndicator());
+    }
+    final l10n = MaterialLocalizations.of(context);
+    return _Column(
+      key: const PageStorageKey('licenses'),
+      children: [
+        DesktopCard(
+          children: [
+            for (final MapEntry(key: package, value: entries)
+                in licenses.entries)
+              DesktopRow(
+                title: package,
+                subtitle: l10n.licensesPackageDetailText(entries.length),
+                onPressed: () => onOpen(package),
+                trailing: const [_Chevron()],
+              ),
           ],
         ),
       ],
@@ -443,9 +512,10 @@ class _Downloads extends StatelessWidget {
 }
 
 class _About extends StatelessWidget {
-  const new({required this.onPrivacy});
+  const new({required this.onPrivacy, required this.onLicenses});
 
   final VoidCallback onPrivacy;
+  final VoidCallback onLicenses;
 
   @override
   Widget build(BuildContext context) {
@@ -472,10 +542,7 @@ class _About extends StatelessWidget {
               key: const Key('setting-licenses'),
               icon: Icons.description_outlined,
               title: l10n.privacyLicensesRow,
-              onPressed: () => showLicensePage(
-                context: context,
-                applicationName: l10n.appTitle,
-              ),
+              onPressed: onLicenses,
               trailing: const [_Chevron()],
             ),
           ],

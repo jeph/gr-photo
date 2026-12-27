@@ -276,7 +276,6 @@
   "libraryDesktopDownloaded": "ดาวน์โหลดแล้ว",
   "libraryDesktopOpen": "เปิด",
   "libraryDesktopPanelEmpty": "คลิกภาพหรือวิดีโอเพื่อดูรายละเอียด",
-  "libraryDesktopPicturesFolder": "รูปภาพ/{folder}",
   "libraryDesktopSavesTo": "บันทึกไปที่ {folder}",
   "libraryDesktopThumbnailSize": "ขนาดรูปย่อ",
   "libraryDurationHours": "{hours}:{minutes}:{seconds}",

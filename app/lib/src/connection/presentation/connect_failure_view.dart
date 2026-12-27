@@ -10,6 +10,7 @@ import 'package:grphoto/src/connection/domain/connection_status.dart';
 import 'package:grphoto/src/pairing/presentation/desktop_pairing_sheet.dart';
 import 'package:grphoto/src/pairing/presentation/pairing_flow.dart';
 import 'package:grphoto/src/shared/theme/tokens.dart';
+import 'package:grphoto/src/shared/widgets/desktop_button.dart';
 import 'package:grphoto/src/shared/widgets/group.dart';
 import 'package:grphoto/src/shared/widgets/number_tile.dart';
 import 'package:grphoto/src/shared/widgets/trailing_fit.dart';
@@ -205,11 +206,17 @@ class ConnectFailureView extends StatelessWidget {
                 title: l10n.connectionFailureCheckForgotten(thisDevice),
                 subtitle: l10n.connectionFailureCheckForgottenHint(thisDevice),
                 trailing: TrailingFit(
-                  child: TextButton(
-                    key: const Key('connect-pair-again'),
-                    onPressed: pairAgain,
-                    child: Text(l10n.connectionFailurePairAgain),
-                  ),
+                  child: usesDesktopLayout
+                      ? DesktopButton(
+                          key: const Key('connect-pair-again'),
+                          label: l10n.connectionFailurePairAgain,
+                          onPressed: pairAgain,
+                        )
+                      : TextButton(
+                          key: const Key('connect-pair-again'),
+                          onPressed: pairAgain,
+                          child: Text(l10n.connectionFailurePairAgain),
+                        ),
                 ),
               ),
             ],
@@ -256,11 +263,11 @@ class ConnectFailureView extends StatelessWidget {
             ConnectFailureKind.cameraOff => const <Widget>[],
           };
     final detail = _detail(l10n);
-    final retryLabel = Text(switch (kind) {
+    final retryLabel = switch (kind) {
       ConnectFailureKind.wifiDeclined => l10n.connectionFailureJoinWifi,
       ConnectFailureKind.cameraOff => l10n.connectionFailureTurnOn,
       _ => l10n.connectionFailureTryAgain,
-    });
+    };
     // Wi-Fi failures keep the Bluetooth link; only Wi-Fi is tried again,
     // which turns a camera that is off on first.
     void retry() => unawaited(
@@ -295,7 +302,31 @@ class ConnectFailureView extends StatelessWidget {
           ),
         ],
         const SizedBox(height: 14),
-        if (kind == ConnectFailureKind.needsPairing) ...[
+        if (usesDesktopLayout)
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              if (kind == ConnectFailureKind.needsPairing) ...[
+                DesktopButton.primary(
+                  key: const Key('connect-pair-again'),
+                  label: l10n.connectionFailurePairAgain,
+                  onPressed: pairAgain,
+                ),
+                DesktopButton(
+                  key: const Key('connect-retry'),
+                  label: retryLabel,
+                  onPressed: retry,
+                ),
+              ] else
+                DesktopButton.primary(
+                  key: const Key('connect-retry'),
+                  label: retryLabel,
+                  onPressed: retry,
+                ),
+            ],
+          )
+        else if (kind == ConnectFailureKind.needsPairing) ...[
           FilledButton(
             key: const Key('connect-pair-again'),
             style: smallFilledStyle,
@@ -307,14 +338,14 @@ class ConnectFailureView extends StatelessWidget {
             key: const Key('connect-retry'),
             style: smallOutlinedStyle,
             onPressed: retry,
-            child: retryLabel,
+            child: Text(retryLabel),
           ),
         ] else
           FilledButton(
             key: const Key('connect-retry'),
             style: smallFilledStyle,
             onPressed: retry,
-            child: retryLabel,
+            child: Text(retryLabel),
           ),
       ],
     );

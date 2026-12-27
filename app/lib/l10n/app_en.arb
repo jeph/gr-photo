@@ -1581,17 +1581,6 @@
   "@libraryDesktopPanelEmpty": {
     "description": "In the Library's side panel on the Mac while no shot is chosen."
   },
-  "libraryDesktopPicturesFolder": "Pictures/{folder}",
-  "@libraryDesktopPicturesFolder": {
-    "description": "Where downloads go on the Mac: a folder in the user's Pictures folder, which has the name macOS gives it in that language.",
-    "placeholders": {
-      "folder": {
-        "type": "String",
-        "description": "The name of the folder in Pictures",
-        "example": "GR Photo"
-      }
-    }
-  },
   "libraryDesktopSavesTo": "Saves to {folder}",
   "@libraryDesktopSavesTo": {
     "description": "Under the choice of files to download on the Mac: the folder they are saved to.",

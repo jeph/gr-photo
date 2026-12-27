@@ -69,6 +69,9 @@ extension on FakeGrCamera {
             'datetime': _stamp(clockTime),
           });
         case ['photos']:
+          if (listingFails) {
+            return await _error(request, 503, 'Service Unavailable');
+          }
           return await _list(request);
         // GR III/IV webapid has no /latest route: errCode 400 under HTTP
         // 200 (hardware-validation.md §4).

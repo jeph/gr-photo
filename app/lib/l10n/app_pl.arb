@@ -276,7 +276,6 @@
   "libraryDesktopDownloaded": "Pobrano",
   "libraryDesktopOpen": "Otwórz",
   "libraryDesktopPanelEmpty": "Kliknij zdjęcie lub film, aby zobaczyć szczegóły.",
-  "libraryDesktopPicturesFolder": "Obrazy/{folder}",
   "libraryDesktopSavesTo": "Zapis w: {folder}",
   "libraryDesktopThumbnailSize": "Wielkość miniatur",
   "libraryDurationHours": "{hours}:{minutes}:{seconds}",

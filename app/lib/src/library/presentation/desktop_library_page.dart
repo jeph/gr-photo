@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
 import 'package:grphoto/l10n/l10n.dart';
@@ -383,7 +384,10 @@ class _DesktopLibraryPageState extends State<DesktopLibraryPage> {
         children: [
           if (notConnected != null)
             ConstrainedBox(
-              constraints: BoxConstraints(maxHeight: constraints.maxHeight / 2),
+              constraints: BoxConstraints(
+                // A row of photos stays in view.
+                maxHeight: math.max(0, constraints.maxHeight - 160),
+              ),
               child: notConnected,
             ),
           if (model.connected && model.error != null && !model.refreshing)
@@ -453,21 +457,24 @@ class _DesktopLibraryPageState extends State<DesktopLibraryPage> {
         key: const Key('library-joining'),
         padding: const EdgeInsets.all(24),
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 400),
+          constraints: const BoxConstraints(maxWidth: 340),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: 22,
             children: [
               Semantics(
                 header: true,
-                child: Text(switch (_connection.camera?.name) {
-                  final name? => l10n.libraryJoining(name),
-                  null => l10n.libraryJoiningUnnamed,
-                }, style: _Message.titleStyle),
+                child: Text(
+                  switch (_connection.camera?.name) {
+                    final name? => l10n.libraryJoining(name),
+                    null => l10n.libraryJoiningUnnamed,
+                  },
+                  textAlign: TextAlign.center,
+                  style: _Message.titleStyle,
+                ),
               ),
               ConnectSteps(connection: _connection),
-              Align(
-                alignment: AlignmentDirectional.centerStart,
+              Center(
                 child: DesktopButton(
                   key: const Key('library-joining-cancel'),
                   label: MaterialLocalizations.of(context).cancelButtonLabel,

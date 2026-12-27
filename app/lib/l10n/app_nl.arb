@@ -276,7 +276,6 @@
   "libraryDesktopDownloaded": "Gedownload",
   "libraryDesktopOpen": "Open",
   "libraryDesktopPanelEmpty": "Klik op een foto of video om de details te zien.",
-  "libraryDesktopPicturesFolder": "Afbeeldingen/{folder}",
   "libraryDesktopSavesTo": "Bewaart in {folder}",
   "libraryDesktopThumbnailSize": "Miniatuurgrootte",
   "libraryDurationHours": "{hours}:{minutes}:{seconds}",

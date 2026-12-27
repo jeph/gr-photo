@@ -1,8 +1,5 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
-import 'package:flutter/foundation.dart';
 import 'package:grphoto/src/shared/theme/app_theme.dart';
-import 'package:grphoto/src/shared/widgets/window_drag_area.dart';
-import 'package:grphoto/src/shared/window/desktop_layout.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// A base, three raised surfaces, hairlines, three text levels and one
@@ -298,8 +295,6 @@ ThemeData grTheme(GrColors c) {
       builders: {
         for (final platform in TargetPlatform.values)
           platform: const CupertinoPageTransitionsBuilder(),
-        if (usesDesktopLayout)
-          defaultTargetPlatform: const DesktopPageTransitionsBuilder(),
       },
     ),
     textTheme: base.textTheme.apply(bodyColor: c.t1, displayColor: c.t1),

@@ -513,22 +513,6 @@ void main() {
     await app.dispose();
   }, variant: onMac);
 
-  testWidgets('a pushed page keeps its buttons clear of the title bar, which '
-      'drags the window', (tester) async {
-    final app = await _open(tester, connectWhenNearby: false);
-    await _click(tester, 'sidebar-settings');
-    await _click(tester, 'setting-about');
-    await _click(tester, 'setting-licenses');
-    final back = find.byType(BackButtonIcon).hitTestable();
-    await pumpUntilFound(tester, back);
-    await pumpRounds(tester, 20);
-    app.desktopWindow!.actions.clear();
-    await tester.dragFrom(const Offset(300, 20), const Offset(40, 0));
-    expect(app.desktopWindow!.actions, [WindowAction.drag]);
-    expect(tester.getTopLeft(back).dy, greaterThan(40));
-    await app.dispose();
-  }, variant: onMac);
-
   testWidgets('the toolbar and the empty sidebar drag the window; a double '
       'click is the title bar’s; a button is only a button', (tester) async {
     final app = await _open(tester, connectWhenNearby: false);

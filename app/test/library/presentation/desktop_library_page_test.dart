@@ -714,6 +714,40 @@ void main() {
     await app.dispose();
   }, variant: onMac);
 
+  testWidgets('a listing that fails can be tried again, and one that fails '
+      'later leaves the photos shown', (tester) async {
+    final app = (await tester.runAsync(
+      () => createTestApp(
+        config: FakeCameraConfig(bonded: true, photos: [_jpeg(1)]),
+        saveCamera: true,
+      ),
+    ))!;
+    app.camera.listingFails = true;
+    await app.pumpDesktop(tester);
+    await pumpUntilFound(tester, _key('library-failed'));
+    await tester.tap(find.text('Try again'));
+    await pumpUntilFound(tester, _key('library-failed'));
+
+    app.camera.listingFails = false;
+    await tester.tap(find.text('Try again'));
+    await pumpUntilFound(tester, find.byType(DesktopShotCell));
+    expect(_key('library-failed'), findsNothing);
+
+    app.camera.listingFails = true;
+    menuItem(tester, 'Refresh').onSelected!();
+    await pumpUntilFound(tester, find.text("Couldn't update the list"));
+    expect(find.byType(DesktopShotCell), findsOneWidget);
+
+    app.camera.listingFails = false;
+    await tester.tap(find.text('Retry'));
+    await pumpUntil(
+      tester,
+      () => find.text("Couldn't update the list").evaluate().isEmpty,
+      reason: 'the list updated',
+    );
+    await app.dispose();
+  }, variant: onMac);
+
   testWidgets('an empty card and an empty filter say so', (tester) async {
     final app = await _open(tester, [_jpeg(1)]);
     await tester.tap(find.text('RAW'));

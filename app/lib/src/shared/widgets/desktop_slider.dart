@@ -52,11 +52,7 @@ class DesktopSlider extends StatelessWidget {
           disabledThumbColor: c.t3,
           overlayColor: c.accent.withValues(alpha: .3),
           overlayShape: const RoundSliderOverlayShape(overlayRadius: 11),
-          thumbShape: const RoundSliderThumbShape(
-            enabledThumbRadius: 7,
-            disabledThumbRadius: 7,
-            elevation: 2,
-          ),
+          thumbShape: const _Thumb(),
           tickMarkShape: SliderTickMarkShape.noTickMark,
           showValueIndicator: ShowValueIndicator.never,
           trackShape: _Track(
@@ -73,6 +69,50 @@ class DesktopSlider extends StatelessWidget {
           onChangeEnd: onChangeEnd,
         ),
       ),
+    );
+  }
+}
+
+/// Outlined, so that it shows on a light panel too.
+class _Thumb extends RoundSliderThumbShape {
+  const new()
+    : super(enabledThumbRadius: 7, disabledThumbRadius: 7, elevation: 2);
+
+  @override
+  void paint(
+    PaintingContext context,
+    Offset center, {
+    required Animation<double> activationAnimation,
+    required Animation<double> enableAnimation,
+    required bool isDiscrete,
+    required TextPainter labelPainter,
+    required RenderBox parentBox,
+    required SliderThemeData sliderTheme,
+    required TextDirection textDirection,
+    required double value,
+    required double textScaleFactor,
+    required Size sizeWithOverflow,
+  }) {
+    super.paint(
+      context,
+      center,
+      activationAnimation: activationAnimation,
+      enableAnimation: enableAnimation,
+      isDiscrete: isDiscrete,
+      labelPainter: labelPainter,
+      parentBox: parentBox,
+      sliderTheme: sliderTheme,
+      textDirection: textDirection,
+      value: value,
+      textScaleFactor: textScaleFactor,
+      sizeWithOverflow: sizeWithOverflow,
+    );
+    context.canvas.drawCircle(
+      center,
+      enabledThumbRadius,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..color = Colors.black.withValues(alpha: .15),
     );
   }
 }

@@ -149,8 +149,10 @@ class _DesktopShootPageState extends State<DesktopShootPage> {
     if (asking) {
       body = const DesktopWifiQuestion();
     } else if (notConnected) {
-      body = SingleChildScrollView(
-        child: DesktopNotConnected(onConnect: _connect),
+      body = Center(
+        child: SingleChildScrollView(
+          child: DesktopNotConnected(onConnect: _connect),
+        ),
       );
     } else if (live) {
       body = _LiveView(model: _model);

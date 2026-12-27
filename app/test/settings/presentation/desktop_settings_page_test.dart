@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:grphoto/src/downloads/domain/media_saver.dart';
@@ -8,7 +9,6 @@ import 'package:grphoto/src/settings/presentation/privacy_policy_screen.dart';
 import 'package:grphoto/src/shared/theme/app_theme.dart';
 import 'package:grphoto/src/shared/widgets/desktop_card.dart';
 import 'package:grphoto/src/shared/widgets/desktop_switch.dart';
-import 'package:material_ui/material_ui.dart';
 
 import '../../support/test_app.dart';
 
@@ -112,6 +112,30 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.escape);
     await tester.pump();
     expect(find.byKey(const Key('setting-about')), findsOneWidget);
+    await app.dispose();
+  }, variant: onMac);
+
+  testWidgets('the licenses open in the page beside the sidebar; Esc goes back '
+      'to the packages', (tester) async {
+    LicenseRegistry.addLicense(
+      () => Stream.value(
+        const LicenseEntryWithLineBreaks(['!First package'], 'Synthetic terms'),
+      ),
+    );
+    addTearDown(LicenseRegistry.reset);
+    final app = await _open(tester);
+    await _click(tester, 'setting-about');
+    await _click(tester, 'setting-licenses');
+    await pumpUntilFound(tester, find.text('!First package'));
+    expect(find.byKey(const Key('sidebar-library')).hitTestable(), findsOne);
+
+    await tester.tap(find.text('!First package'));
+    await tester.pump();
+    expect(find.text('Synthetic terms'), findsOneWidget);
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pump();
+    expect(find.text('Synthetic terms'), findsNothing);
+    expect(find.text('!First package'), findsOneWidget);
     await app.dispose();
   }, variant: onMac);
 }

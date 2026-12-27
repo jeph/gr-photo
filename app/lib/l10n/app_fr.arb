@@ -276,7 +276,6 @@
   "libraryDesktopDownloaded": "Téléchargé",
   "libraryDesktopOpen": "Ouvrir",
   "libraryDesktopPanelEmpty": "Cliquez sur une photo ou une vidéo pour voir ses détails.",
-  "libraryDesktopPicturesFolder": "Images/{folder}",
   "libraryDesktopSavesTo": "Enregistre dans {folder}",
   "libraryDesktopThumbnailSize": "Taille des vignettes",
   "libraryDurationHours": "{hours}:{minutes}:{seconds}",

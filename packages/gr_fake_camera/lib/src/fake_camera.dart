@@ -153,6 +153,10 @@ final class FakeGrCamera {
   /// after this is cleared.
   Completer<void>? propsGate;
 
+  /// The listing answers HTTP 503, as a busy camera may, while everything else
+  /// still works.
+  bool listingFails = false;
+
   bool _poweredOn;
   bool _inRange;
 

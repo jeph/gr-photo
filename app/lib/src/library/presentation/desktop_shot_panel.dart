@@ -59,7 +59,7 @@ class DesktopShotPanel extends StatelessWidget {
       key: ValueKey(shot.key),
       footer: DesktopButton(
         key: const Key('panel-open'),
-        icon: Icons.open_in_full_rounded,
+        icon: Icons.fullscreen_rounded,
         label: context.l10n.libraryDesktopOpen,
         onPressed: onOpen,
       ),
@@ -190,7 +190,12 @@ class _DesktopShotDetailsState extends State<DesktopShotDetails> {
           children: [
             Text(
               shot.base,
-              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+              style: GrFonts.monoStyle(
+                context,
+                size: 14,
+                weight: FontWeight.w500,
+                color: c.t1,
+              ),
             ),
             const SizedBox(height: 2),
             Text(facts.taken, style: TextStyle(color: c.t2)),
@@ -408,7 +413,7 @@ class _SeveralShotsState extends State<_SeveralShots> {
             Text(
               l10n.libraryDesktopSavesTo(switch (_library.engine
                   .destination()) {
-                SaveToAlbum(:final name) => l10n.libraryDesktopPicturesFolder(
+                SaveToAlbum(:final name) => l10n.settingsDesktopPicturesFolder(
                   name,
                 ),
                 SaveFolder(:final name) => name,
