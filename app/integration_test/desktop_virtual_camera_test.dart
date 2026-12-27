@@ -39,6 +39,8 @@ void main() {
       await deleteVirtualCameraData();
       await app.main();
 
+      await _settingLeftOn(tester, camera);
+      await _cancelPairing(tester, camera);
       await _pair(tester, camera);
       await _libraryAsksToJoin(tester);
       await _download(tester);
@@ -76,11 +78,56 @@ Future<void> _waitForState(
 
 final _onWifi = RegExp(r'Wi-Fi, \d+%$');
 
-/// Pairing, with the camera's own steps done at the camera.
-Future<void> _pair(WidgetTester tester, VirtualCameraControl camera) async {
+/// From the welcome screen until the Bluetooth setting is on; macOS's prompt
+/// answers itself.
+Future<void> _prepare(WidgetTester tester) async {
+  await tapWhenShown(tester, const Key('pair-add-1234567'));
+  await tapWhenShown(tester, const Key('pairing-continue'));
+}
+
+/// The setting outlives what should have turned it off: it is offered at once
+/// and again before another pairing.
+Future<void> _settingLeftOn(
+  WidgetTester tester,
+  VirtualCameraControl camera,
+) async {
   await tapWhenShown(tester, const Key('cameras-add'));
   await camera.act('pairing', {'do': 'open'});
-  await tapWhenShown(tester, const Key('pair-add-1234567'));
+  await _prepare(tester);
+  await _waitForButton(tester, const Key('pair-start'));
+  await camera.act('pairing-setting', {'do': 'kill'});
+  await _waitForButton(tester, const Key('leftover-turn-off'));
+  await tapWhenShown(tester, const Key('pairing-close'));
+
+  await tapWhenShown(tester, const Key('cameras-add'));
+  await tapWhenShown(tester, const Key('leftover-turn-off'));
+  await _waitForButton(tester, const Key('pairing-cancel'));
+  expect((await camera.state())['pairingSetting'], isNot('left-on'));
+}
+
+/// Cancelling with the setting on says when it is off again.
+Future<void> _cancelPairing(
+  WidgetTester tester,
+  VirtualCameraControl camera,
+) async {
+  await _prepare(tester);
+  await _waitForButton(tester, const Key('pair-start'));
+  expect((await camera.state())['pairingSetting'], 'held');
+  await tapWhenShown(tester, const Key('pairing-cancel'));
+  await _waitForButton(tester, const Key('pairing-try-again'));
+  expect((await camera.state())['pairingSetting'], isNot('held'));
+  await tapWhenShown(tester, const Key('pairing-try-again'));
+}
+
+Future<void> _waitForButton(WidgetTester tester, Key key) => pumpUntil(
+  tester,
+  () => find.byKey(key).hitTestable().evaluate().isNotEmpty,
+  reason: '$key',
+);
+
+/// Pairing, with the camera's own steps done at the camera.
+Future<void> _pair(WidgetTester tester, VirtualCameraControl camera) async {
+  await tapWhenShown(tester, const Key('pairing-continue'));
   await tapWhenShown(tester, const Key('pair-start'));
   await waitForCamera(tester, camera, 'pairing', 'pending');
   await camera.act('pairing', {'do': 'confirm'});

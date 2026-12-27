@@ -3,13 +3,12 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:gr_camera/gr_camera.dart';
 import 'package:grphoto/src/cameras/domain/camera_store.dart';
-import 'package:grphoto/src/cameras/domain/saved_camera.dart';
 import 'package:grphoto/src/connection/domain/connection_controller.dart';
 import 'package:grphoto/src/connection/domain/connection_status.dart';
+import 'package:grphoto/src/pairing/domain/camera_finder.dart';
+import 'package:grphoto/src/pairing/domain/paired_camera.dart';
 
 enum PairingPage { find, instructions, pairing, failed }
-
-enum PairingBluetooth { checking, ready, off, denied, unsupported, error }
 
 /// Finds a new camera nearby, pairs it once the user has opened Execute
 /// Pairing on it, saves it and connects to it.
@@ -23,7 +22,9 @@ final class PairingController extends ChangeNotifier {
     required this._connection,
     required this._clientName,
     required this._onPaired,
-  });
+  }) {
+    _finder.addListener(notifyListeners);
+  }
 
   final GrCameraEnvironment _environment;
   final CameraStore _cameras;
@@ -36,10 +37,7 @@ final class PairingController extends ChangeNotifier {
   final void Function(String serial) _onPaired;
 
   PairingPage _page = PairingPage.find;
-  PairingBluetooth _bluetooth = PairingBluetooth.checking;
-  Object? _bluetoothError;
-  int _findGeneration = 0;
-  NearbyScanner? _scanner;
+  late final CameraFinder _finder = CameraFinder(_environment);
 
   NearbyCamera? _selected;
   PairingRun? _run;
@@ -54,13 +52,8 @@ final class PairingController extends ChangeNotifier {
 
   PairingPage get page => _page;
 
-  PairingBluetooth get bluetooth => _bluetooth;
-
-  /// Set while [bluetooth] is [PairingBluetooth.error].
-  Object? get bluetoothError => _bluetoothError;
-
-  /// Set while [bluetooth] is [PairingBluetooth.ready].
-  NearbyScanner? get scanner => _scanner;
+  /// What the find page shows.
+  CameraFinder get finder => _finder;
 
   Set<String> get pairedSerials => {for (final c in _cameras.cameras) c.serial};
 
@@ -76,56 +69,13 @@ final class PairingController extends ChangeNotifier {
       PairingRun.nextAttemptAt(_environment, _selected!);
 
   /// Checks Bluetooth and looks for cameras nearby, from the start.
-  Future<void> startFinding() async {
-    final generation = ++_findGeneration;
-    _stopScanner();
+  Future<void> startFinding() {
     _page = PairingPage.find;
-    _bluetooth = PairingBluetooth.checking;
-    _bluetoothError = null;
-    notifyListeners();
-    await _checkBluetooth(generation);
-  }
-
-  Future<void> _checkBluetooth(int generation) async {
-    bool current() => !_disposed && generation == _findGeneration;
-    try {
-      // A denied permission reads as unauthorized.
-      final state = await _environment.bluetoothState(waitForStartup: true);
-      if (!current()) return;
-      switch (state) {
-        case BleAdapterState.poweredOff:
-          _bluetooth = PairingBluetooth.off;
-        case BleAdapterState.unauthorized:
-          _bluetooth = PairingBluetooth.denied;
-        case BleAdapterState.unsupported:
-          _bluetooth = PairingBluetooth.unsupported;
-        case BleAdapterState.poweredOn ||
-            BleAdapterState.unknown ||
-            BleAdapterState.resetting:
-          _bluetooth = PairingBluetooth.ready;
-          _scanner = NearbyScanner(_environment)..start();
-      }
-      notifyListeners();
-    } on Object catch (e) {
-      if (!current()) return;
-      _bluetooth = PairingBluetooth.error;
-      _bluetoothError = e;
-      notifyListeners();
-    }
-  }
-
-  void _stopScanner() {
-    _scanner?.dispose();
-    _scanner = null;
+    return _finder.start();
   }
 
   /// Stops looking while another page is on top; [startFinding] looks again.
-  void stopFinding() {
-    _findGeneration++;
-    _stopScanner();
-    // The find page may still rebuild under the other page.
-    _bluetooth = PairingBluetooth.checking;
-  }
+  void stopFinding() => _finder.stop();
 
   void select(NearbyCamera camera) {
     stopFinding();
@@ -183,20 +133,7 @@ final class PairingController extends ChangeNotifier {
   Future<void> _finish(GrPairedCamera paired) async {
     _run = null;
     _paired = true;
-    final existing = _cameras.cameras
-        .where((c) => c.serial == paired.serialNumber)
-        .firstOrNull;
-    final saved = SavedCamera(
-      paired: paired,
-      // Re-pairing a known camera keeps the name the user gave it, and
-      // what they chose for its geotagging.
-      name: existing?.name ?? SavedCamera.defaultName(paired),
-      pairedAt: DateTime.now(),
-      liveGeotagging: existing?.liveGeotagging ?? false,
-      backgroundGeotagging: existing?.backgroundGeotagging ?? false,
-      syncClock: existing?.syncClock ?? true,
-      storeLocationInfoPending: existing?.storeLocationInfoPending,
-    );
+    final saved = savedCameraFor(paired, _cameras);
     _onPaired(saved.serial);
     await _cameras.add(saved);
     // Saving made the new camera the current one.
@@ -232,7 +169,7 @@ final class PairingController extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
-    stopFinding();
+    _finder.dispose();
     final run = _run;
     _run = null;
     // The session comes back once the run has let go of its link.

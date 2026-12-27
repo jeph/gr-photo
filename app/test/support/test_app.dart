@@ -308,6 +308,7 @@ Future<TestApp> createTestApp({
       beginBackgroundTime: os.beginBackgroundTime,
       forgetLeftoverWifi: wifiOutlivesApp ? os.forgetLeftovers : null,
       computerNetworkChanges: camera.computerNetworkChanges,
+      pairingSetting: usesDesktopLayout ? camera.pairingSetting : null,
     ),
     trace: trace,
     media: saver,

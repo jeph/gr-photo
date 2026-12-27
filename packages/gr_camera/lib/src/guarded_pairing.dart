@@ -152,6 +152,7 @@ final class GuardedPairingRun {
   final void Function(GuardedPairingStage stage)? _onStage;
 
   GuardedPairingStage? _stage;
+  GrPairedCamera? _paired;
   PairingSettingHold? _hold;
   bool _holdEnded = false;
   PairingRun? _pairing;
@@ -167,6 +168,10 @@ final class GuardedPairingRun {
 
   /// The stage reached last; null before [prepare].
   GuardedPairingStage? get stage => _stage;
+
+  /// The camera from the moment it is paired, which is before the setting is
+  /// off again and [pair] returns it.
+  GrPairedCamera? get paired => _paired;
 
   /// Whether [cancel] was called.
   bool get cancelled => _cancel.isCompleted;
@@ -325,7 +330,7 @@ final class GuardedPairingRun {
     );
     final GrPairedCamera paired;
     try {
-      paired = await run.start(onStage: onPairingStage);
+      paired = _paired = await run.start(onStage: onPairingStage);
     } on Object catch (e) {
       final failure = cancelled
           ? GuardedPairingFailure.cancelled

@@ -27,6 +27,7 @@ class DesktopSheet extends StatelessWidget {
     this.children = const [],
     this.actions = const [],
     this.width = 560,
+    this.centered = false,
   });
 
   static const double _gap = 18;
@@ -42,6 +43,9 @@ class DesktopSheet extends StatelessWidget {
 
   /// 420 for a short question.
   final double width;
+
+  /// Puts [title] and [message] in the middle, under a picture in [header].
+  final bool centered;
 
   @override
   Widget build(BuildContext context) {
@@ -79,7 +83,11 @@ class DesktopSheet extends StatelessWidget {
                     spacing: _gap,
                     children: [
                       ?header,
-                      _Heading(title: title, message: message),
+                      _Heading(
+                        title: title,
+                        message: message,
+                        align: centered ? TextAlign.center : TextAlign.start,
+                      ),
                       ...children,
                     ],
                   ),
@@ -107,10 +115,11 @@ class DesktopSheet extends StatelessWidget {
 }
 
 class _Heading extends StatelessWidget {
-  const new({required this.title, required this.message});
+  const new({required this.title, required this.message, required this.align});
 
   final String title;
   final String? message;
+  final TextAlign align;
 
   @override
   Widget build(BuildContext context) => Column(
@@ -122,6 +131,7 @@ class _Heading extends StatelessWidget {
         header: true,
         child: Text(
           title,
+          textAlign: align,
           style: const TextStyle(
             fontSize: 20,
             fontWeight: FontWeight.w700,
@@ -133,6 +143,7 @@ class _Heading extends StatelessWidget {
       if (message case final message?)
         Text(
           message,
+          textAlign: align,
           style: TextStyle(
             fontSize: 13.5,
             height: 1.55,

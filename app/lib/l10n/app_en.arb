@@ -2889,9 +2889,15 @@
   "@pairingBack": {
     "description": "Tooltip of the pairing flow's back button."
   },
-  "pairingBluetoothDeniedBody": "Allow Bluetooth (on Android: Nearby devices) for GR Photo in the phone's settings, then try again.",
+  "pairingBluetoothDeniedBody": "{device, select, mac{Allow Bluetooth for GR Photo in System Settings › Privacy & Security, then try again.} other{Allow Bluetooth (on Android: Nearby devices) for GR Photo in the phone's settings, then try again.}}",
   "@pairingBluetoothDeniedBody": {
-    "description": "Explains how to grant the Bluetooth permission. 'Nearby devices' is Android's name for the permission; use Android's wording in this language."
+    "description": "Explains how to grant the Bluetooth permission. 'Nearby devices' is Android's name for the permission; use Android's wording in this language.",
+    "placeholders": {
+      "device": {
+        "type": "String",
+        "description": "What the app runs on: mac, or phone. Not shown."
+      }
+    }
   },
   "pairingBluetoothDeniedTitle": "GR Photo can't use Bluetooth",
   "@pairingBluetoothDeniedTitle": {
@@ -2901,25 +2907,43 @@
   "@pairingBluetoothErrorTitle": {
     "description": "Title when checking the phone's Bluetooth failed with an unexpected error."
   },
-  "pairingBluetoothOffBody": "Turn on Bluetooth on this phone, then try again.",
+  "pairingBluetoothOffBody": "{device, select, mac{Turn on Bluetooth on this Mac, then try again.} other{Turn on Bluetooth on this phone, then try again.}}",
   "@pairingBluetoothOffBody": {
-    "description": "Shown when the phone's Bluetooth is off."
+    "description": "Shown when the phone's Bluetooth is off.",
+    "placeholders": {
+      "device": {
+        "type": "String",
+        "description": "What the app runs on: mac, or phone. Not shown."
+      }
+    }
   },
   "pairingBluetoothOffTitle": "Bluetooth is off",
   "@pairingBluetoothOffTitle": {
     "description": "Title when the phone's Bluetooth is off."
   },
-  "pairingBluetoothUnsupportedBody": "This phone can't talk to GR cameras over Bluetooth.",
+  "pairingBluetoothUnsupportedBody": "{device, select, mac{This Mac can't talk to GR cameras over Bluetooth.} other{This phone can't talk to GR cameras over Bluetooth.}}",
   "@pairingBluetoothUnsupportedBody": {
-    "description": "Shown when the phone has no Bluetooth Low Energy."
+    "description": "Shown when the phone has no Bluetooth Low Energy.",
+    "placeholders": {
+      "device": {
+        "type": "String",
+        "description": "What the app runs on: mac, or phone. Not shown."
+      }
+    }
   },
   "pairingBluetoothUnsupportedTitle": "No Bluetooth LE",
   "@pairingBluetoothUnsupportedTitle": {
     "description": "Title when the phone has no Bluetooth Low Energy."
   },
-  "pairingBondUnusableBody": "The phone paired, but the camera would not share its details over the new pairing. Start again from a clean state:",
+  "pairingBondUnusableBody": "{device, select, mac{The Mac paired, but the camera would not share its details over the new pairing. Start again from a clean state:} other{The phone paired, but the camera would not share its details over the new pairing. Start again from a clean state:}}",
   "@pairingBondUnusableBody": {
-    "description": "Pairing failure: the Bluetooth pairing succeeded but the camera's information could not be read. Followed by numbered steps."
+    "description": "Pairing failure: the Bluetooth pairing succeeded but the camera's information could not be read. Followed by numbered steps.",
+    "placeholders": {
+      "device": {
+        "type": "String",
+        "description": "What the app runs on: mac, or phone. Not shown."
+      }
+    }
   },
   "pairingBondUnusableTitle": "{camera} didn't answer after pairing",
   "@pairingBondUnusableTitle": {
@@ -2969,9 +2993,15 @@
   "@pairingCancel": {
     "description": "Button that stops a running pairing attempt."
   },
-  "pairingCheckCodeBody": "If the code on your phone matches the camera, tap <b>Pair</b> on the phone, then press <b>OK</b> on the camera.",
+  "pairingCheckCodeBody": "{device, select, mac{If the code on this Mac matches the camera, click <b>Connect</b> here, then press <b>OK</b> on the camera.} other{If the code on your phone matches the camera, tap <b>Pair</b> on the phone, then press <b>OK</b> on the camera.}}",
   "@pairingCheckCodeBody": {
-    "description": "Shown while the phone and camera show a pairing code. Text between <b> and </b> is shown bold; keep the tags around the button names. 'Pair' is the phone's button, 'OK' the camera's."
+    "description": "Shown while the phone and camera show a pairing code. Text between <b> and </b> is shown bold; keep the tags around the button names. 'Pair' is the phone's button, 'OK' the camera's.",
+    "placeholders": {
+      "device": {
+        "type": "String",
+        "description": "What the app runs on: mac, or phone. Not shown."
+      }
+    }
   },
   "pairingCheckCodeTitle": "Check the code",
   "@pairingCheckCodeTitle": {
@@ -3021,6 +3051,200 @@
       }
     }
   },
+  "pairingDesktopApprovalBody": "Once for each camera you pair.",
+  "@pairingDesktopApprovalBody": {
+    "description": "Under pairingDesktopApprovalTitle."
+  },
+  "pairingDesktopApprovalTitle": "macOS asks for an administrator password",
+  "@pairingDesktopApprovalTitle": {
+    "description": "One thing to know before pairing on a Mac, and the step shown while macOS asks."
+  },
+  "pairingDesktopBluetoothBack": "Waiting for Bluetooth to come back",
+  "@pairingDesktopBluetoothBack": {
+    "description": "Progress step of pairing on a Mac: Bluetooth restarts."
+  },
+  "pairingDesktopContinue": "Continue",
+  "@pairingDesktopContinue": {
+    "description": "Button to the next step of pairing on a Mac; macOS then asks for the password."
+  },
+  "pairingDesktopDeclinedBody": "Pairing needs an administrator's approval, and macOS didn't get it. Nothing was changed on this Mac.",
+  "@pairingDesktopDeclinedBody": {
+    "description": "Under pairingDesktopStoppedTitle when the user cancelled macOS's password window."
+  },
+  "pairingDesktopDoneBluetoothOff": "Your Bluetooth settings are back as they were, but Bluetooth is still off. Turn it on to connect to the camera.",
+  "@pairingDesktopDoneBluetoothOff": {
+    "description": "On the last page of pairing on a Mac when Bluetooth did not come back on."
+  },
+  "pairingDesktopDoneBody": "Your Bluetooth settings are back as they were, and you can pair other devices again.",
+  "@pairingDesktopDoneBody": {
+    "description": "On the last page of pairing on a Mac."
+  },
+  "pairingDesktopDoneUnproved": "GR Photo couldn't connect to the camera again to make sure the pairing lasts. Keep it on and close to this Mac. If it doesn't connect, delete the pairing on the camera and on this Mac, then pair again.",
+  "@pairingDesktopDoneUnproved": {
+    "description": "On the last page of pairing on a Mac when the camera is paired but the second connection failed."
+  },
+  "pairingDesktopDropBody": "For a few seconds each time. They reconnect by themselves.",
+  "@pairingDesktopDropBody": {
+    "description": "Under pairingDesktopDropTitle."
+  },
+  "pairingDesktopDropTitle": "Keyboards, mice and headphones drop twice",
+  "@pairingDesktopDropTitle": {
+    "description": "One thing to know before pairing on a Mac: Bluetooth restarts twice."
+  },
+  "pairingDesktopExpiredBody": "It stays on for 10 minutes at most, and the camera wasn't paired by then. Try again when Execute Pairing is open on the camera.",
+  "@pairingDesktopExpiredBody": {
+    "description": "Under pairingDesktopExpiredTitle."
+  },
+  "pairingDesktopExpiredTitle": "The temporary setting went off",
+  "@pairingDesktopExpiredTitle": {
+    "description": "Title when the time limit of the temporary Bluetooth setting ran out."
+  },
+  "pairingDesktopFinishBody": "Your devices disconnect once more, then come back.",
+  "@pairingDesktopFinishBody": {
+    "description": "Under pairingDesktopFinishTitle."
+  },
+  "pairingDesktopFinishNote": "Don't pair other devices yet",
+  "@pairingDesktopFinishNote": {
+    "description": "Under the progress steps while the temporary Bluetooth setting is turned off."
+  },
+  "pairingDesktopFinishTitle": "Putting Bluetooth back",
+  "@pairingDesktopFinishTitle": {
+    "description": "Title of the Mac pairing step while the temporary Bluetooth setting is turned off again."
+  },
+  "pairingDesktopInUseBody": "Wait until the other copy has finished, or quit it, then try again.",
+  "@pairingDesktopInUseBody": {
+    "description": "Under pairingDesktopInUseTitle."
+  },
+  "pairingDesktopInUseTitle": "GR Photo is pairing in another copy",
+  "@pairingDesktopInUseTitle": {
+    "description": "Title when a second copy of the app on this Mac is pairing a camera."
+  },
+  "pairingDesktopLater": "Later",
+  "@pairingDesktopLater": {
+    "description": "Closes the question about the Bluetooth setting that was left on. It is asked again."
+  },
+  "pairingDesktopLeftBody": "GR Photo closed before it could turn off the Bluetooth setting it uses for pairing. Until it's off, other devices you pair with this Mac might not work properly.",
+  "@pairingDesktopLeftBody": {
+    "description": "Under pairingDesktopLeftTitle."
+  },
+  "pairingDesktopLeftFailed": "The setting is still on. Try again. If that fails too, restart this Mac first.",
+  "@pairingDesktopLeftFailed": {
+    "description": "After turning off the setting that was left on has failed."
+  },
+  "pairingDesktopLeftHint": "Your Bluetooth devices disconnect for a few seconds, and macOS asks for an administrator password.",
+  "@pairingDesktopLeftHint": {
+    "description": "What turning off the setting that was left on does."
+  },
+  "pairingDesktopLeftOnBody": "Until it's off, other devices you pair with this Mac might not work properly.",
+  "@pairingDesktopLeftOnBody": {
+    "description": "Under pairingDesktopLeftOnTitle."
+  },
+  "pairingDesktopLeftOnTitle": "The temporary Bluetooth setting is still on",
+  "@pairingDesktopLeftOnTitle": {
+    "description": "After pairing on a Mac, when the temporary setting could not be turned off."
+  },
+  "pairingDesktopLeftTitle": "Finish putting Bluetooth back",
+  "@pairingDesktopLeftTitle": {
+    "description": "Title of the question at launch when the app was closed while the temporary Bluetooth setting was on."
+  },
+  "pairingDesktopOnBody": "Enter the password in the macOS window. Bluetooth then restarts, which takes a few seconds.",
+  "@pairingDesktopOnBody": {
+    "description": "Under pairingDesktopOnTitle, while macOS's own password window is open."
+  },
+  "pairingDesktopOnTitle": "Getting Bluetooth ready",
+  "@pairingDesktopOnTitle": {
+    "description": "Title of the Mac pairing step while the temporary Bluetooth setting is turned on."
+  },
+  "pairingDesktopOpenLibrary": "Open Library",
+  "@pairingDesktopOpenLibrary": {
+    "description": "Button that ends pairing on a Mac and shows the photos on the camera."
+  },
+  "pairingDesktopPrepareBody": "macOS and GR cameras need a temporary Bluetooth setting to pair in a way that lasts. GR Photo turns it on, pairs the camera, then turns it off again.",
+  "@pairingDesktopPrepareBody": {
+    "description": "Why pairing on a Mac changes a Bluetooth setting for a while."
+  },
+  "pairingDesktopPrepareTitle": "Your Bluetooth devices will disconnect for a moment",
+  "@pairingDesktopPrepareTitle": {
+    "description": "Title of the Mac pairing step that says what pairing does to other Bluetooth devices, before anything changes."
+  },
+  "pairingDesktopReconnect": "Connecting to {camera} again",
+  "@pairingDesktopReconnect": {
+    "description": "Progress step of pairing on a Mac: a second connection that shows whether the pairing holds.",
+    "placeholders": {
+      "camera": {
+        "type": "String",
+        "description": "Camera name, such as GR IV."
+      }
+    }
+  },
+  "pairingDesktopReconnectDetail": "To make sure the pairing lasts",
+  "@pairingDesktopReconnectDetail": {
+    "description": "Under pairingDesktopReconnect."
+  },
+  "pairingDesktopRestored": "Bluetooth settings are back as they were",
+  "@pairingDesktopRestored": {
+    "description": "Checked line after pairing on a Mac failed or was cancelled, and said once a setting left on is off."
+  },
+  "pairingDesktopSettingOff": "Turning the temporary setting off",
+  "@pairingDesktopSettingOff": {
+    "description": "Progress step of pairing on a Mac."
+  },
+  "pairingDesktopSettingOn": "Turning the temporary setting on",
+  "@pairingDesktopSettingOn": {
+    "description": "Progress step of pairing on a Mac."
+  },
+  "pairingDesktopStepFind": "Find",
+  "@pairingDesktopStepFind": {
+    "description": "First of the four steps named at the top of the Mac pairing sheet: finding the camera. Keep it to a word."
+  },
+  "pairingDesktopStepFinish": "Finish",
+  "@pairingDesktopStepFinish": {
+    "description": "Last of the four steps at the top of the Mac pairing sheet: putting Bluetooth back. Keep it to a word."
+  },
+  "pairingDesktopStepPrepare": "Prepare",
+  "@pairingDesktopStepPrepare": {
+    "description": "Second of the four steps at the top of the Mac pairing sheet: getting Bluetooth ready. Keep it to a word."
+  },
+  "pairingDesktopStoppedBody": "GR Photo turned the temporary Bluetooth setting off. Your devices disconnected once more and are coming back.",
+  "@pairingDesktopStoppedBody": {
+    "description": "Under pairingDesktopStoppedTitle when the temporary setting had been on."
+  },
+  "pairingDesktopStoppedTitle": "Pairing stopped",
+  "@pairingDesktopStoppedTitle": {
+    "description": "Title once pairing on a Mac was cancelled."
+  },
+  "pairingDesktopStoppedUnchanged": "Nothing was changed on this Mac.",
+  "@pairingDesktopStoppedUnchanged": {
+    "description": "Under pairingDesktopStoppedTitle when the temporary setting had not been on."
+  },
+  "pairingDesktopStoppingBody": "If macOS still asks for a password, click Cancel there.",
+  "@pairingDesktopStoppingBody": {
+    "description": "Under pairingDesktopStoppingTitle. macOS's password window can't be closed by the app. Cancel is that window's button."
+  },
+  "pairingDesktopStoppingTitle": "Stopping pairing",
+  "@pairingDesktopStoppingTitle": {
+    "description": "Title while pairing on a Mac is being cancelled before the Bluetooth setting is on."
+  },
+  "pairingDesktopTurnOff": "Turn it off",
+  "@pairingDesktopTurnOff": {
+    "description": "Button that turns off the temporary Bluetooth setting that was left on."
+  },
+  "pairingDesktopUnavailableBody": "Pairing needs a temporary Bluetooth setting, which this Mac didn't take. Try again. If it happens again, restart this Mac first.",
+  "@pairingDesktopUnavailableBody": {
+    "description": "Under pairingDesktopUnavailableTitle."
+  },
+  "pairingDesktopUnavailableTitle": "macOS didn't turn the setting on",
+  "@pairingDesktopUnavailableTitle": {
+    "description": "Title when macOS did not turn on the Bluetooth setting that pairing needs."
+  },
+  "pairingDesktopWaitBody": "A device paired in between might not work properly.",
+  "@pairingDesktopWaitBody": {
+    "description": "Under pairingDesktopWaitTitle."
+  },
+  "pairingDesktopWaitTitle": "Don't pair anything else until this is done",
+  "@pairingDesktopWaitTitle": {
+    "description": "One thing to know before pairing on a Mac."
+  },
   "pairingDone": "Done",
   "@pairingDone": {
     "description": "Button that closes the pairing flow after a successful pairing."
@@ -3065,9 +3289,15 @@
   "@pairingDoneUnsavedName": {
     "description": "Shown as the camera's name in the moment before it is saved."
   },
-  "pairingEnterCodeBody": "When your phone asks for a code, enter the one shown on the camera.",
+  "pairingEnterCodeBody": "{device, select, mac{When this Mac asks for a code, enter the one shown on the camera.} other{When your phone asks for a code, enter the one shown on the camera.}}",
   "@pairingEnterCodeBody": {
-    "description": "Shown while the camera shows a pairing code and the phone's own pairing prompt asks for it (GR III, GR IIIx)."
+    "description": "Shown while the camera shows a pairing code and the phone's own pairing prompt asks for it (GR III, GR IIIx).",
+    "placeholders": {
+      "device": {
+        "type": "String",
+        "description": "What the app runs on: mac, or phone. Not shown."
+      }
+    }
   },
   "pairingEnterCodeNextBody": "Your phone will ask for the code the camera shows",
   "@pairingEnterCodeNextBody": {
@@ -3099,9 +3329,9 @@
   "@pairingFailedUnexpectedBody": {
     "description": "Pairing failure: an unexpected error. Followed by numbered steps."
   },
-  "pairingFindBody": "Turn your GR on and keep it near the phone. Cameras nearby appear below.",
+  "pairingFindBody": "Turn your GR on and keep it near this Mac.",
   "@pairingFindBody": {
-    "description": "Explains the first pairing page, which lists cameras nearby."
+    "description": "Under the title of the first pairing step on a Mac, which lists cameras nearby."
   },
   "pairingFindBodyWithGr2": "Turn on your GR III or GR IV so it appears below, or add a GR II over Wi-Fi.",
   "@pairingFindBodyWithGr2": {
@@ -3137,13 +3367,25 @@
   "@pairingGr2Title": {
     "description": "Title of the Ricoh GR II row on step 1 of Add a camera."
   },
-  "pairingInstructionsBody": "MENU → E6 Wireless Connection → Wireless Communication. Set Action Mode to On, then Pairing → <b>Execute Pairing</b>. Leave that screen open and tap <b>Pair</b> below.",
+  "pairingInstructionsBody": "{device, select, mac{MENU → E6 Wireless Connection → Wireless Communication. Set Action Mode to On, then Pairing → <b>Execute Pairing</b>. Leave that screen open and click <b>Pair</b>.} other{MENU → E6 Wireless Connection → Wireless Communication. Set Action Mode to On, then Pairing → <b>Execute Pairing</b>. Leave that screen open and tap <b>Pair</b> below.}}",
   "@pairingInstructionsBody": {
-    "description": "How to open the camera's pairing screen. Camera menu path; use the menu names the GR shows in this language. Text between <b> and </b> is shown bold; keep the tags. 'Execute Pairing' is the camera's menu item, 'Pair' the button below."
+    "description": "How to open the camera's pairing screen. Camera menu path; use the menu names the GR shows in this language. Text between <b> and </b> is shown bold; keep the tags. 'Execute Pairing' is the camera's menu item, 'Pair' the button below.",
+    "placeholders": {
+      "device": {
+        "type": "String",
+        "description": "What the app runs on: mac, or phone. Not shown."
+      }
+    }
   },
-  "pairingInstructionsBodyBluetoothSetting": "MENU → E6 Wireless Connection → Bluetooth Setting. Set Action Mode to On when power is on or On anytime, then Pairing → <b>Execute Pairing</b>. Leave that screen open and tap <b>Pair</b> below.",
+  "pairingInstructionsBodyBluetoothSetting": "{device, select, mac{MENU → E6 Wireless Connection → Bluetooth Setting. Set Action Mode to On when power is on or On anytime, then Pairing → <b>Execute Pairing</b>. Leave that screen open and click <b>Pair</b>.} other{MENU → E6 Wireless Connection → Bluetooth Setting. Set Action Mode to On when power is on or On anytime, then Pairing → <b>Execute Pairing</b>. Leave that screen open and tap <b>Pair</b> below.}}",
   "@pairingInstructionsBodyBluetoothSetting": {
-    "description": "How to open the pairing screen of a GR III or GR IIIx. Camera menu path; use the menu names the GR III shows in this language. Text between <b> and </b> is shown bold; keep the tags. 'On when power is on' and 'On anytime' are values of the camera's Action Mode, 'Execute Pairing' is the camera's menu item, 'Pair' the button below."
+    "description": "How to open the pairing screen of a GR III or GR IIIx. Camera menu path; use the menu names the GR III shows in this language. Text between <b> and </b> is shown bold; keep the tags. 'On when power is on' and 'On anytime' are values of the camera's Action Mode, 'Execute Pairing' is the camera's menu item, 'Pair' the button below.",
+    "placeholders": {
+      "device": {
+        "type": "String",
+        "description": "What the app runs on: mac, or phone. Not shown."
+      }
+    }
   },
   "pairingInstructionsPairingAgain": "Pairing again? Delete this phone from the camera's Paired Devices first.",
   "@pairingInstructionsPairingAgain": {
@@ -3209,25 +3451,47 @@
   "@pairingPairAgain": {
     "description": "Button on the pairing failure page that starts over."
   },
-  "pairingPairedBeforeBody": "Delete it from the camera's Paired Devices and delete the camera from your phone's Bluetooth settings first",
+  "pairingPairedBeforeBody": "{device, select, mac{Delete this Mac from the camera's Paired Devices and the camera from this Mac's Bluetooth settings first} other{Delete it from the camera's Paired Devices and delete the camera from your phone's Bluetooth settings first}}",
   "@pairingPairedBeforeBody": {
-    "description": "Hint body for a phone that paired with the camera before. 'Paired Devices' is the camera's menu item; use the text the GR shows in this language."
+    "description": "Hint body for a phone that paired with the camera before. 'Paired Devices' is the camera's menu item; use the text the GR shows in this language.",
+    "placeholders": {
+      "device": {
+        "type": "String",
+        "description": "What the app runs on: mac, or phone. Not shown."
+      }
+    }
   },
-  "pairingPairedBeforeTitle": "Paired this phone before?",
+  "pairingPairedBeforeTitle": "{device, select, mac{Paired this Mac before?} other{Paired this phone before?}}",
   "@pairingPairedBeforeTitle": {
-    "description": "Hint title on the pairing failure page."
+    "description": "Hint title on the pairing failure page.",
+    "placeholders": {
+      "device": {
+        "type": "String",
+        "description": "What the app runs on: mac, or phone. Not shown."
+      }
+    }
   },
-  "pairingRefusedBody": "The camera rejected the pairing this phone still keeps for it. Remove the old pairing on both sides first:",
+  "pairingRefusedBody": "{device, select, mac{The camera rejected the pairing this Mac still keeps for it. Remove the old pairing on both sides first:} other{The camera rejected the pairing this phone still keeps for it. Remove the old pairing on both sides first:}}",
   "@pairingRefusedBody": {
-    "description": "Pairing failure: the camera refused the phone's stored pairing. Followed by numbered steps."
+    "description": "Pairing failure: the camera refused the phone's stored pairing. Followed by numbered steps.",
+    "placeholders": {
+      "device": {
+        "type": "String",
+        "description": "What the app runs on: mac, or phone. Not shown."
+      }
+    }
   },
-  "pairingRefusedTitle": "{camera} refused this phone",
+  "pairingRefusedTitle": "{device, select, mac{{camera} refused this Mac} other{{camera} refused this phone}}",
   "@pairingRefusedTitle": {
     "description": "Pairing failure title: the camera refused the phone's stored pairing.",
     "placeholders": {
       "camera": {
         "type": "String",
         "description": "Short model name of the camera being paired, as the camera reports it, e.g. GR IV."
+      },
+      "device": {
+        "type": "String",
+        "description": "What the app runs on: mac, or phone. Not shown."
       }
     }
   },
@@ -3235,9 +3499,15 @@
   "@pairingRegistrationFailedBody": {
     "description": "Pairing failure: the camera did not record the pairing. 'OK' is the camera's button. Followed by numbered steps."
   },
-  "pairingRegistrationFailedBodyPasskey": "The camera keeps a pairing only after its code is entered on the phone. To try again:",
+  "pairingRegistrationFailedBodyPasskey": "{device, select, mac{The camera keeps a pairing only after its code is entered on this Mac. To try again:} other{The camera keeps a pairing only after its code is entered on the phone. To try again:}}",
   "@pairingRegistrationFailedBodyPasskey": {
-    "description": "Pairing failure: the camera did not record the pairing, for a camera whose code is typed on the phone (GR III, GR IIIx). Followed by numbered steps."
+    "description": "Pairing failure: the camera did not record the pairing, for a camera whose code is typed on the phone (GR III, GR IIIx). Followed by numbered steps.",
+    "placeholders": {
+      "device": {
+        "type": "String",
+        "description": "What the app runs on: mac, or phone. Not shown."
+      }
+    }
   },
   "pairingRegistrationFailedTitle": "{camera} didn't keep the pairing",
   "@pairingRegistrationFailedTitle": {
@@ -3314,21 +3584,45 @@
       }
     }
   },
-  "pairingStepDeleteCameraFromPhone": "Delete the camera from this phone's Bluetooth settings",
+  "pairingStepDeleteCameraFromPhone": "{device, select, mac{Delete the camera from this Mac's Bluetooth settings} other{Delete the camera from this phone's Bluetooth settings}}",
   "@pairingStepDeleteCameraFromPhone": {
-    "description": "Numbered step after a failed pairing."
+    "description": "Numbered step after a failed pairing.",
+    "placeholders": {
+      "device": {
+        "type": "String",
+        "description": "What the app runs on: mac, or phone. Not shown."
+      }
+    }
   },
-  "pairingStepDeletePhoneFromCamera": "Delete this phone from the camera's Paired Devices",
+  "pairingStepDeletePhoneFromCamera": "{device, select, mac{Delete this Mac from the camera's Paired Devices} other{Delete this phone from the camera's Paired Devices}}",
   "@pairingStepDeletePhoneFromCamera": {
-    "description": "Numbered step after a failed pairing. 'Paired Devices' is the camera's menu item; use the text the GR shows in this language."
+    "description": "Numbered step after a failed pairing. 'Paired Devices' is the camera's menu item; use the text the GR shows in this language.",
+    "placeholders": {
+      "device": {
+        "type": "String",
+        "description": "What the app runs on: mac, or phone. Not shown."
+      }
+    }
   },
-  "pairingStepEnterCode": "Enter the camera's code on the phone",
+  "pairingStepEnterCode": "{device, select, mac{Enter the camera's code on this Mac} other{Enter the camera's code on the phone}}",
   "@pairingStepEnterCode": {
-    "description": "Numbered step after a failed pairing, and the detail of the code entry progress step, for a camera whose code is typed on the phone (GR III, GR IIIx)."
+    "description": "Numbered step after a failed pairing, and the detail of the code entry progress step, for a camera whose code is typed on the phone (GR III, GR IIIx).",
+    "placeholders": {
+      "device": {
+        "type": "String",
+        "description": "What the app runs on: mac, or phone. Not shown."
+      }
+    }
   },
-  "pairingStepKeepClose": "Keep the camera close to the phone",
+  "pairingStepKeepClose": "{device, select, mac{Keep the camera close to this Mac} other{Keep the camera close to the phone}}",
   "@pairingStepKeepClose": {
-    "description": "Numbered step after a failed pairing."
+    "description": "Numbered step after a failed pairing.",
+    "placeholders": {
+      "device": {
+        "type": "String",
+        "description": "What the app runs on: mac, or phone. Not shown."
+      }
+    }
   },
   "pairingStepPressOk": "Press OK on the camera",
   "@pairingStepPressOk": {
@@ -3338,21 +3632,39 @@
   "@pairingStepReopenExecutePairing": {
     "description": "Numbered step after a failed pairing. 'Execute Pairing' is the camera's menu item; use the text the GR shows in this language."
   },
-  "pairingStepTapPair": "Tap Pair on the phone",
+  "pairingStepTapPair": "{device, select, mac{Click Connect in the macOS window} other{Tap Pair on the phone}}",
   "@pairingStepTapPair": {
-    "description": "Numbered step after a failed pairing. 'Pair' is the app's button."
+    "description": "Numbered step after a failed pairing. 'Pair' is the app's button.",
+    "placeholders": {
+      "device": {
+        "type": "String",
+        "description": "What the app runs on: mac, or phone. Not shown."
+      }
+    }
   },
-  "pairingStepTapPairThenOk": "Tap Pair on the phone, then press OK on the camera",
+  "pairingStepTapPairThenOk": "{device, select, mac{Click Connect in the macOS window, then press OK on the camera} other{Tap Pair on the phone, then press OK on the camera}}",
   "@pairingStepTapPairThenOk": {
-    "description": "Numbered step after a failed pairing. 'Pair' is the app's button, 'OK' the camera's."
+    "description": "Numbered step after a failed pairing. 'Pair' is the app's button, 'OK' the camera's.",
+    "placeholders": {
+      "device": {
+        "type": "String",
+        "description": "What the app runs on: mac, or phone. Not shown."
+      }
+    }
   },
   "pairingStepTurnOn": "Turn the camera on",
   "@pairingStepTurnOn": {
     "description": "Numbered step after a failed pairing."
   },
-  "pairingStepTurnOnAndKeepClose": "Turn the camera on and keep it close to the phone",
+  "pairingStepTurnOnAndKeepClose": "{device, select, mac{Turn the camera on and keep it close to this Mac} other{Turn the camera on and keep it close to the phone}}",
   "@pairingStepTurnOnAndKeepClose": {
-    "description": "Numbered step after a failed pairing."
+    "description": "Numbered step after a failed pairing.",
+    "placeholders": {
+      "device": {
+        "type": "String",
+        "description": "What the app runs on: mac, or phone. Not shown."
+      }
+    }
   },
   "pairingStillLooking": "Still looking…",
   "@pairingStillLooking": {

@@ -47,22 +47,6 @@ class PairingHeadline extends StatelessWidget {
   final String body;
   final bool center;
 
-  static final _bold = RegExp('<b>(.*?)</b>');
-
-  List<TextSpan> _spans(TextStyle bold) {
-    final spans = <TextSpan>[];
-    var start = 0;
-    for (final match in _bold.allMatches(body)) {
-      if (match.start > start) {
-        spans.add(TextSpan(text: body.substring(start, match.start)));
-      }
-      spans.add(TextSpan(text: match[1], style: bold));
-      start = match.end;
-    }
-    if (start < body.length) spans.add(TextSpan(text: body.substring(start)));
-    return spans;
-  }
-
   @override
   Widget build(BuildContext context) {
     final c = GrColors.of(context);
@@ -89,7 +73,8 @@ class PairingHeadline extends StatelessWidget {
             const SizedBox(height: 10),
             Text.rich(
               TextSpan(
-                children: _spans(
+                children: boldSpans(
+                  body,
                   TextStyle(color: c.t1, fontWeight: FontWeight.w700),
                 ),
               ),
@@ -102,6 +87,27 @@ class PairingHeadline extends StatelessWidget {
     );
   }
 }
+
+final _boldPart = RegExp('<b>(.*?)</b>');
+
+/// [text] with its parts between `<b>` and `</b>` in the style [bold].
+List<TextSpan> boldSpans(String text, TextStyle bold) {
+  final spans = <TextSpan>[];
+  var start = 0;
+  for (final match in _boldPart.allMatches(text)) {
+    if (match.start > start) {
+      spans.add(TextSpan(text: text.substring(start, match.start)));
+    }
+    spans.add(TextSpan(text: match[1], style: bold));
+    start = match.end;
+  }
+  if (start < text.length) spans.add(TextSpan(text: text.substring(start)));
+  return spans;
+}
+
+/// [text] without its `<b>` and `</b>`, for a screen reader.
+String plainText(String text) =>
+    text.replaceAllMapped(_boldPart, (match) => match[1]!);
 
 /// Concentric rings around a Bluetooth glyph.
 class RadarHero extends StatelessWidget {
@@ -145,17 +151,22 @@ class RadarHero extends StatelessWidget {
 /// A drawing of the camera's rear screen, so the user knows what to look
 /// for on the camera.
 class CameraScreenHero extends StatelessWidget {
-  const new pairingMenu({super.key}) : _code = false, okButton = false;
+  const new pairingMenu({super.key, this.color})
+    : _code = false,
+      okButton = false;
 
   /// The screen showing the pairing code. A camera that waits for OK to be
   /// pressed shows the button under the code ([okButton]); one whose code
   /// is typed on the phone shows the code alone.
-  const new authenticationCode({super.key, this.okButton = true})
+  const new authenticationCode({super.key, this.okButton = true, this.color})
     : _code = true;
 
   final bool _code;
 
   final bool okButton;
+
+  /// Behind the screen; defaults to the first raised surface (`s1`).
+  final Color? color;
 
   @override
   Widget build(BuildContext context) {
@@ -219,7 +230,7 @@ class CameraScreenHero extends StatelessWidget {
         width: 250,
         height: 170,
         decoration: BoxDecoration(
-          color: c.s1,
+          color: color ?? c.s1,
           borderRadius: BorderRadius.circular(24),
           border: Border.all(color: c.line),
         ),

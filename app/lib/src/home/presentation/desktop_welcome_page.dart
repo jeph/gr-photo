@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:grphoto/l10n/l10n.dart';
 import 'package:grphoto/src/home/presentation/welcome_photos.dart';
-import 'package:grphoto/src/pairing/presentation/pairing_flow.dart';
+import 'package:grphoto/src/pairing/presentation/desktop_pairing_sheet.dart';
 import 'package:grphoto/src/shared/theme/tokens.dart';
 import 'package:grphoto/src/shared/widgets/desktop_button.dart';
 import 'package:grphoto/src/shared/widgets/window_drag_area.dart';
@@ -93,7 +93,7 @@ class _Words extends StatelessWidget {
                 icon: Icons.add_rounded,
                 label: l10n.camerasAddCamera,
                 size: DesktopButtonSize.large,
-                onPressed: () => unawaited(PairingFlow.push(context)),
+                onPressed: () => unawaited(DesktopPairingSheet.show(context)),
               ),
             ),
             const SizedBox(height: 16),

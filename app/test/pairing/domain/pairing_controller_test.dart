@@ -35,10 +35,10 @@ void main() {
   Future<void> select() async {
     await pairing.startFinding();
     await _until(
-      () => pairing.scanner!.cameras.isNotEmpty,
+      () => pairing.finder.scanner!.cameras.isNotEmpty,
       'a camera to be found',
     );
-    pairing.select(pairing.scanner!.cameras.single);
+    pairing.select(pairing.finder.scanner!.cameras.single);
   }
 
   /// Starts pairing and waits until the camera asks for OK.

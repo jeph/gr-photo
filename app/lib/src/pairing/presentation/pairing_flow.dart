@@ -1,10 +1,11 @@
 import 'dart:async';
 
-import 'package:clock/clock.dart';
 import 'package:gr_camera/gr_camera.dart';
 import 'package:grphoto/l10n/l10n.dart';
 import 'package:grphoto/src/cameras/presentation/camera_identity.dart';
+import 'package:grphoto/src/pairing/domain/camera_finder.dart';
 import 'package:grphoto/src/pairing/domain/pairing_controller.dart';
+import 'package:grphoto/src/pairing/presentation/pairing_countdown.dart';
 import 'package:grphoto/src/pairing/presentation/pairing_done.dart';
 import 'package:grphoto/src/pairing/presentation/pairing_failure.dart';
 import 'package:grphoto/src/pairing/presentation/pairing_widgets.dart';
@@ -20,6 +21,7 @@ import 'package:grphoto/src/shared/widgets/group.dart';
 import 'package:grphoto/src/shared/widgets/number_tile.dart';
 import 'package:grphoto/src/shared/widgets/status_badge.dart';
 import 'package:grphoto/src/shared/widgets/trailing_fit.dart';
+import 'package:grphoto/src/shared/window/desktop_layout.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Pairs a new camera, then hands over to [PairingDoneScreen].
@@ -106,9 +108,9 @@ class _PairingFlowState extends State<PairingFlow> {
     final page = switch (_pairing.page) {
       PairingPage.find => _FindPage(
         leading: close,
-        bluetooth: _pairing.bluetooth,
-        bluetoothError: _pairing.bluetoothError,
-        scanner: _pairing.scanner,
+        bluetooth: _pairing.finder.bluetooth,
+        bluetoothError: _pairing.finder.error,
+        scanner: _pairing.finder.scanner,
         pairedSerials: _pairing.pairedSerials,
         onRetry: _pairing.startFinding,
         onSelect: _pairing.select,
@@ -143,66 +145,6 @@ class _PairingFlowState extends State<PairingFlow> {
       },
       child: Scaffold(body: SafeArea(child: page)),
     );
-  }
-}
-
-/// Builds with the whole seconds left until [until], rebuilding each
-/// second; null once it passed (or when there is no [until]).
-class _Countdown extends StatefulWidget {
-  const new({required this.until, required this.builder});
-
-  final DateTime? until;
-  final Widget Function(BuildContext context, int? secondsLeft) builder;
-
-  @override
-  State<_Countdown> createState() => _CountdownState();
-}
-
-class _CountdownState extends State<_Countdown> {
-  Timer? _tick;
-
-  Duration? get _left {
-    final until = widget.until;
-    if (until == null) return null;
-    final left = until.difference(clock.now());
-    return left > Duration.zero ? left : null;
-  }
-
-  @override
-  void initState() {
-    super.initState();
-    _schedule();
-  }
-
-  @override
-  void didUpdateWidget(_Countdown oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    _schedule();
-  }
-
-  @override
-  void dispose() {
-    _tick?.cancel();
-    super.dispose();
-  }
-
-  void _schedule() {
-    _tick?.cancel();
-    _tick = null;
-    final left = _left;
-    if (left == null) return;
-    final ms = left.inMilliseconds % 1000;
-    _tick = Timer(Duration(milliseconds: ms == 0 ? 1000 : ms), () {
-      if (!mounted) return;
-      setState(_schedule);
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final left = _left;
-    final seconds = left == null ? null : (left.inMilliseconds / 1000).ceil();
-    return widget.builder(context, seconds);
   }
 }
 
@@ -355,15 +297,6 @@ class _FindPage extends StatelessWidget {
     );
   }
 
-  static String _errorText(AppLocalizations l10n, Object error) =>
-      switch (error) {
-        BleException(code: BleErrorCode.poweredOff) =>
-          l10n.pairingBluetoothOffBody,
-        BleException(code: BleErrorCode.unauthorized) =>
-          l10n.pairingBluetoothDeniedBody,
-        _ => l10n.pairingErrorCode(PairingFailureInfo.errorCode(error)),
-      };
-
   List<Widget> _status(BuildContext context) {
     final c = GrColors.of(context);
     final l10n = context.l10n;
@@ -407,7 +340,7 @@ class _FindPage extends StatelessWidget {
             'pairing-bluetooth-off',
             Icons.bluetooth_disabled_rounded,
             l10n.pairingBluetoothOffTitle,
-            l10n.pairingBluetoothOffBody,
+            l10n.pairingBluetoothOffBody(thisDevice),
           ),
         ];
       case PairingBluetooth.denied:
@@ -416,7 +349,7 @@ class _FindPage extends StatelessWidget {
             'pairing-bluetooth-denied',
             Icons.block_rounded,
             l10n.pairingBluetoothDeniedTitle,
-            l10n.pairingBluetoothDeniedBody,
+            l10n.pairingBluetoothDeniedBody(thisDevice),
           ),
         ];
       case PairingBluetooth.unsupported:
@@ -429,7 +362,7 @@ class _FindPage extends StatelessWidget {
                 GroupRow(
                   icon: Icons.bluetooth_disabled_rounded,
                   title: l10n.pairingBluetoothUnsupportedTitle,
-                  subtitle: l10n.pairingBluetoothUnsupportedBody,
+                  subtitle: l10n.pairingBluetoothUnsupportedBody(thisDevice),
                 ),
               ],
             ),
@@ -441,7 +374,7 @@ class _FindPage extends StatelessWidget {
             'pairing-bluetooth-error',
             Icons.error_outline_rounded,
             l10n.pairingBluetoothErrorTitle,
-            _errorText(l10n, bluetoothError!),
+            bluetoothErrorText(l10n, bluetoothError!),
           ),
         ];
       case PairingBluetooth.ready:
@@ -464,7 +397,7 @@ class _FindPage extends StatelessWidget {
                   GroupRow(
                     icon: Icons.error_outline_rounded,
                     title: l10n.pairingScanStopped,
-                    subtitle: _errorText(l10n, error),
+                    subtitle: bluetoothErrorText(l10n, error),
                     trailing: TrailingFit(
                       child: _SmallButton(
                         label: l10n.pairingRetry,
@@ -610,7 +543,7 @@ class _InstructionsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      _Countdown(until: pairAt, builder: _build);
+      PairingCountdown(until: pairAt, builder: _build);
 
   Widget _build(BuildContext context, int? wait) {
     final c = GrColors.of(context);
@@ -638,8 +571,8 @@ class _InstructionsPage extends StatelessWidget {
         PairingHeadline(
           title: l10n.pairingInstructionsTitle,
           body: camera.body.supports(CameraFeature.bluetoothSettingMenu)
-              ? l10n.pairingInstructionsBodyBluetoothSetting
-              : l10n.pairingInstructionsBody,
+              ? l10n.pairingInstructionsBodyBluetoothSetting(thisDevice)
+              : l10n.pairingInstructionsBody(thisDevice),
         ),
         const SizedBox(height: 24),
         GroupBox(
@@ -746,8 +679,8 @@ class _PairingPage extends StatelessWidget {
                 ? l10n.pairingEnterCodeTitle
                 : l10n.pairingCheckCodeTitle,
             body: passkey
-                ? l10n.pairingEnterCodeBody
-                : l10n.pairingCheckCodeBody,
+                ? l10n.pairingEnterCodeBody(thisDevice)
+                : l10n.pairingCheckCodeBody(thisDevice),
           )
         else
           PairingHeadline(
@@ -766,7 +699,7 @@ class _PairingPage extends StatelessWidget {
                 passkey ? l10n.pairingEnterCodeTitle : l10n.pairingStageConfirm,
                 state(GrPairingStage.awaitingConfirmation),
                 detail: passkey
-                    ? l10n.pairingStepEnterCode
+                    ? l10n.pairingStepEnterCode(thisDevice)
                     : l10n.pairingStageConfirmDetail,
               ),
               GrStep(
@@ -802,7 +735,7 @@ class _FailurePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      _Countdown(until: pairAt, builder: _build);
+      PairingCountdown(until: pairAt, builder: _build);
 
   Widget _build(BuildContext context, int? wait) {
     final c = GrColors.of(context);

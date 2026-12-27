@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:gr_camera/gr_camera.dart';
 import 'package:grphoto/l10n/l10n.dart';
+import 'package:grphoto/src/shared/window/desktop_layout.dart';
 
 /// What the failure page shows for one failed pairing run.
 @immutable
@@ -26,14 +27,20 @@ final class PairingFailureInfo {
   }) {
     final detail = l10n.pairingErrorCode(errorCode(error));
     final passkey = body.supports(CameraFeature.passkeyPairing);
+    // The step is the app's own button on a phone and the button of macOS's
+    // window on a Mac, which comes after the code typed there.
+    final tapsPair = !(passkey && usesDesktopLayout);
     final retrySteps = [
       l10n.pairingStepReopenExecutePairing,
-      l10n.pairingStepTapPair,
-      if (passkey) l10n.pairingStepEnterCode else l10n.pairingStepPressOk,
+      if (tapsPair) l10n.pairingStepTapPair(thisDevice),
+      if (passkey)
+        l10n.pairingStepEnterCode(thisDevice)
+      else
+        l10n.pairingStepPressOk,
     ];
     final removeBondSteps = [
-      l10n.pairingStepDeletePhoneFromCamera,
-      l10n.pairingStepDeleteCameraFromPhone,
+      l10n.pairingStepDeletePhoneFromCamera(thisDevice),
+      l10n.pairingStepDeleteCameraFromPhone(thisDevice),
       l10n.pairingStepReopenExecutePairing,
     ];
     if (error is! GrPairingException) {
@@ -41,8 +48,8 @@ final class PairingFailureInfo {
         title: l10n.pairingFailedTitle,
         body: l10n.pairingFailedUnexpectedBody,
         steps: retrySteps,
-        hintTitle: l10n.pairingPairedBeforeTitle,
-        hintBody: l10n.pairingPairedBeforeBody,
+        hintTitle: l10n.pairingPairedBeforeTitle(thisDevice),
+        hintBody: l10n.pairingPairedBeforeBody(thisDevice),
         detail: detail,
       );
     }
@@ -52,7 +59,7 @@ final class PairingFailureInfo {
           title: l10n.pairingNotFoundTitle(camera),
           body: l10n.pairingNotFoundBody,
           steps: [
-            l10n.pairingStepTurnOnAndKeepClose,
+            l10n.pairingStepTurnOnAndKeepClose(thisDevice),
             if (body.supports(CameraFeature.bluetoothSettingMenu))
               l10n.pairingStepCheckActionModeBluetoothSetting
             else
@@ -73,13 +80,13 @@ final class PairingFailureInfo {
           title: l10n.pairingConnectFailedTitle(camera),
           body: l10n.pairingConnectFailedBody,
           steps: [
-            l10n.pairingStepKeepClose,
+            l10n.pairingStepKeepClose(thisDevice),
             l10n.pairingStepReopenExecutePairing,
             if (passkey) ...[
-              l10n.pairingStepTapPair,
-              l10n.pairingStepEnterCode,
+              if (tapsPair) l10n.pairingStepTapPair(thisDevice),
+              l10n.pairingStepEnterCode(thisDevice),
             ] else
-              l10n.pairingStepTapPairThenOk,
+              l10n.pairingStepTapPairThenOk(thisDevice),
           ],
           detail: detail,
         );
@@ -87,8 +94,8 @@ final class PairingFailureInfo {
         // Reported when the peer refuses stored keys. Only seen on a Mac
         // so far, so the copy names what to do, not what the phone says.
         return PairingFailureInfo(
-          title: l10n.pairingRefusedTitle(camera),
-          body: l10n.pairingRefusedBody,
+          title: l10n.pairingRefusedTitle(camera, thisDevice),
+          body: l10n.pairingRefusedBody(thisDevice),
           steps: removeBondSteps,
           detail: detail,
         );
@@ -97,14 +104,14 @@ final class PairingFailureInfo {
           title: l10n.pairingFailedTitle,
           body: l10n.pairingNotConfirmedBody,
           steps: retrySteps,
-          hintTitle: l10n.pairingPairedBeforeTitle,
-          hintBody: l10n.pairingPairedBeforeBody,
+          hintTitle: l10n.pairingPairedBeforeTitle(thisDevice),
+          hintBody: l10n.pairingPairedBeforeBody(thisDevice),
           detail: detail,
         );
       case GrPairingFailure.bondUnusable:
         return PairingFailureInfo(
           title: l10n.pairingBondUnusableTitle(camera),
-          body: l10n.pairingBondUnusableBody,
+          body: l10n.pairingBondUnusableBody(thisDevice),
           steps: removeBondSteps,
           detail: detail,
         );
@@ -112,11 +119,11 @@ final class PairingFailureInfo {
         return PairingFailureInfo(
           title: l10n.pairingRegistrationFailedTitle(camera),
           body: passkey
-              ? l10n.pairingRegistrationFailedBodyPasskey
+              ? l10n.pairingRegistrationFailedBodyPasskey(thisDevice)
               : l10n.pairingRegistrationFailedBody,
           steps: retrySteps,
-          hintTitle: l10n.pairingPairedBeforeTitle,
-          hintBody: l10n.pairingPairedBeforeBody,
+          hintTitle: l10n.pairingPairedBeforeTitle(thisDevice),
+          hintBody: l10n.pairingPairedBeforeBody(thisDevice),
           detail: detail,
         );
     }
@@ -144,3 +151,13 @@ final class PairingFailureInfo {
   static bool _bondRejected(Object? cause) =>
       cause is BleException && cause.code == BleErrorCode.bondRejected;
 }
+
+/// What to do about a Bluetooth [error] while looking for cameras.
+String bluetoothErrorText(AppLocalizations l10n, Object error) =>
+    switch (error) {
+      BleException(code: BleErrorCode.poweredOff) =>
+        l10n.pairingBluetoothOffBody(thisDevice),
+      BleException(code: BleErrorCode.unauthorized) =>
+        l10n.pairingBluetoothDeniedBody(thisDevice),
+      _ => l10n.pairingErrorCode(PairingFailureInfo.errorCode(error)),
+    };

@@ -7,6 +7,7 @@ import 'package:grphoto/src/cameras/presentation/camera_edit_wifi.dart';
 import 'package:grphoto/src/connection/domain/connect_failure.dart';
 import 'package:grphoto/src/connection/domain/connection_controller.dart';
 import 'package:grphoto/src/connection/domain/connection_status.dart';
+import 'package:grphoto/src/pairing/presentation/desktop_pairing_sheet.dart';
 import 'package:grphoto/src/pairing/presentation/pairing_flow.dart';
 import 'package:grphoto/src/shared/theme/tokens.dart';
 import 'package:grphoto/src/shared/widgets/group.dart';
@@ -133,7 +134,13 @@ class ConnectFailureView extends StatelessWidget {
       ConnectFailureKind.wifiMissing => l10n.connectionFailureWifiMissingBody,
       ConnectFailureKind.cameraOff => l10n.connectionFailureCameraOffBody,
     };
-    final pairAgain = onPairAgain ?? () => unawaited(PairingFlow.push(context));
+    final pairAgain =
+        onPairAgain ??
+        () => unawaited(
+          usesDesktopLayout
+              ? DesktopPairingSheet.show(context)
+              : PairingFlow.push(context),
+        );
     void editWifi() {
       if (onEditWifi case final callback?) {
         callback();

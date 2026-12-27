@@ -6,6 +6,9 @@ import 'package:grphoto/src/shared/widgets/gr_dialog.dart';
 import 'package:grphoto/src/shared/widgets/gr_text_field.dart';
 import 'package:material_ui/material_ui.dart';
 
+/// The longest name a camera can be given.
+const cameraNameLength = 32;
+
 Future<void> showRenameCameraDialog(
   BuildContext context,
   SavedCamera camera,
@@ -54,7 +57,7 @@ class _RenameDialogState extends State<_RenameDialog> {
         key: const Key('camera-rename-field'),
         controller: _text,
         autofocus: true,
-        maxLength: 32,
+        maxLength: cameraNameLength,
         textCapitalization: TextCapitalization.words,
         onSubmitted: (_) => _save(),
       ),

@@ -18,7 +18,8 @@ import 'package:grphoto/src/looks/presentation/desktop_looks_page.dart';
 import 'package:grphoto/src/navigation/domain/desktop_navigation.dart';
 import 'package:grphoto/src/navigation/presentation/desktop_menu_bar.dart';
 import 'package:grphoto/src/navigation/presentation/desktop_sidebar.dart';
-import 'package:grphoto/src/pairing/presentation/pairing_flow.dart';
+import 'package:grphoto/src/pairing/presentation/desktop_leftover_setting.dart';
+import 'package:grphoto/src/pairing/presentation/desktop_pairing_sheet.dart';
 import 'package:grphoto/src/settings/presentation/desktop_settings_page.dart';
 import 'package:grphoto/src/shared/scope.dart';
 import 'package:grphoto/src/shared/widgets/gr_dialog.dart';
@@ -75,7 +76,10 @@ class _DesktopShellState extends State<DesktopShell>
     connection.wifiBusyChanges.addListener(_onWifiBusy);
     settings.addListener(_updateScan);
     _cameras.addListener(_updateScan);
-    WidgetsBinding.instance.addPostFrameCallback((_) => _scan.update());
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _scan.update();
+      unawaited(offerLeftoverSetting(context));
+    });
   }
 
   @override
@@ -225,7 +229,7 @@ class _DesktopShellState extends State<DesktopShell>
         child: DesktopSidebar(
           presence: _scan.presence,
           onSelectCamera: (camera) => unawaited(_selectCamera(camera)),
-          onAddCamera: () => unawaited(PairingFlow.push(context)),
+          onAddCamera: () => unawaited(DesktopPairingSheet.show(context)),
           foot: [
             const DesktopDownloadStatus(),
             DesktopWifiStatus(

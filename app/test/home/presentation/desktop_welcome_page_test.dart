@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:grphoto/src/pairing/presentation/pairing_flow.dart';
+import 'package:grphoto/src/pairing/presentation/desktop_pairing_sheet.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../support/test_app.dart';
@@ -14,7 +14,7 @@ void main() {
     expect(find.text('GR II'), findsNothing);
 
     await tapWhenReady(tester, find.byKey(const Key('cameras-add')));
-    await pumpUntilFound(tester, find.byType(PairingFlow));
+    await pumpUntilFound(tester, find.byType(DesktopPairingSheet));
     await app.dispose();
   }, variant: onMac);
 }
