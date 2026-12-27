@@ -7,6 +7,7 @@ import 'package:grphoto/l10n/l10n.dart';
 import 'package:grphoto/src/library/domain/library_model.dart';
 import 'package:grphoto/src/library/domain/shot.dart';
 import 'package:grphoto/src/library/domain/shot_selection.dart';
+import 'package:grphoto/src/library/presentation/desktop_shot_marks.dart';
 import 'package:grphoto/src/library/presentation/library_context.dart';
 import 'package:grphoto/src/library/presentation/library_words.dart';
 import 'package:grphoto/src/library/presentation/shot_cell.dart';
@@ -15,13 +16,14 @@ import 'package:grphoto/src/shared/format/format.dart';
 import 'package:grphoto/src/shared/scope.dart';
 import 'package:grphoto/src/shared/theme/tokens.dart';
 import 'package:grphoto/src/shared/widgets/desktop_menu.dart';
+import 'package:grphoto/src/shared/widgets/desktop_pressable.dart';
 import 'package:grphoto/src/shared/widgets/desktop_shortcuts.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The shots of the desktop Library by day, as thumbnails of one size or, as a
-/// [gallery], whole and side by side in lines as wide as the page. They are
-/// chosen in [selection] with the mouse and the arrow keys as in any list of
-/// files, and with the circle in a shot's corner.
+/// [gallery], whole and side by side in lines as wide as the page. A click or
+/// an arrow key shows one; the circle in its corner chooses it in [selection],
+/// as do Cmd and Shift with a click, and the one beside a day all of that.
 class DesktopShotGrid extends StatefulWidget {
   const new({
     required this.serial,
@@ -30,6 +32,7 @@ class DesktopShotGrid extends StatefulWidget {
     required this.size,
     required this.gallery,
     required this.viewing,
+    required this.subset,
     required this.onOpen,
     required this.onPointer,
     required this.commands,
@@ -50,6 +53,10 @@ class DesktopShotGrid extends StatefulWidget {
   /// One shot is shown instead of the grid. The one current after that is on
   /// the screen again, wherever it is by then.
   final bool viewing;
+
+  /// Which of the camera's shots [shots] are. When that changes, the current
+  /// one is on the screen again too.
+  final Object? subset;
 
   final ValueChanged<Shot> onOpen;
 
@@ -76,7 +83,7 @@ class _DesktopShotGridState extends State<DesktopShotGrid> {
 
   _Layout? _layout;
 
-  /// Where the mouse chose a shot nothing moves under it.
+  /// Where the mouse showed a shot nothing moves under it.
   String? _shownKey;
 
   /// For the shots last right-clicked. Kept as they were then: another choice
@@ -96,7 +103,9 @@ class _DesktopShotGridState extends State<DesktopShotGrid> {
   @override
   void didUpdateWidget(DesktopShotGrid old) {
     super.didUpdateWidget(old);
-    if (old.viewing && !widget.viewing) _revealAfterLayout();
+    if (old.subset != widget.subset || (old.viewing && !widget.viewing)) {
+      _revealAfterLayout();
+    }
   }
 
   @override
@@ -107,11 +116,13 @@ class _DesktopShotGridState extends State<DesktopShotGrid> {
   }
 
   void _onSelection() {
+    final before = _shownKey;
     final current = widget.selection.current;
-    if (current?.key == _shownKey) return;
+    if (current?.key == before) return;
     _shownKey = current?.key;
-    if (current == null || !widget.selection.contains(current)) return;
-    _revealAfterLayout();
+    // In place of one that is gone, wherever the user looks meanwhile.
+    final replaced = before != null && !widget.selection.follows(before);
+    if (current != null && !replaced) _revealAfterLayout();
   }
 
   /// Once the lines are those of the shots followed now.
@@ -215,19 +226,14 @@ class _DesktopShotGridState extends State<DesktopShotGrid> {
     widget.onPointer();
     _shownKey = shot.key;
     final keys = HardwareKeyboard.instance;
-    if (keys.isShiftPressed) {
-      widget.selection.extendTo(shot.key);
-    } else if (keys.isMetaPressed) {
-      widget.selection.toggle(shot.key);
-    } else {
-      widget.selection.select(shot.key);
-    }
+    if (keys.isShiftPressed) return widget.selection.extendTo(shot.key);
+    widget.selection.show(shot.key);
+    if (keys.isMetaPressed) widget.selection.toggle(shot.key);
   }
 
   void _pick(Shot shot) {
     if (_menuShown) return;
     widget.onPointer();
-    _shownKey = shot.key;
     widget.selection.toggle(shot.key);
   }
 
@@ -239,10 +245,8 @@ class _DesktopShotGridState extends State<DesktopShotGrid> {
 
   void _openMenu(Shot shot, Offset at, DesktopMenuOpener open) {
     widget.onPointer();
-    if (!widget.selection.contains(shot)) {
-      _shownKey = shot.key;
-      widget.selection.select(shot.key);
-    }
+    _shownKey = shot.key;
+    widget.selection.show(shot.key);
     setState(() => _commands = widget.commands(shot));
     // With those commands.
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -256,7 +260,12 @@ class _DesktopShotGridState extends State<DesktopShotGrid> {
     void line({required bool down, required bool extend}) {
       final layout = _layout;
       if (layout == null) return;
-      widget.selection.moveLine(layout.lines, down: down, extend: extend);
+      widget.selection.moveLine(
+        layout.lines,
+        spanOf: layout.spanOf,
+        down: down,
+        extend: extend,
+      );
     }
 
     return DesktopShortcuts(
@@ -278,10 +287,7 @@ class _DesktopShotGridState extends State<DesktopShotGrid> {
         builder: (context, open) => GestureDetector(
           behavior: HitTestBehavior.opaque,
           excludeFromSemantics: true,
-          onTap: () {
-            widget.onPointer();
-            widget.selection.clear();
-          },
+          onTap: widget.onPointer,
           child: LayoutBuilder(
             builder: (context, constraints) {
               final layout = _layOut(constraints.maxWidth);
@@ -297,7 +303,11 @@ class _DesktopShotGridState extends State<DesktopShotGrid> {
                     top: 0,
                     left: 0,
                     right: 0,
-                    child: _StickyDay(layout: layout, scroll: _scroll),
+                    child: _StickyDay(
+                      layout: layout,
+                      scroll: _scroll,
+                      selection: widget.selection,
+                    ),
                   ),
                 ],
               );
@@ -326,7 +336,7 @@ class _DesktopShotGridState extends State<DesktopShotGrid> {
           GridDayLine(:final section) =>
             section.day == null
                 ? const SizedBox.shrink()
-                : _DayLabel(section: section),
+                : _DayLabel(section: section, selection: widget.selection),
           GridShotsLine(:final shots) => Padding(
             padding: const EdgeInsets.symmetric(horizontal: _side),
             child: Row(
@@ -357,6 +367,7 @@ class _DesktopShotGridState extends State<DesktopShotGrid> {
         duration: shot.isVideo
             ? _library.model.info(shot.primary)?.duration
             : null,
+        active: shot.key == widget.selection.current?.key,
         selected: widget.selection.contains(shot),
         onPress: () => _press(shot),
         onPressAgain: () => _pressAgain(shot),
@@ -440,6 +451,18 @@ final class _Layout {
 
   double _ratio(Shot shot) => _ratioOf?.call(shot) ?? 3 / 2;
 
+  /// Of the shot at [place], as parts of the width there is.
+  ShotSpan spanOf(int place) {
+    final i = lineOf(place)!;
+    final line = lines[i] as GridShotsLine;
+    var start = 0.0;
+    for (final shot in line.shots.take(place - line.first)) {
+      start += sizeOf(shot, i).width + _DesktopShotGridState._gap;
+    }
+    final end = start + sizeOf(shots[place], i).width;
+    return (start: start / width, end: end / width);
+  }
+
   /// In coarse steps, so that resizing the window doesn't decode every
   /// picture again at each width \[design\].
   Size decodeSizeOf(Shot shot, int line) {
@@ -485,37 +508,143 @@ final class _Layout {
   }
 }
 
+/// A day's name and how many shots it has, with a circle that chooses them all
+/// or leaves them out. What is not the circle lets the pointer through to the
+/// shots under it.
 class _DayLabel extends StatelessWidget {
-  const new({required this.section});
+  const new({required this.section, required this.selection});
+
+  static const double _side = 18;
+  static const double _circle = 18;
+  static const double _gap = 9;
 
   final DaySection section;
+  final ShotSelection selection;
 
   @override
   Widget build(BuildContext context) {
     final c = GrColors.of(context);
+    final l10n = context.l10n;
     final day = section.day;
-    return Container(
-      color: c.bg,
-      padding: const EdgeInsets.fromLTRB(18, 16, 18, 8),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.baseline,
-        textBaseline: TextBaseline.alphabetic,
-        spacing: 12,
-        children: [
-          Expanded(
-            child: Text(
-              day == null ? '' : formatDay(context, day, DateTime.now()),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontWeight: FontWeight.w600),
+    final name = day == null ? '' : formatDay(context, day, DateTime.now());
+    final chosen = section.shots.where(selection.contains).length;
+    return Stack(
+      fit: StackFit.passthrough,
+      alignment: AlignmentDirectional.centerStart,
+      children: [
+        IgnorePointer(
+          child: Container(
+            color: c.bg,
+            padding: const EdgeInsetsDirectional.fromSTEB(
+              _side + _circle + _gap,
+              16,
+              _side,
+              8,
+            ),
+            child: _text(context, name, chosen),
+          ),
+        ),
+        PositionedDirectional(
+          start: _side,
+          top: 16,
+          bottom: 8,
+          child: Center(
+            child: _DayCircle(
+              label: '$name, ${l10n.librarySelectAll}',
+              chosen: chosen,
+              of: section.shots.length,
+              onPressed: () => selection.toggleAll(section.shots),
             ),
           ),
-          Text(
-            daySummary(context, section.shots),
-            maxLines: 1,
-            style: GrFonts.monoStyle(context, size: 11.5, color: c.t3),
-          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _text(BuildContext context, String name, int chosen) {
+    final c = GrColors.of(context);
+    final day = Text.rich(
+      TextSpan(
+        text: name,
+        style: const TextStyle(fontWeight: FontWeight.w600),
+        children: [
+          if (chosen > 0)
+            TextSpan(
+              text: '   ${context.l10n.librarySelectedCount(chosen)}',
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w400,
+                color: c.accent,
+              ),
+            ),
         ],
+      ),
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+    );
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.baseline,
+      textBaseline: TextBaseline.alphabetic,
+      spacing: 9,
+      children: [
+        Expanded(child: day),
+        Text(
+          daySummary(context, section.shots),
+          maxLines: 1,
+          style: GrFonts.monoStyle(context, size: 11.5, color: c.t3),
+        ),
+      ],
+    );
+  }
+}
+
+/// Empty, filled with a tick when all of a day's shots are chosen, or with a
+/// line when some are.
+class _DayCircle extends StatelessWidget {
+  const new({
+    required this.label,
+    required this.chosen,
+    required this.of,
+    required this.onPressed,
+  });
+
+  final String label;
+  final int chosen;
+  final int of;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = GrColors.of(context);
+    final all = chosen == of;
+    return DesktopPressable(
+      key: const Key('day-pick'),
+      onPressed: onPressed,
+      label: label,
+      tooltip: context.l10n.librarySelectAll,
+      selected: all,
+      builder: (context, press) => Container(
+        width: _DayLabel._circle,
+        height: _DayLabel._circle,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: all ? c.accent : null,
+          border: Border.all(
+            color: chosen > 0
+                ? c.accent
+                : press.hovered
+                ? c.t1
+                : c.t3,
+            width: 1.5,
+          ),
+        ),
+        child: chosen == 0
+            ? null
+            : Icon(
+                all ? Icons.check_rounded : Icons.remove_rounded,
+                size: 12,
+                color: all ? c.accentInk : c.accent,
+              ),
       ),
     );
   }
@@ -524,16 +653,21 @@ class _DayLabel extends StatelessWidget {
 /// The label of the day at the top of the page, over its shots, until the
 /// next day's pushes it away.
 class _StickyDay extends StatelessWidget {
-  const new({required this.layout, required this.scroll});
+  const new({
+    required this.layout,
+    required this.scroll,
+    required this.selection,
+  });
 
   final _Layout layout;
   final ScrollController scroll;
+  final ShotSelection selection;
 
   @override
   Widget build(BuildContext context) => ExcludeSemantics(
-    child: IgnorePointer(
+    child: ExcludeFocus(
       child: ListenableBuilder(
-        listenable: scroll,
+        listenable: Listenable.merge([scroll, selection]),
         builder: (context, _) {
           final pixels = scroll.hasClients ? scroll.position.pixels : 0.0;
           final day = pixels <= 0 ? null : layout.dayAt(pixels);
@@ -557,7 +691,7 @@ class _StickyDay extends StatelessWidget {
                 alignment: Alignment.bottomCenter,
                 minHeight: layout.dayHeight,
                 maxHeight: layout.dayHeight,
-                child: _DayLabel(section: section!),
+                child: _DayLabel(section: section!, selection: selection),
               ),
             ),
           );
@@ -575,6 +709,7 @@ class DesktopShotCell extends StatefulWidget {
     required this.shot,
     required this.decodeSize,
     required this.mark,
+    required this.active,
     required this.selected,
     required this.onPress,
     required this.onPressAgain,
@@ -593,6 +728,10 @@ class DesktopShotCell extends StatefulWidget {
   final Size decodeSize;
   final CellMark mark;
   final Duration? duration;
+
+  /// This is the shot looked at, whose place in the window is marked with a
+  /// ring. Whether it is [selected], and has a tick, is another matter.
+  final bool active;
   final bool selected;
 
   /// The mouse button went down, and down once more in a double click.
@@ -725,6 +864,7 @@ class _DesktopShotCellState extends State<DesktopShotCell> {
                 ),
                 if (_hovered && !widget.selected)
                   ColoredBox(color: Colors.white.withValues(alpha: .08)),
+                if (widget.selected) const SelectedShotTint(),
                 if (!widget.whole || shot.isVideo)
                   PositionedDirectional(
                     start: 6,
@@ -733,24 +873,7 @@ class _DesktopShotCellState extends State<DesktopShotCell> {
                   ),
                 if (cellBadge(c, widget.mark) case final badge?)
                   PositionedDirectional(end: 6, bottom: 6, child: badge),
-                if (widget.selected) ...[
-                  // Between the outline and a photo of its colour.
-                  DecoratedBox(
-                    decoration: BoxDecoration(
-                      borderRadius: radius,
-                      border: Border.all(
-                        color: Colors.black.withValues(alpha: .53),
-                        width: 4,
-                      ),
-                    ),
-                  ),
-                  DecoratedBox(
-                    decoration: BoxDecoration(
-                      borderRadius: radius,
-                      border: Border.all(color: c.accent, width: 3),
-                    ),
-                  ),
-                ],
+                if (widget.active) ActiveShotRing(radius: radius),
                 if (cellBadge(c, pick) case final circle?)
                   PositionedDirectional(
                     start: _circleInset,

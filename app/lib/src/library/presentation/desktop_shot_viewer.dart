@@ -79,8 +79,8 @@ class _DesktopShotViewerState extends State<DesktopShotViewer> {
   Widget build(BuildContext context) {
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final selection = widget.selection;
-    void previous() => selection.showBy(-1);
-    void next() => selection.showBy(1);
+    void previous() => selection.moveBy(-1);
+    void next() => selection.moveBy(1);
     return DesktopShortcuts(
       bindings: {
         const SingleActivator(LogicalKeyboardKey.arrowLeft): rtl

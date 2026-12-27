@@ -23,6 +23,7 @@ class DesktopScaffold extends StatelessWidget {
     this.middle,
     this.actions = const [],
     this.banner,
+    this.footer,
     this.sidePanel,
     this.sidePanelSizing,
   });
@@ -45,6 +46,9 @@ class DesktopScaffold extends StatelessWidget {
   /// Between the toolbar and everything else, for what holds for the whole
   /// page.
   final Widget? banner;
+
+  /// Under everything else, as wide as the page.
+  final Widget? footer;
 
   final Widget body;
   final Widget? sidePanel;
@@ -89,6 +93,12 @@ class DesktopScaffold extends StatelessWidget {
             child: LayoutBuilder(
               builder: (context, box) => _content(context, box.maxWidth),
             ),
+          ),
+          AnimatedSize(
+            duration: const Duration(milliseconds: 160),
+            curve: Curves.easeOut,
+            alignment: Alignment.topCenter,
+            child: footer ?? const SizedBox(width: double.infinity),
           ),
         ],
       ),

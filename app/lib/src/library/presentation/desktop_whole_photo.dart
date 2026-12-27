@@ -78,7 +78,8 @@ class _DesktopWholePhotoState extends State<DesktopWholePhoto> {
   }
 
   void _pick() {
-    widget.selection.pick();
+    final shot = widget.selection.current;
+    if (shot != null) widget.selection.toggle(shot.key);
     _wake();
   }
 
@@ -150,7 +151,7 @@ class _DesktopWholePhotoState extends State<DesktopWholePhoto> {
           height: WindowDragArea.titleBarHeight,
           child: WindowDragArea(child: SizedBox.expand()),
         ),
-        if (selection.picked && selection.contains(shot))
+        if (selection.contains(shot))
           PositionedDirectional(
             top: 18,
             end: 18,
@@ -209,13 +210,11 @@ class _DesktopWholePhotoState extends State<DesktopWholePhoto> {
               ),
             ),
             DesktopPickButton(selection: selection),
-            if (selection.picked)
+            if (!selection.isEmpty)
               Padding(
                 padding: const EdgeInsetsDirectional.only(end: 10),
                 child: Text(
-                  context.l10n.librarySelectedCount(
-                    selection.chosenOf(selection.shots).length,
-                  ),
+                  context.l10n.librarySelectedCount(selection.count),
                   style: TextStyle(color: c.t2),
                 ),
               )

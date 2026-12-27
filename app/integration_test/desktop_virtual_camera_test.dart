@@ -216,7 +216,7 @@ Future<void> _viewer(WidgetTester tester) async {
     () => viewer.evaluate().isEmpty,
     reason: 'the Library again',
   );
-  expect(tester.widget<DesktopShotCell>(_cells.at(1)).selected, isTrue);
+  expect(tester.widget<DesktopShotCell>(_cells.at(1)).active, isTrue);
 }
 
 final Finder _shutter = find.byKey(const Key('shoot-shutter'));

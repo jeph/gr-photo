@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:ui' show ImageFilter;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:grphoto/l10n/l10n.dart';
 import 'package:grphoto/src/connection/domain/connect_failure.dart';
@@ -10,10 +11,12 @@ import 'package:grphoto/src/connection/presentation/connect_steps.dart';
 import 'package:grphoto/src/connection/presentation/desktop_connection_banner.dart';
 import 'package:grphoto/src/connection/presentation/desktop_not_connected.dart';
 import 'package:grphoto/src/connection/presentation/desktop_wifi_question.dart';
+import 'package:grphoto/src/downloads/domain/save_destination.dart';
 import 'package:grphoto/src/library/domain/library_model.dart';
 import 'package:grphoto/src/library/domain/shot.dart';
 import 'package:grphoto/src/library/domain/shot_selection.dart';
 import 'package:grphoto/src/library/presentation/desktop_photo_view.dart';
+import 'package:grphoto/src/library/presentation/desktop_selection_tray.dart';
 import 'package:grphoto/src/library/presentation/desktop_shot_compare.dart';
 import 'package:grphoto/src/library/presentation/desktop_shot_download.dart';
 import 'package:grphoto/src/library/presentation/desktop_shot_grid.dart';
@@ -56,6 +59,12 @@ class _DesktopLibraryPageState extends State<DesktopLibraryPage> {
   final _selection = ShotSelection();
   final _focus = FocusNode(debugLabel: 'desktop library');
   LibraryFilter _filter = LibraryFilter.all;
+
+  /// Only the shots chosen are shown, whatever [_filter] is.
+  bool _onlySelected = false;
+
+  /// Those, the same list for as long as they are the same shots.
+  List<Shot> _onlyShots = const [];
   ShotFiles _files = ShotFiles.both;
 
   /// While the slider is dragged; the settings keep where it is let go.
@@ -130,42 +139,56 @@ class _DesktopLibraryPageState extends State<DesktopLibraryPage> {
 
   bool get _showsGrid => !_showsPhoto && !_comparing;
 
-  /// Keeps the selection to the shots the filter lets through. With some of
-  /// them large all stay while they are on the camera: a shot whose download
-  /// ends would otherwise vanish from under the user.
+  List<Shot> get _listing => _library.model.shots ?? const [];
+
+  /// Those chosen, whether or not the filter lets them through.
+  List<Shot> get _chosen => _selection.chosenOf(_listing);
+
+  /// What the grid shows of the listing.
+  List<Shot> get _filtered => _onlySelected
+      ? _onlyShots
+      : _library.grid.filtered(_filter)?.shots ?? const [];
+
+  /// Goes through the shots the filter lets through. With some of them large
+  /// all stay while they are on the camera: a shot whose download ends would
+  /// otherwise vanish from under the user.
   void _follow() {
-    final listing = _library.model.shots;
     if (_showsGrid) return _followFilter();
+    final listing = _library.model.shots;
     if (identical(listing, _viewed)) return;
     _viewed = listing;
-    final filtered = _library.grid.filtered(_filter)?.shots ?? const [];
     final kept = {
-      for (final s in filtered) s.key,
+      for (final s in _filtered) s.key,
       for (final s in _selection.shots) s.key,
     };
     _selection.follow([
-      for (final s in listing ?? const <Shot>[])
+      for (final s in _listing)
         if (kept.contains(s.key)) s,
-    ]);
+    ], listing: _listing);
+    // All those gone through have left the camera, but others are there.
+    if (_selection.shots.isEmpty) _followFilter();
     if (_showsPhoto) _showSomething();
   }
 
-  /// Ends comparing once fewer than two are left.
-  void _followChosen() {
-    if (_comparing && !_canCompare) _closeCompare();
+  void _followFilter() {
+    if (_onlySelected) {
+      final chosen = _chosen;
+      if (!listEquals(chosen, _onlyShots)) _onlyShots = chosen;
+    }
+    _selection.follow(_filtered, listing: _listing);
   }
 
-  void _followFilter() =>
-      _selection.follow(_library.grid.filtered(_filter)?.shots ?? const []);
+  /// Ends comparing once fewer than two are left, and showing only the shots
+  /// chosen once none is.
+  void _followChosen() {
+    if (_comparing && !_canCompare) _closeCompare();
+    if (!_onlySelected) return;
+    if (_selection.isEmpty) setState(() => _onlySelected = false);
+    if (_showsGrid) _followFilter();
+  }
 
-  /// Another shot takes the place of one that is gone.
   void _showSomething() {
-    final current = _selection.current;
-    if (current == null) {
-      _selection.showBy(0);
-    } else if (!_selection.picked && !_selection.contains(current)) {
-      _selection.show(current.key);
-    }
+    if (_selection.current == null) _selection.moveBy(0);
   }
 
   /// Without the camera because the user chose that, no card is in the way:
@@ -195,10 +218,30 @@ class _DesktopLibraryPageState extends State<DesktopLibraryPage> {
   void _closeCard() => setState(() => _cardClosed = true);
 
   void _setFilter(LibraryFilter filter) {
-    setState(() => _filter = filter);
+    _closeCompare();
+    setState(() {
+      _filter = filter;
+      _onlySelected = false;
+    });
     _followFilter();
     if (_showsPhoto) _showSomething();
   }
+
+  void _toggleOnlySelected() {
+    _closeCompare();
+    setState(() => _onlySelected = !_onlySelected);
+    _followFilter();
+    if (_showsPhoto) _showSomething();
+  }
+
+  /// Looks at a shot of the tray, which the filter may hide.
+  void _showChosen(Shot shot) {
+    _closeCompare();
+    if (!_selection.follows(shot.key)) _setFilter(LibraryFilter.all);
+    _selection.show(shot.key);
+  }
+
+  void _remove(Shot shot) => _selection.toggle(shot.key);
 
   /// Null while shots are compared.
   _View? get _view {
@@ -226,17 +269,9 @@ class _DesktopLibraryPageState extends State<DesktopLibraryPage> {
     _closePhoto();
   }
 
-  /// Shows [shot] large, or the current one; when that is not chosen, the
-  /// first that is.
+  /// Shows [shot] large, or the current one.
   void _open([Shot? shot]) {
-    final current = _selection.current;
-    final opened =
-        shot ??
-        (current != null && _selection.contains(current)
-            ? current
-            : _selection.chosenOf(_selection.shots).firstOrNull ??
-                  current ??
-                  _selection.shots.firstOrNull);
+    final opened = shot ?? _selection.current ?? _selection.shots.firstOrNull;
     if (opened == null) return;
     _selection.show(opened.key);
     // It may have left the camera while the menu was open.
@@ -277,8 +312,7 @@ class _DesktopLibraryPageState extends State<DesktopLibraryPage> {
     if (mounted) setState(() => _covered = false);
   }
 
-  bool get _canCompare =>
-      DesktopShotCompare.canCompare(_selection.chosenOf(_selection.shots));
+  bool get _canCompare => DesktopShotCompare.canCompare(_chosen);
 
   bool get _hasCard => _cardUp && !_cardClosed;
 
@@ -289,6 +323,8 @@ class _DesktopLibraryPageState extends State<DesktopLibraryPage> {
       _closeCompare();
     } else if (_showsPhoto) {
       _closePhoto();
+    } else if (_onlySelected) {
+      _toggleOnlySelected();
     } else {
       _selection.clear();
     }
@@ -309,7 +345,8 @@ class _DesktopLibraryPageState extends State<DesktopLibraryPage> {
   }
 
   void _pick() {
-    if (_view == _View.photo) _selection.pick();
+    final shot = _selection.current;
+    if (shot != null && !_comparing) _selection.toggle(shot.key);
   }
 
   void _toggleInfo() {
@@ -378,7 +415,7 @@ class _DesktopLibraryPageState extends State<DesktopLibraryPage> {
     final serial = model.serial;
     final filtered = _library.grid.filtered(_filter);
     final hasShots = serial != null && (model.shots?.isNotEmpty ?? false);
-    final chosen = _selection.chosenOf(_selection.shots);
+    final chosen = _chosen;
     final view = _view;
     final infoShown = view == _View.split
         ? _settings.shotDetailsShown
@@ -406,18 +443,12 @@ class _DesktopLibraryPageState extends State<DesktopLibraryPage> {
             // The widest it usually is.
             like: DesktopButton.primary(
               icon: Icons.download_rounded,
-              trailingIcon: Icons.expand_more_rounded,
-              label: l10n.libraryDesktopDownloadCount(formatCount(context, 99)),
+              label: l10n.libraryDesktopDownloadCount(
+                formatCount(context, 999),
+              ),
               onPressed: null,
             ),
-            child: _downloadButton(
-              context,
-              serial,
-              chosen,
-              files,
-              // The panel beside the grid has the question.
-              asked: view == _View.split || (infoShown && !_showsPhoto),
-            ),
+            child: _downloadButton(context, serial, chosen, files),
           ),
         ],
       ],
@@ -433,7 +464,7 @@ class _DesktopLibraryPageState extends State<DesktopLibraryPage> {
             )
           : null,
       sidePanel: hasShots && (infoShown || view == _View.split)
-          ? _panel(serial, chosen, files, detailsShown: infoShown)
+          ? _panel(serial, detailsShown: infoShown)
           : null,
       sidePanelSizing: view == _View.split
           ? DesktopPanelSizing(
@@ -445,6 +476,23 @@ class _DesktopLibraryPageState extends State<DesktopLibraryPage> {
               onResizeEnd: _keepPanelWidth,
             )
           : null,
+      footer: serial == null || chosen.isEmpty
+          ? null
+          : DesktopSelectionTray(
+              // Another camera's shots start at their first.
+              key: ValueKey(serial),
+              serial: serial,
+              shots: chosen,
+              current: _selection.current,
+              files: files,
+              onlySelected: _onlySelected,
+              onFiles: (files) => setState(() => _files = files),
+              onOnlySelected: _toggleOnlySelected,
+              onShow: _showChosen,
+              onRemove: _remove,
+              onCompare: _comparing || !_canCompare ? null : _toggleCompare,
+              onClear: _selection.clear,
+            ),
       body: _body(context, filtered),
     );
   }
@@ -453,20 +501,12 @@ class _DesktopLibraryPageState extends State<DesktopLibraryPage> {
   /// user drags it to another \[design\].
   static const _photoShare = .36;
 
-  Widget? _panel(
-    String serial,
-    List<Shot> chosen,
-    ShotFiles files, {
-    required bool detailsShown,
-  }) {
+  Widget? _panel(String serial, {required bool detailsShown}) {
     if (!_showsPhoto) {
       return DesktopShotPanel(
         serial: serial,
-        chosen: chosen,
-        files: files,
-        onFiles: (files) => setState(() => _files = files),
+        selection: _selection,
         onOpen: _open,
-        onCompare: _canCompare ? _toggleCompare : null,
         photoShown: _view == _View.split,
         detailsShown: detailsShown,
         playable: _shown,
@@ -493,7 +533,7 @@ class _DesktopLibraryPageState extends State<DesktopLibraryPage> {
       return [
         DesktopMenu<LibraryFilter>(
           values: LibraryFilter.values,
-          selected: _filter,
+          selected: _onlySelected ? null : _filter,
           labelOf: (f) =>
               '${filterLabel(l10n, f)}  '
               '${formatCount(context, filtered.counts[f] ?? 0)}',
@@ -514,7 +554,7 @@ class _DesktopLibraryPageState extends State<DesktopLibraryPage> {
           key: ValueKey(f),
           label: filterLabel(l10n, f),
           count: filtered.counts[f],
-          selected: f == _filter,
+          selected: f == _filter && !_onlySelected,
           onPressed: () => _setFilter(f),
         ),
     ];
@@ -594,26 +634,18 @@ class _DesktopLibraryPageState extends State<DesktopLibraryPage> {
     );
   }
 
-  /// Unless [files] was [asked] for elsewhere, it asks which files of several
-  /// shots.
+  /// For the shots chosen, or without any the one looked at.
   Widget _downloadButton(
     BuildContext context,
     String serial,
     List<Shot> chosen,
-    ShotFiles files, {
-    required bool asked,
-  }) {
+    ShotFiles files,
+  ) {
     const key = Key('library-download');
     final l10n = context.l10n;
-    // With a count, the one picked is not taken for the one shown.
-    final onlyShown =
-        !_showsPhoto || chosen.firstOrNull?.key == _selection.current?.key;
-    if (chosen.length == 1 && onlyShown) {
-      return DesktopShotDownloadButton(
-        key: key,
-        serial: serial,
-        shot: chosen.single,
-      );
+    final current = _selection.current;
+    if (chosen.isEmpty && current != null) {
+      return DesktopShotDownloadButton(key: key, serial: serial, shot: current);
     }
     if (chosen.isEmpty) {
       return DesktopButton.primary(
@@ -623,33 +655,22 @@ class _DesktopLibraryPageState extends State<DesktopLibraryPage> {
         onPressed: null,
       );
     }
-    final label = l10n.libraryDesktopDownloadCount(
-      formatCount(context, chosen.length),
-    );
-    if (asked || !hasBothKinds(chosen)) {
-      return DesktopButton.primary(
+    final folder = switch (_library.engine.destination()) {
+      SaveToAlbum(:final name) => l10n.settingsDesktopPicturesFolder(name),
+      SaveFolder(:final name) => name,
+    };
+    final count = formatCount(context, chosen.length);
+    return Tooltip(
+      message: l10n.libraryDesktopSavesTo(folder),
+      waitDuration: const Duration(milliseconds: 600),
+      excludeFromSemantics: true,
+      child: DesktopButton.primary(
         key: key,
         icon: Icons.download_rounded,
-        label: label,
+        label: l10n.libraryDesktopDownloadCount(count),
         onPressed: files.of(chosen).isEmpty
             ? null
             : () => _download(chosen, files),
-      );
-    }
-    return DesktopMenu<ShotFiles>(
-      values: ShotFiles.values,
-      selected: files,
-      labelOf: (f) => f.label(l10n),
-      onSelected: (files) {
-        setState(() => _files = files);
-        _download(chosen, files);
-      },
-      builder: (context, open) => DesktopButton.primary(
-        key: key,
-        icon: Icons.download_rounded,
-        trailingIcon: Icons.expand_more_rounded,
-        label: label,
-        onPressed: open,
       ),
     );
   }
@@ -705,14 +726,14 @@ class _DesktopLibraryPageState extends State<DesktopLibraryPage> {
             if (model.connected && model.error != null && !model.refreshing)
               _UpdateFailed(onRetry: () => unawaited(model.refresh())),
             Expanded(
-              child: _selection.shots.isEmpty
+              child: !_comparing && _selection.shots.isEmpty
                   ? _Message(
                       key: const Key('library-empty'),
                       icon: Icons.photo_library_outlined,
                       title: text.title,
                       body: text.body,
                     )
-                  : _photos(context, serial, filtered.shots),
+                  : _photos(context, serial),
             ),
           ],
         ),
@@ -721,44 +742,41 @@ class _DesktopLibraryPageState extends State<DesktopLibraryPage> {
     );
   }
 
-  Widget _photos(BuildContext context, String serial, List<Shot> shots) =>
-      Stack(
-        fit: StackFit.expand,
-        children: [
-          Offstage(
-            offstage: !_showsGrid,
-            child: TickerMode(
-              enabled: _showsGrid,
-              child: DesktopShotGrid(
-                // Another camera's shots start at their top.
-                key: ValueKey(serial),
-                serial: serial,
-                shots: shots,
-                selection: _selection,
-                size: _shownSize,
-                gallery: _settings.libraryView == LibraryView.gallery,
-                viewing: !_showsGrid,
-                onOpen: _open,
-                onPointer: _focus.requestFocus,
-                commands: (shot) => _commands(context, serial, shot),
-              ),
-            ),
+  Widget _photos(BuildContext context, String serial) => Stack(
+    fit: StackFit.expand,
+    children: [
+      Offstage(
+        offstage: !_showsGrid,
+        child: TickerMode(
+          enabled: _showsGrid,
+          child: DesktopShotGrid(
+            // Another camera's shots start at their top.
+            key: ValueKey(serial),
+            serial: serial,
+            shots: _filtered,
+            subset: _onlySelected ? null : _filter,
+            selection: _selection,
+            size: _shownSize,
+            gallery: _settings.libraryView == LibraryView.gallery,
+            viewing: !_showsGrid,
+            onOpen: _open,
+            onPointer: _focus.requestFocus,
+            commands: (shot) => _commands(context, serial, shot),
           ),
-          if (_comparing)
-            DesktopShotCompare(serial: serial, selection: _selection)
-          else if (_showsPhoto && _selection.current != null)
-            DesktopPhotoView(
-              serial: serial,
-              selection: _selection,
-              playKey: _playKey,
-              active: _shown && !_covered,
-              onFill: () => unawaited(_fillWindow()),
-              onCompare: _selection.picked && _canCompare
-                  ? _toggleCompare
-                  : null,
-            ),
-        ],
-      );
+        ),
+      ),
+      if (_comparing)
+        DesktopShotCompare(serial: serial, shots: _chosen, onRemove: _remove)
+      else if (_showsPhoto && _selection.current != null)
+        DesktopPhotoView(
+          serial: serial,
+          selection: _selection,
+          playKey: _playKey,
+          active: _shown && !_covered,
+          onFill: () => unawaited(_fillWindow()),
+        ),
+    ],
+  );
 
   /// Over the photos kept, which stay where they are behind it.
   Widget _card(BuildContext context) {
@@ -790,19 +808,26 @@ class _DesktopLibraryPageState extends State<DesktopLibraryPage> {
     );
   }
 
-  /// For a right click on [clicked]: to open that one, and to download the
-  /// shots chosen, of which it is one.
+  /// For a right click on [clicked]: to open that one, to choose it or leave
+  /// it out, and to download it, or the shots chosen when it is one of them.
   List<DesktopMenuAction> _commands(
     BuildContext context,
     String serial,
     Shot clicked,
   ) {
     final l10n = context.l10n;
-    final chosen = _selection.chosenOf(_selection.shots);
+    final isChosen = _selection.contains(clicked);
+    final chosen = isChosen ? _chosen : [clicked];
     return [
       DesktopMenuAction(
         label: l10n.libraryDesktopOpen,
         onSelected: () => _open(clicked),
+      ),
+      DesktopMenuAction(
+        label: isChosen
+            ? l10n.libraryDesktopDeselect
+            : l10n.libraryDesktopSelect,
+        onSelected: () => _selection.toggle(clicked.key),
       ),
       if (DesktopShotCompare.canCompare(chosen))
         DesktopMenuAction(

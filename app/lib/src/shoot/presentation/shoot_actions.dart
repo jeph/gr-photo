@@ -63,7 +63,7 @@ Future<void> _viewInWindow(
   final library = Provided.of<LibraryContext>(context).model;
   final selection = ShotSelection()
     ..follow(shots)
-    ..select(shots[index].key);
+    ..show(shots[index].key);
   // A shot just taken may not be in the listing yet.
   final listed = <String>{};
   List<Shot>? followed;
@@ -80,9 +80,6 @@ Future<void> _viewInWindow(
         else if (!listed.contains(s.key))
           s,
     ]);
-    // The next one shows when the one before it is deleted.
-    final current = selection.current;
-    if (current != null) selection.select(current.key);
   }
 
   library.addListener(follow);

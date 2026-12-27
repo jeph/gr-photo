@@ -477,7 +477,6 @@ void main() {
         reason: 'the deleted shot gone from the viewer',
       );
       expect(reopened.current?.key, taken.first.key);
-      expect(reopened.contains(reopened.current!), isTrue);
       await app.dispose();
     }, variant: onMac);
 

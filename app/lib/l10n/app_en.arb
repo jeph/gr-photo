@@ -1565,13 +1565,17 @@
   "@libraryDesktopBoth": {
     "description": "One of three choices side by side, after JPEG and RAW: download both files of each shot. Short."
   },
+  "libraryDesktopClear": "Clear",
+  "@libraryDesktopClear": {
+    "description": "Mac only. Button at the end of the bar with the selected photos: selects none of them any more. It deletes nothing, and the word must not sound as if it did. As short as possible."
+  },
   "libraryDesktopCompare": "Compare",
   "@libraryDesktopCompare": {
     "description": "Mac only. Button and menu command that shows the two to four selected photos beside each other."
   },
   "libraryDesktopDeselect": "Remove from selection",
   "@libraryDesktopDeselect": {
-    "description": "Mac only. Button under a photo that is compared with others: takes it out of the selected photos. It stays on the camera."
+    "description": "Mac only. Takes a photo out of the selected ones, under one that is compared with others, on one in the bar with the selected photos and in the menu of a right click. It stays on the camera."
   },
   "libraryDesktopDownloadCount": "Download {count}",
   "@libraryDesktopDownloadCount": {
@@ -1603,13 +1607,17 @@
   "@libraryDesktopNoLocation": {
     "description": "In the details of a photo or video, after the label Location (geotagSection): the camera saved no location with it."
   },
+  "libraryDesktopOnlySelected": "Show only the selected photos",
+  "@libraryDesktopOnlySelected": {
+    "description": "Mac only. Tooltip of the number of selected photos in the bar with them: a click shows no others in the Library."
+  },
   "libraryDesktopOpen": "Open",
   "@libraryDesktopOpen": {
     "description": "Opens the photo or video chosen so that it fills the window."
   },
   "libraryDesktopPanelEmpty": "Click a photo or video to see its details.",
   "@libraryDesktopPanelEmpty": {
-    "description": "In the Library's side panel on the Mac while no shot is chosen."
+    "description": "In the Library's side panel on the Mac while no shot was clicked yet."
   },
   "libraryDesktopSavedPreviews": "Showing saved previews",
   "@libraryDesktopSavedPreviews": {
@@ -1617,7 +1625,7 @@
   },
   "libraryDesktopSavesTo": "Saves to {folder}",
   "@libraryDesktopSavesTo": {
-    "description": "Under the choice of files to download on the Mac: the folder they are saved to.",
+    "description": "Mac only. Tooltip of the button that downloads the selected photos: the folder they are saved to.",
     "placeholders": {
       "folder": {
         "type": "String",
@@ -1628,11 +1636,15 @@
   },
   "libraryDesktopSelect": "Select",
   "@libraryDesktopSelect": {
-    "description": "Mac only. Button beside the photo shown large that adds it to the selected photos. Next to it is the key S. As short as possible."
+    "description": "Mac only. Button beside the photo shown large, and an entry in the menu of a right click, that adds it to the selected photos. Next to the button's is the key S. As short as possible."
   },
   "libraryDesktopSelected": "Selected",
   "@libraryDesktopSelected": {
     "description": "Mac only. What libraryDesktopSelect says instead while the photo shown is one of the selected ones; pressing it takes the photo out. As short as possible."
+  },
+  "libraryDesktopShowAll": "Show all photos",
+  "@libraryDesktopShowAll": {
+    "description": "Mac only. Under the number of selected photos while the Library shows only those: a click shows all photos again. Short."
   },
   "libraryDesktopThumbnailSize": "Thumbnail size",
   "@libraryDesktopThumbnailSize": {

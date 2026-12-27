@@ -23,7 +23,6 @@ class DesktopPhotoView extends StatelessWidget {
     required this.playKey,
     required this.active,
     required this.onFill,
-    required this.onCompare,
     super.key,
   });
 
@@ -36,9 +35,6 @@ class DesktopPhotoView extends StatelessWidget {
 
   /// Fills the window with the shot.
   final VoidCallback onFill;
-
-  /// Null while the shots picked can't be compared.
-  final VoidCallback? onCompare;
 
   @override
   Widget build(BuildContext context) => DesktopShortcuts(
@@ -93,46 +89,14 @@ class DesktopPhotoView extends StatelessWidget {
             ),
             SizedBox(
               width: aside,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.end,
-                spacing: 5,
-                children: [
-                  DesktopPickButton(selection: selection),
-                  if (selection.picked) _picked(context),
-                ],
+              child: Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: DesktopPickButton(selection: selection),
               ),
             ),
           ],
         ),
       ),
-    );
-  }
-
-  Widget _picked(BuildContext context) {
-    final l10n = context.l10n;
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.end,
-      spacing: 10,
-      children: [
-        if (onCompare != null)
-          DesktopTextButton(
-            key: const Key('photo-compare'),
-            label: l10n.libraryDesktopCompare,
-            onPressed: onCompare,
-          ),
-        Flexible(
-          child: DesktopTextButton(
-            key: const Key('photo-drop-picks'),
-            label: l10n.librarySelectedCount(
-              selection.chosenOf(selection.shots).length,
-            ),
-            tooltip: l10n.libraryCancelSelection,
-            icon: Icons.close_rounded,
-            onPressed: selection.dropPicks,
-          ),
-        ),
-      ],
     );
   }
 }
@@ -143,8 +107,8 @@ Map<ShortcutActivator, VoidCallback> arrowKeysOf(
   ShotSelection selection,
 ) {
   final rtl = Directionality.of(context) == TextDirection.rtl;
-  void previous() => selection.showBy(-1);
-  void next() => selection.showBy(1);
+  void previous() => selection.moveBy(-1);
+  void next() => selection.moveBy(1);
   return {
     const SingleActivator(LogicalKeyboardKey.arrowLeft): rtl ? next : previous,
     const SingleActivator(LogicalKeyboardKey.arrowRight): rtl ? previous : next,
@@ -153,8 +117,7 @@ Map<ShortcutActivator, VoidCallback> arrowKeysOf(
   };
 }
 
-/// Adds the shot shown to those picked, or leaves it out
-/// ([ShotSelection.pick]).
+/// Chooses the shot looked at, or leaves it out.
 class DesktopPickButton extends StatelessWidget {
   const new({required this.selection}) : super(key: const Key('photo-pick'));
 
@@ -165,12 +128,12 @@ class DesktopPickButton extends StatelessWidget {
     final c = GrColors.of(context);
     final l10n = context.l10n;
     final shot = selection.current;
-    final picked = shot != null && selection.picked && selection.contains(shot);
+    final picked = shot != null && selection.contains(shot);
     final label = picked
         ? l10n.libraryDesktopSelected
         : l10n.libraryDesktopSelect;
     return DesktopPressable(
-      onPressed: selection.pick,
+      onPressed: shot == null ? null : () => selection.toggle(shot.key),
       radius: 16,
       label: label,
       selected: picked,

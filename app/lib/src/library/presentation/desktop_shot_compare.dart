@@ -1,6 +1,5 @@
 import 'package:grphoto/l10n/l10n.dart';
 import 'package:grphoto/src/library/domain/shot.dart';
-import 'package:grphoto/src/library/domain/shot_selection.dart';
 import 'package:grphoto/src/library/presentation/library_context.dart';
 import 'package:grphoto/src/library/presentation/shot_facts.dart';
 import 'package:grphoto/src/library/presentation/shot_pages.dart';
@@ -9,14 +8,23 @@ import 'package:grphoto/src/shared/theme/tokens.dart';
 import 'package:grphoto/src/shared/widgets/desktop_button.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The desktop Library with the photos chosen in [selection] beside each
-/// other. Zooming in or moving one does the same to the others. The page
-/// rebuilds it with [selection] and ends it once fewer than two are left.
+/// The desktop Library with [shots] beside each other. Zooming in or moving
+/// one does the same to the others.
 class DesktopShotCompare extends StatefulWidget {
-  const new({required this.serial, required this.selection, super.key});
+  const new({
+    required this.serial,
+    required this.shots,
+    required this.onRemove,
+    super.key,
+  });
 
   final String serial;
-  final ShotSelection selection;
+
+  /// Those chosen, which [canCompare] allows.
+  final List<Shot> shots;
+
+  /// Leaves one out.
+  final ValueChanged<Shot> onRemove;
 
   /// Up to this many are still large enough to compare \[design\].
   static const _most = 4;
@@ -41,7 +49,7 @@ class _DesktopShotCompareState extends State<DesktopShotCompare> {
 
   @override
   Widget build(BuildContext context) {
-    final shots = widget.selection.chosenOf(widget.selection.shots);
+    final shots = widget.shots;
     // Four in one line would be small.
     final perLine = shots.length == 4 ? 2 : shots.length;
     return Padding(
@@ -96,7 +104,7 @@ class _DesktopShotCompareState extends State<DesktopShotCompare> {
             DesktopButton(
               size: DesktopButtonSize.small,
               label: context.l10n.libraryDesktopDeselect,
-              onPressed: () => widget.selection.toggle(shot.key),
+              onPressed: () => widget.onRemove(shot),
             ),
           ],
         ),

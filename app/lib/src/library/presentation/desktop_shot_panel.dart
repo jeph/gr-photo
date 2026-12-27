@@ -3,10 +3,10 @@ import 'dart:async';
 import 'package:gr_camera/gr_camera.dart';
 import 'package:grphoto/l10n/l10n.dart';
 import 'package:grphoto/src/connection/domain/connection_controller.dart';
-import 'package:grphoto/src/downloads/domain/save_destination.dart';
 import 'package:grphoto/src/library/domain/library_model.dart';
 import 'package:grphoto/src/library/domain/shot.dart';
-import 'package:grphoto/src/library/presentation/desktop_shot_download.dart';
+import 'package:grphoto/src/library/domain/shot_selection.dart';
+import 'package:grphoto/src/library/presentation/desktop_photo_view.dart';
 import 'package:grphoto/src/library/presentation/library_context.dart';
 import 'package:grphoto/src/library/presentation/shot_cell.dart';
 import 'package:grphoto/src/library/presentation/shot_facts.dart';
@@ -22,39 +22,29 @@ import 'package:grphoto/src/shared/widgets/desktop_button.dart';
 import 'package:grphoto/src/shared/widgets/desktop_card.dart';
 import 'package:grphoto/src/shared/widgets/desktop_pressable.dart';
 import 'package:grphoto/src/shared/widgets/desktop_scaffold.dart';
-import 'package:grphoto/src/shared/widgets/desktop_segmented.dart';
 import 'package:grphoto/src/shared/widgets/image_orientation.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Beside the desktop grid: the chosen shot, large ([photoShown]), its details
-/// ([detailsShown]), or what can be done with several.
+/// Beside the desktop grid: the shot looked at, large ([photoShown]), and its
+/// details ([detailsShown]).
 class DesktopShotPanel extends StatelessWidget {
   const new({
     required this.serial,
-    required this.chosen,
-    required this.files,
-    required this.onFiles,
+    required this.selection,
     required this.onOpen,
-    required this.onCompare,
     required this.photoShown,
     required this.detailsShown,
     required this.playable,
     super.key,
   });
 
-  /// Null without a listing.
-  final String? serial;
-  final List<Shot> chosen;
+  final String serial;
 
-  /// Which files of several shots to download.
-  final ShotFiles files;
-  final ValueChanged<ShotFiles> onFiles;
+  /// The page rebuilds this with it.
+  final ShotSelection selection;
 
-  /// Fills the window with the one shot chosen.
+  /// Shows the shot larger.
   final VoidCallback onOpen;
-
-  /// Null while the shots chosen can't be compared.
-  final VoidCallback? onCompare;
 
   final bool photoShown;
   final bool detailsShown;
@@ -64,35 +54,30 @@ class DesktopShotPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final serial = this.serial;
-    if (serial == null || chosen.isEmpty) return const _NothingChosen();
-    if (chosen.length > 1) {
-      return _SeveralShots(
-        serial: serial,
-        shots: chosen,
-        files: files,
-        onFiles: onFiles,
-        onCompare: onCompare,
-      );
-    }
-    final shot = chosen.single;
+    final shot = selection.current;
+    if (shot == null) return const _NoShot();
     return DesktopSidePanel(
       key: ValueKey(shot.key),
       children: [
-        if (photoShown)
+        if (photoShown) ...[
           _Preview(
             serial: serial,
             shot: shot,
             playable: playable,
             onOpen: onOpen,
           ),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: DesktopPickButton(selection: selection),
+          ),
+        ],
         if (detailsShown) DesktopShotDetails(shot: shot),
       ],
     );
   }
 }
 
-class _NothingChosen extends StatelessWidget {
+class _NoShot extends StatelessWidget {
   const new();
 
   @override
@@ -233,7 +218,7 @@ class _OpenButton extends StatelessWidget {
 /// Name, date, facts, place and Image Control of one shot, below each other.
 /// Another shot needs another key.
 ///
-/// Asks the camera only once the shot stays chosen: moving through many with
+/// Asks the camera only once the shot stays there: moving through many with
 /// an arrow key would ask it for each.
 class DesktopShotDetails extends StatefulWidget {
   const new({required this.shot, super.key});
@@ -244,7 +229,7 @@ class DesktopShotDetails extends StatefulWidget {
   State<DesktopShotDetails> createState() => _DesktopShotDetailsState();
 }
 
-/// How long shots stay chosen before the camera is asked about them.
+/// How long a shot stays before the camera is asked about it.
 const _pause = Duration(milliseconds: 250);
 
 class _DesktopShotDetailsState extends State<DesktopShotDetails> {
@@ -446,180 +431,6 @@ class _ImageControl extends StatelessWidget {
           ],
         ),
       ),
-    );
-  }
-}
-
-class _SeveralShots extends StatefulWidget {
-  const new({
-    required this.serial,
-    required this.shots,
-    required this.files,
-    required this.onFiles,
-    required this.onCompare,
-  });
-
-  final String serial;
-  final List<Shot> shots;
-  final ShotFiles files;
-  final ValueChanged<ShotFiles> onFiles;
-  final VoidCallback? onCompare;
-
-  @override
-  State<_SeveralShots> createState() => _SeveralShotsState();
-}
-
-class _SeveralShotsState extends State<_SeveralShots> {
-  /// Up to this many files the camera is asked for sizes it has not told yet;
-  /// for more the panel leaves the size out rather than keep it busy
-  /// \[design\].
-  static const _mostAsked = 200;
-
-  late final LibraryContext _library = Provided.of(context);
-  Timer? _timer;
-
-  @override
-  void initState() {
-    super.initState();
-    _askSoon();
-  }
-
-  @override
-  void didUpdateWidget(_SeveralShots old) {
-    super.didUpdateWidget(old);
-    if (old.shots.length != widget.shots.length ||
-        old.shots.first != widget.shots.first ||
-        old.files != widget.files) {
-      _askSoon();
-    }
-  }
-
-  @override
-  void dispose() {
-    _timer?.cancel();
-    super.dispose();
-  }
-
-  void _askSoon() {
-    _timer?.cancel();
-    _timer = Timer(_pause, () {
-      final files = widget.files.of(widget.shots);
-      if (files.length > _mostAsked) return;
-      for (final f in files) {
-        if (_library.model.info(f) == null) {
-          unawaited(_library.model.ensureInfo(f));
-        }
-      }
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final c = GrColors.of(context);
-    final l10n = context.l10n;
-    final shots = widget.shots;
-    return ListenableBuilder(
-      listenable: _library.model,
-      builder: (context, _) {
-        final files = widget.files.of(shots);
-        final bytes = _library.model.sizeOf(files);
-        return DesktopSidePanel(
-          children: [
-            _Pictures(serial: widget.serial, shots: shots.take(4).toList()),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: 2,
-              children: [
-                Text(
-                  l10n.librarySelectedCount(shots.length),
-                  style: const TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                Text(
-                  [
-                    l10n.libraryFileCount(files.length),
-                    if (bytes != null && files.isNotEmpty)
-                      formatBytes(context, bytes),
-                  ].join(' · '),
-                  style: TextStyle(color: c.t2),
-                ),
-              ],
-            ),
-            if (widget.onCompare case final onCompare?)
-              DesktopButton(
-                key: const Key('panel-compare'),
-                label: l10n.libraryDesktopCompare,
-                onPressed: onCompare,
-              ),
-            if (hasBothKinds(shots))
-              DesktopSegmented<ShotFiles>(
-                fill: true,
-                segments: [
-                  DesktopSegment(ShotFiles.jpeg, label: l10n.libraryFormatJpeg),
-                  DesktopSegment(ShotFiles.raw, label: l10n.libraryFormatRaw),
-                  DesktopSegment(
-                    ShotFiles.both,
-                    label: l10n.libraryDesktopBoth,
-                  ),
-                ],
-                selected: widget.files,
-                onSelect: widget.onFiles,
-              ),
-            Text(
-              l10n.libraryDesktopSavesTo(switch (_library.engine
-                  .destination()) {
-                SaveToAlbum(:final name) => l10n.settingsDesktopPicturesFolder(
-                  name,
-                ),
-                SaveFolder(:final name) => name,
-              }),
-              style: TextStyle(fontSize: 12, color: c.t2),
-            ),
-          ],
-        );
-      },
-    );
-  }
-}
-
-class _Pictures extends StatelessWidget {
-  const new({required this.serial, required this.shots});
-
-  static const double _gap = 6;
-
-  final String serial;
-  final List<Shot> shots;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = GrColors.of(context);
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final width = (constraints.maxWidth - _gap) / 2;
-        return Wrap(
-          spacing: _gap,
-          runSpacing: _gap,
-          children: [
-            for (final shot in shots)
-              ClipRRect(
-                key: ValueKey(shot.key),
-                borderRadius: BorderRadius.circular(8),
-                child: Container(
-                  width: width,
-                  height: width * 2 / 3,
-                  color: c.s2,
-                  child: CameraImage(
-                    serial: serial,
-                    file: shot.primary,
-                    size: shot.gridSize,
-                  ),
-                ),
-              ),
-          ],
-        );
-      },
     );
   }
 }

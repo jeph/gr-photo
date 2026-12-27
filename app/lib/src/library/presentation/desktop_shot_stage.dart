@@ -2,6 +2,7 @@ import 'package:gr_camera/gr_camera.dart' show GrImageSize;
 import 'package:grphoto/l10n/l10n.dart';
 import 'package:grphoto/src/library/domain/shot.dart';
 import 'package:grphoto/src/library/domain/shot_selection.dart';
+import 'package:grphoto/src/library/presentation/desktop_shot_marks.dart';
 import 'package:grphoto/src/library/presentation/shot_cell.dart';
 import 'package:grphoto/src/library/presentation/shot_format_label.dart';
 import 'package:grphoto/src/library/presentation/shot_pages.dart';
@@ -107,7 +108,7 @@ class DesktopShotStage extends StatelessWidget {
             icon: Icons.chevron_left_rounded,
             label: l10n.viewerDesktopPrevious,
             shown: arrowsShown,
-            onPressed: place == 0 ? null : () => selection.showBy(-1),
+            onPressed: place == 0 ? null : () => selection.moveBy(-1),
           ),
         ),
         PositionedDirectional(
@@ -121,7 +122,7 @@ class DesktopShotStage extends StatelessWidget {
             shown: arrowsShown,
             onPressed: place == selection.shots.length - 1
                 ? null
-                : () => selection.showBy(1),
+                : () => selection.moveBy(1),
           ),
         ),
       ],
@@ -199,7 +200,7 @@ class _Arrow extends StatelessWidget {
 }
 
 /// The shots around the current one of [selection], which stays in the middle.
-/// Those picked ([ShotSelection.picked]) have a tick.
+/// Those chosen have a tick.
 class DesktopShotStrip extends StatelessWidget {
   const new({required this.serial, required this.selection, super.key});
 
@@ -247,7 +248,7 @@ class DesktopShotStrip extends StatelessWidget {
 
   Widget _thumbOf(BuildContext context, Shot shot, {required bool current}) {
     final c = GrColors.of(context);
-    final picked = selection.picked && selection.contains(shot);
+    final picked = selection.contains(shot);
     return DesktopPressable(
       onPressed: () => selection.show(shot.key),
       radius: 5,
@@ -264,12 +265,6 @@ class DesktopShotStrip extends StatelessWidget {
             color: c.s2,
             borderRadius: BorderRadius.circular(5),
           ),
-          foregroundDecoration: current
-              ? BoxDecoration(
-                  borderRadius: BorderRadius.circular(5),
-                  border: Border.all(color: c.accent, width: 2),
-                )
-              : null,
           child: Stack(
             fit: StackFit.expand,
             children: [
@@ -278,12 +273,16 @@ class DesktopShotStrip extends StatelessWidget {
                 file: shot.primary,
                 size: GrImageSize.thumb,
               ),
-              if (picked)
+              if (picked) ...[
+                const SelectedShotTint(),
                 PositionedDirectional(
                   top: 4,
                   end: 4,
                   child: cellBadge(c, CellMark.selected)!,
                 ),
+              ],
+              if (current)
+                ActiveShotRing(radius: BorderRadius.circular(5), width: 2),
             ],
           ),
         ),

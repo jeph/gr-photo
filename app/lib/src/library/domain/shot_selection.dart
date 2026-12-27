@@ -13,39 +13,45 @@ enum BulkSelect { notDownloaded, all, none }
 /// and taps, further drags and [bulkSelect] go on with it. The shots chosen
 /// stay chosen while a filter hides them.
 ///
-/// With a mouse and a keyboard there is no mode. The grid passes its shots to
-/// [follow], and [select], [toggle], [extendTo], [selectAll] and the two moves
-/// choose among those only. Where one shot is looked at, [showBy] and [show] go
-/// through them, and [pick] puts together those to keep ([picked]).
+/// With a mouse and a keyboard there is no mode, and the shot looked at
+/// ([current]) is something else than those chosen: [show], [moveBy] and
+/// [moveLine] go through the shots given to [follow] and leave the choice
+/// as it is, which [toggle], [toggleAll], [extendTo] and [selectAll] change.
 final class ShotSelection extends ChangeNotifier {
   Set<String> _chosen = {};
   bool _selecting = false;
-  bool _picked = false;
   _Drag? _drag;
 
   /// The shots last given to [follow], and the place of each by key.
   List<Shot> _shots = const [];
   Map<String, int> _places = const {};
 
-  /// The place in [_shots] a range starts from: the shot last clicked, or
-  /// moved to without extending.
+  /// All the shots there are, last given to [follow].
+  List<Shot> _listing = const [];
+
+  /// The place in [_shots] a range starts from: the shot last shown, chosen or
+  /// left out by itself.
   int? _anchor;
 
   /// The place in [_shots] of [current].
   int? _current;
 
+  /// The last change was a range from [_anchor], which an arrow key goes on
+  /// with. Otherwise one begins at [current].
+  bool _ranging = false;
+
   /// What was chosen before a range from [_anchor] was laid over it.
   Set<String> _beforeRange = const {};
+
+  /// Where across the lines [moveLine] goes up and down, until [current]
+  /// changes in another way.
+  double? _across;
 
   /// The phone is choosing shots, possibly with none chosen yet.
   bool get selecting => _selecting;
 
-  /// The shots chosen were put together by the user, rather than being the one
-  /// clicked or shown last. Showing another shot leaves them as they are.
-  bool get picked => _picked;
-
-  /// The followed shot last clicked or moved to, chosen or not. After it left
-  /// the grid, the one that took its place.
+  /// The followed shot looked at, chosen or not. After it left the grid, the
+  /// one that took its place.
   Shot? get current => switch (_current) {
     final place? => _shots[place],
     null => null,
@@ -57,7 +63,15 @@ final class ShotSelection extends ChangeNotifier {
   /// The place of [current] in [shots].
   int? get currentPlace => _current;
 
+  bool get isEmpty => _chosen.isEmpty;
+
+  /// How many shots are chosen, those a filter hides included.
+  int get count => _chosen.length;
+
   bool contains(Shot shot) => _chosen.contains(shot.key);
+
+  /// Whether the shot [key] is among [shots].
+  bool follows(String key) => _places.containsKey(key);
 
   /// The chosen ones of [shots], in their order.
   List<Shot> chosenOf(List<Shot> shots) => [
@@ -72,24 +86,33 @@ final class ShotSelection extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Chooses the shot [key], or leaves it out. With none left the phone stops
-  /// choosing.
+  /// Chooses the shot [key], or leaves it out. [current] stays. With none left
+  /// the phone stops choosing.
   void toggle(String key) {
     if (!_chosen.remove(key)) _chosen.add(key);
     if (_chosen.isEmpty) _selecting = false;
-    _picked = _chosen.isNotEmpty;
-    if (_places[key] case final place?) {
-      _anchor = _current = place;
-      _beforeRange = {..._chosen};
+    if (_places[key] case final place?) _anchor = place;
+    _endRange();
+    notifyListeners();
+  }
+
+  /// Chooses every one of [shots], or leaves them out when all are chosen.
+  void toggleAll(List<Shot> shots) {
+    final keys = shots.map((s) => s.key);
+    if (shots.every(contains)) {
+      _chosen.removeAll(keys);
+    } else {
+      _chosen.addAll(keys);
     }
+    _endRange();
     notifyListeners();
   }
 
   /// Leaves every shot out, which ends the phone's choosing.
   void clear() {
     _selecting = false;
-    _picked = false;
     _chosen = {};
+    _endRange();
     _drag = null;
     notifyListeners();
   }
@@ -172,143 +195,137 @@ final class ShotSelection extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Keeps to [shots], those the grid shows now. Chosen shots that left are
-  /// no longer chosen, and nothing is chosen in their place; [current] and the
-  /// start of a range pass to the nearest shot that stayed.
-  void follow(List<Shot> shots) {
-    if (identical(shots, _shots)) return;
+  /// Keeps to [shots], those the grid shows now. Chosen shots that are not in
+  /// [listing], which are all there are, are no longer chosen. [current] and
+  /// the start of a range pass to the nearest shot that stayed.
+  void follow(List<Shot> shots, {List<Shot>? listing}) {
+    final all = listing ?? shots;
+    if (identical(shots, _shots) && identical(all, _listing)) return;
     final places = placesByKey(shots);
     int? now(int? place) =>
         place == null ? null : nearestPlace(_shots, place, places);
     _anchor = now(_anchor);
     _current = now(_current);
-    _chosen = _chosen.where(places.containsKey).toSet();
-    _beforeRange = _beforeRange.where(places.containsKey).toSet();
-    _picked = _picked && _chosen.isNotEmpty;
+    final there = identical(all, shots) ? places : placesByKey(all);
+    _chosen = _chosen.where(there.containsKey).toSet();
+    // A range is of shots shown, so it can't leave out one that no longer is.
+    _beforeRange = {
+      ..._beforeRange.where(there.containsKey),
+      ..._chosen.where((key) => !places.containsKey(key)),
+    };
     _shots = shots;
+    _listing = all;
     _places = places;
     notifyListeners();
   }
 
-  /// Chooses the shot [key] and no other.
-  void select(String key) {
-    if (_places[key] case final place?) _selectOnly(place);
-  }
-
-  /// Chooses every shot from the one last clicked to [key]. This replaces the
-  /// last range from there; other chosen shots stay. With nothing chosen it
-  /// is a [select].
+  /// Chooses every shot from the one last shown, chosen or left out to [key],
+  /// which becomes the [current] one. This replaces the last range from there;
+  /// other chosen shots stay.
   void extendTo(String key) {
     if (_places[key] case final place?) _extendTo(place);
   }
 
-  /// Chooses every followed shot.
+  /// Chooses every followed shot, besides those chosen that a filter hides.
   void selectAll() {
     if (_shots.isEmpty) return;
-    _chosen = {..._places.keys};
-    _picked = true;
-    _beforeRange = {..._chosen};
+    _chosen = {..._chosen, ..._places.keys};
+    _endRange();
     _anchor ??= 0;
     _current ??= 0;
     notifyListeners();
   }
 
-  /// Moves [by] shots from [current], back when negative, and stops at the
-  /// first and the last. Chooses the shot reached, or with [extend] the range
-  /// to it. With nothing chosen it chooses [current], or the first shot.
-  void moveBy(int by, {bool extend = false}) =>
-      _move((from) => (from + by).clamp(0, _shots.length - 1), extend: extend);
-
-  /// As [moveBy], to the shot in the same column of the line of shots above
-  /// ([down] unset) or below, or the last of a shorter line. [lines] are of
-  /// the followed shots.
-  void moveLine(
-    List<GridLine> lines, {
-    required bool down,
-    bool extend = false,
-  }) => _move((from) {
-    final rows = lines.whereType<GridShotsLine>().toList();
-    final row = rows.lastIndexWhere((r) => r.first <= from);
-    final to = row < 0 ? null : row + (down ? 1 : -1);
-    if (to == null || to < 0 || to == rows.length) return from;
-    final column = from - rows[row].first;
-    return rows[to].first + min(column, rows[to].shots.length - 1);
-  }, extend: extend);
-
-  /// Makes the shot [key] the [current] one, and the only one chosen unless
-  /// others were [picked].
+  /// Makes the shot [key] the [current] one.
   void show(String key) {
     if (_places[key] case final place?) _show(place);
   }
 
-  /// As [show], for the shot [by] places from [current], as far as there are
-  /// any; without a current one, for the first.
-  void showBy(int by) {
-    if (_shots.isEmpty) return;
-    final current = _current;
-    _show(current == null ? 0 : (current + by).clamp(0, _shots.length - 1));
+  /// Makes the shot [by] places from [current] the current one, back when
+  /// negative, as far as there are any; without a current one, the first. With
+  /// [extend] it also chooses the range to that shot.
+  void moveBy(int by, {bool extend = false}) =>
+      _move((from) => (from + by).clamp(0, _shots.length - 1), extend: extend);
+
+  /// As [moveBy], to the shot above ([down] unset) or below: the one that lies
+  /// where the first of several such moves began, or nearest to it. [lines]
+  /// are of the followed shots, and [spanOf] tells where the shot at a place
+  /// starts and ends across its line, on one scale for all lines.
+  void moveLine(
+    List<GridLine> lines, {
+    required ShotSpan Function(int place) spanOf,
+    required bool down,
+    bool extend = false,
+  }) {
+    double? across;
+    _move((from) {
+      final rows = lines.whereType<GridShotsLine>().toList();
+      final row = rows.lastIndexWhere((r) => r.first <= from);
+      if (row < 0) return from;
+      final (:start, :end) = spanOf(from);
+      final at = across = _across ?? (start + end) / 2;
+      final to = row + (down ? 1 : -1);
+      if (to < 0 || to == rows.length) return from;
+      return _nearest(rows[to], at, spanOf);
+    }, extend: extend);
+    _across = across;
+  }
+
+  /// The place of the shot on [line] that lies at [across], or else ends
+  /// nearest to it.
+  static int _nearest(
+    GridShotsLine line,
+    double across,
+    ShotSpan Function(int place) spanOf,
+  ) {
+    var nearest = line.first;
+    var least = double.infinity;
+    for (var i = line.first; i < line.first + line.shots.length; i++) {
+      final (:start, :end) = spanOf(i);
+      final away = max(0, max(start - across, across - end)).toDouble();
+      if (away >= least) continue;
+      nearest = i;
+      least = away;
+    }
+    return nearest;
   }
 
   void _show(int place) {
-    if (!_picked) return _selectOnly(place);
     _anchor = _current = place;
-    _beforeRange = {..._chosen};
+    _across = null;
+    _endRange();
     notifyListeners();
   }
 
-  /// Adds [current] to the shots [picked], or leaves it out. The first pick
-  /// begins them, and without the last one [current] is only shown again.
-  void pick() {
-    final place = _current;
-    if (place == null) return;
-    final key = _shots[place].key;
-    if (!_picked) {
-      _selectOnly(place, picked: true);
-    } else if (_chosen.length == 1 && _chosen.contains(key)) {
-      _selectOnly(place);
-    } else {
-      toggle(key);
-    }
-  }
-
-  /// Ends [picked]: only [current] is chosen.
-  void dropPicks() {
-    if (_current case final place?) {
-      _selectOnly(place);
-    } else {
-      clear();
-    }
+  void _endRange() {
+    _ranging = false;
+    _beforeRange = {..._chosen};
   }
 
   void _move(int Function(int from) step, {required bool extend}) {
     if (_shots.isEmpty) return;
     final from = _current;
-    if (from == null || _chosen.isEmpty) return _selectOnly(from ?? 0);
-    final to = step(from);
-    if (extend) {
-      _extendTo(to);
-    } else {
-      _selectOnly(to);
+    final to = from == null ? 0 : step(from);
+    if (!extend) return _show(to);
+    if (!_ranging) {
+      _anchor = from;
+      _beforeRange = {..._chosen};
     }
-  }
-
-  void _selectOnly(int place, {bool picked = false}) {
-    _chosen = {_shots[place].key};
-    _picked = picked;
-    _beforeRange = const {};
-    _anchor = _current = place;
-    notifyListeners();
+    _extendTo(to);
   }
 
   void _extendTo(int place) {
-    final anchor = _anchor;
-    if (anchor == null || _chosen.isEmpty) return _selectOnly(place);
+    final anchor = _anchor ??= place;
     _chosen = {..._beforeRange, ..._keysBetween(_shots, anchor, place)};
-    _picked = _chosen.length > 1;
     _current = place;
+    _across = null;
+    _ranging = true;
     notifyListeners();
   }
 }
+
+/// Where a shot starts and ends across its line.
+typedef ShotSpan = ({double start, double end});
 
 /// A drag under way: the grid's shots when it began and the place of each by
 /// key, where it began, and what was chosen before.
