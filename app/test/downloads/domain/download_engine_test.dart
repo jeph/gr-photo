@@ -685,6 +685,31 @@ void main() {
       ]);
     });
 
+    test('a save that finds the window gone with the connection waits for '
+        'the camera', () async {
+      h = await Harness.start(
+        config: FakeCameraConfig(httpLatency: Duration.zero, photos: card()),
+      );
+      final gate = h.media.gate = Completer<void>();
+      h.media.failWith = const MediaSaveException(MediaSaveFailure.unsupported);
+      final engine = h.engine();
+      await engine.enqueue(serial, [h.shot('R0000002')]);
+      await until(() => h.media.held == 1, reason: 'the save');
+      h.disconnect();
+      gate.complete();
+      await engine.whenIdle();
+      expect(engine.jobs.single.state, DownloadState.queued);
+      expect(engine.jobs.single.saving, isFalse);
+
+      h.media
+        ..failWith = null
+        ..gate = null;
+      h.connect();
+      await until(() => h.saved.isNotEmpty, reason: 'the save after opening');
+      await engine.whenIdle();
+      expect(engine.jobs, isEmpty);
+    });
+
     for (final failure in [
       MediaSaveFailure.permissionDenied,
       MediaSaveFailure.folderUnavailable,

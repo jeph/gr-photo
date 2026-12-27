@@ -18,8 +18,9 @@ import 'package:material_ui/material_ui.dart';
 /// On Android the app can run with no screen: live geotagging keeps it
 /// going after its window was closed. When the window goes
 /// ([AppLifecycleState.detached]) the camera's pages close and its Wi-Fi is
-/// left, as when the user disconnects the Wi-Fi, unless a download still
-/// uses it; Bluetooth and everything else carry on.
+/// left, as when the user disconnects the Wi-Fi. Downloads stop with it and
+/// wait for the camera, as they do where closing the app ends it; Bluetooth
+/// and geotagging carry on.
 mixin ConnectionRoot<T extends StatefulWidget> on State<T> {
   late final ConnectionController connection = Provided.of(context);
   late final SettingsController settings = Provided.of(context);
@@ -78,15 +79,10 @@ mixin ConnectionRoot<T extends StatefulWidget> on State<T> {
     connection.foreground =
         state == AppLifecycleState.resumed ||
         state == AppLifecycleState.inactive;
-    // No window is left to show the camera's pages or approve a join in.
-    // Work still running over the Wi-Fi (a download) keeps it; it is left
-    // once the app has gone unused for long enough (`IdleDisconnect`).
+    // No window is left to show the camera's pages, approve a join or save
+    // a download with: the photo library's channel goes with the window.
     if (state == AppLifecycleState.detached) {
-      unawaited(
-        connection.wifiBusy
-            ? connection.closeCamera()
-            : connection.disconnectWifi(),
-      );
+      unawaited(connection.disconnectWifi());
     }
   }
 

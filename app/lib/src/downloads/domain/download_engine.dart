@@ -508,6 +508,10 @@ final class DownloadEngine extends ChangeNotifier {
         }
       } else if (_stop == _Stop.cancel) {
         _stopped(job, _Stop.cancel);
+      } else if (_stop != null && e.failure == MediaSaveFailure.unsupported) {
+        // The app's window went as the save was asked for, and the photo
+        // library's channel with it: nothing was saved.
+        _stopped(job, _Stop.pause);
       } else {
         _fail(job, DownloadSaveFailed(e.failure), e);
       }
