@@ -36,6 +36,7 @@ dev_dependencies:
   integration_test:
     sdk: flutter
   very_good_analysis: ^11.1.0
+  yaml: ^3.1.4
 
 flutter:
   # `flutter run` and `flutter build` without --flavor build dev.
@@ -47,9 +48,17 @@ flutter:
     - assets/samples/
     - assets/fonts/Inter-OFL.txt
     - assets/fonts/JetBrainsMono-OFL.txt
-    - assets/map/style.json
-    - assets/map/map-credits.txt
-    - assets/map/android-libraries.txt
+    # The Mac app has no map.
+    - path: assets/map/style.json
+      platforms: [android, ios]
+    - path: assets/map/map-credits.txt
+      platforms: [android, ios]
+    - path: assets/map/maplibre-native.txt
+      platforms: [android, ios]
+    - path: assets/map/maplibre-ios.txt
+      platforms: [ios]
+    - path: assets/android-libraries.txt
+      platforms: [android]
     - assets/photo-credits.txt
     - assets/privacy.md
   shaders:

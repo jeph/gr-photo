@@ -1,12 +1,39 @@
-The libraries the map brings into GR Photo for Android
+The libraries in GR Photo for Android
 
-On Android, MapLibre Native, which draws the map of where a photo was taken,
-comes with the libraries below; GR Photo also sets up OkHttp itself, so the
-map's requests go over the phone's own internet connection. They are in the
-Android app only, and are used under their own licenses, not under GR Photo's
-MIT License. MapLibre Native's own license is in this list under maplibre_gl.
+The Android app contains the libraries below: Flutter and its plugins bring
+in AndroidX, Media3 (which plays videos), Guava, Kotlin and their helpers, and
+MapLibre Native, which draws the map of where a photo was taken, brings in the
+others. GR Photo also sets up OkHttp itself, so the map's requests go over the
+phone's own internet connection. They are in the Android app only, and are
+used under their own licenses, not under GR Photo's MIT License. MapLibre
+Native's own license is in this list under maplibre_gl, and those of the
+libraries inside it under MapLibre Native.
 
 Under the Apache License, Version 2.0, whose text follows:
+
+AndroidX (https://github.com/androidx/androidx)
+Copyright The Android Open Source Project
+
+Media3 (https://github.com/androidx/media)
+Copyright The Android Open Source Project
+
+Kotlin (https://github.com/JetBrains/kotlin)
+Copyright 2010-2026 JetBrains s.r.o. and respective authors and developers
+
+Kotlin coroutines (https://github.com/Kotlin/kotlinx.coroutines)
+Copyright 2016-2026 JetBrains s.r.o. and contributors
+
+JetBrains annotations (https://github.com/JetBrains/java-annotations)
+Copyright 2000-2026 JetBrains s.r.o.
+
+Guava (https://github.com/google/guava)
+Copyright The Guava Authors
+
+JSpecify (https://github.com/jspecify/jspecify)
+Copyright The JSpecify Authors
+
+ReLinker (https://github.com/KeepSafe/ReLinker)
+Copyright 2015-2016 KeepSafe Software, Inc.
 
 OkHttp (https://github.com/square/okhttp)
 Copyright 2019 Square, Inc.

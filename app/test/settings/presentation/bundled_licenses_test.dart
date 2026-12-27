@@ -1,6 +1,9 @@
+import 'dart:io';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:grphoto/src/settings/presentation/bundled_licenses.dart';
+import 'package:yaml/yaml.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -30,6 +33,29 @@ void main() {
     );
     for (final scene in scenes) {
       expect(text, contains(scene), reason: '$scene has no credit');
+    }
+  });
+
+  // A file the platform's app does not have fails the whole licenses page. The
+  // tests' own bundle holds every file, so this goes by the pubspec.
+  test('each license is listed where the pubspec ships its file', () {
+    final pubspec =
+        loadYaml(File('pubspec.yaml').readAsStringSync()) as YamlMap;
+    final assets = (pubspec['flutter'] as YamlMap)['assets'] as YamlList;
+    final shipped = {
+      for (final asset in assets)
+        if (asset is YamlMap)
+          asset['path']: {...asset['platforms'] as YamlList}
+        else
+          asset: null,
+    };
+    for (final (_, file, :only) in licenseFiles) {
+      expect(shipped, contains(file));
+      expect(
+        only?.map((platform) => platform.name.toLowerCase()).toSet(),
+        shipped[file],
+        reason: file,
+      );
     }
   });
 }
