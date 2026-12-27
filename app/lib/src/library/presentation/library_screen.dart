@@ -37,7 +37,17 @@ import 'package:material_ui/material_ui.dart';
 /// opening the viewer, and Back takes it back to the second page before it
 /// leaves the Library.
 class LibraryScreen extends StatefulWidget {
-  const new({required this.downloadBar, super.key, this.onShotWholeWindow});
+  const new({
+    required this.downloadBar,
+    super.key,
+    this.onShotWholeWindow,
+    this.notConnected,
+  });
+
+  /// In a window that stays open without the camera: says so, above the
+  /// cached photos or alone, in place of this screen's own words for the
+  /// link.
+  final Widget? notConnected;
 
   /// The downloads feature's bar, which this feature may not import.
   final Widget downloadBar;
@@ -316,14 +326,16 @@ class _LibraryScreenState extends State<LibraryScreen> {
         ? failure
         : null;
     final camera = _connection.camera;
-    final showsFailure = wifiFailure != null && camera != null;
+    final notConnected = widget.notConnected;
+    final showsFailure =
+        notConnected == null && wifiFailure != null && camera != null;
     final l10n = context.l10n;
     // Cached photos stay up while their camera connects or is read again.
     final progress = showsFailure || all == null
         ? null
         : model.refreshing
         ? l10n.libraryUpdating
-        : model.connected
+        : model.connected || notConnected != null
         ? null
         : l10n.libraryConnecting;
     final c = GrColors.of(context);
@@ -378,6 +390,8 @@ class _LibraryScreenState extends State<LibraryScreen> {
                     ),
                   )
                 else ...[
+                  if (notConnected != null)
+                    SliverToBoxAdapter(child: notConnected),
                   if (all != null && progress == null && model.error != null)
                     SliverToBoxAdapter(
                       child: _UpdateFailedLine(onRetry: model.refresh),
@@ -396,7 +410,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                         tapShowsBeside: book != null,
                       ),
                     )
-                  else
+                  else if (notConnected == null || all != null)
                     SliverFillRemaining(
                       hasScrollBody: false,
                       child: _EmptyState(

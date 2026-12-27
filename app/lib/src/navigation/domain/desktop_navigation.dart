@@ -1,0 +1,138 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:grphoto/src/cameras/domain/camera_store.dart';
+import 'package:grphoto/src/connection/domain/camera_tab.dart';
+import 'package:grphoto/src/connection/domain/connection_controller.dart';
+import 'package:grphoto/src/connection/domain/connection_status.dart';
+
+enum DesktopPage {
+  library,
+  shoot,
+  looks,
+
+  /// One saved camera ([DesktopNavigation.cameraSerial]).
+  camera,
+  settings,
+}
+
+/// The page the desktop window shows. Only the user changes it: a camera
+/// that goes away leaves it open, and only [ConnectionController.tab] is
+/// cleared.
+///
+/// Showing a page tells the connection what the page needs of the camera
+/// ([ConnectionController.require]). So does showing it again, which tries a
+/// camera that went away once more. A page open while the camera is away
+/// gets what it needs when the camera is linked again, whoever starts that.
+final class DesktopNavigation extends ChangeNotifier {
+  new({required this._connection, required this._cameras}) {
+    _connection.addListener(_onConnection);
+    _cameras.addListener(_onCameras);
+  }
+
+  final ConnectionController _connection;
+  final CameraStore _cameras;
+
+  DesktopPage _page = DesktopPage.library;
+  String? _cameraSerial;
+  bool _covered = false;
+  bool _connecting = false;
+  bool _disposed = false;
+
+  /// A link was started while the window was [covered].
+  bool _linkedWhileCovered = false;
+
+  DesktopPage get page => _page;
+
+  /// The camera shown while [page] is [DesktopPage.camera].
+  String? get cameraSerial => _cameraSerial;
+
+  /// Something lies over the page, such as pairing. A camera linked
+  /// meanwhile is asked for what the page needs only once that is gone.
+  bool get covered => _covered;
+  set covered(bool value) {
+    if (_covered == value) return;
+    _covered = value;
+    notifyListeners();
+    if (value || !_linkedWhileCovered) return;
+    _linkedWhileCovered = false;
+    _askAgain();
+  }
+
+  /// Shows [page]; a camera's page is shown with [showCamera].
+  void show(DesktopPage page) {
+    assert(page != DesktopPage.camera, 'showCamera says which camera');
+    _open(page);
+  }
+
+  /// Shows the page of the saved camera [serial], without connecting to it.
+  void showCamera(String serial) => _open(DesktopPage.camera, serial: serial);
+
+  void _open(DesktopPage page, {String? serial}) {
+    _page = page;
+    _cameraSerial = serial;
+    notifyListeners();
+    unawaited(_connection.require(_needed));
+  }
+
+  /// Live view asks for the camera's Wi-Fi itself. The saved looks are there
+  /// without a camera, and for a camera that takes none.
+  CameraTab? get _needed => switch (_page) {
+    DesktopPage.library => CameraTab.library,
+    DesktopPage.shoot => CameraTab.shoot,
+    DesktopPage.looks when _connection.tabs.contains(CameraTab.looks) =>
+      CameraTab.looks,
+    DesktopPage.looks || DesktopPage.camera || DesktopPage.settings => null,
+  };
+
+  void _onConnection() {
+    final connecting = _connection.status == ConnectionStatus.connecting;
+    final started = connecting && !_connecting;
+    _connecting = connecting;
+    if (!started || _connection.tab != null) return;
+    if (_covered) {
+      _linkedWhileCovered = true;
+      return;
+    }
+    // The controller is still starting the attempt this tells of.
+    scheduleMicrotask(_askAgain);
+  }
+
+  /// Not [ConnectionController.require]: the page is the same, so a Wi-Fi
+  /// join that waits for Bluetooth was asked for on it.
+  void _askAgain() {
+    final needed = _needed;
+    if (_disposed || needed == null) return;
+    final linked = switch (_connection.status) {
+      ConnectionStatus.connecting ||
+      ConnectionStatus.bluetooth ||
+      ConnectionStatus.connected => true,
+      ConnectionStatus.offline || ConnectionStatus.failed => false,
+    };
+    if (linked) unawaited(_connection.openCamera(needed));
+  }
+
+  /// The page of a camera that was forgotten gives way to that of the camera
+  /// used last. Without any camera the window starts over at the Library.
+  void _onCameras() {
+    final current = _cameras.current;
+    if (current == null) {
+      _page = DesktopPage.library;
+      _cameraSerial = null;
+      notifyListeners();
+      return;
+    }
+    final shown = _cameraSerial;
+    if (shown == null || _cameras.cameras.any((c) => c.serial == shown)) return;
+    _cameraSerial = current.serial;
+    notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    _connection.removeListener(_onConnection);
+    _cameras.removeListener(_onCameras);
+    super.dispose();
+  }
+}

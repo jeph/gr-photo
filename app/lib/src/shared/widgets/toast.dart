@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:grphoto/src/shared/theme/tokens.dart';
 import 'package:grphoto/src/shared/widgets/window_layout.dart';
+import 'package:grphoto/src/shared/window/desktop_layout.dart';
 import 'package:grphoto/src/shared/window/window_pose.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -118,7 +119,7 @@ class _ToastHostState extends State<ToastHost>
     final media = MediaQuery.of(context);
     final window = context.findRenderObject()! as RenderBox;
     var bottom = math.max(
-      media.viewPadding.bottom + 12,
+      media.viewPadding.bottom + (usesDesktopLayout ? 22 : 12),
       media.viewInsets.bottom + 8,
     );
     for (final floor in _floors) {

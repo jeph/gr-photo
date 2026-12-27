@@ -6,6 +6,7 @@ import 'package:grphoto/src/connection/domain/camera_wifi_service.dart';
 import 'package:grphoto/src/debug_log/domain/trace_relay.dart';
 import 'package:grphoto/src/downloads/domain/background_downloads.dart';
 import 'package:grphoto/src/downloads/domain/media_saver.dart';
+import 'package:grphoto/src/shared/window/desktop_window.dart';
 import 'package:grphoto/src/shared/window/window_pose.dart';
 
 /// Everything that differs between the real device and the demo camera.
@@ -28,6 +29,7 @@ final class AppServices {
       Duration(seconds: 15),
     ],
     this.askBeforeWifiJoin = false,
+    this.desktopWindow,
     ValueListenable<WindowPose>? windowPose,
   }) : windowPose = windowPose ?? ValueNotifier(WindowPose.none);
 
@@ -35,6 +37,9 @@ final class AppServices {
 
   /// [WindowPose.none] on everything but a foldable iPhone.
   final ValueListenable<WindowPose> windowPose;
+
+  /// Null on a phone (`usesDesktopLayout`).
+  final DesktopWindow? desktopWindow;
 
   /// The [GrCameraEnvironment]'s trace sink, pointed at the debug log by
   /// `AppModels.load`.

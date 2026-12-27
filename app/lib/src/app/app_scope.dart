@@ -38,6 +38,10 @@ class AppScope extends StatelessWidget {
     provide(models.downloads);
     provide(models.library);
     provide(models.routes);
+    if (services.desktopWindow case final window?) {
+      provide(window);
+      provide(models.desktopNavigation);
+    }
     provide<MapNetwork>(const PlatformMapNetwork());
     // Null in the other builds, whose code then leaves the updater out.
     provide<AppUpdates?>(offersUpdates ? models.updates : null);

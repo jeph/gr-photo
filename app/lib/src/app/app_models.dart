@@ -28,6 +28,7 @@ import 'package:grphoto/src/library/domain/library_model.dart';
 import 'package:grphoto/src/library/presentation/library_context.dart';
 import 'package:grphoto/src/looks/data/json_look_repository.dart';
 import 'package:grphoto/src/looks/domain/looks_store.dart';
+import 'package:grphoto/src/navigation/domain/desktop_navigation.dart';
 import 'package:grphoto/src/settings/data/json_settings_repository.dart';
 import 'package:grphoto/src/settings/domain/download_album.dart';
 import 'package:grphoto/src/settings/domain/settings.dart';
@@ -212,4 +213,10 @@ final class AppModels {
   final routes = RouteObserver<ModalRoute<void>>();
 
   final ForgetCamera forgetCamera;
+
+  /// Which page a desktop window shows; unused on a phone.
+  late final desktopNavigation = DesktopNavigation(
+    connection: connection,
+    cameras: cameras,
+  );
 }

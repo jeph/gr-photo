@@ -45,7 +45,7 @@
   },
   "cameraWifiNoticeTitle": "Connected to the camera's Wi-Fi",
   "@cameraWifiNoticeTitle": {
-    "description": "Android: title of the notification shown while the phone is on the camera's Wi-Fi with GR Photo running; the camera's name is shown next to it."
+    "description": "Android: title of the notification shown while the phone is on the camera's Wi-Fi with GR Photo running; the camera's name is shown next to it. Mac: the same, at the foot of the narrow sidebar."
   },
   "camerasAddCamera": "Add a camera",
   "@camerasAddCamera": {
@@ -410,9 +410,15 @@
   "@camerasWelcomeModelGr4": {
     "description": "Chip on the welcome page naming a camera model GR Photo works with. Keep Ricoh's spelling of the model name; do not translate it."
   },
-  "camerasWelcomeTitle": "Your GR,\non your phone",
+  "camerasWelcomeTitle": "{device, select, mac{Your GR,\non your Mac} other{Your GR,\non your phone}}",
   "@camerasWelcomeTitle": {
-    "description": "Large title of the welcome page; the line break is part of the layout."
+    "description": "Large title of the welcome page; the line break is part of the layout.",
+    "placeholders": {
+      "device": {
+        "type": "String",
+        "description": "What the app runs on: mac, or phone. Not shown."
+      }
+    }
   },
   "camerasWelcomeWordmark": "GR PHOTO",
   "@camerasWelcomeWordmark": {
@@ -429,6 +435,28 @@
   "commonCancel": "Cancel",
   "@commonCancel": {
     "description": "Button that closes a dialog without doing anything."
+  },
+  "connectionDesktopDisconnectWifi": "Disconnect Wi-Fi",
+  "@connectionDesktopDisconnectWifi": {
+    "description": "Mac: link in the sidebar, under \"Connected to the camera's Wi-Fi\", that leaves that Wi-Fi."
+  },
+  "connectionDesktopNotOnWifi": "Not connected to the camera's Wi-Fi",
+  "@connectionDesktopNotOnWifi": {
+    "description": "Mac: on a page that needs the camera's Wi-Fi while only Bluetooth is connected, beside a Connect button."
+  },
+  "connectionDesktopStateWithBattery": "{state}, {battery}",
+  "@connectionDesktopStateWithBattery": {
+    "description": "Mac: a camera's connection and its battery in the sidebar, for example \"Wi-Fi, 82%\".",
+    "placeholders": {
+      "state": {
+        "type": "String",
+        "description": "How the camera is connected, for example \"Bluetooth\" (connectionPillBluetooth)."
+      },
+      "battery": {
+        "type": "String",
+        "description": "Battery level as a percentage."
+      }
+    }
   },
   "connectionFailureBluetoothDeniedBody": "Allow Bluetooth (on Android: Nearby devices) for GR Photo in the phone's settings, then try again.",
   "@connectionFailureBluetoothDeniedBody": {
@@ -1266,7 +1294,7 @@
   },
   "geotagStatusWaitingForCamera": "Camera not connected",
   "@geotagStatusWaitingForCamera": {
-    "description": "Geotagging is on, and the camera is off or out of Bluetooth reach. The text of Android's notification and of the Live Activity on iOS while geotagging runs with GR Photo not on screen. Keep it short."
+    "description": "Geotagging is on, and the camera is off or out of Bluetooth reach. The text of Android's notification and of the Live Activity on iOS while geotagging runs with GR Photo not on screen. Mac: also on a page that needs the camera, beside a Connect button. Keep it short."
   },
   "geotagSwitch": "Live geotagging",
   "@geotagSwitch": {
@@ -2463,6 +2491,86 @@
   "looksValueYellow": "Yellow",
   "@looksValueYellow": {
     "description": "A value of an Image Control adjustment (toning, grain, HDR or colour tone), as Ricoh names it. Keep it short: it is a segment of a control."
+  },
+  "menuAbout": "About GR Photo",
+  "@menuAbout": {
+    "description": "Mac menu bar, app menu: opens the system's About panel."
+  },
+  "menuBringAllToFront": "Bring All to Front",
+  "@menuBringAllToFront": {
+    "description": "Mac menu bar, Window menu: brings the app's windows in front of other apps'."
+  },
+  "menuCopy": "Copy",
+  "@menuCopy": {
+    "description": "Mac menu bar, Edit menu."
+  },
+  "menuCut": "Cut",
+  "@menuCut": {
+    "description": "Mac menu bar, Edit menu."
+  },
+  "menuEdit": "Edit",
+  "@menuEdit": {
+    "description": "Mac menu bar: title of the Edit menu (Undo, Cut, Copy, Paste)."
+  },
+  "menuEnterFullScreen": "Enter Full Screen",
+  "@menuEnterFullScreen": {
+    "description": "Mac menu bar, View menu."
+  },
+  "menuExitFullScreen": "Exit Full Screen",
+  "@menuExitFullScreen": {
+    "description": "Mac menu bar, View menu, while the window fills the screen."
+  },
+  "menuHide": "Hide GR Photo",
+  "@menuHide": {
+    "description": "Mac menu bar, app menu."
+  },
+  "menuHideOthers": "Hide Others",
+  "@menuHideOthers": {
+    "description": "Mac menu bar, app menu: hides every other app."
+  },
+  "menuMinimize": "Minimize",
+  "@menuMinimize": {
+    "description": "Mac menu bar, Window menu: puts the window in the Dock."
+  },
+  "menuPaste": "Paste",
+  "@menuPaste": {
+    "description": "Mac menu bar, Edit menu."
+  },
+  "menuQuit": "Quit GR Photo",
+  "@menuQuit": {
+    "description": "Mac menu bar, app menu."
+  },
+  "menuRedo": "Redo",
+  "@menuRedo": {
+    "description": "Mac menu bar, Edit menu."
+  },
+  "menuSelectAll": "Select All",
+  "@menuSelectAll": {
+    "description": "Mac menu bar, Edit menu."
+  },
+  "menuSettings": "Settings…",
+  "@menuSettings": {
+    "description": "Mac menu bar, app menu: opens the app's Settings."
+  },
+  "menuShowAll": "Show All",
+  "@menuShowAll": {
+    "description": "Mac menu bar, app menu: shows every hidden app again."
+  },
+  "menuUndo": "Undo",
+  "@menuUndo": {
+    "description": "Mac menu bar, Edit menu."
+  },
+  "menuView": "View",
+  "@menuView": {
+    "description": "Mac menu bar: title of the View menu (the app's pages, full screen)."
+  },
+  "menuWindow": "Window",
+  "@menuWindow": {
+    "description": "Mac menu bar: title of the Window menu."
+  },
+  "menuZoom": "Zoom",
+  "@menuZoom": {
+    "description": "Mac menu bar, Window menu: switches the window between its size and the largest that fits."
   },
   "pairingAdd": "Add",
   "@pairingAdd": {

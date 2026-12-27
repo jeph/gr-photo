@@ -30,6 +30,8 @@ import 'package:grphoto/src/downloads/domain/save_destination.dart';
 import 'package:grphoto/src/shared/theme/tokens.dart';
 import 'package:grphoto/src/shared/widgets/toast.dart';
 import 'package:grphoto/src/shared/widgets/window_layout.dart';
+import 'package:grphoto/src/shared/window/desktop_layout.dart';
+import 'package:grphoto/src/shared/window/desktop_window.dart';
 import 'package:grphoto/src/shared/window/window_pose.dart';
 import 'package:maplibre_gl/maplibre_gl.dart';
 import 'package:material_ui/material_ui.dart';
@@ -55,6 +57,7 @@ final class TestApp {
     required this.cameraWifi,
     required this.location,
     required this.windowPose,
+    required this.desktopWindow,
     required this.phone,
     required this._permission,
     required this._root,
@@ -82,6 +85,9 @@ final class TestApp {
   /// it (`setDuoWindow` sets it with the window's size and insets).
   final ValueNotifier<WindowPose> windowPose;
 
+  /// The Mac's window in a test run with [onMac]; null on a phone.
+  final RecordingDesktopWindow? desktopWindow;
+
   /// The background time the camera layer asked of the OS, and the
   /// leftover camera networks it removed.
   final FakePhoneOs phone;
@@ -101,7 +107,17 @@ final class TestApp {
     await tester.pump();
   }
 
-  /// Pumps [home] with the app's scope and theme, without [RootScreen] (so
+  /// Pumps the whole app in a Mac window whose content is [size], in a test
+  /// run with [onMac].
+  Future<void> pumpDesktop(
+    WidgetTester tester, {
+    Size size = const Size(1280, 800),
+  }) async {
+    setWindowSize(tester, size);
+    await pumpApp(tester);
+  }
+
+  /// Pumps [home] with the app's scope and theme, without the app's root (so
   /// nothing connects by itself).
   Future<void> pumpWithin(
     WidgetTester tester,
@@ -266,9 +282,11 @@ Future<TestApp> createTestApp({
   final phone = location ?? FakePhoneLocation();
   final trace = TraceRelay();
   final windowPose = ValueNotifier(WindowPose.none);
+  final desktopWindow = usesDesktopLayout ? RecordingDesktopWindow() : null;
   final os = FakePhoneOs(backgroundTime: backgroundTime);
   final services = AppServices(
     windowPose: windowPose,
+    desktopWindow: desktopWindow,
     camera: GrCameraEnvironment(
       ble: ble,
       wifi: wifi == null ? camera.wifi : wifi(camera.wifi),
@@ -303,10 +321,35 @@ Future<TestApp> createTestApp({
     cameraWifi: cameraWifi,
     location: phone,
     windowPose: windowPose,
+    desktopWindow: desktopWindow,
     phone: os,
     permission: permission,
     root: root,
   );
+}
+
+/// Runs a `testWidgets` test as on a Mac, where the app has its desktop
+/// layout.
+const onMac = TargetPlatformVariant({TargetPlatform.macOS});
+
+/// Gives the app a window of [size] at one pixel per point, until the end of
+/// the test.
+void setWindowSize(WidgetTester tester, Size size) {
+  tester.view
+    ..devicePixelRatio = 1
+    ..physicalSize = size;
+  addTearDown(tester.view.reset);
+}
+
+/// Records what the app asks of its Mac window instead of asking it.
+final class RecordingDesktopWindow implements DesktopWindow {
+  final List<WindowAction> actions = [];
+
+  @override
+  final ValueNotifier<bool> fullScreen = ValueNotifier(false);
+
+  @override
+  Future<void> perform(WindowAction action) async => actions.add(action);
 }
 
 /// What the camera layer asks of the phone's OS outside Bluetooth and

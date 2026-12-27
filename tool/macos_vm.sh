@@ -35,6 +35,8 @@ start)
     exit 1
   fi
   tart clone "$image" "$vm"
+  # In points. The image's own is too narrow for the app's full sidebar.
+  tart set "$vm" --display 1440x900
   mkdir -p "$share"
   nohup tart run --no-graphics --no-clipboard --dir="share:$share:ro" "$vm" \
     </dev/null >"$share/run.log" 2>&1 &

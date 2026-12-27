@@ -113,8 +113,9 @@ final class ConnectionController extends ChangeNotifier {
 
   ConnectionStatus get status => _status;
 
-  /// The open tab of the camera's pages; null on the Cameras screen. Cleared
-  /// when the session fails or ends.
+  /// What the camera is needed for: the open tab of the camera's pages; null
+  /// on the Cameras screen. Cleared when the session fails or ends, which
+  /// closes a phone's pages and leaves a desktop window's open ([require]).
   CameraTab? get tab => _tab;
 
   /// The link being set up while [status] is connecting.
@@ -188,8 +189,14 @@ final class ConnectionController extends ChangeNotifier {
   bool liveViewWanted = false;
 
   /// Work over the camera's Wi-Fi is running, whatever page shows; set by
-  /// `IdleDisconnect.hold`.
-  bool wifiBusy = false;
+  /// `IdleDisconnect.hold`. A change is told by [wifiBusyChanges] and not
+  /// by this controller, whose listeners start and end such work.
+  bool get wifiBusy => _wifiBusy.value;
+  set wifiBusy(bool busy) => _wifiBusy.value = busy;
+
+  /// Not disposed: work may end after this controller does.
+  ValueListenable<bool> get wifiBusyChanges => _wifiBusy;
+  final ValueNotifier<bool> _wifiBusy = ValueNotifier(false);
 
   /// The camera's Wi-Fi is in use: the Library or live view is showing, or
   /// work over it is running ([wifiBusy]). Only then is a lost Wi-Fi got
@@ -200,6 +207,16 @@ final class ConnectionController extends ChangeNotifier {
       (_tab == CameraTab.shoot && isWifiOnly) ||
       liveViewWanted ||
       wifiBusy;
+
+  /// A page of a window that stays open without the camera ([require]) has
+  /// to say that it is not connected, as nothing is under way to change it:
+  /// there is no link, or for a page that needs the [wifi] only Bluetooth,
+  /// with the Wi-Fi left or its join failed ([failure]).
+  bool needsConnect({required bool wifi}) => switch (_status) {
+    ConnectionStatus.connecting || ConnectionStatus.connected => false,
+    ConnectionStatus.offline || ConnectionStatus.failed => true,
+    ConnectionStatus.bluetooth => wifi && (_failure != null || _tab == null),
+  };
 
   /// The camera's Wi-Fi is up and sound, so worth keeping for the next
   /// page that needs it: not being got back after a loss, and not without
@@ -412,6 +429,26 @@ final class ConnectionController extends ChangeNotifier {
     _tab = tab;
     notifyListeners();
     return (isWifiOnly || tab == CameraTab.library) ? joinWifi() : connect();
+  }
+
+  /// Says what the page in front needs, for a window whose pages stay open
+  /// without the camera: what [openCamera] links for [tab], or nothing.
+  ///
+  /// Wi-Fi that is up, being joined or being got back stays when nothing
+  /// needs it any more: a page that does is a click away, and joining is
+  /// slow. Without it this is [closeCamera].
+  Future<void> require(CameraTab? tab) {
+    // A join still waiting for Bluetooth was for the page before.
+    if (tab != CameraTab.library) _wifiWanted = false;
+    if (tab != null) return openCamera(tab);
+    if (_tab == null) return Future.value();
+    final onWifi =
+        _status == ConnectionStatus.connected ||
+        (_status == ConnectionStatus.connecting && _step == ConnectStep.wifi);
+    if (!onWifi) return closeCamera();
+    _tab = null;
+    notifyListeners();
+    return Future.value();
   }
 
   /// Switches the open camera pages to [tab]. The Library joins the

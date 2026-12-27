@@ -9,6 +9,8 @@ import 'package:grphoto/src/debug_log/data/file_debug_log.dart';
 import 'package:grphoto/src/debug_log/domain/trace_relay.dart';
 import 'package:grphoto/src/downloads/data/background_downloads.dart';
 import 'package:grphoto/src/downloads/data/media_saver.dart';
+import 'package:grphoto/src/shared/window/desktop_layout.dart';
+import 'package:grphoto/src/shared/window/desktop_window.dart';
 import 'package:grphoto/src/shared/window/window_pose.dart';
 
 /// Services for a real camera. With [directHttpUri], talks directly to that
@@ -32,6 +34,7 @@ Future<AppServices> buildDeviceServices({Uri? directHttpUri}) async {
     debugLogDir: await FileDebugLog.platformDirectory(),
     askBeforeWifiJoin: directHttpUri == null && Platform.isAndroid,
     windowPose: PlatformWindowPose(),
+    desktopWindow: usesDesktopLayout ? PlatformDesktopWindow() : null,
   );
 }
 

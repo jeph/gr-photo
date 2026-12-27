@@ -8,6 +8,8 @@ import 'package:grphoto/src/connection/data/camera_wifi_service.dart';
 import 'package:grphoto/src/debug_log/domain/trace_relay.dart';
 import 'package:grphoto/src/downloads/data/background_downloads.dart';
 import 'package:grphoto/src/downloads/data/media_saver.dart';
+import 'package:grphoto/src/shared/window/desktop_layout.dart';
+import 'package:grphoto/src/shared/window/desktop_window.dart';
 import 'package:grphoto/src/shared/window/window_pose.dart';
 
 /// The app's data and cache folders called [name], created when missing.
@@ -45,5 +47,6 @@ Future<AppServices> simulatedCameraServices({
     // As with a real camera, so a simulated one shows the same first join.
     askBeforeWifiJoin: Platform.isAndroid,
     windowPose: PlatformWindowPose(),
+    desktopWindow: usesDesktopLayout ? PlatformDesktopWindow() : null,
   );
 }

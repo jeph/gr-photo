@@ -7,6 +7,7 @@ import 'package:grphoto/src/cameras/domain/camera_store.dart';
 import 'package:grphoto/src/cameras/domain/saved_camera.dart';
 import 'package:grphoto/src/cameras/presentation/camera_drawing.dart';
 import 'package:grphoto/src/cameras/presentation/camera_identity.dart';
+import 'package:grphoto/src/cameras/presentation/seen_camera.dart';
 import 'package:grphoto/src/connection/domain/camera_tab.dart';
 import 'package:grphoto/src/connection/domain/connection_controller.dart';
 import 'package:grphoto/src/connection/domain/connection_status.dart';
@@ -29,6 +30,7 @@ import 'package:grphoto/src/shared/widgets/gr_icon_button.dart';
 import 'package:grphoto/src/shared/widgets/group.dart';
 import 'package:grphoto/src/shared/widgets/sample_photos.dart';
 import 'package:grphoto/src/shared/widgets/toast.dart';
+import 'package:grphoto/src/shared/window/desktop_layout.dart';
 import 'package:grphoto/src/updates/domain/app_updates.dart';
 import 'package:grphoto/src/updates/presentation/update_screen.dart';
 import 'package:material_ui/material_ui.dart';
@@ -189,7 +191,7 @@ class _Welcome extends StatelessWidget {
                         ),
                         const SizedBox(height: 10),
                         Text(
-                          context.l10n.camerasWelcomeTitle,
+                          context.l10n.camerasWelcomeTitle(thisDevice),
                           style: const TextStyle(
                             fontSize: 32,
                             fontWeight: FontWeight.w700,
@@ -1054,15 +1056,7 @@ class _NearLabel extends StatelessWidget {
       );
     }
     final p = presence.of(camera);
-    final seen = switch (p) {
-      Presence.nearbyOff => _Seen.nearbyOff,
-      Presence.nearbyOn => _Seen.nearbyOn,
-      Presence.nearby => _Seen.nearby,
-      Presence.away when presence.settled => _Seen.away,
-      Presence.away when presence.scanning => _Seen.looking,
-      // Not scanning (no Bluetooth permission, Bluetooth off): unknown.
-      Presence.away => null,
-    };
+    final seen = SeenCamera.of(presence, camera);
     final model = camera.modelName;
     final text = switch ((model, seen)) {
       (null, null) => '',
@@ -1097,30 +1091,6 @@ class _NearLabel extends StatelessWidget {
       ],
     );
   }
-}
-
-enum _Seen {
-  nearbyOff,
-  nearbyOn,
-  nearby,
-  away,
-  looking;
-
-  String text(AppLocalizations l10n) => switch (this) {
-    nearbyOff => l10n.camerasPresenceNearbyOff,
-    nearbyOn => l10n.camerasPresenceNearbyOn,
-    nearby => l10n.camerasPresenceNearby,
-    away => l10n.camerasPresenceAway,
-    looking => l10n.camerasPresenceLooking,
-  };
-
-  String withModel(AppLocalizations l10n, String model) => switch (this) {
-    nearbyOff => l10n.camerasPresenceWithModelNearbyOff(model),
-    nearbyOn => l10n.camerasPresenceWithModelNearbyOn(model),
-    nearby => l10n.camerasPresenceWithModelNearby(model),
-    away => l10n.camerasPresenceWithModelAway(model),
-    looking => l10n.camerasPresenceWithModelLooking(model),
-  };
 }
 
 class _OtherCameraRow extends StatelessWidget {

@@ -2,8 +2,9 @@
 # Runs the app on an emulator, a simulator or a macOS VM against the virtual
 # camera program (packages/gr_fake_camera/bin/virtual_camera.dart), which this
 # starts on free ports and always stops: app/integration_test/
-# virtual_camera_test.dart pairs, downloads and loses the camera in several
-# ways, playing the user at the camera through the program's control API.
+# virtual_camera_test.dart, or desktop_virtual_camera_test.dart on macOS,
+# pairs, downloads and loses the camera in several ways, playing the user at
+# the camera through the program's control API.
 #
 #   tool/virtual_camera_test.sh [--host <address>] <flutter device id>
 #   tool/virtual_camera_test.sh [--release] macos
@@ -106,6 +107,7 @@ port() { sed -E "s/.* $1=([0-9]+).*/\\1/" <<<"$ready"; }
 
 cd "$root/app"
 test=integration_test/virtual_camera_test.dart
+[[ "$kind" != macos ]] || test=integration_test/desktop_virtual_camera_test.dart
 defines=(
   "--dart-define=GR_VIRTUAL_CAMERA=ws://$host:$(port link)"
   "--dart-define=GR_VIRTUAL_CAMERA_CONTROL=http://$host:$(port control)"

@@ -2,16 +2,34 @@ import Cocoa
 import FlutterMacOS
 
 final class MainFlutterWindow: NSWindow {
+  /// The height of a page's toolbar (`WindowDragArea.titleBarHeight`), in
+  /// which the window buttons are centred.
+  private static let titleBarHeight: CGFloat = 52
+  private static let buttonsLeft: CGFloat = 13
+
+  private var windowPlugin: WindowPlugin?
+
   override func awakeFromNib() {
     let flutterViewController = FlutterViewController()
     contentViewController = flutterViewController
     title = AppDelegate.appName
-    contentMinSize = NSSize(width: 420, height: 640)
+    // The app draws the title bar. It says itself where the window can be
+    // dragged by, as the system would take that from the buttons there.
+    styleMask.insert(.fullSizeContentView)
+    titlebarAppearsTransparent = true
+    titleVisibility = .hidden
+    isMovable = false
+    contentMinSize = NSSize(width: 960, height: 640)
     let screen = screen?.visibleFrame.size ?? frame.size
     setContentSize(
-      NSSize(width: min(1180, screen.width - 40), height: min(780, screen.height - 80)))
+      NSSize(width: min(1280, screen.width - 40), height: min(800, screen.height - 80)))
     center()
     setFrameAutosaveName("GR Photo")
+    let center = NotificationCenter.default
+    for name in [NSWindow.didResizeNotification, NSWindow.didExitFullScreenNotification] {
+      center.addObserver(self, selector: #selector(placeWindowButtons), name: name, object: self)
+    }
+    placeWindowButtons()
 
     RegisterGeneratedPlugins(registry: flutterViewController)
     MediaPlugin.register(with: flutterViewController.registrar(forPlugin: "GrPhotoMediaPlugin"))
@@ -32,6 +50,31 @@ final class MainFlutterWindow: NSWindow {
         }
       }
 
+    windowPlugin = WindowPlugin(
+      messenger: flutterViewController.engine.binaryMessenger, window: self)
+
     super.awakeFromNib()
+  }
+
+  /// Centres the close, minimise and zoom buttons in the app's title bar,
+  /// which is higher than the system's. AppKit moves them back whenever it
+  /// lays the window out. In full screen they are in the system's own bar.
+  @objc private func placeWindowButtons() {
+    guard !styleMask.contains(.fullScreen),
+      let close = standardWindowButton(.closeButton),
+      let minimize = standardWindowButton(.miniaturizeButton),
+      let zoom = standardWindowButton(.zoomButton),
+      let titleBar = close.superview?.superview
+    else { return }
+    titleBar.frame = NSRect(
+      x: 0, y: frame.height - Self.titleBarHeight,
+      width: frame.width, height: Self.titleBarHeight)
+    let step = minimize.frame.minX - close.frame.minX
+    for (index, button) in [close, minimize, zoom].enumerated() {
+      button.setFrameOrigin(
+        NSPoint(
+          x: Self.buttonsLeft + CGFloat(index) * step,
+          y: (Self.titleBarHeight - button.frame.height) / 2))
+    }
   }
 }
