@@ -101,10 +101,11 @@ const grWorldPhotoPageSize = 3000;
 /// Client for the camera's Wi-Fi HTTP API (`http://<host>/v1/...`).
 ///
 /// One keep-alive `HttpClient` serves every request, as recommended in
-/// connection-lifecycle.md §9. Pass [httpClient] to supply one whose
-/// `connectionFactory` binds sockets to the camera network; it is then not
-/// closed by [close]. `socketConnector` does the same for live view, which
-/// uses a raw socket.
+/// connection-lifecycle.md §9. `sourceAddress`, asked for before every
+/// connection, live view's included, names this device's own address to
+/// connect from. On macOS that picks the network interface when two have
+/// addresses in the camera's network (research/macos-desktop.md §5); null
+/// leaves the choice to the OS.
 ///
 /// Every exchange emits [TraceEvent]s on [TraceChannel.http] when a sink is
 /// given: method, URL, all headers and text bodies in full, but binary
@@ -114,14 +115,16 @@ final class GrHttpClient {
   new(
     this.host, {
     this.port = grCameraHttpPort,
-    HttpClient? httpClient,
     this._trace,
     this.timeouts = const GrHttpTimeouts(),
-    this._socketConnector = defaultSocketConnector,
+    this._sourceAddress,
     this.closeConnections = false,
-  }) : _http =
-           httpClient ?? (HttpClient()..connectionTimeout = timeouts.connect),
-       _ownsHttp = httpClient == null;
+  }) : _http = HttpClient()..connectionTimeout = timeouts.connect {
+    final sourceAddress = _sourceAddress;
+    if (sourceAddress == null) return;
+    _http.connectionFactory = (uri, _, _) =>
+        Socket.startConnect(uri.host, uri.port, sourceAddress: sourceAddress());
+  }
 
   /// Camera address, [grCameraHost] on the camera's own access point.
   final String host;
@@ -137,9 +140,8 @@ final class GrHttpClient {
   /// server slots (research/protocol/gr2-http-api.md §2.1).
   bool closeConnections;
   final HttpClient _http;
-  final bool _ownsHttp;
   final TraceSink? _trace;
-  final GrSocketConnector _socketConnector;
+  final InternetAddress? Function()? _sourceAddress;
 
   /// The underlying client (for WebSockets sharing its connection settings).
   HttpClient get httpClient => _http;
@@ -686,7 +688,7 @@ final class GrHttpClient {
     idleTimeout: idleTimeout,
     maxFrameBytes: maxFrameBytes,
     trace: _trace,
-    connector: _socketConnector,
+    sourceAddress: _sourceAddress?.call(),
   );
 
   /// A `ws://<host>/v1/changes` client sharing this client's `HttpClient`.
@@ -842,7 +844,7 @@ final class GrHttpClient {
 
   /// Closes the owned `HttpClient`; an injected one is left open.
   void close({bool force = false}) {
-    if (_ownsHttp) _http.close(force: force);
+    _http.close(force: force);
   }
 
   Uri _uri(List<String> segments, [Map<String, String>? query]) => Uri(

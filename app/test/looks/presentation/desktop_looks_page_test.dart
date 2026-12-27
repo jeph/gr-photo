@@ -344,7 +344,7 @@ void main() {
       final app = await _open(tester);
       await _click(tester, 'looks-new');
       await pumpUntilFound(tester, find.byKey(const Key('look-editor')));
-      expect(await tester.binding.handleRequestAppExit(), AppExitResponse.exit);
+      expect(await quitWhenReady(tester), AppExitResponse.exit);
 
       await _click(tester, 'look-base-next');
       final asked = app.desktopWindow!.actions;

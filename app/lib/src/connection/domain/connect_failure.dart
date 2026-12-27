@@ -58,6 +58,14 @@ final class ConnectFailure {
 
   bool get lost => loss != null;
 
+  /// Set when this device's own Wi-Fi can't join any network. Trying again
+  /// changes nothing until the user does something about it.
+  WifiUnavailable? get wifiUnavailable => switch (cause) {
+    GrSessionException(:final wifiUnavailable) => wifiUnavailable,
+    final WifiUnavailable why => why,
+    _ => null,
+  };
+
   /// Untranslated technical detail: the step the session reports as failed,
   /// or the text of [cause].
   String? get detail => switch (cause) {

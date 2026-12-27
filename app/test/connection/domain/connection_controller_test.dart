@@ -858,6 +858,30 @@ void main() {
       expect(wifi.joins, joins);
     });
 
+    test("the device's own Wi-Fi turned off is the reason given, and is not "
+        'waited out: not when it goes while connected, nor on asking '
+        'again', () async {
+      final (app, wifi) = await connectedRefusable();
+      final connection = app.models.connection;
+
+      final gaveUp = recoveryGaveUp(connection);
+      connection.foreground = false;
+      wifi.unavailable = WifiUnavailable.off;
+      app.camera.dropWifi();
+      await gaveUp;
+      expect(connection.reconnecting, isFalse);
+      expect(connection.failure?.kind, ConnectFailureKind.wifi);
+      expect(connection.failure?.loss, ConnectLoss.wifi);
+      expect(connection.failure?.wifiUnavailable, WifiUnavailable.off);
+
+      final joins = wifi.joins;
+      await connection.joinWifi();
+      expect(wifi.joins, joins + 1);
+      expect(connection.reconnecting, isFalse);
+      expect(connection.failure?.loss, isNull);
+      expect(connection.failure?.wifiUnavailable, WifiUnavailable.off);
+    });
+
     test('a join a VPN may be blocking is retried, and its hint shows when '
         'every try fails on it', () async {
       final (app, wifi) = await refusable();
@@ -1204,6 +1228,7 @@ final class _RefusableWifi implements WifiNetworkControl {
   final WifiNetworkControl _camera;
   bool background = false;
   bool decline = false;
+  WifiUnavailable? unavailable;
   int vpnBlocks = 0;
   int joins = 0;
 
@@ -1217,6 +1242,7 @@ final class _RefusableWifi implements WifiNetworkControl {
   }) async {
     joins++;
     if (decline) throw const WifiJoinDeclined();
+    if (unavailable case final why?) throw why;
     if (background) throw const _JoinInBackground();
     if (vpnBlocks > 0) {
       vpnBlocks--;

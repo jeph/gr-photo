@@ -11,10 +11,11 @@ final class WifiJoinException implements Exception {
 
   /// `background` (Android only joins for an app in the foreground),
   /// `invalid` (the OS rejected the SSID or passphrase), `superseded` (a
-  /// newer join replaced this one), `cancelled` ([PlatformWifiControl.leave]
+  /// newer join replaced this one), `cancelled` ([WifiNetworkControl.leave]
   /// during the join), `unsupported` (no native implementation) or
-  /// `failed`. A declined prompt is [WifiJoinDeclined] and a suspected VPN
-  /// block (Android) [WifiJoinVpnSuspected] instead.
+  /// `failed`. A declined prompt is [WifiJoinDeclined], a suspected VPN
+  /// block (Android) [WifiJoinVpnSuspected] and Wi-Fi that is off or missing
+  /// (macOS) [WifiUnavailable] instead.
   final String code;
 
   /// What the platform said, for the log.

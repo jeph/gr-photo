@@ -121,6 +121,22 @@ final class FakeGrCamera {
   /// scans fail and connects throw.
   BleAdapterState adapterState = BleAdapterState.poweredOn;
 
+  /// The other connections of the computer the app runs on; null, as on a
+  /// phone, until it is set.
+  ComputerNetwork? get computerNetwork => _computerNetwork;
+  set computerNetwork(ComputerNetwork network) {
+    _computerNetwork = network;
+    _computerNetworks.add(network);
+  }
+
+  /// [computerNetwork] as it is, then each change. Shaped for the app's
+  /// camera environment.
+  Stream<ComputerNetwork> get computerNetworkChanges => Stream.multi((out) {
+    if (_computerNetwork case final network?) out.add(network);
+    final changes = _computerNetworks.stream.listen(out.add);
+    out.onCancel = changes.cancel;
+  });
+
   /// The camera shows Execute Pairing. Closed again by every pairing
   /// attempt, successful or not.
   bool executePairingOpen;
@@ -213,6 +229,8 @@ final class FakeGrCamera {
   int _wlanGeneration = 0;
   Completer<bool>? _apUp;
   final _wifiLost = StreamController<void>.broadcast();
+  ComputerNetwork? _computerNetwork;
+  final _computerNetworks = StreamController<ComputerNetwork>.broadcast();
 
   HttpServer? _server;
 
@@ -580,6 +598,7 @@ final class FakeGrCamera {
     dropChangeSockets();
     _endLiveViews();
     unawaited(_wifiLost.close());
+    unawaited(_computerNetworks.close());
     await _server?.close(force: true);
   }
 

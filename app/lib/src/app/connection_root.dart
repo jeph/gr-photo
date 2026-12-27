@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:ui' show AppExitResponse;
 
+import 'package:gr_camera/gr_camera.dart';
 import 'package:grphoto/src/connection/domain/connection_controller.dart';
 import 'package:grphoto/src/connection/domain/connection_status.dart';
 import 'package:grphoto/src/connection/domain/wifi_consent_request.dart';
@@ -23,6 +24,10 @@ mixin ConnectionRoot<T extends StatefulWidget> on State<T> {
   late final ConnectionController connection = Provided.of(context);
   late final SettingsController settings = Provided.of(context);
   late final AppLifecycleListener _lifecycle;
+
+  /// Quitting waits this long at most. Disconnecting takes a second or two;
+  /// a camera out of range never answers. \[design\]
+  static const _exitLimit = Duration(seconds: 6);
 
   bool _attempted = false;
   WifiConsentRequest? _shownConsent;
@@ -87,15 +92,38 @@ mixin ConnectionRoot<T extends StatefulWidget> on State<T> {
 
   /// The one place that answers a request to quit: Flutter asks every listener
   /// even after one refused, so what quitting does to the connection can't
-  /// have a listener of its own. It belongs after [mayQuit].
+  /// have a listener of its own.
   Future<AppExitResponse> _onExitRequested() async {
     try {
       if (!await mayQuit()) return AppExitResponse.cancel;
+      await _disconnectToQuit();
       return AppExitResponse.exit;
     } finally {
       onQuitAnswered();
     }
   }
+
+  /// Turning the camera's Wi-Fi off over Bluetooth is what gives a Mac its
+  /// own network back (research/macos-desktop.md §5). Quitting goes on
+  /// whatever comes of it.
+  Future<void> _disconnectToQuit() async {
+    _trace('exit.disconnect');
+    try {
+      await connection.disconnect().timeout(_exitLimit);
+    } on Object catch (e) {
+      _trace('exit.disconnectFailed', {'error': '$e'});
+    }
+  }
+
+  void _trace(String kind, [Map<String, Object?> fields = const {}]) =>
+      connection.environment.trace(
+        TraceEvent(
+          channel: TraceChannel.session,
+          direction: TraceDirection.internal,
+          kind: kind,
+          fields: fields,
+        ),
+      );
 
   void _onConnection() {
     if (connection.status != ConnectionStatus.offline) _attempted = true;

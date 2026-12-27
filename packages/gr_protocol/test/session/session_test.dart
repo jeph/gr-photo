@@ -434,6 +434,9 @@ final class JoiningWifi implements WifiNetworkControl {
   Completer<void>? holdJoin;
   bool leaveMissesJoin = false;
 
+  /// What every join fails with, if anything.
+  Exception? refusal;
+
   /// Completes when the first join starts.
   final joinStarted = Completer<void>();
   Completer<void> _left = Completer<void>();
@@ -451,6 +454,7 @@ final class JoiningWifi implements WifiNetworkControl {
   }) async {
     joins++;
     if (!joinStarted.isCompleted) joinStarted.complete();
+    if (refusal case final why?) throw why;
     _left = Completer<void>();
     final hold = holdJoin;
     if (hold != null) {
@@ -953,6 +957,112 @@ void main() {
         ),
       );
       expect(wifi.joins, hasLength(1));
+    });
+
+    test("a join is not retried while this device's Wi-Fi is off, although "
+        'time is left', () async {
+      final wifi = RecordingWifi(first: WifiUnavailable.off);
+      await expectLater(
+        withWifi(BondedCamera(), wifi).connect(deviceId: 'cam'),
+        throwsA(
+          isA<GrSessionException>().having(
+            (e) => e.wifiUnavailable,
+            'wifiUnavailable',
+            WifiUnavailable.off,
+          ),
+        ),
+      );
+      expect(wifi.joins, hasLength(1));
+    });
+
+    group('that fails after a join was asked for', () {
+      Future<BondedCamera> failedStart({
+        required bool wlanOff,
+        bool stopped = false,
+      }) async {
+        final camera = BondedCamera();
+        final wifi = JoiningWifi();
+        final server = await CameraServer.start();
+        server.props = null;
+        final s = GrSession(
+          transport: camera,
+          wifi: wifi,
+          httpFactory: server.client,
+          options: GrSessionOptions(
+            wlanOffAfterFailedStart: wlanOff,
+            verifyTimeout: const Duration(milliseconds: 50),
+          ),
+        );
+        if (stopped) wifi.holdJoin = Completer<void>();
+        final failed = expectLater(
+          s.connect(deviceId: 'cam'),
+          throwsA(isA<GrSessionException>()),
+        );
+        if (stopped) {
+          await wifi.joinStarted.future;
+          await s.stopWifi();
+        }
+        await failed;
+        expect(wifi.joined, isFalse);
+        return camera;
+      }
+
+      int wlanOffWrites(BondedCamera camera) =>
+          camera.ops.where((o) => o == 'write wlan 0').length;
+
+      test("turns the camera's Wi-Fi off where leaving does not end the "
+          'join, and nowhere else', () async {
+        expect(wlanOffWrites(await failedStart(wlanOff: true)), 1);
+        expect(wlanOffWrites(await failedStart(wlanOff: false)), 0);
+      });
+
+      test('turns it off once when it was stopped', () async {
+        final camera = await failedStart(wlanOff: true, stopped: true);
+        expect(wlanOffWrites(camera), 1);
+      });
+    });
+
+    group('with an access point delay', () {
+      final wifi = ScriptedWifi([]);
+      setUp(() => wifi.joins = 0);
+
+      Future<GrSession> delayed(Duration delay) async => GrSession(
+        transport: BondedCamera(),
+        wifi: wifi,
+        httpFactory: (await CameraServer.start()).client,
+        options: GrSessionOptions(accessPointDelay: delay),
+      );
+
+      test('the first join starts that long after WLAN-on', () async {
+        const delay = Duration(milliseconds: 300);
+        final s = await delayed(delay);
+        final kinds = <String>[];
+        s.events.listen((e) => kinds.add(e.kind));
+        final sinceOn = Stopwatch();
+        s.events
+            .where((e) => e.kind == 'wlan.on')
+            .listen((_) => sinceOn.start());
+        await s.connect(deviceId: 'cam');
+        expect(sinceOn.elapsed, greaterThanOrEqualTo(delay));
+        expect(
+          kinds,
+          containsAllInOrder(['wlan.on', 'wifi.joinDelayed', 'wifi.join']),
+        );
+        await s.close();
+      });
+
+      test('stopping during it ends it at once and joins nothing', () async {
+        final s = await delayed(const Duration(minutes: 1));
+        final ended = expectLater(
+          s.connect(deviceId: 'cam'),
+          throwsA(isA<GrSessionException>()),
+        );
+        await s.events.firstWhere((e) => e.kind == 'wifi.joinDelayed');
+        await s.stopWifi();
+        await ended;
+        expect(wifi.joins, 0);
+        await s.close();
+      });
     });
 
     group('a suspected VPN block', () {
@@ -2036,6 +2146,25 @@ void main() {
       expect(wlanOnWrites(camera), 2);
       expect(wifi.joins, 2);
       expect(camera.ops.where((o) => o.startsWith('write mode')), isEmpty);
+      await s.close();
+    });
+
+    test("ends at its first try while this device's Wi-Fi is off, and says "
+        'so', () async {
+      final wifi = JoiningWifi();
+      final server = await CameraServer.start();
+      final s = wifiSession(BondedCamera(), wifi, server);
+      await s.connect(deviceId: 'cam');
+      final kinds = <String>[];
+      s.events.listen((e) => kinds.add(e.kind));
+
+      final gaveUp = next(s, 'recovery.gaveUp');
+      server.props = null;
+      wifi
+        ..refusal = WifiUnavailable.off
+        ..loseNetwork();
+      expect((await gaveUp).fields, {'attempts': 1, 'wifiUnavailable': 'off'});
+      expect(kinds.where((k) => k == 'recovery.attempt'), hasLength(1));
       await s.close();
     });
 

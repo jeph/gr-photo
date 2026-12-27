@@ -93,6 +93,7 @@ final class _Client {
   final Map<int, StreamSubscription<Object?>> _streams = {};
   final Map<int, PairingSettingHold> _holds = {};
   late final StreamSubscription<void> _wifiLost;
+  late final StreamSubscription<void> _computerNetwork;
   bool _gone = false;
 
   void start(int httpPort, {required void Function() onGone}) {
@@ -101,6 +102,14 @@ final class _Client {
       'hello': {'version': linkVersion, 'httpPort': httpPort},
     });
     _wifiLost = _camera.wifi.lost.listen((_) => _send({'event': 'wifiLost'}));
+    _computerNetwork = _camera.computerNetworkChanges.listen(
+      (network) => _send({
+        'event': 'computerNetwork',
+        'staysOnline': network.staysOnline,
+        'addressConflict': network.addressConflict,
+        'stillOnCamera': network.stillOnCamera,
+      }),
+    );
     _socket.listen(
       (data) => unawaited(_receive(data)),
       // The end of the stream, which follows, says all there is to know.
@@ -117,6 +126,7 @@ final class _Client {
     if (_gone) return;
     _gone = true;
     unawaited(_wifiLost.cancel());
+    unawaited(_computerNetwork.cancel());
     for (final stream in _streams.values) {
       unawaited(stream.cancel());
     }

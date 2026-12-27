@@ -58,6 +58,7 @@ Future<AppServices> buildDemoServices() async {
       httpFactory: camera.httpClient,
       pairingSetting: Platform.isMacOS ? camera.pairingSetting : null,
       location: devicePhoneLocation(trace: trace),
+      computerNetworkChanges: camera.computerNetworkChanges,
     ),
     dirs: dirs,
   );

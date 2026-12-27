@@ -91,6 +91,7 @@ void main() {
       'newestPicture': '${camera.photos.last.path}',
       'liveViewStreams': 0,
       'clientConnected': false,
+      'computerNetwork': null,
     });
     final phone = await RemoteFakeCamera.connect(program.address);
     addTearDown(phone.close);
@@ -401,6 +402,44 @@ void main() {
         state: {'pairingSetting': after},
       );
     }
+  });
+
+  test("computer-network plays the computer's other connections, which the "
+      'app hears of at once and when it connects', () async {
+    await start();
+    final before = await RemoteFakeCamera.connect(program.address);
+    addTearDown(before.close);
+    final heard = before.computerNetworkChanges.take(2).toList();
+    await expectAction(
+      'computer-network',
+      {'staysOnline': true},
+      accepted: true,
+      state: {
+        'computerNetwork': {
+          'staysOnline': true,
+          'addressConflict': false,
+          'stillOnCamera': false,
+        },
+      },
+    );
+    await expectAction('computer-network', {
+      'staysOnline': true,
+    }, accepted: false);
+    await expectAction('computer-network', {
+      'staysOnline': true,
+      'addressConflict': true,
+      'stillOnCamera': true,
+    }, accepted: true);
+    const last = ComputerNetwork(
+      staysOnline: true,
+      addressConflict: true,
+      stillOnCamera: true,
+    );
+    expect(await heard, [const ComputerNetwork(staysOnline: true), last]);
+
+    final after = await RemoteFakeCamera.connect(program.address);
+    addTearDown(after.close);
+    expect(await after.computerNetworkChanges.first, last);
   });
 
   group('refuses', () {

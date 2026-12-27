@@ -1,9 +1,8 @@
 import FlutterMacOS
 
-/// `io.jeph.grphoto/wifi`: switches the native log (`setLogging`). Every
-/// other method is answered as not implemented, `join`, `leave` and
-/// `currentSsid` included, which `PlatformWifiControl` reports as
-/// `unsupported`.
+/// `io.jeph.grphoto/wifi`: switches the native log (`setLogging`). The join
+/// is no native code on a Mac: `MacWifiControl` in Dart runs macOS's
+/// `networksetup`, with what [HostNetwork] tells it.
 final class WifiPlugin {
   private let log: NativeLog
 

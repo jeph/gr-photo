@@ -1,6 +1,6 @@
 # GR Photo on macOS: pairing, Wi-Fi and distribution
 
-A design for a macOS version of GR Photo. `app/macos` has the desktop layout (`AGENTS.md`, Desktop layout), and the camera layer's part of pairing (§3) is built and tried in a virtual machine, not yet on a real Mac with a camera. The hard part is pairing, because a Mac that pairs normally can never reconnect to the camera. The design pairs with a macOS debug setting switched on for that one pairing, then puts the Mac back as it was.
+A design for a macOS version of GR Photo. `app/macos` has the desktop layout (`AGENTS.md`, Desktop layout). The camera layer's part of pairing (§3) and of the Wi-Fi (§5) are built and tried in a virtual machine, not yet on a real Mac with a camera. The hard part is pairing, because a Mac that pairs normally can never reconnect to the camera. The design pairs with a macOS debug setting switched on for that one pairing, then puts the Mac back as it was.
 
 Status of each statement: **observed** (our own hardware runs, GR IV HDF, fw 1.20, macOS 27, 2026-11-07, in the [results log](hardware-validation.md#4-results-log)), **observed in the VM** (macOS 27.2 under Tart, which has no Bluetooth radio, 2026-12-26; §8), **found in code** (disassembly of that macOS's `bluetoothd`), **reported** (measured by [nimbus-ricoh-grabber](https://github.com/njoubert/nimbus-ricoh-grabber), a macOS app built on these notes, on a GR IV, fw 1.21, macOS 27.2.1; its write-up `docs/spikes/2026-12-25-ble-wifi-spike.md`, read 2026-12-26; not reproduced by us), **design** (our choice), **inferred** or **unknown**. That project is GPL-3.0: use its findings, not its code.
 
@@ -124,12 +124,42 @@ The flow is needed again for a second camera, after the pairing is deleted on ei
 
 ## 5. Wi-Fi
 
-- **Join with `networksetup -setairportnetwork`**, which worked in our prototype (observed) and in the reported runs. `CWInterface.associate` failed with error -3900 on a camera set to WPA3 on 5 GHz (reported); whether WPA3 or missing Location access is the cause is unknown.
-- `networksetup` reports a failed join on stdout with exit status 0, so read its output. The passphrase is visible in the process list while it runs (reported).
+What this section calls **found in code** was read in the `networksetup` and CoreWLAN of macOS 27, and **observed in a VM** was run in a macOS 27.2 VM, which has no Wi-Fi (§8), both on 2026-12-26. No join of GR Photo's own has run against a camera yet: everything about it is a design until then.
+
+- **Join with `networksetup -setairportnetwork <interface> <network> -`**, which worked in our prototype with the passphrase as an argument (observed) and in the reported runs. `CWInterface.associate` failed with error -3900 on a camera set to WPA3 on 5 GHz (reported); whether WPA3 or missing Location access is the cause is unknown. `networksetup` calls CoreWLAN too (found in code), so the difference may be who asks.
+- **The passphrase goes in on standard input.** As an argument it is visible in the process list while the command runs (reported). With `-` in its place `networksetup` reads one line from standard input (its own help says so, found in code, and observed in a VM: the command waited for the line).
+- **What it does** (found in code): it scans all channels for the network's name once, associates with what it found, adds the network to the preferred ones and stores the password. It takes the security type from the scan, so the camera's WLAN Security value changes nothing on a Mac.
+- **What it says.** A failed join exits with status 0 (reported; observed in a VM), so the text decides:
+
+| Output (found in code) | Meaning |
+|---|---|
+| nothing | joined |
+| `Failed to add … to preferred networks list` | joined, but macOS will not remember it |
+| `Could not find network …` | not in range, or not up yet |
+| `Failed to join network …`, `Error: <code>  <text>` | macOS or the camera refused |
+| `You cannot join a network when Wi-Fi power is off.` | Wi-Fi is off |
+| `All Wi-Fi network services are disabled.` | the Wi-Fi service is off in System Settings, and also what a Mac without Wi-Fi says (observed in a VM) |
+| `… is not a Wi-Fi interface.` | wrong interface |
+
 - **Start the first attempt about 5 s after the Wi-Fi-on write.** An attempt scans for about 10 s before it joins; started at 5 s it joined about 16 s after the write (reported). Keep retrying, as on other platforms.
 - **On Wi-Fi alone the Mac is off its own network while joined**, because its one Wi-Fi radio holds one network at a time. Tell the user before joining. With Ethernet it stays online: see below.
 - When finished, write Wi-Fi off over Bluetooth. macOS then rejoins its own network by itself within seconds (reported).
-- A Mac set to require an administrator password for network changes might ask for one at each join (inferred).
+- **Administrators** (found in code; observed in a VM). `networksetup` never asks for a password. `-setairportnetwork` and `-setairportpower` run for anyone. Every command that starts with `remove`, among others, is refused with exit status 14 and `** Error: Command requires admin privileges.` for a user who is no administrator, and for everyone on a Mac that requires an administrator password for system-wide settings. Whether macOS asks for one when it associates on such a Mac is unknown.
+- **The current network's name needs Location access**, which GR Photo doesn't ask for on a Mac, so it never knows the name. Nothing depends on it: an unknown name leads to a join, which the camera's `/v1/props` then confirms.
+
+### What GR Photo does on a Mac
+
+`MacWifiControl` (Dart) runs `networksetup`; `HostNetwork.swift` tells it about the Mac's connections. Design, untested with a camera:
+
+- **Join.** Repeat `networksetup` until the time is over, a second apart. A join succeeds when the Wi-Fi interface has an address in `192.168.0.0/24`; without one after 15 s it is tried again. A home network can use the same addresses, so an address the Mac had there before is distrusted for 2 s, and the serial number in `/v1/props` stays the proof. Wi-Fi that is off, and a Mac without Wi-Fi, fail at once as `WifiUnavailable.off` and `.missing`, and end the recovery of a lost connection too.
+- **Loss.** The connection is lost when that address leaves the Wi-Fi interface (`SCDynamicStore`, `State:/Network/Interface/<name>/IPv4`; its reports were observed in a VM on other interfaces).
+- **Leave.** Take the network from the preferred ones (`-removepreferredwirelessnetwork`) and delete its password, or the Mac could join the camera by itself whenever its Wi-Fi is on. The camera's Wi-Fi off then sends the Mac back. `networksetup` stores the password in two places (found in code). `CWKeychainDeleteWiFiPassword` deletes the one in the login keychain without a question, also when another program stored it (observed in a VM). The other is behind macOS's Wi-Fi agent, which doesn't run in the VM (error 4097), so its deletion is untested. The keychain can keep its caller waiting (inferred), so leaving goes on after 3 s whatever macOS has answered. Where the removal needs an administrator the network stays preferred, and GR Photo tries again at each start.
+- **No `CWInterface.disassociate`.** Whether macOS joins its own network by itself after it is unknown, and the camera's Wi-Fi off does the job. A join that worked but was followed by a camera that does not answer (local network access refused, a VPN) turns the camera's Wi-Fi off too, which a phone leaves on.
+- **Still on the camera's Wi-Fi.** Without Bluetooth nothing turns the camera's Wi-Fi off and the Mac stays on it. When it still has its address there 15 s after leaving, `ComputerNetwork.stillOnCamera` says so until it is gone, for the app to tell the user what to do: connect to that camera and disconnect again, pick another network in the Wi-Fi menu, or turn the camera off.
+- **Quitting** disconnects first, for 6 s at most, once the user has agreed to quit where the app asks. Flutter lets a second request to quit through while the app still answers the first, which would cut that short, so `AppDelegate.swift` refuses it. Observed in a VM with the simulated camera: Quit, closing the window and logging out each turned the camera's Wi-Fi off before the app ended. So was, with the disconnect made to take 4 s, that two more requests to quit changed nothing.
+- **After a crash**, or a quit without Bluetooth, the next start forgets the network again: its name is kept in the app's settings from the join until the network is forgotten and the Mac is off it. If the Mac has an address in the camera's network on Wi-Fi, the start asks `/v1/props` from it and compares the network name, since other networks use the same addresses. When it is the camera, the app says that the Mac is still on it. It never turns the Mac's Wi-Fi off and on: a failure in between would leave the user without Wi-Fi.
+- **Hidden or minimised, it stays connected** (observed in a VM for 45 s, with the simulated camera); only Auto-disconnect ends it, as on Android. While joined the app tells macOS it is in use, so that App Nap does not slow a download or that timer.
+- **Sleep** ends both the Bluetooth and the Wi-Fi link (inferred). After waking, the missing address counts as a loss and the session recovers as after any other. Nothing keeps a Mac from sleeping during a download.
 
 ### Ethernet and the camera's Wi-Fi together
 
@@ -149,11 +179,13 @@ Two cases can break it:
 - **The other network also uses `192.168.0.x`** (inferred). Many home routers do, often at `192.168.0.1` itself. Two interfaces then claim the camera's address, and requests can go to the router. This only happens with a second connection: on Wi-Fi alone the Mac has left that network.
 - **A VPN** that sends all traffic through itself, or blocks the local network, can take the camera's traffic too. Untested on a Mac; what it did on Android is in [connection lifecycle §8](protocol/connection-lifecycle.md).
 
-What GR Photo does about it (design):
+What GR Photo does about it:
 
-- **Tie the camera's connections to the Wi-Fi interface** instead of leaving the choice to macOS. HTTP, the change WebSocket and live view's raw socket all need it. `GrHttpClient` accepts an `HttpClient` with its own `connectionFactory` and a `socketConnector` for live view, but nothing uses them yet: Android binds the whole process to the camera's network instead, which macOS has no equivalent for. This needs native code or a bound source address (§7).
+- **Connect from the Mac's own address on the camera's network.** HTTP, the change WebSocket and live view all do (`GrHttpClient`'s `sourceAddress`). Android binds the whole process to the camera's network instead, which macOS has no equivalent for. Observed in a VM with two interfaces that both had an address in `192.168.0.0/24` and a route to `192.168.0.1`: Dart's `Socket.connect` and `HttpClient` went out on the first interface when nothing was said, and on the interface that has the source address when one was given. So binding needs no native code.
 - **Check that the answer comes from the camera**: compare the serial number in `/v1/props` with the paired camera's before using anything else. An address in `192.168.0.x` does not prove the Mac is on the camera's network.
-- **Say whether the Mac stays online.** While joined, the sidebar says either that the Mac is offline until it disconnects, or that it is still online over Ethernet. With Ethernet there is nothing to warn about, so joining should not need a question first.
+- **Say whether the Mac stays online.** `GrCameraEnvironment.computerNetwork` tells whether a connection other than Wi-Fi has a usable route, and whether one uses the camera's addresses, and changes as cables come and go (observed in a VM by turning Ethernet off and on and adding an interface in `192.168.0.x`). It asks `NWPathMonitor` for a path without Wi-Fi and without VPNs: a Mac always has some `utun` interfaces with a router (observed in a VM), which say nothing about being online. A usable route is not the internet: Ethernet to a router that is offline itself counts as online too. While joined, the sidebar says either that the Mac is offline until it disconnects, or that it is still online over Ethernet (design). With such a route joining should not need a question first (design): at worst the Mac loses a Wi-Fi network that did reach the internet, until it disconnects.
+
+**Local network access** is a permission of its own in macOS. A program without it gets "No route to host" (`errno` 65) at once for every address on the local network, the camera's included, while programs run as root are let through (observed in a VM with a command-line tool). GR Photo names the reason in its `Info.plist` and got through in the VM without a question (§8). On a real Mac macOS may ask when the app first talks to the camera, and a refusal would look like a camera that does not answer (inferred).
 
 ## 6. Distribution (design)
 
@@ -177,11 +209,17 @@ Still to settle on a real Mac with a camera:
 6. Does the root process work with System Integrity Protection on, which the VM has off, for a user who isn't an administrator and types another one's name, and with Touch ID?
 7. What does the prompt look like for a build with a Developer ID, and on macOS versions before 27?
 
-For the network (§5), once a Mac can join the camera:
+For the network (§5), once a Mac can join the camera, with debug logging on:
 
-1. With Ethernet on a `192.168.0.x` network whose router is `192.168.0.1`, does a connection bound to the Wi-Fi interface reach the camera? Is binding the source address from Dart enough, or does it take the interface option from native code?
-2. Does the Mac stay online with Wi-Fi above Ethernet in the service order?
-3. What do common VPNs do to the camera's traffic, and does binding to the interface get past them?
+1. Does a join work with the passphrase on standard input, how long does it take after the Wi-Fi-on write, and what does each `networksetup.done` line in the log say? Once with the camera on WPA3 and 5 GHz.
+2. After Disconnect Wi-Fi: is the camera gone from the known networks in System Settings and from Passwords, did macOS ask for anything, what did `deletePasswords.done` say for `user`, and how long until the Mac is back on its own network? Does removing the network alone already end the connection?
+3. With Ethernet on a `192.168.0.x` network whose router is `192.168.0.1`, do the Library and live view reach the camera? A connection from the right source address left on the right interface in a VM.
+4. Kill the app while it is on the camera's Wi-Fi and start it again: does the log say `stillOnCamera`, and does connecting and disconnecting again bring the Mac back? The same with Bluetooth turned off before quitting.
+5. Close the lid during a download and open it a minute later: is the loss noticed, and does the download carry on?
+6. Does macOS ask for local network access, and what does the app show after Don't Allow?
+7. On a Mac that requires an administrator password for system-wide settings, does the join ask for one?
+8. Does the Mac stay online with Wi-Fi above Ethernet in the service order?
+9. What do common VPNs do to the camera's traffic, and does binding to the interface get past them?
 
 GR III and GR IIIx pairing from a Mac is untested.
 

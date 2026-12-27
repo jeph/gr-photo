@@ -21,6 +21,8 @@ import 'package:gr_protocol/gr_protocol.dart';
 //   {"event":"linkDown","connection":4,"disconnect":{…}}
 //   {"event":"wifiLost"}
 //   {"event":"settingEnded","hold":9}
+//   {"event":"computerNetwork","staysOnline":true,"addressConflict":false,
+//    "stillOnCamera":false}
 
 /// Version of the link's messages, which the camera's greeting carries.
 const linkVersion = 2;

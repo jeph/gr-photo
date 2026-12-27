@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:ui' show AppExitResponse;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
@@ -298,7 +299,8 @@ Future<TestApp> createTestApp({
       location: phone,
       wifiOutlivesApp: wifiOutlivesApp,
       beginBackgroundTime: os.beginBackgroundTime,
-      forgetLeftoverWifi: os.forgetLeftovers,
+      forgetLeftoverWifi: wifiOutlivesApp ? os.forgetLeftovers : null,
+      computerNetworkChanges: camera.computerNetworkChanges,
     ),
     trace: trace,
     media: saver,
@@ -414,6 +416,17 @@ Future<void> pumpUntil(
     );
     await tester.pump(const Duration(milliseconds: 20));
   }
+}
+
+/// Asks the app to quit, as macOS does, and returns its answer, which comes
+/// once it has disconnected from the camera.
+Future<AppExitResponse> quitWhenReady(WidgetTester tester) async {
+  AppExitResponse? answer;
+  unawaited(
+    tester.binding.handleRequestAppExit().then((given) => answer = given),
+  );
+  await pumpUntil(tester, () => answer != null, reason: 'the answer to quit');
+  return answer!;
 }
 
 /// [pumpUntil] [finder] matches at least one widget.

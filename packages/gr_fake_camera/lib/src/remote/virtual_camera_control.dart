@@ -64,6 +64,14 @@ final class VirtualCameraControl {
     'newestPicture': _camera.photos.lastOrNull?.path.toString(),
     'liveViewStreams': _camera.liveViewStreams,
     'clientConnected': _link.clientConnected,
+    'computerNetwork': switch (_camera.computerNetwork) {
+      null => null,
+      final network => {
+        'staysOnline': network.staysOnline,
+        'addressConflict': network.addressConflict,
+        'stillOnCamera': network.stillOnCamera,
+      },
+    },
   };
 
   Future<void> _handle(HttpRequest request) async {
@@ -149,6 +157,7 @@ final class VirtualCameraControl {
     'orientation': {'value'},
     'mode': {'value'},
     'phone-bluetooth': {'on'},
+    'computer-network': {'staysOnline', 'addressConflict', 'stillOnCamera'},
   };
 
   /// Does [action]; false when there was nothing to do in the state the
@@ -217,6 +226,14 @@ final class VirtualCameraControl {
         if (state == _camera.adapterState) return false;
         _camera.adapterState = state;
         if (!on) _camera.dropBluetooth();
+      case 'computer-network':
+        final network = ComputerNetwork(
+          staysOnline: argument('staysOnline'),
+          addressConflict: argument<bool?>('addressConflict') ?? false,
+          stillOnCamera: argument<bool?>('stillOnCamera') ?? false,
+        );
+        if (network == _camera.computerNetwork) return false;
+        _camera.computerNetwork = network;
     }
     return true;
   }

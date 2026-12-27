@@ -20,6 +20,7 @@ export 'package:gr_protocol/gr_protocol.dart'
         BleExposureMode,
         BleShootingMode,
         BleUserMode,
+        ComputerNetwork,
         GrApiException,
         GrBatteryChange,
         GrCameraChange,
@@ -64,6 +65,7 @@ export 'package:gr_protocol/gr_protocol.dart'
         TraceDirection,
         TraceEvent,
         TraceSink,
+        WifiUnavailable,
         stripRicohPrefix;
 
 export 'src/camera_features.dart' show CameraBody, CameraFeature;

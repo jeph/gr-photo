@@ -83,7 +83,13 @@ final class RemoteFakeCamera {
   final Map<int, _RemoteConnection> _connections = {};
   final Map<int, _RemoteSettingHold> _holds = {};
   final _wifiLost = StreamController<void>.broadcast();
+  final _computerNetworks = StreamController<ComputerNetwork>();
   bool _joined = false;
+
+  /// [FakeGrCamera.computerNetworkChanges] of the remote camera, for one
+  /// listener.
+  Stream<ComputerNetwork> get computerNetworkChanges =>
+      _computerNetworks.stream;
 
   /// A client for the remote camera's HTTP API, whatever [host] the caller
   /// meant. Shaped like [FakeGrCamera.httpClient].
@@ -98,6 +104,7 @@ final class RemoteFakeCamera {
     final socket = _socket;
     _down();
     unawaited(_wifiLost.close());
+    unawaited(_computerNetworks.close());
     await socket?.close(WebSocketStatus.normalClosure);
   }
 
@@ -300,6 +307,19 @@ final class RemoteFakeCamera {
         _wifiGoes();
       case {'event': 'settingEnded', 'hold': final int id}:
         _holds.remove(id)?._ended.complete();
+      case {
+        'event': 'computerNetwork',
+        'staysOnline': final bool staysOnline,
+        'addressConflict': final bool addressConflict,
+        'stillOnCamera': final bool stillOnCamera,
+      }:
+        _computerNetworks.add(
+          ComputerNetwork(
+            staysOnline: staysOnline,
+            addressConflict: addressConflict,
+            stillOnCamera: stillOnCamera,
+          ),
+        );
     }
   }
 }

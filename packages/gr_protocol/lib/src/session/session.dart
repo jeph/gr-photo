@@ -115,6 +115,13 @@ final class GrSessionException implements Exception {
   /// camera network.
   bool get wifiVpnSuspected => cause is WifiJoinVpnSuspected;
 
+  /// Set when this device's Wi-Fi is off or missing; joining again fails
+  /// the same way until the user changes that.
+  WifiUnavailable? get wifiUnavailable => switch (cause) {
+    final WifiUnavailable why => why,
+    _ => null,
+  };
+
   @override
   String toString() =>
       'GrSessionException(${phase.name}): $message'
@@ -133,6 +140,8 @@ final class GrSessionOptions {
     this.wakeSettle = const Duration(seconds: 8),
     this.powerOffGuard = grWorldPowerOffReconnectGuard,
     this.powerOnMode = BleOperationMode.playback,
+    this.accessPointDelay = Duration.zero,
+    this.wlanOffAfterFailedStart = false,
     this.joinTimeout = const Duration(seconds: 60),
     this.joinRetryDelay = const Duration(seconds: 2),
     this.verifyTimeout = const Duration(seconds: 30),
@@ -187,6 +196,18 @@ final class GrSessionOptions {
   /// bleStartup (`02`): GR WORLD writes playback, or capture for its
   /// remote screen (research/protocol/power-on-grworld.md).
   final BleOperationMode powerOnMode;
+
+  /// How long after a WLAN-on write the first join starts. Zero where the
+  /// platform waits for the network itself. macOS looks once, for about
+  /// 10 s, and reports a network that comes up meanwhile as missing, so
+  /// starting later joins sooner there (research/macos-desktop.md §5).
+  final Duration accessPointDelay;
+
+  /// Whether a Wi-Fi start that fails once a join was asked for turns the
+  /// camera's Wi-Fi off, as [GrSession.stopWifi] does. For platforms where
+  /// [WifiNetworkControl.leave] does not end the connection: a Mac would
+  /// stay on the camera's network (research/macos-desktop.md §5).
+  final bool wlanOffAfterFailedStart;
 
   /// GR WORLD allows 60 s for the AP to come up and the join to finish.
   final Duration joinTimeout;
@@ -313,6 +334,9 @@ final class GrSession {
   String? _serial;
   String? _expectedModel;
   bool _wifiOnly = false;
+
+  /// When WLAN-on was last written.
+  DateTime? _wlanOnAt;
   bool _cameraOff = false;
 
   /// A wake is responsible for the link: the camera may drop it while it
@@ -662,7 +686,13 @@ final class GrSession {
       await _stopWifiServices();
       _http?.close(force: true);
       _http = null;
+      // Not after a stop or close, which left before and writes it itself.
+      final joinAsked = _wifiJoined;
       await _leaveWifi();
+      if (options.wlanOffAfterFailedStart && joinAsked) {
+        final ble = _ble;
+        if (ble != null && !_cameraOff) await _wlanOff(ble);
+      }
       if (!_closing) {
         _set(GrSessionPhase.bluetooth, 'wifi.failed', {'error': '$e'});
       }
@@ -1316,6 +1346,7 @@ final class GrSession {
       'WLAN-on write',
       () => ble.setWlan(on: true),
     );
+    _wlanOnAt = DateTime.now();
   }
 
   /// Reads WLAN Security again for credentials that had it present but
@@ -1794,6 +1825,7 @@ final class GrSession {
   /// security that got through is kept for later joins.
   Future<void> _joinAndVerify() async {
     final c = _credentials!;
+    await _accessPointDelay();
     final deadline = DateTime.now().add(options.joinTimeout);
     _joinSecurity ??= c.wifiSecurity;
     if (_joinSecurity == null) {
@@ -1823,6 +1855,18 @@ final class GrSession {
       await _verify();
       return;
     }
+  }
+
+  /// Waits out [GrSessionOptions.accessPointDelay] after the last WLAN-on
+  /// write.
+  Future<void> _accessPointDelay() async {
+    final on = _wlanOnAt;
+    if (on == null) return;
+    final left = options.accessPointDelay - DateTime.now().difference(on);
+    if (left <= Duration.zero) return;
+    _set(_joiningPhase, 'wifi.joinDelayed', {'ms': left.inMilliseconds});
+    await Future.any([_wifiStop.future, Future<void>.delayed(left)]);
+    _checkWifiStopped(GrSessionPhase.joining);
   }
 
   static DateTime _halfwayTo(DateTime deadline) {
@@ -1879,6 +1923,9 @@ final class GrSession {
       } on WifiJoinDeclined catch (e) {
         _emit('wifi.declined');
         throw GrSessionException(GrSessionPhase.joining, 'declined', e);
+      } on WifiUnavailable catch (e) {
+        _emit('wifi.unavailable', {'why': e.name});
+        throw GrSessionException(GrSessionPhase.joining, '$e', e);
       } catch (e) {
         if (e is WifiJoinVpnSuspected) {
           vpnSuspected = e;
@@ -2115,6 +2162,7 @@ final class GrSession {
     if (_closing || _wifiStopped) return;
     var declined = false;
     var vpnSuspected = false;
+    WifiUnavailable? unavailable;
     var noBle = false;
     var attempts = 0;
     // Looked at before the wait too: a camera that reported turning off
@@ -2163,6 +2211,10 @@ final class GrSession {
           declined = true;
           break;
         }
+        if (e is GrSessionException && e.wifiUnavailable != null) {
+          unavailable = e.wifiUnavailable;
+          break;
+        }
       }
     }
     _wifiRecovering = false;
@@ -2172,6 +2224,7 @@ final class GrSession {
       if (_cameraOff) 'cameraOff': true,
       if (declined) 'declined': true,
       if (vpnSuspected) 'vpnSuspected': true,
+      'wifiUnavailable': ?unavailable?.name,
       if (noBle) 'noBle': true,
     });
   }

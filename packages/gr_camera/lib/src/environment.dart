@@ -1,12 +1,15 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:gr_camera/src/platform/background_time.dart';
 import 'package:gr_camera/src/platform/ble_transport.dart';
 import 'package:gr_camera/src/platform/inert.dart';
+import 'package:gr_camera/src/platform/mac_wifi_control.dart';
 import 'package:gr_camera/src/platform/pairing_setting.dart';
 import 'package:gr_camera/src/platform/permissions.dart';
 import 'package:gr_camera/src/platform/phone_location.dart';
+import 'package:gr_camera/src/platform/tracer.dart';
 import 'package:gr_camera/src/platform/tracing_pairing_setting.dart';
 import 'package:gr_camera/src/platform/tracing_phone_location.dart';
 import 'package:gr_camera/src/platform/tracing_wifi_control.dart';
@@ -26,8 +29,8 @@ final class GrCameraEnvironment {
   /// [ensureBluetoothPermission] asks for the Bluetooth permission where the
   /// OS requires one; without it permission is assumed. `beginBackgroundTime`
   /// backs [backgroundTime] and `forgetLeftoverWifi` backs
-  /// [forgetLeftoverWifi], where [wifiOutlivesApp]; without them the time is
-  /// unlimited and nothing is removed.
+  /// [forgetLeftoverWifi]; without them the time is unlimited and nothing is
+  /// removed. `computerNetworkChanges` feeds [computerNetwork].
   new({
     required BleTransport ble,
     required WifiNetworkControl wifi,
@@ -43,6 +46,7 @@ final class GrCameraEnvironment {
     this.wifiOutlivesApp = false,
     this._beginBackgroundTime,
     this._forgetLeftoverWifi,
+    Stream<ComputerNetwork> computerNetworkChanges = const Stream.empty(),
   }) : _ble = TracingBleTransport(ble, trace),
        _wifi = TracingWifiControl(wifi, trace),
        location = TracingPhoneLocation(
@@ -52,16 +56,42 @@ final class GrCameraEnvironment {
        _pairingSetting = pairingSetting == null
            ? null
            : TracingPairingSetting(pairingSetting, trace),
-       _nativeLocation = location is PlatformPhoneLocation ? location : null;
+       _nativeLocation = location is PlatformPhoneLocation ? location : null {
+    // For as long as the environment, which lives as long as the app.
+    computerNetworkChanges.listen((network) {
+      if (network == _computerNetwork.value) return;
+      WifiTracer(trace).inbound('computerNetwork', {
+        'staysOnline': network.staysOnline,
+        'addressConflict': network.addressConflict,
+        'stillOnCamera': network.stillOnCamera,
+      });
+      _computerNetwork.value = network;
+    });
+  }
 
   /// The real device, through `universal_ble` and this package's native
   /// code.
   factory device({required TraceSink trace}) {
     final wifi = PlatformWifiControl(trace: trace);
+    final mac = Platform.isMacOS ? MacWifiControl(trace: trace) : null;
     return GrCameraEnvironment(
       ble: UniversalBleTransport(trace: trace),
-      wifi: wifi,
+      wifi: mac ?? wifi,
       trace: trace,
+      sessionOptions: mac == null
+          ? const GrSessionOptions()
+          : const GrSessionOptions(
+              accessPointDelay: Duration(seconds: 5),
+              wlanOffAfterFailedStart: true,
+            ),
+      httpFactory: mac == null
+          ? null
+          : (host, trace) => GrHttpClient(
+              host,
+              trace: trace,
+              sourceAddress: () => mac.cameraAddress,
+            ),
+      computerNetworkChanges: mac?.computerNetwork ?? const Stream.empty(),
       location: PlatformPhoneLocation(trace: trace),
       pairingSetting: Platform.isMacOS
           ? PlatformPairingSetting(trace: trace)
@@ -71,7 +101,11 @@ final class GrCameraEnvironment {
       setNativeLogging: wifi.setLogging,
       wifiOutlivesApp: Platform.isIOS,
       beginBackgroundTime: wifi.beginBackgroundTime,
-      forgetLeftoverWifi: wifi.forgetLeftovers,
+      forgetLeftoverWifi: switch (mac) {
+        final mac? => mac.forgetLeftovers,
+        null when Platform.isIOS => wifi.forgetLeftovers,
+        null => null,
+      },
     );
   }
 
@@ -115,14 +149,22 @@ final class GrCameraEnvironment {
   /// camera approved before (see `WifiConsent`).
   final Stream<void> wifiApprovalShown;
 
+  /// How this computer is connected apart from the camera's Wi-Fi, and so
+  /// whether it can stay online while it uses it. Changes as cables come and
+  /// go. Null where the platform doesn't tell (phones), and on a Mac for a
+  /// moment after the start.
+  ValueListenable<ComputerNetwork?> get computerNetwork => _computerNetwork;
+
   /// A camera network joined for the app stays joined when the OS suspends
   /// or ends the app, and a suspended app runs no code to leave it: iOS,
   /// whose `NEHotspotConfiguration` belongs to the system. The app then
   /// leaves the camera's Wi-Fi when it goes off screen, in time it asks for
-  /// with [backgroundTime], and calls [forgetLeftoverWifi] when it starts.
+  /// with [backgroundTime].
   /// Android's join is a request of the app's process, which ends with it,
   /// and Android does not suspend an app that leaves the screen within
-  /// seconds, so there the Wi-Fi is left for lack of use only.
+  /// seconds, so there the Wi-Fi is left for lack of use only. A Mac's join
+  /// outlives the app as well, but macOS suspends no app, so off screen the
+  /// Mac is like Android and the app leaves the Wi-Fi before it quits.
   /// (research/protocol/connection-lifecycle.md §9, "What GR Photo does")
   final bool wifiOutlivesApp;
 
@@ -133,6 +175,7 @@ final class GrCameraEnvironment {
   /// `PairingRun` is all it takes.
   bool get pairsWithSetting => _pairingSetting != null;
 
+  final _computerNetwork = ValueNotifier<ComputerNetwork?>(null);
   final BleTransport _ble;
   final WifiNetworkControl _wifi;
   final PairingSetting? _pairingSetting;
@@ -167,12 +210,12 @@ final class GrCameraEnvironment {
     );
   }
 
-  /// Where a camera network outlives the app ([wifiOutlivesApp]), removes
-  /// the ones an earlier run of the app left joined: iOS ended it before
-  /// it could leave. Call once at start-up, before any session joins.
+  /// Where a camera network outlives the app (iOS and macOS), removes the
+  /// ones an earlier run left joined, because it ended before it could
+  /// leave. Call once at start-up, before any session joins.
   Future<void> forgetLeftoverWifi() async {
     final forget = _forgetLeftoverWifi;
-    if (!wifiOutlivesApp || forget == null) return;
+    if (forget == null) return;
     _wifiEvent(TraceDirection.outbound, 'forgetLeftovers');
     final ssids = await forget();
     _wifiEvent(TraceDirection.inbound, 'forgetLeftovers.done', {

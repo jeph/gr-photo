@@ -275,6 +275,31 @@ void main() {
     );
   });
 
+  test('every connection is made from the source address of the moment, the '
+      "change socket's and live view's too", () async {
+    respond('{"errCode":200,"errMsg":"OK"}');
+    // An address this computer doesn't have, so connecting from it fails.
+    var source = InternetAddress('192.0.2.1');
+    final bound = GrHttpClient(
+      '127.0.0.1',
+      port: server.port,
+      sourceAddress: () => source,
+    );
+    addTearDown(() => bound.close(force: true));
+    final fails = throwsA(isA<Exception>());
+    await expectLater(bound.props(), fails);
+    await expectLater(bound.openLiveView(), fails);
+    await expectLater(
+      bound.changesSocket(reconnect: const GrNoReconnect()).connect(),
+      fails,
+    );
+    expect(seen, isEmpty);
+
+    source = InternetAddress.loopbackIPv4;
+    await bound.props();
+    expect(seen, hasLength(1));
+  });
+
   test('photoPages follows the after cursor until a short page', () async {
     var page = 0;
     handler = (request) async {

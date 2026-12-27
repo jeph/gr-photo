@@ -943,6 +943,8 @@ final class ConnectionController extends ChangeNotifier {
           cameraOff: e.fields['cameraOff'] == true,
           declined: e.fields['declined'] == true,
           vpnSuspected: e.fields['vpnSuspected'] == true,
+          unavailable: WifiUnavailable.values
+              .asNameMap()[e.fields['wifiUnavailable']],
         );
     }
     notifyListeners();
@@ -955,13 +957,15 @@ final class ConnectionController extends ChangeNotifier {
   ///
   /// A loss in the background is instead joined again on return, as the OS
   /// only joins camera networks for the app in front; not when the user
-  /// declined, nor for a camera that is off, which joining would turn on.
+  /// declined, nor for a camera that is off, which joining would turn on, nor
+  /// where this device's Wi-Fi can't join ([unavailable]).
   void _wifiGaveUp({
     required bool wifiOnly,
     required bool noBle,
     required bool cameraOff,
     required bool declined,
     required bool vpnSuspected,
+    required WifiUnavailable? unavailable,
   }) {
     final session = _session;
     if (session == null || _status != ConnectionStatus.connected) return;
@@ -970,7 +974,8 @@ final class ConnectionController extends ChangeNotifier {
     _quietRejoin = false;
     if (wifiOnly) {
       unawaited(_endSession());
-      if (!declined && !_foreground && _scheduleRedial()) return;
+      final redial = !declined && unavailable == null && !_foreground;
+      if (redial && _scheduleRedial()) return;
       _status = ConnectionStatus.failed;
       _failure = declined
           ? const ConnectFailure(
@@ -982,6 +987,7 @@ final class ConnectionController extends ChangeNotifier {
                   ? ConnectFailureKind.wifiVpn
                   : ConnectFailureKind.wifi,
               step: ConnectStep.wifi,
+              cause: unavailable,
               loss: ConnectLoss.wifi,
             );
       notifyListeners();
@@ -1003,7 +1009,8 @@ final class ConnectionController extends ChangeNotifier {
       reason: WifiStopReason.recoveryGaveUp,
       powerOffIfWoken: _tab == null,
     );
-    final rejoinOnReturn = !cameraOff && !declined && !_foreground;
+    final rejoinOnReturn =
+        !cameraOff && !declined && unavailable == null && !_foreground;
     if (rejoinOnReturn && _scheduleRedial()) return;
     _status = ConnectionStatus.bluetooth;
     _failure = cameraOff
@@ -1019,6 +1026,7 @@ final class ConnectionController extends ChangeNotifier {
         : ConnectFailure(
             vpnSuspected ? ConnectFailureKind.wifiVpn : ConnectFailureKind.wifi,
             step: ConnectStep.wifi,
+            cause: unavailable,
             loss: ConnectLoss.wifi,
           );
     notifyListeners();
@@ -1042,7 +1050,9 @@ final class ConnectionController extends ChangeNotifier {
     final wifi =
         failure.kind == ConnectFailureKind.wifi ||
         failure.kind == ConnectFailureKind.wifiVpn;
-    final transient = wifi || failure.kind == ConnectFailureKind.unreachable;
+    final transient =
+        (wifi && failure.wifiUnavailable == null) ||
+        failure.kind == ConnectFailureKind.unreachable;
     final redial = transient && (_quietRejoin || (!_foreground && wifi));
     if (redial && _scheduleRedial()) return;
     _failure = failure;
@@ -1135,7 +1145,7 @@ final class ConnectionController extends ChangeNotifier {
   /// with no session left (a second [disconnect]) must not let the next
   /// attempt reuse a link the first is still releasing.
   Future<void> _endSession() =>
-      _closing = Future.wait([_closing, _closeSession()]);
+      _closing = Future.wait([_closing, _closeSession()]).then<void>((_) {});
 
   void _onCamerasChanged() {
     final serial = cameras.current?.serial;

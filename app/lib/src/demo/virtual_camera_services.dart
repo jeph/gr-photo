@@ -20,6 +20,7 @@ Future<AppServices> buildVirtualCameraServices(Uri link) async {
       httpFactory: camera.httpClient,
       pairingSetting: Platform.isMacOS ? camera.pairingSetting : null,
       location: devicePhoneLocation(trace: trace),
+      computerNetworkChanges: camera.computerNetworkChanges,
     ),
     dirs: await simulatedCameraDirectories('virtual-camera'),
   );

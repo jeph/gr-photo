@@ -475,7 +475,7 @@ void main() {
     await _click(tester, 'sidebar-settings');
     expect(asked, 4);
     expect(navigation.page, DesktopPage.settings);
-    expect(await tester.binding.handleRequestAppExit(), AppExitResponse.exit);
+    expect(await quitWhenReady(tester), AppExitResponse.exit);
     await app.dispose();
   }, variant: onMac);
 

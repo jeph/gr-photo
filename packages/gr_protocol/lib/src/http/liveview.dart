@@ -10,22 +10,6 @@ import 'package:gr_protocol/src/http/mjpeg.dart';
 import 'package:gr_protocol/src/http/request.dart';
 import 'package:gr_protocol/src/trace.dart';
 
-/// Opens a TCP connection to the camera. Supply one that binds to the camera
-/// network (e.g. an Android `Network.socketFactory`) when the platform needs
-/// it (research/protocol/connection-lifecycle.md §9).
-typedef GrSocketConnector = Future<Socket> Function(
-  String host,
-  int port,
-  Duration timeout,
-);
-
-/// Plain `Socket.connect`, without binding to a particular network.
-Future<Socket> defaultSocketConnector(
-  String host,
-  int port,
-  Duration timeout,
-) => Socket.connect(host, port, timeout: timeout);
-
 /// One live-view JPEG.
 final class LiveViewFrame {
   /// Frame [sequence] with its bytes and arrival times.
@@ -151,7 +135,8 @@ final class LiveViewStream {
   /// Validates options, connects, sends the request and waits for the
   /// response head. Throws [GrApiException]/[GrHttpStatusException] for a
   /// non-200 response, [GrMalformedResponseException] for an unparsable head,
-  /// and transport exceptions as thrown by [connector].
+  /// and the transport's own exceptions. [sourceAddress] is this device's
+  /// address to connect from; null leaves it to the OS.
   ///
   /// [maxFps]: the firmware accepts 1..90 and defaults to 90 when absent
   /// (§1.3); other values are rejected here. [reso]: syntax is \[unknown\]
@@ -168,7 +153,7 @@ final class LiveViewStream {
     Duration? idleTimeout = const Duration(seconds: 10),
     int maxFrameBytes = MjpegSplitter.defaultMaxFrameBytes,
     TraceSink? trace,
-    GrSocketConnector connector = defaultSocketConnector,
+    InternetAddress? sourceAddress,
     DateTime Function()? clock,
   }) async {
     final uri = liveViewUri(host, port: port, maxFps: maxFps, reso: reso);
@@ -187,7 +172,12 @@ final class LiveViewStream {
     );
     final Socket socket;
     try {
-      socket = await connector(host, port, connectTimeout);
+      socket = await Socket.connect(
+        host,
+        port,
+        sourceAddress: sourceAddress,
+        timeout: connectTimeout,
+      );
     } catch (e) {
       trace?.call(
         TraceEvent(

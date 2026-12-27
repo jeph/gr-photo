@@ -1,3 +1,5 @@
+import 'package:meta/meta.dart';
+
 /// Security requested when joining the camera access point; chosen from the
 /// camera's BLE `security` characteristic where present.
 enum WifiSecurity {
@@ -40,6 +42,67 @@ final class WifiJoinVpnSuspected implements Exception {
 
   @override
   String toString() => 'WifiJoinVpnSuspected: $message';
+}
+
+/// Thrown by [WifiNetworkControl.join] when this device's Wi-Fi cannot join
+/// any network. Sessions never retry it: only the user can change it.
+enum WifiUnavailable implements Exception {
+  /// Wi-Fi is turned off.
+  off,
+
+  /// There is no Wi-Fi hardware.
+  missing;
+
+  @override
+  String toString() => switch (this) {
+    off => 'WifiUnavailable: Wi-Fi is turned off',
+    missing => 'WifiUnavailable: there is no Wi-Fi hardware',
+  };
+}
+
+/// How a computer is connected apart from its Wi-Fi, which joins the
+/// camera's network and leaves its own for it.
+@immutable
+final class ComputerNetwork {
+  /// The state of the computer's other connections.
+  const new({
+    required this.staysOnline,
+    this.addressConflict = false,
+    this.stillOnCamera = false,
+  });
+
+  /// Another connection, such as Ethernet, has a route out of its own
+  /// network, which stays while the computer uses the camera's Wi-Fi. Whether
+  /// the internet is at its end is not known: a router that is offline itself
+  /// counts too.
+  final bool staysOnline;
+
+  /// Another connection has an address in the camera's own network
+  /// (`192.168.0.x`), so requests for the camera can go to that network
+  /// instead (research/macos-desktop.md §5).
+  final bool addressConflict;
+
+  /// The computer is still on the Wi-Fi of a camera GR Photo has left, or
+  /// that an earlier run of it never left, and so off its own network.
+  /// Bluetooth was gone, so the camera's Wi-Fi could not be turned off. It
+  /// ends when the app connects to that camera and leaves its Wi-Fi again,
+  /// or when the user picks another network or turns the camera off.
+  final bool stillOnCamera;
+
+  @override
+  bool operator ==(Object other) =>
+      other is ComputerNetwork &&
+      other.staysOnline == staysOnline &&
+      other.addressConflict == addressConflict &&
+      other.stillOnCamera == stillOnCamera;
+
+  @override
+  int get hashCode => Object.hash(staysOnline, addressConflict, stillOnCamera);
+
+  @override
+  String toString() =>
+      'ComputerNetwork(staysOnline: $staysOnline, '
+      'addressConflict: $addressConflict, stillOnCamera: $stillOnCamera)';
 }
 
 /// Platform control of the phone/computer Wi-Fi link to the camera AP,
