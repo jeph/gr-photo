@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
+import 'package:flutter/services.dart';
 import 'package:gr_camera/gr_camera.dart';
 import 'package:grphoto/l10n/l10n.dart';
 import 'package:grphoto/src/looks/presentation/look_preview.dart';
@@ -8,6 +9,7 @@ import 'package:grphoto/src/looks/presentation/look_widgets.dart';
 import 'package:grphoto/src/shared/theme/tokens.dart';
 import 'package:grphoto/src/shared/widgets/image_orientation.dart';
 import 'package:grphoto/src/shared/widgets/pressable.dart';
+import 'package:grphoto/src/shared/window/desktop_layout.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -30,6 +32,18 @@ final class PreviewPhoto {
   /// The EXIF orientation (1–8) that shows [image] upright; null shows it
   /// as it is.
   final int? orientation;
+
+  /// [image] decoded [longSide] pixels on its long side, however large the
+  /// preview asks for it.
+  ImageProvider decodedSmall(int longSide) => ResizeImage(
+    switch (image) {
+      ResizeImage(:final imageProvider) => imageProvider,
+      final photo => photo,
+    },
+    width: longSide,
+    height: longSide,
+    policy: ResizeImagePolicy.fit,
+  );
 }
 
 enum LookCompareMode {
@@ -89,6 +103,19 @@ class _LookCompareState extends State<LookCompare> {
 
   /// Whether [LookCompareMode.single] shows the "before".
   bool _before = false;
+
+  /// How far a press of an arrow key moves the divider.
+  static const double _keyStep = .05;
+
+  /// In the desktop layout, [child] with the focus takes [keys], and the
+  /// pointer over it is [cursor].
+  Widget _desktopControl({
+    required MouseCursor cursor,
+    required Map<LogicalKeyboardKey, VoidCallback> keys,
+    required Widget child,
+  }) => usesDesktopLayout
+      ? _KeyControl(cursor: cursor, keys: keys, child: child)
+      : child;
 
   @override
   void didChangeDependencies() {
@@ -212,38 +239,19 @@ class _LookCompareState extends State<LookCompare> {
                 ),
                 onIncrease: () => _slideTo(_split + _step),
                 onDecrease: () => _slideTo(_split - _step),
-                child: GestureDetector(
-                  key: const Key('look-compare-slide'),
-                  behavior: HitTestBehavior.opaque,
-                  onTapDown: (d) => _slideTo(d.localPosition.dx / box.maxWidth),
-                  onHorizontalDragStart: (d) =>
-                      _slideTo(d.localPosition.dx / box.maxWidth),
-                  onHorizontalDragUpdate: (d) =>
-                      _slideTo(d.localPosition.dx / box.maxWidth),
-                  child: Stack(
-                    fit: StackFit.expand,
-                    clipBehavior: Clip.none,
-                    children: [
-                      _tagged(
-                        _picture(look: look),
-                        PhotoTag(lookTag),
-                        right: true,
-                      ),
-                      ClipRect(
-                        clipper: _LeftPart(_split),
-                        child: _tagged(
-                          _beforePicture(look),
-                          PhotoTag(beforeTag),
-                        ),
-                      ),
-                      Positioned(
-                        left: _split * box.maxWidth - _Divider.width / 2,
-                        top: 0,
-                        bottom: 0,
-                        width: _Divider.width,
-                        child: const _Divider(),
-                      ),
-                    ],
+                child: _desktopControl(
+                  cursor: SystemMouseCursors.resizeLeftRight,
+                  keys: {
+                    LogicalKeyboardKey.arrowLeft: () =>
+                        _slideTo(_split - _keyStep),
+                    LogicalKeyboardKey.arrowRight: () =>
+                        _slideTo(_split + _keyStep),
+                  },
+                  child: _slidePictures(
+                    look,
+                    width: box.maxWidth,
+                    beforeTag: beforeTag,
+                    lookTag: lookTag,
                   ),
                 ),
               ),
@@ -302,11 +310,18 @@ class _LookCompareState extends State<LookCompare> {
                 Semantics(
                   button: true,
                   hint: l10n.looksCompareSwapHint,
-                  child: GestureDetector(
-                    key: const Key('look-compare-single'),
-                    behavior: HitTestBehavior.opaque,
-                    onTap: _swap,
-                    child: pictures,
+                  child: _desktopControl(
+                    cursor: SystemMouseCursors.click,
+                    keys: {
+                      LogicalKeyboardKey.space: _swap,
+                      LogicalKeyboardKey.enter: _swap,
+                    },
+                    child: GestureDetector(
+                      key: const Key('look-compare-single'),
+                      behavior: HitTestBehavior.opaque,
+                      onTap: _swap,
+                      child: pictures,
+                    ),
                   ),
                 ),
                 // The tag swaps them too, from a little around it: it is
@@ -338,11 +353,88 @@ class _LookCompareState extends State<LookCompare> {
     }
   }
 
+  /// Both pictures, [width] wide, one over the other up to the divider.
+  Widget _slidePictures(
+    Look look, {
+    required double width,
+    required String beforeTag,
+    required String lookTag,
+  }) => GestureDetector(
+    key: const Key('look-compare-slide'),
+    behavior: HitTestBehavior.opaque,
+    onTapDown: (d) => _slideTo(d.localPosition.dx / width),
+    onHorizontalDragStart: (d) => _slideTo(d.localPosition.dx / width),
+    onHorizontalDragUpdate: (d) => _slideTo(d.localPosition.dx / width),
+    child: Stack(
+      fit: StackFit.expand,
+      clipBehavior: Clip.none,
+      children: [
+        _tagged(_picture(look: look), PhotoTag(lookTag), right: true),
+        ClipRect(
+          clipper: _LeftPart(_split),
+          child: _tagged(_beforePicture(look), PhotoTag(beforeTag)),
+        ),
+        Positioned(
+          left: _split * width - _Divider.width / 2,
+          top: 0,
+          bottom: 0,
+          width: _Divider.width,
+          child: const _Divider(),
+        ),
+      ],
+    ),
+  );
+
   /// The largest size of [shape] (width over height) that fits in [pane].
   static Size _fitted(double shape, Size pane) {
     final width = math.max(0, math.min(pane.width, pane.height * shape));
     return Size(width.toDouble(), width / shape);
   }
+}
+
+class _KeyControl extends StatefulWidget {
+  const new({required this.cursor, required this.keys, required this.child});
+
+  final MouseCursor cursor;
+  final Map<LogicalKeyboardKey, VoidCallback> keys;
+  final Widget child;
+
+  @override
+  State<_KeyControl> createState() => _KeyControlState();
+}
+
+class _KeyControlState extends State<_KeyControl> {
+  bool _focused = false;
+
+  KeyEventResult _onKey(FocusNode node, KeyEvent event) {
+    final run = widget.keys[event.logicalKey];
+    if (run == null || event is KeyUpEvent) return KeyEventResult.ignored;
+    run();
+    return KeyEventResult.handled;
+  }
+
+  @override
+  Widget build(BuildContext context) => Focus(
+    canRequestFocus: false,
+    skipTraversal: true,
+    onKeyEvent: _onKey,
+    child: FocusableActionDetector(
+      mouseCursor: widget.cursor,
+      onShowFocusHighlight: (on) => setState(() => _focused = on),
+      child: Container(
+        // Inside the picture, which can fill all the room there is.
+        foregroundDecoration: _focused
+            ? BoxDecoration(
+                border: Border.all(
+                  color: GrColors.of(context).accent,
+                  width: 2,
+                ),
+              )
+            : null,
+        child: widget.child,
+      ),
+    ),
+  );
 }
 
 class _LeftPart extends CustomClipper<Rect> {
@@ -640,7 +732,7 @@ class PreviewPhotoSwitch extends StatelessWidget {
                 child: ExifOrientation(
                   orientation: photos[i].orientation ?? 1,
                   child: Image(
-                    image: _decodedSmall(photos[i].image, longSide),
+                    image: photos[i].decodedSmall(longSide),
                     fit: BoxFit.cover,
                     excludeFromSemantics: true,
                   ),
@@ -670,19 +762,6 @@ class PreviewPhotoSwitch extends StatelessWidget {
       ),
     ),
   );
-
-  /// [photo] decoded [longSide] pixels on its long side, however large the
-  /// preview asks for it.
-  static ImageProvider _decodedSmall(ImageProvider photo, int longSide) =>
-      ResizeImage(
-        switch (photo) {
-          ResizeImage(:final imageProvider) => imageProvider,
-          _ => photo,
-        },
-        width: longSide,
-        height: longSide,
-        policy: ResizeImagePolicy.fit,
-      );
 
   /// Pixels on the long side of a small picture of a row or a column:
   /// enough for the short side of a 3:2 photo to fill it at four device

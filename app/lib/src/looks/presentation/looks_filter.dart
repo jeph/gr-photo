@@ -15,6 +15,12 @@ enum LooksFilter {
     final base = saved.look?.base;
     return base != null && isMonoBase(base) == (this == mono);
   }
+
+  String label(AppLocalizations l10n) => switch (this) {
+    all => l10n.looksFilterAll,
+    mono => l10n.looksFilterMono,
+    colour => l10n.looksFilterColour,
+  };
 }
 
 /// A chip for each [LooksFilter], the first with how many [looks] there are.
@@ -40,11 +46,7 @@ class LooksFilterChips extends StatelessWidget {
         for (final filter in LooksFilter.values)
           GrChip(
             key: ValueKey('looks-chip:${filter.name}'),
-            label: switch (filter) {
-              LooksFilter.all => l10n.looksFilterAll,
-              LooksFilter.mono => l10n.looksFilterMono,
-              LooksFilter.colour => l10n.looksFilterColour,
-            },
+            label: filter.label(l10n),
             count: filter == LooksFilter.all ? looks.length : null,
             selected: filter == selected,
             onTap: () => onSelect(filter),

@@ -104,7 +104,7 @@ List<DownloadChoice> _choices(
 
 /// How the menu of a right click on [shot] downloads it. A submenu would hide
 /// which files a pair has, so each answer is a command.
-List<DesktopMenuCommand> shotDownloadCommands(
+List<DesktopMenuAction> shotDownloadCommands(
   BuildContext context,
   LibraryContext library,
   String serial,
@@ -114,9 +114,9 @@ List<DesktopMenuCommand> shotDownloadCommands(
   if (shot.isPair) {
     return [
       for (final choice in _choices(context, library, serial, shot))
-        (
+        DesktopMenuAction(
           label: l10n.libraryDesktopDownloadKind(choice.label),
-          run: () => unawaited(
+          onSelected: () => unawaited(
             library.engine.enqueueFiles(serial, shot, choice.wanted),
           ),
         ),
@@ -130,6 +130,6 @@ List<DesktopMenuCommand> shotDownloadCommands(
   );
   return [
     if (download.starter(choose: () => Future.syncValue(null)) case final run?)
-      (label: download.label, run: run),
+      DesktopMenuAction(label: download.label, onSelected: run),
   ];
 }

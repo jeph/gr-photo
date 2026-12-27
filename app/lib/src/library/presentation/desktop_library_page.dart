@@ -417,7 +417,7 @@ class _DesktopLibraryPageState extends State<DesktopLibraryPage> {
 
   /// For a right click on [clicked]: to open that one, and to download the
   /// shots chosen, of which it is one.
-  List<DesktopMenuCommand> _commands(
+  List<DesktopMenuAction> _commands(
     BuildContext context,
     String serial,
     List<Shot> shots,
@@ -426,16 +426,22 @@ class _DesktopLibraryPageState extends State<DesktopLibraryPage> {
     final l10n = context.l10n;
     final chosen = _selection.chosenOf(shots);
     return [
-      (label: l10n.libraryDesktopOpen, run: () => unawaited(_open(clicked))),
+      DesktopMenuAction(
+        label: l10n.libraryDesktopOpen,
+        onSelected: () => unawaited(_open(clicked)),
+      ),
       if (chosen.length == 1)
         ...shotDownloadCommands(context, _library, serial, chosen.single)
       else if (!hasBothKinds(chosen))
-        (label: l10n.viewerDownload, run: () => _download(chosen, .both))
+        DesktopMenuAction(
+          label: l10n.viewerDownload,
+          onSelected: () => _download(chosen, .both),
+        )
       else
         for (final files in ShotFiles.values)
-          (
+          DesktopMenuAction(
             label: l10n.libraryDesktopDownloadKind(files.label(l10n)),
-            run: () => _download(chosen, files),
+            onSelected: () => _download(chosen, files),
           ),
     ];
   }

@@ -64,14 +64,29 @@ final class LookToEdit {
 /// A look while it is edited: its base image, values and name, and whether
 /// they are saved.
 final class LookDraft extends ChangeNotifier {
-  new(this.model, LookToEdit start)
-    : _look = start.look,
+  new(this._model, LookToEdit start)
+    : _startLook = start.look,
+      _startName = start.name,
+      _look = start.look,
       _name = start.name,
       _saved = start.saved,
       _source = start.source,
       slot = start.slot;
 
-  final LooksModel model;
+  LooksModel _model;
+
+  /// The page the look is edited on. The desktop window's stays open when
+  /// another camera is chosen, and gets that camera's.
+  LooksModel get model => _model;
+  set model(LooksModel model) {
+    if (identical(model, _model)) return;
+    _model = model;
+    notifyListeners();
+  }
+
+  /// What the look was when it was opened or last saved.
+  Look _startLook;
+  String _startName;
 
   /// [LookToEdit.slot].
   final int? slot;
@@ -97,6 +112,11 @@ final class LookDraft extends ChangeNotifier {
         saved.settings != _look.settings;
   }
 
+  /// Leaving would lose something the user did: unlike [unsaved], not so for
+  /// a new look or a slot's that nobody has touched.
+  bool get changed =>
+      _name != _startName || _look.settings != _startLook.settings;
+
   List<LookBase> get bases => model.basesFor(_look);
 
   bool get canLoad => model.canLoad(_look);
@@ -117,7 +137,8 @@ final class LookDraft extends ChangeNotifier {
   /// the name stays changed then.
   Future<void> save(String name) async {
     rename(name);
-    final data = _look.toBytes();
+    final look = _look;
+    final data = look.toBytes();
     final SavedLook stored;
     if (_saved case final saved?) {
       stored = saved.copyWith(name: name, data: data);
@@ -125,7 +146,11 @@ final class LookDraft extends ChangeNotifier {
     } else {
       stored = await model.store.add(name: name, data: data, source: _source);
     }
-    _change(() => _saved = stored);
+    _change(() {
+      _saved = stored;
+      _startLook = look;
+      _startName = name;
+    });
   }
 
   /// The editor can be gone by the time a save is on disk.

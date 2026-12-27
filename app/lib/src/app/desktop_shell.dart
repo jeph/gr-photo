@@ -19,6 +19,7 @@ import 'package:grphoto/src/navigation/presentation/desktop_sidebar.dart';
 import 'package:grphoto/src/pairing/presentation/pairing_flow.dart';
 import 'package:grphoto/src/settings/presentation/desktop_settings_page.dart';
 import 'package:grphoto/src/shared/scope.dart';
+import 'package:grphoto/src/shared/window/desktop_window.dart';
 import 'package:grphoto/src/shoot/presentation/desktop_shoot_page.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -48,7 +49,11 @@ class _DesktopShellState extends State<DesktopShell>
     shown: _scanTells,
     autoConnect: autoConnect,
   );
+  late final DesktopWindow _window = Provided.of(context);
   late final AppLifecycleListener _visibility;
+
+  /// Whether the app may quit is being found out ([mayQuit]).
+  bool _quitting = false;
   ModalRoute<void>? _route;
 
   /// `inactive` is a window behind another one, still seen.
@@ -63,6 +68,7 @@ class _DesktopShellState extends State<DesktopShell>
     _visibility = AppLifecycleListener(
       onStateChange: (state) => _scan.visible = _isVisible(state),
     );
+    unawaited(_window.perform(WindowAction.guardQuit));
     connection.wifiBusyChanges.addListener(_onWifiBusy);
     settings.addListener(_updateScan);
     _cameras.addListener(_updateScan);
@@ -91,13 +97,32 @@ class _DesktopShellState extends State<DesktopShell>
   }
 
   @override
-  void didPushNext() => _navigation.covered = _scan.covered = true;
+  void didPushNext() {
+    _navigation.covered = _scan.covered = true;
+    // A question about quitting, which can be asked while the window is
+    // minimised or behind others.
+    if (_quitting) unawaited(_window.perform(WindowAction.show));
+  }
 
   @override
   void didPopNext() => _navigation.covered = _scan.covered = false;
 
   @override
   void onConnectionChanged() => _updateScan();
+
+  @override
+  Future<bool> mayQuit() async {
+    _quitting = true;
+    try {
+      return await _navigation.mayLeave();
+    } finally {
+      _quitting = false;
+    }
+  }
+
+  @override
+  void onQuitAnswered() =>
+      unawaited(_window.perform(WindowAction.quitAnswered));
 
   /// The work can start or end while a page is built, when the sidebar can't
   /// be told that the scan stopped.
@@ -125,21 +150,20 @@ class _DesktopShellState extends State<DesktopShell>
 
   /// The camera used last only shows its page; choosing another one is
   /// switching to it.
-  void _selectCamera(SavedCamera camera) {
+  Future<void> _selectCamera(SavedCamera camera) async {
     final other = camera.serial != _cameras.current?.serial;
-    _navigation.showCamera(camera.serial);
-    if (other) unawaited(_scan.connect(camera.serial));
+    final shown = await _navigation.showCamera(camera.serial);
+    if (shown && other) unawaited(_scan.connect(camera.serial));
   }
 
-  void _showCurrentCamera() {
-    final current = _cameras.current;
-    if (current != null) _navigation.showCamera(current.serial);
-  }
+  Future<bool> _showCurrentCamera() async => switch (_cameras.current) {
+    null => true,
+    final current => await _navigation.showCamera(current.serial),
+  };
 
-  void _disconnectWifi() {
+  Future<void> _disconnectWifi() async {
     // First, as the Library would show the Wi-Fi it needs as lost.
-    _showCurrentCamera();
-    unawaited(connection.disconnectWifi());
+    if (await _showCurrentCamera()) await connection.disconnectWifi();
   }
 
   /// Without the camera, that is connecting to it, which reads the listing.
@@ -161,25 +185,25 @@ class _DesktopShellState extends State<DesktopShell>
         navigation: _navigation,
         pagesShown: paired,
         onRefreshLibrary: _refreshLibrary,
-        child: paired ? _window(context) : const DesktopWelcomePage(),
+        child: paired ? _pages(context) : const DesktopWelcomePage(),
       );
     },
   );
 
-  Widget _window(BuildContext context) => Row(
+  Widget _pages(BuildContext context) => Row(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       // Tab goes through one before the other, and not across by height.
       FocusTraversalGroup(
         child: DesktopSidebar(
           presence: _scan.presence,
-          onSelectCamera: _selectCamera,
+          onSelectCamera: (camera) => unawaited(_selectCamera(camera)),
           onAddCamera: () => unawaited(PairingFlow.push(context)),
           foot: [
             const DesktopDownloadStatus(),
             DesktopWifiStatus(
-              onShowCamera: _showCurrentCamera,
-              onDisconnect: _disconnectWifi,
+              onShowCamera: () => unawaited(_showCurrentCamera()),
+              onDisconnect: () => unawaited(_disconnectWifi()),
             ),
           ],
         ),

@@ -22,6 +22,29 @@ final class AppDelegate: FlutterAppDelegate {
     super.applicationDidFinishLaunching(notification)
   }
 
+  /// Whether the app answers each request to quit
+  /// (`WindowAction.guardQuit`). Not while it starts, when nothing would end
+  /// `quitPending`.
+  var guardsQuit = false
+
+  /// The app was asked to quit and has not answered yet: it can be asking the
+  /// user.
+  var quitPending = false
+
+  /// Flutter lets a second request through while it waits for the app's
+  /// answer to the first.
+  override func applicationShouldTerminate(_ sender: NSApplication)
+    -> NSApplication.TerminateReply
+  {
+    if quitPending {
+      (mainFlutterWindow as? MainFlutterWindow)?.show()
+      return .terminateCancel
+    }
+    let reply = super.applicationShouldTerminate(sender)
+    quitPending = guardsQuit && reply == .terminateCancel
+    return reply
+  }
+
   override func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
     true
   }

@@ -1,3 +1,5 @@
+import 'package:flutter/gestures.dart' show kSecondaryButton;
+import 'package:flutter/services.dart';
 import 'package:grphoto/src/shared/theme/tokens.dart';
 import 'package:grphoto/src/shared/widgets/desktop_card.dart';
 import 'package:grphoto/src/shared/widgets/desktop_pressable.dart';
@@ -107,8 +109,9 @@ MenuStyle _menuStyle(GrColors c) => MenuStyle(
   ),
 );
 
-ButtonStyle _itemStyle(GrColors c) => MenuItemButton.styleFrom(
-  foregroundColor: c.t1,
+ButtonStyle _itemStyle(GrColors c, {Color? color}) => MenuItemButton.styleFrom(
+  foregroundColor: color ?? c.t1,
+  disabledForegroundColor: c.t3,
   minimumSize: const Size(140, 30),
   padding: const EdgeInsetsDirectional.fromSTEB(8, 0, 16, 0),
   visualDensity: VisualDensity.compact,
@@ -117,39 +120,94 @@ ButtonStyle _itemStyle(GrColors c) => MenuItemButton.styleFrom(
   textStyle: const TextStyle(fontFamily: GrFonts.ui, fontSize: 13),
 );
 
-/// What a right click on something offers.
-typedef DesktopMenuCommand = ({String label, VoidCallback run});
+/// One thing a [DesktopActionMenu] does.
+@immutable
+final class DesktopMenuAction {
+  const new({
+    required this.label,
+    required this.onSelected,
+    this.key,
+    this.danger = false,
+  });
 
-/// The menu of a right click, or a click with Ctrl, over what the builder
-/// draws. It opens at the pointer with the [commands] there are when it is
-/// shown; without any it stays closed.
-class DesktopContextMenu extends StatelessWidget {
-  const new({required this.commands, required this.builder, super.key});
+  final String label;
 
-  final List<DesktopMenuCommand> commands;
+  /// Null disables it.
+  final VoidCallback? onSelected;
+  final Key? key;
 
-  /// `open` takes the pointer's place in the window.
-  final Widget Function(BuildContext context, ValueChanged<Offset> open)
-  builder;
+  /// It deletes something.
+  final bool danger;
+}
+
+/// Opens a [DesktopActionMenu], or closes it: under what its builder draws, or
+/// with [at], a place in the window, at the pointer.
+typedef DesktopMenuOpener = void Function({Offset? at});
+
+/// A menu of [actions], the ones there are when it is shown. A control its
+/// [builder] draws opens it, or with [onSecondaryClick] a right click, or a
+/// click with Ctrl, anywhere on what that draws.
+class DesktopActionMenu extends StatelessWidget {
+  const new({
+    required this.actions,
+    required this.builder,
+    super.key,
+    this.onSecondaryClick = false,
+  });
+
+  final List<DesktopMenuAction> actions;
+  final Widget Function(BuildContext context, DesktopMenuOpener open) builder;
+
+  /// A control under the pointer still gets a click with Ctrl, which it has
+  /// to leave alone.
+  final bool onSecondaryClick;
 
   @override
   Widget build(BuildContext context) {
     final c = GrColors.of(context);
+    final first = actions.indexWhere((a) => a.onSelected != null);
     return MenuAnchor(
+      alignmentOffset: const Offset(0, 4),
+      // A click beside the menu only closes it.
+      consumeOutsideTap: true,
       style: _menuStyle(c),
       menuChildren: [
-        for (final (i, command) in commands.indexed)
+        for (final (i, action) in actions.indexed)
           MenuItemButton(
-            autofocus: i == 0,
-            style: _itemStyle(c),
-            onPressed: command.run,
-            child: Text(command.label),
+            key: action.key,
+            autofocus: i == first,
+            style: _itemStyle(c, color: action.danger ? c.danger : null),
+            onPressed: action.onSelected,
+            child: Padding(
+              padding: const EdgeInsetsDirectional.only(start: 8),
+              child: Text(action.label),
+            ),
           ),
       ],
-      builder: (context, menu, _) => builder(context, (at) {
-        final box = context.findRenderObject()! as RenderBox;
-        menu.open(position: box.globalToLocal(at));
-      }),
+      builder: (context, menu, _) {
+        void open({Offset? at}) {
+          if (at != null) {
+            final box = context.findRenderObject()! as RenderBox;
+            menu.open(position: box.globalToLocal(at));
+          } else if (menu.isOpen) {
+            menu.close();
+          } else {
+            menu.open();
+          }
+        }
+
+        final child = builder(context, open);
+        if (!onSecondaryClick) return child;
+        return Listener(
+          onPointerDown: (down) {
+            if (down.buttons == kSecondaryButton ||
+                HardwareKeyboard.instance.isControlPressed) {
+              open(at: down.position);
+            }
+          },
+          child: child,
+        );
+      },
     );
   }
 }

@@ -1,4 +1,7 @@
 import 'package:grphoto/src/shared/theme/tokens.dart';
+import 'package:grphoto/src/shared/widgets/desktop_button.dart';
+import 'package:grphoto/src/shared/widgets/desktop_sheet.dart';
+import 'package:grphoto/src/shared/window/desktop_layout.dart';
 import 'package:material_ui/material_ui.dart';
 
 const double _actionGap = 8;
@@ -19,6 +22,8 @@ const _labelStyle = TextStyle(
 /// The last action is the answer and sits at the trailing edge. Where the
 /// labels do not fit side by side, the buttons stack with the answer on
 /// top.
+///
+/// In the desktop layout it is a [DesktopSheet] with [DesktopButton]s.
 class GrDialog extends StatelessWidget {
   const new({
     required this.title,
@@ -42,6 +47,15 @@ class GrDialog extends StatelessWidget {
     final c = GrColors.of(context);
     final message = this.message;
     final content = this.content;
+    if (usesDesktopLayout) {
+      return DesktopSheet(
+        title: title,
+        message: message,
+        width: 420,
+        actions: actions,
+        children: [?content],
+      );
+    }
     return Dialog(
       backgroundColor: Colors.transparent,
       elevation: 0,
@@ -187,6 +201,19 @@ class GrDialogAction extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (usesDesktopLayout) {
+      return switch (_role) {
+        _ActionRole.plain => DesktopButton(label: label, onPressed: onPressed),
+        _ActionRole.answer => DesktopButton.primary(
+          label: label,
+          onPressed: onPressed,
+        ),
+        _ActionRole.destructive => DesktopButton.danger(
+          label: label,
+          onPressed: onPressed,
+        ),
+      };
+    }
     final c = GrColors.of(context);
     const padding = EdgeInsets.symmetric(horizontal: _labelInset);
     final text = Text(label, textAlign: TextAlign.center);

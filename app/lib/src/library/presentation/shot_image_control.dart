@@ -14,6 +14,7 @@ import 'package:grphoto/src/looks/presentation/look_widgets.dart';
 import 'package:grphoto/src/shared/scope.dart';
 import 'package:grphoto/src/shared/widgets/image_orientation.dart';
 import 'package:grphoto/src/shared/widgets/toast.dart';
+import 'package:grphoto/src/shared/window/desktop_layout.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Whether the connected or saved camera can say which Image Control [shot]
@@ -134,7 +135,7 @@ class _ShotImageControlState extends State<ShotImageControl> {
     } on LookConflict catch (conflict) {
       if (mounted) unawaited(showLookConflict(context, conflict));
     } on LookSaveException {
-      toasts.failed(l10n.looksSaveFailed(name));
+      toasts.failed(l10n.looksSaveFailed(name, thisDevice));
     }
     if (mounted) setState(() => _saving = false);
   }

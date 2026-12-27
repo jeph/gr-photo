@@ -2105,13 +2105,17 @@
   "@looksDeleteBody": {
     "description": "Body of the delete confirmation."
   },
-  "looksDeleteFailed": "Couldn't delete {name} from this phone.",
+  "looksDeleteFailed": "{device, select, mac{Couldn't delete {name} from this Mac.} other{Couldn't delete {name} from this phone.}}",
   "@looksDeleteFailed": {
     "description": "Toast when deleting a saved look could not be written to the phone's storage.",
     "placeholders": {
       "name": {
         "type": "String",
         "description": "The look's name, as the user or the camera named it."
+      },
+      "device": {
+        "type": "String",
+        "description": "What the app runs on: mac, or phone. Not shown."
       }
     }
   },
@@ -2129,6 +2133,10 @@
   "@looksDragHint": {
     "description": "Screen reader hint on a saved look: it can be dragged onto a slot."
   },
+  "looksDragOntoSlots": "Drag a look onto C1, C2 or C3 to load it",
+  "@looksDragOntoSlots": {
+    "description": "Mac only. Beside the heading over the saved looks. C1, C2 and C3 are the camera's Custom slots."
+  },
   "looksEdit": "Edit",
   "@looksEdit": {
     "description": "Menu item that opens the look editor."
@@ -2136,6 +2144,10 @@
   "looksEmpty": "No saved looks yet. Save one from a photo's details in the Library, from a Custom slot, or make one with +.",
   "@looksEmpty": {
     "description": "Shown when the user has no saved looks."
+  },
+  "looksEmptyDesktop": "No saved looks yet. Save one from a photo's details in the Library or from a Custom slot, or click New look.",
+  "@looksEmptyDesktop": {
+    "description": "Mac only. looksEmpty where a button called looksNew stands in place of the +."
   },
   "looksEmptyFiltered": "No saved looks match this filter.",
   "@looksEmptyFiltered": {
@@ -2178,6 +2190,24 @@
   "looksGroupTone": "Tone",
   "@looksGroupTone": {
     "description": "Look editor tab: brightness and contrast adjustments."
+  },
+  "looksLeaveBody": "If you don't save them, your changes are lost.",
+  "@looksLeaveBody": {
+    "description": "Mac only. Under looksLeaveTitle."
+  },
+  "looksLeaveDiscard": "Don't save",
+  "@looksLeaveDiscard": {
+    "description": "Mac only. Answer to looksLeaveTitle that leaves without saving."
+  },
+  "looksLeaveTitle": "Save your changes to {name}?",
+  "@looksLeaveTitle": {
+    "description": "Mac only. Title of the question asked when the user leaves the look editor, or quits, with changes that are not saved.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "description": "The look's name, as the user or the camera named it."
+      }
+    }
   },
   "looksLoadConfirmBody": "The look replaces what C{number} holds on the camera.",
   "@looksLoadConfirmBody": {
@@ -2261,6 +2291,10 @@
       }
     }
   },
+  "looksLoadIntoMenu": "Load into…",
+  "@looksLoadIntoMenu": {
+    "description": "Mac only. Button of the look editor that opens a menu of the camera's Custom slots, each as in looksLoadInto."
+  },
   "looksLoaded": "Loaded {name} into C{number}",
   "@looksLoaded": {
     "description": "Toast after the camera took a look into a Custom slot.",
@@ -2308,6 +2342,10 @@
   "looksOnCamera": "On the camera",
   "@looksOnCamera": {
     "description": "Section label above the camera's three Custom slots."
+  },
+  "looksOnThisMac": "On this Mac",
+  "@looksOnThisMac": {
+    "description": "Mac only. Heading over the saved looks, below the camera's slots under looksOnCamera."
   },
   "looksParamBaseColor": "Base Color",
   "@looksParamBaseColor": {
@@ -2467,13 +2505,17 @@
   "@looksSave": {
     "description": "Button in the look editor that saves the look to the user's library."
   },
-  "looksSaveFailed": "Couldn't save {name} on this phone.",
+  "looksSaveFailed": "{device, select, mac{Couldn't save {name} on this Mac.} other{Couldn't save {name} on this phone.}}",
   "@looksSaveFailed": {
     "description": "Toast when a saved look could not be written to the phone's storage.",
     "placeholders": {
       "name": {
         "type": "String",
         "description": "The look's name, as the user or the camera named it."
+      },
+      "device": {
+        "type": "String",
+        "description": "What the app runs on: mac, or phone. Not shown."
       }
     }
   },

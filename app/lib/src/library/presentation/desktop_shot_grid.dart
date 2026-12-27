@@ -51,7 +51,7 @@ class DesktopShotGrid extends StatefulWidget {
   final VoidCallback onPointer;
 
   /// What a right click on a shot offers.
-  final List<DesktopMenuCommand> Function(Shot shot) commands;
+  final List<DesktopMenuAction> Function(Shot shot) commands;
 
   @override
   State<DesktopShotGrid> createState() => _DesktopShotGridState();
@@ -213,7 +213,7 @@ class _DesktopShotGridState extends State<DesktopShotGrid> {
     widget.onOpen(shot);
   }
 
-  void _openMenu(Shot shot, Offset at, ValueChanged<Offset> open) {
+  void _openMenu(Shot shot, Offset at, DesktopMenuOpener open) {
     widget.onPointer();
     if (!widget.selection.contains(shot)) {
       _shownKey = shot.key;
@@ -222,7 +222,7 @@ class _DesktopShotGridState extends State<DesktopShotGrid> {
     setState(() => _menuShot = shot);
     // With the commands for this shot.
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) open(at);
+      if (mounted) open(at: at);
     });
   }
 
@@ -248,8 +248,8 @@ class _DesktopShotGridState extends State<DesktopShotGrid> {
               line(down: true, extend: extend),
         },
       },
-      child: DesktopContextMenu(
-        commands: switch (_menuShot) {
+      child: DesktopActionMenu(
+        actions: switch (_menuShot) {
           final shot? => widget.commands(shot),
           null => const [],
         },
@@ -286,7 +286,7 @@ class _DesktopShotGridState extends State<DesktopShotGrid> {
     );
   }
 
-  Widget _list(_Layout layout, ValueChanged<Offset> open) {
+  Widget _list(_Layout layout, DesktopMenuOpener open) {
     final lines = layout.lines;
     return ListView.builder(
       controller: _scroll,
@@ -323,7 +323,7 @@ class _DesktopShotGridState extends State<DesktopShotGrid> {
     );
   }
 
-  Widget _cell(_Layout layout, Shot shot, ValueChanged<Offset> open) =>
+  Widget _cell(_Layout layout, Shot shot, DesktopMenuOpener open) =>
       DesktopShotCell(
         key: ValueKey(shot.key),
         serial: widget.serial,

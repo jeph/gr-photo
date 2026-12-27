@@ -38,6 +38,8 @@ final class DesktopNavigation extends ChangeNotifier {
   bool _covered = false;
   bool _connecting = false;
   bool _disposed = false;
+  final List<Future<bool> Function()> _questions = [];
+  bool _asking = false;
 
   /// A link was started while the window was [covered].
   bool _linkedWhileCovered = false;
@@ -59,14 +61,50 @@ final class DesktopNavigation extends ChangeNotifier {
     _askAgain();
   }
 
-  /// Shows [page]; a camera's page is shown with [showCamera].
+  /// Shows [page], unless the user is asked and stays ([askBeforeLeaving]).
+  /// A camera's page is shown with [showCamera].
   void show(DesktopPage page) {
     assert(page != DesktopPage.camera, 'showCamera says which camera');
-    _open(page);
+    unawaited(_leaveFor(page));
   }
 
   /// Shows the page of the saved camera [serial], without connecting to it.
-  void showCamera(String serial) => _open(DesktopPage.camera, serial: serial);
+  /// Returns false when the user is asked and stays ([askBeforeLeaving]).
+  Future<bool> showCamera(String serial) =>
+      _leaveFor(DesktopPage.camera, serial: serial);
+
+  /// Has [question] asked before another page is shown and before the app
+  /// quits or its window closes ([mayLeave]), until the callback returned is
+  /// called. For what would be lost or cut short by leaving: [question] asks
+  /// the user only when there is something to ask about, and answers whether
+  /// to go on.
+  VoidCallback askBeforeLeaving(Future<bool> Function() question) {
+    _questions.add(question);
+    return () => _questions.remove(question);
+  }
+
+  /// Asks every question of [askBeforeLeaving], the latest first. False once
+  /// one is answered with staying, and while one is being asked already.
+  Future<bool> mayLeave() async {
+    if (_asking) return false;
+    _asking = true;
+    try {
+      for (final question in _questions.reversed.toList()) {
+        if (!await question()) return false;
+      }
+      return true;
+    } finally {
+      _asking = false;
+    }
+  }
+
+  Future<bool> _leaveFor(DesktopPage page, {String? serial}) async {
+    if (page != _page && _questions.isNotEmpty && !await mayLeave()) {
+      return false;
+    }
+    if (!_disposed) _open(page, serial: serial);
+    return true;
+  }
 
   void _open(DesktopPage page, {String? serial}) {
     _page = page;

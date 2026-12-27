@@ -51,7 +51,7 @@ Future<TestApp> _open(
     }
     return app;
   }))!;
-  app.models.desktopNavigation.showCamera(show);
+  await app.models.desktopNavigation.showCamera(show);
   await app.pumpDesktop(tester, size: size);
   return app;
 }

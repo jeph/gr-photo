@@ -56,6 +56,21 @@ final class MainFlutterWindow: NSWindow {
     super.awakeFromNib()
   }
 
+  /// The close button. The app quits with its only window, so it is asked to
+  /// quit first, while there is a window to ask the user in: the app can
+  /// refuse (`DesktopNavigation.askBeforeLeaving`).
+  @objc func windowShouldClose(_ sender: NSWindow) -> Bool {
+    NSApp.terminate(nil)
+    return false
+  }
+
+  /// In front of other apps' windows, and back when it is minimised.
+  func show() {
+    NSApp.activate(ignoringOtherApps: true)
+    deminiaturize(nil)
+    makeKeyAndOrderFront(nil)
+  }
+
   /// Centres the close, minimise and zoom buttons in the app's title bar,
   /// which is higher than the system's. AppKit moves them back whenever it
   /// lays the window out. In full screen they are in the system's own bar.

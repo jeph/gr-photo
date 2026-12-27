@@ -13,6 +13,7 @@ import 'package:grphoto/src/shared/widgets/gr_dialog.dart';
 import 'package:grphoto/src/shared/widgets/gr_text_field.dart';
 import 'package:grphoto/src/shared/widgets/image_orientation.dart';
 import 'package:grphoto/src/shared/widgets/toast.dart';
+import 'package:grphoto/src/shared/window/desktop_layout.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The picture standing for a look: the photo it was saved from, turned
@@ -24,7 +25,11 @@ class LookThumb extends StatelessWidget {
     required this.look,
     super.key,
     this.orientation,
+    this.pixels = 400,
   });
+
+  /// How wide the photo is decoded, in pixels.
+  final int pixels;
 
   /// The path of the photo; null shows the swatch.
   final String? photo;
@@ -40,7 +45,7 @@ class LookThumb extends StatelessWidget {
         child: Image.file(
           File(photo),
           fit: BoxFit.cover,
-          cacheWidth: 400,
+          cacheWidth: pixels,
           errorBuilder: (_, _, _) => _Swatch(look: look),
         ),
       );
@@ -169,18 +174,24 @@ class SavedLookTags extends StatelessWidget {
 /// What is under the finger or the pointer while [saved] is dragged onto a
 /// slot.
 class LookDragPicture extends StatelessWidget {
-  const new({required this.photo, required this.saved, super.key});
+  const new({
+    required this.photo,
+    required this.saved,
+    super.key,
+    this.size = const Size.square(72),
+  });
 
   /// The path of the look's photo, if it has one.
   final String? photo;
   final SavedLook saved;
+  final Size size;
 
   @override
   Widget build(BuildContext context) => Material(
     color: Colors.transparent,
     child: Container(
-      width: 72,
-      height: 72,
+      width: size.width,
+      height: size.height,
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(14),
@@ -313,7 +324,7 @@ Future<String?> _storeNamed(
   } on LookConflict catch (conflict) {
     if (context.mounted) await showLookConflict(context, conflict);
   } on LookSaveException {
-    toasts.failed(l10n.looksSaveFailed(name));
+    toasts.failed(l10n.looksSaveFailed(name, thisDevice));
   }
   return null;
 }
@@ -438,7 +449,7 @@ Future<bool> confirmAndDelete(
     await store.delete(saved);
     return true;
   } on LookSaveException {
-    toasts.failed(l10n.looksDeleteFailed(saved.name));
+    toasts.failed(l10n.looksDeleteFailed(saved.name, thisDevice));
     return false;
   }
 }

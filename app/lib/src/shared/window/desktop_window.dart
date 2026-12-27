@@ -17,6 +17,16 @@ enum WindowAction {
   hideOthers,
   showAll,
   quit,
+
+  /// From now on a request to quit is answered once ([quitAnswered]); another
+  /// one before that changes nothing. Closing the window is such a request.
+  guardQuit,
+
+  /// The app has decided whether to quit.
+  quitAnswered,
+
+  /// Brings the window in front of others, and back when it is minimised.
+  show,
   toggleFullScreen,
   minimize,
   zoom,

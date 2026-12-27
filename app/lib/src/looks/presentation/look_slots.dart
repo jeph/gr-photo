@@ -186,16 +186,10 @@ class SlotsUnavailableNote extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    if (model.state == SlotsState.needsFirmware) {
-      return _SlotsNote(
-        text: l10n.looksSlotsNeedFirmware(model.slotsFirmware!),
-      );
-    }
-    final code = model.failureCode;
+    final text = slotsUnavailableText(l10n, model);
+    if (model.state == SlotsState.needsFirmware) return _SlotsNote(text: text);
     return _SlotsNote(
-      text: code == null
-          ? l10n.looksSlotsFailed
-          : l10n.looksSlotsFailedWithCode(code),
+      text: text,
       action: TextButton(
         key: const Key('looks-retry'),
         onPressed: model.retry,
@@ -203,6 +197,18 @@ class SlotsUnavailableNote extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Why the camera's Custom slots cannot be shown
+/// ([LooksModel.slotsUnavailable]).
+String slotsUnavailableText(AppLocalizations l10n, LooksModel model) {
+  if (model.state == SlotsState.needsFirmware) {
+    return l10n.looksSlotsNeedFirmware(model.slotsFirmware!);
+  }
+  final code = model.failureCode;
+  return code == null
+      ? l10n.looksSlotsFailed
+      : l10n.looksSlotsFailedWithCode(code);
 }
 
 class _SlotsNote extends StatelessWidget {

@@ -6,9 +6,9 @@ import FlutterMacOS
 /// window fills the screen.
 final class WindowPlugin: NSObject {
   private let channel: FlutterMethodChannel
-  private weak var window: NSWindow?
+  private weak var window: MainFlutterWindow?
 
-  init(messenger: FlutterBinaryMessenger, window: NSWindow) {
+  init(messenger: FlutterBinaryMessenger, window: MainFlutterWindow) {
     channel = FlutterMethodChannel(
       name: "io.jeph.grphoto/desktop-window", binaryMessenger: messenger)
     self.window = window
@@ -51,6 +51,12 @@ final class WindowPlugin: NSObject {
       NSApp.unhideAllApplications(nil)
     case "quit":
       NSApp.terminate(nil)
+    case "guardQuit":
+      (NSApp.delegate as? AppDelegate)?.guardsQuit = true
+    case "quitAnswered":
+      (NSApp.delegate as? AppDelegate)?.quitPending = false
+    case "show":
+      window?.show()
     case "toggleFullScreen":
       window?.toggleFullScreen(nil)
     case "minimize":

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:ui' show AppExitResponse;
 
 import 'package:grphoto/src/connection/domain/connection_controller.dart';
 import 'package:grphoto/src/connection/domain/connection_status.dart';
@@ -37,11 +38,21 @@ mixin ConnectionRoot<T extends StatefulWidget> on State<T> {
   /// shown or closed, and once after the first frame.
   void onConnectionChanged();
 
+  /// Whether the user lets the app quit, asked before anything is done for
+  /// quitting.
+  Future<bool> mayQuit() => Future.syncValue(true);
+
+  /// Quitting goes on or is called off right after this.
+  void onQuitAnswered() {}
+
   @override
   void initState() {
     super.initState();
     connection.addListener(_onConnection);
-    _lifecycle = AppLifecycleListener(onStateChange: _onLifecycle);
+    _lifecycle = AppLifecycleListener(
+      onStateChange: _onLifecycle,
+      onExitRequested: _onExitRequested,
+    );
     // An app started off screen (by a camera being switched on, or by iOS
     // for a Bluetooth event) is not in front until it says so.
     final state = WidgetsBinding.instance.lifecycleState;
@@ -71,6 +82,18 @@ mixin ConnectionRoot<T extends StatefulWidget> on State<T> {
             ? connection.closeCamera()
             : connection.disconnectWifi(),
       );
+    }
+  }
+
+  /// The one place that answers a request to quit: Flutter asks every listener
+  /// even after one refused, so what quitting does to the connection can't
+  /// have a listener of its own. It belongs after [mayQuit].
+  Future<AppExitResponse> _onExitRequested() async {
+    try {
+      if (!await mayQuit()) return AppExitResponse.cancel;
+      return AppExitResponse.exit;
+    } finally {
+      onQuitAnswered();
     }
   }
 

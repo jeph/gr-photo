@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:ui' show AppExitResponse;
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -259,7 +260,7 @@ void main() {
     'closing what covers Shoot keeps the Wi-Fi join asked for there',
     (tester) async {
       final app = await _open(tester, connectWhenNearby: false);
-      app.models.desktopNavigation.showCamera(_first);
+      unawaited(app.models.desktopNavigation.showCamera(_first));
       await _click(tester, 'sidebar-shoot');
       await _until(tester, app, ConnectionStatus.bluetooth);
       unawaited(app.models.connection.disconnect());
@@ -428,6 +429,56 @@ void main() {
     await tester.runAsync(other.close);
   }, variant: onMac);
 
+  testWidgets('a page the user is asked about and stays on is not left for '
+      'another page or camera, nor by quitting', (tester) async {
+    final app = await _open(
+      tester,
+      connectWhenNearby: false,
+      before: _addSecond,
+    );
+    final navigation = app.models.desktopNavigation;
+    var asked = 0;
+    Completer<bool>? answer;
+    final stopAsking = navigation.askBeforeLeaving(() {
+      asked++;
+      return (answer = Completer()).future;
+    });
+
+    var answered = 0;
+    Future<void> answerWith({required bool leave}) async {
+      await pumpUntil(tester, () => asked > answered, reason: 'the question');
+      expect(asked, ++answered);
+      answer!.complete(leave);
+      await pumpRounds(tester, 5);
+    }
+
+    await _click(tester, 'sidebar-looks');
+    // The question is still open: this is not a second one.
+    await _click(tester, 'sidebar-shoot');
+    await answerWith(leave: false);
+    expect(navigation.page, DesktopPage.library);
+
+    await _click(tester, 'sidebar-camera-$_second');
+    await answerWith(leave: false);
+    expect(navigation.page, DesktopPage.library);
+    expect(app.models.cameras.current?.serial, _first);
+
+    final quit = tester.binding.handleRequestAppExit();
+    await answerWith(leave: false);
+    expect(await quit, AppExitResponse.cancel);
+
+    await _click(tester, 'sidebar-looks');
+    await answerWith(leave: true);
+    expect(navigation.page, DesktopPage.looks);
+
+    stopAsking();
+    await _click(tester, 'sidebar-settings');
+    expect(asked, 4);
+    expect(navigation.page, DesktopPage.settings);
+    expect(await tester.binding.handleRequestAppExit(), AppExitResponse.exit);
+    await app.dispose();
+  }, variant: onMac);
+
   testWidgets('a camera forgotten on its page gives way to the other one, and '
       'the last one to the welcome screen', (tester) async {
     final app = await _open(
@@ -480,6 +531,7 @@ void main() {
   testWidgets('the toolbar and the empty sidebar drag the window; a double '
       'click is the title bar’s; a button is only a button', (tester) async {
     final app = await _open(tester, connectWhenNearby: false);
+    app.desktopWindow!.actions.clear();
     final actions = app.desktopWindow!.actions;
     await tester.dragFrom(const Offset(700, 26), const Offset(30, 10));
     await tester.dragFrom(const Offset(100, 500), const Offset(30, 10));

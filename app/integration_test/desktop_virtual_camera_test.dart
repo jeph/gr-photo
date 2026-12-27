@@ -1,8 +1,10 @@
+import 'dart:async';
 import 'dart:ui' show PointerDeviceKind;
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:grphoto/main.dart' as app;
+import 'package:grphoto/src/app/desktop_shell.dart';
 import 'package:grphoto/src/downloads/domain/media_saver.dart';
 import 'package:grphoto/src/downloads/domain/save_destination.dart';
 import 'package:grphoto/src/library/presentation/desktop_library_page.dart';
@@ -13,6 +15,7 @@ import 'package:grphoto/src/settings/domain/download_album.dart';
 import 'package:grphoto/src/settings/domain/settings.dart';
 import 'package:grphoto/src/shared/scope.dart';
 import 'package:grphoto/src/shared/widgets/desktop_pressable.dart';
+import 'package:grphoto/src/shared/window/desktop_window.dart';
 import 'package:grphoto/src/shoot/presentation/desktop_shoot_page.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -42,6 +45,7 @@ void main() {
       await _viewer(tester);
       await _shootWithRemote(tester, camera);
       await _shootInLiveView(tester, camera);
+      await _looks(tester);
       await _wifiDrops(tester, camera);
       await _newShot(tester, camera);
       await _cameraOffAndOn(tester, camera);
@@ -234,6 +238,40 @@ Future<void> _shootInLiveView(
     tester,
     () => viewer.evaluate().isEmpty,
     reason: 'the viewer closed',
+  );
+  await tapWhenShown(tester, const Key('sidebar-library'));
+  await _waitForState(tester, _onWifi);
+}
+
+/// The look in C1 is changed, saved and loaded into C2. Quitting with changes
+/// that are not saved asks first, and Cancel keeps the app.
+Future<void> _looks(WidgetTester tester) async {
+  await tapWhenShown(tester, const Key('sidebar-looks'));
+  await pumpUntil(
+    tester,
+    () => find.text('Tokyo Night').evaluate().isNotEmpty,
+    reason: 'the look in C1',
+  );
+  await tapWhenShown(tester, const Key('looks-slot-1'));
+  await tapWhenShown(tester, const Key('look-base-next'));
+
+  final shell = tester.element(find.byType(DesktopShell));
+  final window = Provided.of<DesktopWindow>(shell);
+  // The second one must not quit past the question about the first.
+  unawaited(window.perform(WindowAction.quit));
+  unawaited(window.perform(WindowAction.quit));
+  await tapWhenShown(tester, const Key('look-leave-cancel'));
+
+  await tapWhenShown(tester, const Key('look-save'));
+  await tapWhenShown(tester, const Key('looks-name-ok'));
+  await tapWhenShown(tester, const Key('look-load'));
+  await tapWhenShown(tester, const Key('look-load-2'));
+  await tapWhenShown(tester, const Key('looks-load-confirm'));
+  await tapWhenShown(tester, const Key('look-editor-back'));
+  await pumpUntil(
+    tester,
+    () => find.text('In C2').evaluate().isNotEmpty,
+    reason: 'the look in C2',
   );
   await tapWhenShown(tester, const Key('sidebar-library'));
   await _waitForState(tester, _onWifi);
