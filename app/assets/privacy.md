@@ -1,15 +1,15 @@
 # GR Photo privacy policy
 
-Last updated: 16 December 2026
+Last updated: 27 December 2026
 
-GR Photo is an app for Ricoh GR cameras. It pairs with your camera over Bluetooth (or connects directly over Wi-Fi for a GR II), connects to the camera's own Wi-Fi network, and lets you browse and download your photos and videos and shoot remotely. If you turn geotagging on, it also uses your phone's location to add the place to your photos (see Your location below). GR Photo has no accounts, no analytics, no advertising and no crash reporting. It sends nothing to the developer. The one thing it fetches from the internet is the map of where a photo was taken, from OpenFreeMap (see The map below).
+GR Photo is an app for Ricoh GR cameras. It pairs with your camera over Bluetooth (or connects directly over Wi-Fi for a GR II), connects to the camera's own Wi-Fi network, and lets you browse and download your photos and videos and shoot remotely. If you turn geotagging on, it also uses your phone's location to add the place to your photos (see Your location below). GR Photo has no accounts, no analytics, no advertising and no crash reporting. It sends nothing to the developer. The only thing it fetches from the internet is the map of where a photo was taken, from OpenFreeMap (see The map below); the standalone Android APK also gets its own updates from GitHub. This policy speaks of your phone; what is different on a Mac is under GR Photo on a Mac.
 
 ## What GR Photo keeps on your phone
 
 GR Photo keeps the following in its own app storage on your phone:
 
 - Your settings: the theme, the language if you chose one, whether GR Photo connects to your camera when it is nearby, the auto-disconnect time, the name of the album your downloads are saved to if you changed it, the folder your downloads are saved to if you chose one (its name and what your phone needs to find it again), the Shoot mode you used last and whether debug logging is on.
-- Your paired cameras: the name you gave each one, its model, serial number, firmware version, Bluetooth name and address (for Bluetooth cameras), the identifier your phone uses for it, when you paired or added it, whether your phone has already joined its Wi-Fi, whether Live geotagging, Background geotagging and Sync camera clock are on for it, and for a Wi-Fi-only camera (GR II) the camera's Wi-Fi network name and password you entered.
+- Your paired cameras: the name you gave each one, its model, serial number, firmware version, Bluetooth name and address (for Bluetooth cameras), the identifier your phone uses for it, when you paired or added it, whether your phone has already joined its Wi-Fi, whether Live geotagging, Background geotagging and Sync camera clock are on for it, whether its Store Location Info setting still has to be changed to match, and for a Wi-Fi-only camera (GR II) the camera's Wi-Fi network name and password you entered.
 - A record of your downloads: which files from which camera you have saved, with the date and size the camera reported for each (so GR Photo notices when a camera later holds a different file under the same name), and downloads still waiting.
 - Your saved looks: the name you gave each one, its Image Control settings, where it came from (a photo's file name or a Custom slot) and, for a look saved from a photo, a smaller copy of that photo, which way up it was taken and the Image Control settings it was taken with.
 - Copies of what your cameras sent, so the Library opens quickly: the list of files on each camera with their date, size and orientation, thumbnails and previews, videos you played, and files that are still being downloaded. These are kept in the app's cache, which your phone may clear when it needs space. GR Photo keeps the thumbnails and previews of all your cameras to 256 MB and the videos you played to 1 GB: when they grow past that, it deletes the ones you looked at or played longest ago first, and fetches them from the camera again when you open them. It does not delete what is on screen, a video while it is open or a video still being copied.
@@ -104,6 +104,21 @@ GR Photo does not use your phone's camera, microphone or contacts, and it uses y
 - The parts of the map kept on your phone have no button of their own: clearing GR Photo's storage in your phone's settings, or uninstalling GR Photo, deletes them.
 - Uninstalling GR Photo deletes everything GR Photo keeps on your phone, including the location history, the parts of the map and the debug log. Photos and videos you saved to your photo library or to a folder stay there.
 
+## GR Photo on a Mac
+
+On a Mac, GR Photo keeps the same things on your Mac as on a phone, with these differences.
+
+- It does not use your location, has no geotagging and shows no map, so it keeps no location history and no parts of the map. It does not check for updates. It connects to your camera only and makes no connection to the internet.
+- It also keeps these settings: the size of the thumbnails in the Library, whether the details beside them are shown, and whether GR Photo asks before joining the camera's Wi-Fi takes your Mac offline.
+- Downloads are saved as files in a folder called GR Photo in your Pictures folder, or in the folder you choose in Settings, and not in Photos.
+- GR Photo keeps its settings, paired cameras, looks, record of downloads and debug log in the Application Support folder of your user account's Library, a few notes for itself in its preferences there, and copies of what your cameras sent in the Caches folder there. Other apps you run on your Mac can read these files. Time Machine and other backups of your Mac can include them, apart from the caches, which Time Machine leaves out. That includes the debug log; clear it first if you don't want that.
+- When you pair a camera, macOS asks for an administrator's password. macOS checks it, and GR Photo never sees it. With that approval GR Photo turns on a Bluetooth setting of macOS that covers the whole Mac, called OverrideInitiatorKeys, pairs the camera, and puts the setting back as it was. This restarts Bluetooth twice. Until the setting is back, GR Photo keeps a note that it turned it on, with the value it had before, so that it can offer to finish if it was interrupted.
+- To join the camera's Wi-Fi, GR Photo gives macOS the network's name and password, and macOS saves both among its known networks and in your keychain. When GR Photo leaves the Wi-Fi it removes the network and the password again. It keeps the network's name in its preferences until that is done and your Mac is off the network, so that it can finish after it was closed early. On a Mac where only an administrator may remove a network, macOS can go on listing the camera's.
+- When pairing, GR Photo gives the camera the name Mac, not the name of your Mac.
+- macOS asks you to allow Bluetooth, and can ask you to allow GR Photo to find devices on your local network. GR Photo uses both only for your camera. It asks for no other permission.
+- The debug log stays in the Application Support folder unless you export it and choose where to send or save it.
+- Moving GR Photo to the Trash does not delete what it keeps in your Library folder. Forget camera, Delete in a look's menu and Clear log delete it as on a phone. To delete everything, also delete the folders and the preferences file named io.jeph.grphoto in Application Support, Caches and Preferences in your Library folder. Your downloads stay where they were saved.
+
 ## Children
 
 GR Photo is not directed at children. It sends no personal information about anyone, children included, to the developer. The only requests to third parties are for maps and, in the standalone Android APK, app updates.
@@ -114,4 +129,4 @@ If you have a question about this policy or about GR Photo, contact jeph, GR Pho
 
 ## Changes to this policy
 
-When GR Photo changes what it keeps on your phone, what it sends or the permissions it asks for, this policy is updated in the next version of the app and the date at the top changes.
+When GR Photo changes what it keeps on your phone or Mac, what it sends or the permissions it asks for, this policy is updated in the next version of the app and the date at the top changes.

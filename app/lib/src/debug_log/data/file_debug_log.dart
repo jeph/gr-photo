@@ -81,11 +81,12 @@ final class FileDebugLog extends ChangeNotifier implements DebugLog {
     return log;
   }
 
-  /// Where the log lives on this phone: on Android the app's external files
+  /// Where the log lives on this device: on Android the app's external files
   /// directory, so `adb pull /sdcard/Android/data/<appId>/files/debug-log`
-  /// works on a release build; on iOS the application support directory.
-  /// Backups never include it, as they hold none of the app's data
-  /// (`android:allowBackup`, `AppDelegate.excludeAppDataFromBackup`).
+  /// works on a release build; elsewhere the application support directory.
+  /// A phone's backups never include it, as they hold none of the app's data
+  /// (`android:allowBackup`, `AppDelegate.excludeAppDataFromBackup`); a Mac's
+  /// can.
   static Future<Directory> platformDirectory() async {
     final base = Platform.isAndroid
         ? await getExternalStorageDirectory() ??

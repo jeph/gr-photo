@@ -1,6 +1,6 @@
 # GR Photo on macOS: pairing, Wi-Fi and distribution
 
-A design for a macOS version of GR Photo. `app/macos` has the desktop layout (`AGENTS.md`, Desktop layout). The camera layer's part of pairing (§3) and of the Wi-Fi (§5) are built and tried in a virtual machine, not yet on a real Mac with a camera. The hard part is pairing, because a Mac that pairs normally can never reconnect to the camera. The design pairs with a macOS debug setting switched on for that one pairing, then puts the Mac back as it was.
+How GR Photo works on macOS, and why. The app is built, with its own layout (`AGENTS.md`, Desktop layout), pairing (§3) and the camera's Wi-Fi (§5), and tried in a virtual machine with a simulated camera. It has not run on a real Mac with a camera yet: §7 has that test step by step. It is not released. The hard part is pairing, because a Mac that pairs normally can never reconnect to the camera. The design pairs with a macOS debug setting switched on for that one pairing, then puts the Mac back as it was.
 
 Status of each statement: **observed** (our own hardware runs, GR IV HDF, fw 1.20, macOS 27, 2026-11-07, in the [results log](hardware-validation.md#4-results-log)), **observed in the VM** (macOS 27.2 under Tart, which has no Bluetooth radio, 2026-12-26; §8), **found in code** (disassembly of that macOS's `bluetoothd`), **reported** (measured by [nimbus-ricoh-grabber](https://github.com/njoubert/nimbus-ricoh-grabber), a macOS app built on these notes, on a GR IV, fw 1.21, macOS 27.2.1; its write-up `docs/spikes/2026-12-25-ble-wifi-spike.md`, read 2026-12-26; not reproduced by us), **design** (our choice), **inferred** or **unknown**. That project is GPL-3.0: use its findings, not its code.
 
@@ -48,7 +48,7 @@ No other device has been tested with the setting on, by us or in the reported ru
 
 ## 3. Pairing flow
 
-A design, built in the camera layer: `GuardedPairingRun` does the steps and `LeftoverPairingSetting` the check at launch (`packages/gr_camera/lib/src/guarded_pairing.dart`). How the root process works is below.
+A design, built: `DesktopPairingSheet` leads the user through it, `GuardedPairingRun` does the steps and `LeftoverPairingSetting` the check at launch (`packages/gr_camera/lib/src/guarded_pairing.dart`). How the root process works is below.
 
 The app asks for administrator rights when the user pairs a camera, not when GR Photo is installed: the setting must be on only while the camera shows Execute Pairing. Most users pair one camera once and see one prompt.
 
@@ -207,29 +207,85 @@ The main risk is that the setting is undocumented and Apple can remove it in any
 
 The root step works in a VM: one approval sets the override, stays while the user pairs and restores it, also after a cancel, a timeout and an app that is killed, and the launch check finds what a killed root process left (§3).
 
-Still to settle on a real Mac with a camera:
+The app is complete and its flows pass against the virtual camera. What is left needs a real Mac with a camera.
 
-1. Does the root process find the log line of the real `bluetoothd`, and how long does that take on a Mac with a large log?
-2. How long is Bluetooth away at each restart, does CoreBluetooth report it as `resetting`, and does the app hear the camera again afterwards under the same identifier?
-3. Do headphones, a keyboard and a mouse paired beforehand all come back after both restarts and keep working?
-4. Does the whole run pair a GR IV, and does the reconnect that proves it work as soon as Bluetooth is back?
-5. Does our own GR IV HDF still reconnect after the override is removed and after the Mac restarts? The first is reported on another body and firmware; the second is unknown.
-6. Does the root process work with System Integrity Protection on, which the VM has off, for a user who isn't an administrator and types another one's name, and with Touch ID?
-7. What does the prompt look like for a build with a Developer ID, and on macOS versions before 27?
+### The first test, in order
 
-For the network (§5), once a Mac can join the camera, with debug logging on:
+The order goes from what changes nothing to what changes most, and each step relies on the ones before it. Stop at the first step that fails and keep the log; if that leaves the Bluetooth setting on, turn it off first (below).
 
-1. Does a join work with the passphrase on standard input, how long does it take after the Wi-Fi-on write, and what does each `networksetup.done` line in the log say? Once with the camera on WPA3 and 5 GHz.
-2. After Disconnect Wi-Fi: is the camera gone from the known networks in System Settings and from Passwords, did macOS ask for anything, what did `deletePasswords.done` say for `user`, and how long until the Mac is back on its own network? Does removing the network alone already end the connection?
-3. With Ethernet on a `192.168.0.x` network whose router is `192.168.0.1`, do the Library and live view reach the camera? A connection from the right source address left on the right interface in a VM.
-4. Kill the app while it is on the camera's Wi-Fi and start it again: does the log say `stillOnCamera`, and does connecting and disconnecting again bring the Mac back? The same with Bluetooth turned off before quitting.
-5. Close the lid during a download and open it a minute later: is the loss noticed, and does the download carry on?
-6. Does macOS ask for local network access, and what does the app show after Don't Allow?
-7. On a Mac that requires an administrator password for system-wide settings, does the join ask for one?
-8. Does the Mac stay online with Wi-Fi above Ethernet in the service order?
-9. What do common VPNs do to the camera's traffic, and does binding to the interface get past them?
+What this writes to the camera: its clock and its list of paired devices; the drive mode, which the self-timer of step 14 changes; the exposure value changed in step 18; and a Custom slot if step 15 loads one. Steps 14 and 18 also add pictures to the card. Note the drive mode and the exposure values before those steps and set them back afterwards.
 
-GR III and GR IIIx pairing from a Mac is untested.
+**Before.** Use the dev build, whose debug log is on from the start: `cd app && flutter build macos --debug`, then open `app/build/macos/Build/Products/Debug-dev/GR Photo Dev.app`. Have a mouse, keyboard or headphones paired with the Mac, a charged camera with a few photos, and the Mac on its usual Wi-Fi without Ethernet or a VPN. Delete this Mac from the camera's Paired Devices and the camera from the Mac's Bluetooth settings if either has the other. Write down the output of `defaults read /Library/Preferences/com.apple.MobileBluetooth.debug`; "does not exist" is the usual one. After each part, Settings › About › Export log saves the log. It holds the camera's Wi-Fi password and serial number, so keep it off the repository (Personal data in `AGENTS.md`).
+
+**If the Bluetooth setting stays on.** The app then says "The temporary Bluetooth setting is still on", or offers to put it back at the next start after a crash or a power cut. Have a built-in or wired keyboard and pointer at hand, since Bluetooth ones drop.
+
+- Choose **Turn it off** in the app, or start the app again and accept its offer.
+- Only if that fails, quit the app and do it by hand. These touch that one key and leave any others of the `LE` section alone. If there was no value before:
+
+  ```sh
+  sudo /usr/libexec/PlistBuddy -c 'Delete :LE:OverrideInitiatorKeys' /Library/Preferences/com.apple.MobileBluetooth.debug.plist
+  ```
+
+  If it had one, put that number in place of `N`:
+
+  ```sh
+  sudo defaults write /Library/Preferences/com.apple.MobileBluetooth.debug LE -dict-add OverrideInitiatorKeys -int N
+  ```
+
+  Then restart Bluetooth, without which the setting stays in effect, and check with `defaults read` as in step 7:
+
+  ```sh
+  sudo killall bluetoothd
+  ```
+
+**A. Bluetooth scan.** Nothing changes yet.
+
+1. Switch the camera on and choose Add a camera. macOS asks for Bluetooth; allow it. The camera must be listed with its model and serial number within about 10 s.
+2. Switch the camera off with Action Mode set to stay on when it is off. The list must say that it is off, and that it is on again once it is.
+3. Cancel, choose Add a camera again, and check that it is found again.
+
+**B. The setting, without pairing.** Choose the camera and Continue. Look at the page about other devices, and approve macOS's prompt.
+
+4. How does the prompt read, and does Touch ID work in it? Cancel it the first time: nothing may have changed, and the sheet must say so. Approve it the second time.
+5. The log must show the lines of the root process in this order: `pid`, `before none`, `bluetoothd <number>`, `on`. How long from approval to `on`? `notInEffect` means that it did not find the log line of the real `bluetoothd`: pairing can't go on, and the design has to change.
+6. Do the mouse, keyboard and headphones drop and come back by themselves? Does the sheet move on to Execute Pairing by itself, and how long is Bluetooth away?
+7. Choose Cancel **without pairing**. The sheet must say that the settings are back, the log must end with `restored`, and in the output of `defaults read` `OverrideInitiatorKeys` must be gone, or have its old value if it had one. `{ }` is right too where the domain did not exist before: an empty file stays behind (§3). The other devices drop once more and must come back.
+
+**C. Pairing.** Repeat Continue and the approval, open Execute Pairing on the camera and choose Pair.
+
+8. Accept the code in macOS's window, then OK on the camera. The steps must reach "Connecting to … again", which is the proof that the pairing lasts, and then say that the camera is paired. The log must say `restored` before that connection. `proofFailed` means that the reconnect is the problem and not the pairing.
+9. Check the setting with `defaults read` again, as in step 7, and that the other devices still work.
+
+**D. Bluetooth only.** Close the Library's question with Not now.
+
+10. The camera's page shows Bluetooth as connected, the battery and the shots left.
+11. Quit the app and open it again: it must link by itself.
+12. Restart the Mac and do the same. Nobody has tried this yet.
+13. Switch the camera off with the button on its page, then on again. The first connection to an off camera may fail and the second hold (§4).
+14. Shoot › Remote: take a picture with a click and with Space, with and without the self-timer, and cancel one. Set the self-timer back.
+15. Looks: the three Custom slots appear with their names. Load a look into a slot only if its content may be replaced.
+
+**E. The camera's Wi-Fi.** The Mac goes offline from here until it disconnects.
+
+16. Open the Library, read the question and choose Join Wi-Fi. How long does it take, does macOS ask for anything (a password, local network access), and what does each `networksetup.done` line say? A `Could not find network` or two before the join are expected.
+17. The photos are listed with previews; open a RAW, a JPEG and a movie. Download one of each, then several at once, and open them in the Finder.
+18. Shoot › Live view: the picture, focusing by a click, changing an exposure value, a picture. Set the value back.
+19. Choose Disconnect Wi-Fi in the sidebar. How long until the Mac is back on its own network by itself? The camera must be gone from the known networks in System Settings › Wi-Fi and from Passwords. What does `deletePasswords.done` say for `user`, which can't be tested in a VM? Does macOS leave the network already when it is removed, before the camera's Wi-Fi goes off? The log must not say `stillOnCamera: true` afterwards.
+20. Join again and quit the app with ⌘Q: the log must have `exit.disconnect`, and the Mac must return to its own network.
+
+**F. What goes wrong in use.** Only once A to E work.
+
+21. Switch the camera off while the Library is open, and carry it out of reach and back. The app must notice, say so, and carry on.
+22. Force the app to quit while it is on the camera's Wi-Fi, and start it again. It must say that the Mac is still on a camera's Wi-Fi, and connecting and disconnecting again must bring the Mac back. The same with Bluetooth turned off before quitting.
+23. Close the lid during a download and open it a minute later: is the loss noticed, and does the download carry on?
+24. Refuse local network access in System Settings › Privacy & Security and join: what does the app show?
+25. With Ethernet connected: nothing is asked, the sidebar says that the Mac stays online, and it does, with Ethernet above Wi-Fi in the service order and below it. Again with a network whose router is `192.168.0.1`.
+26. With a common VPN on: does the camera's traffic get through?
+27. Force the app to quit at the page about Execute Pairing: the setting must be put back within seconds, and nothing may be offered at the next start.
+
+**G. Other Macs, cameras and settings.** As they become available: the camera set to WPA3 and 5 GHz; a GR III or GR IIIx, whose pairing from a Mac nobody has tried; a user who is no administrator and types another one's name; a Mac that requires an administrator password for system-wide settings, both joining and disconnecting; macOS before 27; and a build signed with a Developer ID, whose prompt reads differently. System Integrity Protection was off in the VM, so part B on any normal Mac is its test.
+
+Record the answers with the date, body, firmware and macOS version, here and in the [results log](hardware-validation.md#4-results-log).
 
 ## 8. Testing in a virtual machine
 
