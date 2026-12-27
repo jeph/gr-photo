@@ -228,6 +228,15 @@ final class FakeGrCamera {
   bool _apReady = false;
   bool _apGone;
   bool _wlanBroken = false;
+
+  /// The camera is switched to movies, in which it refuses to turn its Wi-Fi
+  /// on (connection-lifecycle.md, "When the camera refuses"). Wi-Fi that is up
+  /// stays as it is \[design\].
+  bool movieMode = false;
+
+  /// The camera refuses to turn its Wi-Fi on without a reason it tells, as a
+  /// GR IV did from one start until the next.
+  bool refusesWifi = false;
   bool _joined = false;
   bool _dropArmed = false;
   int _wlanGeneration = 0;

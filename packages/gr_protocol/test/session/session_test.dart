@@ -75,6 +75,16 @@ final class BondedCamera implements BleTransport {
   /// While set, a read of the Wi-Fi SSID waits for it.
   Completer<void>? holdSsidRead;
 
+  /// While set, a WLAN write is answered with it, as by a camera that refuses
+  /// Wi-Fi.
+  BleException? wlanRefusal;
+
+  /// Capture Mode's byte: 0 still, 2 movie.
+  int captureMode = 0;
+
+  /// While set, a read of Capture Mode fails with it.
+  BleException? captureModeError;
+
   /// What a scan delivers; no advertisements when null.
   StreamController<BleAdvertisement>? advertising;
 
@@ -223,6 +233,12 @@ final class _Link implements BleConnection {
       await camera.holdSecurityRead?.future;
       return Uint8List.fromList([camera.security]);
     }
+    if (uuid == GrBleCatalog.captureMode.uuid) {
+      camera.ops.add('read capture mode');
+      if (camera.captureModeError case final error?) throw error;
+      final mode = camera.captureMode;
+      return Uint8List.fromList([mode]);
+    }
     final values = {
       GrBleCatalog.serialNumber.uuid: '1234567',
       GrBleCatalog.modelName.uuid: 'RICOH GR IV HDF',
@@ -258,6 +274,7 @@ final class _Link implements BleConnection {
     }
     if (uuid == GrBleCatalog.networkType.uuid) {
       camera.ops.add('write wlan ${value.single}');
+      if (camera.wlanRefusal case final refusal?) throw refusal;
     }
     if (uuid == GrBleCatalog.cameraPower.uuid) {
       camera.ops.add('write power ${value.single}');
@@ -973,6 +990,66 @@ void main() {
         ),
       );
       expect(wifi.joins, hasLength(1));
+    });
+
+    group('of a camera that does not turn its Wi-Fi on', () {
+      const refusal = BleException(
+        BleErrorCode.transport,
+        'Unknown ATT error. (128)',
+      );
+
+      Future<(BondedCamera, WifiUnavailable?)> refused({
+        BleException error = refusal,
+        int captureMode = 0,
+        BleErrorCode? captureModeError,
+      }) async {
+        final camera = BondedCamera()
+          ..wlanRefusal = error
+          ..captureMode = captureMode
+          ..captureModeError = captureModeError == null
+              ? null
+              : BleException(captureModeError, 'read failed');
+        final wifi = RecordingWifi();
+        final s = withWifi(camera, wifi);
+        await s.connectBluetooth(deviceId: 'cam');
+        WifiUnavailable? why;
+        try {
+          await s.startWifi();
+          fail('Wi-Fi started');
+        } on GrSessionException catch (e) {
+          why = e.wifiUnavailable;
+        }
+        expect(wifi.joins, isEmpty);
+        await s.close();
+        return (camera, why);
+      }
+
+      test('says so, and that it is in movie mode when it is', () async {
+        expect((await refused()).$2, WifiUnavailable.refused);
+        expect(
+          (await refused(captureMode: BleCaptureMode.movie.wire)).$2,
+          WifiUnavailable.movieMode,
+        );
+        // Its answer to WLAN-on is enough.
+        expect(
+          (await refused(captureModeError: BleErrorCode.gatt)).$2,
+          WifiUnavailable.refused,
+        );
+      });
+
+      test('blames a link that failed on nothing at the camera', () async {
+        final (camera, why) = await refused(
+          error: const BleException(BleErrorCode.notConnected, 'link dropped'),
+        );
+        expect(why, isNull);
+        expect(camera.ops, isNot(contains('read capture mode')));
+
+        // It drops only while the camera is asked why.
+        final (_, dropped) = await refused(
+          captureModeError: BleErrorCode.notConnected,
+        );
+        expect(dropped, isNull);
+      });
     });
 
     group('that fails after a join was asked for', () {
@@ -2165,6 +2242,30 @@ void main() {
         ..loseNetwork();
       expect((await gaveUp).fields, {'attempts': 1, 'wifiUnavailable': 'off'});
       expect(kinds.where((k) => k == 'recovery.attempt'), hasLength(1));
+      await s.close();
+    });
+
+    test('is tried for again while the camera refuses to turn its Wi-Fi on, '
+        'which it does in the end', () async {
+      final camera = BondedCamera();
+      final wifi = JoiningWifi();
+      final server = await CameraServer.start();
+      final s = wifiSession(camera, wifi, server);
+      await s.connect(deviceId: 'cam');
+
+      final failed = next(s, 'recovery.failed');
+      final recovered = next(s, 'recovery.done');
+      server.props = null;
+      camera.wlanRefusal = const BleException(
+        BleErrorCode.transport,
+        'Unknown ATT error. (128)',
+      );
+      wifi.loseNetwork();
+      await failed;
+      camera.wlanRefusal = null;
+      server.props = cameraProps;
+      await recovered;
+      expect(s.phase, GrSessionPhase.connected);
       await s.close();
     });
 

@@ -1,4 +1,5 @@
 • Korjattu: GR II:n lisääminen jäi joskus jumiin yhdistettäessä.
 • Korjattu: näytönlukijat eivät aina voineet painaa laukaisinta tai vaihtaa Kaukolaukaisimen ja Live-kuvan välillä.
 • Korjattu: tyyli, jonka nimi oli esimerkiksi japaniksi, venäjäksi tai kreikaksi, ei siirtynyt paikkoihin C1–C3.
-• Korjattu: kun Bluetooth poistettiin käytöstä ja otettiin taas käyttöön, kameroita ei joskus löytynyt tai niihin ei saatu yhteyttä ennen kuin sovellus käynnistettiin uudelleen.
+• Korjattu: kun Bluetooth suljettiin ja avattiin, kameroihin ei joskus saatu yhteyttä ennen sovelluksen uudelleenkäynnistystä.
+• GR Photo neuvoo, mitä tehdä, jos kameran Wi-Fi ei mene päälle.

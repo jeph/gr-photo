@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:clock/clock.dart';
 import 'package:flutter/foundation.dart';
 import 'package:gr_camera/gr_camera.dart';
 import 'package:grphoto/src/cameras/domain/camera_store.dart';
@@ -709,12 +710,26 @@ final class ConnectionController extends ChangeNotifier {
     _failure = null;
     _unusedWifiLeft = unused;
     notifyListeners();
-    final stopping = _stoppingWifi = session.stopWifi(
-      reason: reason,
-      powerOffIfWoken: powerOff,
+    final stopping = _stoppingWifi = _stopWifi(
+      session,
+      reason,
+      powerOff: powerOff,
     );
     await stopping;
     if (_bleGaveUp && identical(session, _session)) await _relinkLater();
+  }
+
+  Future<void> _stopWifi(
+    CameraSession session,
+    WifiStopReason reason, {
+    required bool powerOff,
+  }) async {
+    await session.stopWifi(reason: reason, powerOffIfWoken: powerOff);
+    // A start that failed within [_shortestJoin] left nothing to stop, and a
+    // camera it woke is still on.
+    if (powerOff && identical(session, _session)) {
+      await session.powerOffIfWoken();
+    }
   }
 
   void answerWifiConsent({required bool join}) {
@@ -859,9 +874,15 @@ final class ConnectionController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// A join that fails is under way for at least this long: a camera that
+  /// refuses answers within 50 ms, and the page would only flicker when the
+  /// user tries again \[design\].
+  static const _shortestJoin = Duration(milliseconds: 700);
+
   Future<void> _startWifi({required bool quiet}) async {
     final session = _session;
     if (session == null) return;
+    final started = clock.now();
     final generation = _generation;
     final run = ++_wifiRun;
     bool stale() => generation != _generation || run != _wifiRun;
@@ -880,6 +901,11 @@ final class ConnectionController extends ChangeNotifier {
       await session.startWifi();
     } on Object catch (e) {
       if (stale()) return;
+      final left = _shortestJoin - clock.now().difference(started);
+      if (!quiet && left > Duration.zero) {
+        await Future<void>.delayed(left);
+        if (stale()) return;
+      }
       return _wifiFailed(_failureFor(e, ConnectStep.wifi));
     }
     if (stale()) return;
@@ -1035,7 +1061,7 @@ final class ConnectionController extends ChangeNotifier {
   /// A loss in the background is instead joined again on return, as the OS
   /// only joins camera networks for the app in front; not when the user
   /// declined, nor for a camera that is off, which joining would turn on, nor
-  /// where this device's Wi-Fi can't join ([unavailable]).
+  /// where joining again can't help ([unavailable]).
   void _wifiGaveUp({
     required bool wifiOnly,
     required bool noBle,
@@ -1132,6 +1158,8 @@ final class ConnectionController extends ChangeNotifier {
   }) => switch (unavailable) {
     WifiUnavailable.off => ConnectFailureKind.wifiOff,
     WifiUnavailable.missing => ConnectFailureKind.wifiMissing,
+    WifiUnavailable.refused => ConnectFailureKind.wifiRefused,
+    WifiUnavailable.movieMode => ConnectFailureKind.wifiMovieMode,
     null when environment.computerNetwork.value?.addressConflict ?? false =>
       ConnectFailureKind.wifiAddressConflict,
     null when vpnSuspected => ConnectFailureKind.wifiVpn,

@@ -2,3 +2,4 @@
 • Opraveno: čtečky obrazovky někdy nemohly stisknout spoušť ani přepnout mezi režimy Ovladač a Živý náhled.
 • Opraveno: vzhledy s názvy například v japonštině, ruštině nebo řečtině se nenačetly do C1 až C3.
 • Opraveno: po vypnutí a zapnutí Bluetooth se fotoaparáty někdy nenašly nebo se nepřipojily, dokud se aplikace nespustila znovu.
+• GR Photo teď poradí, co dělat, když fotoaparát nezapne své Wi-Fi.

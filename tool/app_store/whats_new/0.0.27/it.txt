@@ -1,4 +1,5 @@
 • Corretto: l'aggiunta di una GR II a volte si bloccava durante la connessione.
 • Corretto: gli screen reader non sempre riuscivano a premere il pulsante di scatto o a passare tra Telecomando e Live view.
-• Corretto: gli stili con nomi in altri alfabeti, come giapponese, russo o greco, non venivano caricati in C1-C3.
-• Corretto: dopo aver disattivato e riattivato il Bluetooth, a volte le fotocamere non venivano trovate o collegate finché non si riavviava l'app.
+• Corretto: gli stili con nomi in giapponese, russo o greco, ad esempio, non venivano caricati in C1-C3.
+• Corretto: dopo aver disattivato e riattivato il Bluetooth, a volte le fotocamere non venivano trovate fino al riavvio dell'app.
+• GR Photo dice cosa fare se il Wi-Fi non si attiva.

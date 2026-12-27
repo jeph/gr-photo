@@ -115,8 +115,8 @@ final class GrSessionException implements Exception {
   /// camera network.
   bool get wifiVpnSuspected => cause is WifiJoinVpnSuspected;
 
-  /// Set when this device's Wi-Fi is off or missing; joining again fails
-  /// the same way until the user changes that.
+  /// Set when only the user can change what is in the way: this device's
+  /// Wi-Fi, or what keeps the camera from turning its own on.
   WifiUnavailable? get wifiUnavailable => switch (cause) {
     final WifiUnavailable why => why,
     _ => null,
@@ -1318,8 +1318,9 @@ final class GrSession {
     _emit('ble.cameraOff');
   }
 
-  /// Reads the Wi-Fi credentials (once per session) and writes WLAN-on.
-  Future<void> _wlanOn() async {
+  /// Reads the Wi-Fi credentials (once per session) and writes WLAN-on. A
+  /// camera that may still be [booting] is not asked why that failed.
+  Future<void> _wlanOn({bool booting = false}) async {
     final ble = _link(GrSessionPhase.wlanOn);
     final credentials =
         _credentials ??
@@ -1341,12 +1342,42 @@ final class GrSession {
     // Stopped or closed while the credentials were read: no WLAN-on.
     _checkWifiStopped(GrSessionPhase.wlanOn);
     _set(GrSessionPhase.wlanOn, 'wlan.on');
-    await _step(
-      GrSessionPhase.wlanOn,
-      'WLAN-on write',
-      () => ble.setWlan(on: true),
-    );
+    try {
+      await _step(
+        GrSessionPhase.wlanOn,
+        'WLAN-on write',
+        () => ble.setWlan(on: true),
+      );
+    } on GrSessionException catch (e) {
+      final why = booting ? null : await _wlanRefusal(ble, e.cause);
+      if (why == null) rethrow;
+      throw GrSessionException(e.phase, e.message, why);
+    }
     _wlanOnAt = DateTime.now();
+  }
+
+  /// Why the camera answered WLAN-on with an [error]; null when the link
+  /// failed instead. It refuses in movie mode, which GR WORLD asks it about
+  /// then too, and at times without a reason it tells
+  /// (research/protocol/connection-lifecycle.md, "When the camera refuses").
+  Future<WifiUnavailable?> _wlanRefusal(GrBleClient ble, Object? error) async {
+    bool answered(Object? error) =>
+        error is BleException &&
+        (error.code == BleErrorCode.gatt ||
+            error.code == BleErrorCode.transport);
+    if (!answered(error)) return null;
+    BleCaptureMode? mode;
+    try {
+      mode = (await ble.read(GrBleCatalog.captureMode)).value?.known;
+    } on Object catch (e) {
+      _emit('wlan.captureModeFailed', {'error': '$e'});
+      if (!answered(e)) return null;
+    }
+    if (!identical(ble, _ble)) return null;
+    _emit('wlan.refused', {'captureMode': mode?.name});
+    return mode == BleCaptureMode.movie
+        ? WifiUnavailable.movieMode
+        : WifiUnavailable.refused;
   }
 
   /// Reads WLAN Security again for credentials that had it present but
@@ -1399,7 +1430,7 @@ final class GrSession {
         },
         afterWrite: (settle) async {
           try {
-            await _wlanOn();
+            await _wlanOn(booting: true);
             _cameraOff = false;
             watching = true;
             final after = _afterWake = _settleAfterWake(settle);
@@ -2211,10 +2242,8 @@ final class GrSession {
           declined = true;
           break;
         }
-        if (e is GrSessionException && e.wifiUnavailable != null) {
-          unavailable = e.wifiUnavailable;
-          break;
-        }
+        unavailable = e is GrSessionException ? e.wifiUnavailable : null;
+        if (unavailable?.onThisDevice ?? false) break;
       }
     }
     _wifiRecovering = false;

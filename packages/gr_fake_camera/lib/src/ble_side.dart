@@ -429,6 +429,8 @@ extension on FakeGrCamera {
       GrBleCatalog.networkType =>
         _wlanEnabled ? BleNetworkType.ap.wire : BleNetworkType.off.wire,
       GrBleCatalog.driveMode => _driveMode,
+      GrBleCatalog.captureMode =>
+        (movieMode ? BleCaptureMode.movie : BleCaptureMode.still).wire,
       _ => null,
     };
     if (live != null) return Uint8List.fromList([live]);
@@ -484,6 +486,12 @@ extension on FakeGrCamera {
         if (first == BleNetworkType.ap.wire) {
           if (!_poweredOn || _wlanBroken) {
             throw const BleException(BleErrorCode.gatt, 'WLAN unavailable');
+          }
+          if (movieMode || refusesWifi) {
+            throw const BleException(
+              BleErrorCode.transport,
+              'Unknown ATT error.',
+            );
           }
           _enableWlan();
         } else {

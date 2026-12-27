@@ -2,3 +2,4 @@
 • Fixed screen readers not always being able to press the shutter or switch between Remote and Live view.
 • Fixed looks with names in other languages, such as Japanese, Russian or Greek, not loading into C1 to C3.
 • Fixed cameras sometimes not being found or connected after turning Bluetooth off and on, until the app was restarted.
+• GR Photo now tells you what to do when the camera doesn't turn its Wi-Fi on.

@@ -606,7 +606,7 @@ Working notes with more detail: `research/notes/ble/{CamSvcChars,WfbChars,WlanCh
 7. What exactly the 6 s guard protects (time since camera power-off). Is a shorter reconnect after power-off rejected? Firmware lead: at power-off the camera downloads its BT-only image into the radio ([firmware bonding §6.1](firmware-bonding.md#61-the-radio-runs-a-different-firmware-image-in-each-power-state)) **[inferred]**.
 
 **WLAN**
-8. WLAN: are SSID/passphrase fixed-length NUL-padded on read (the app strips `\u0000` [inferred])? What does `9111CDD0` read back while WLAN is on vs off? How long after the `01` write until the AP beacons? Which ATT error does the camera return when WLAN-on is refused (movie mode, USB connection)? Are new ssid/passphrase/freq/security values applied only at the next WLAN-on?
+8. WLAN: are SSID/passphrase fixed-length NUL-padded on read (the app strips `\u0000` [inferred])? What does `9111CDD0` read back while WLAN is on vs off? How long after the `01` write until the AP beacons? Which ATT error does it return when WLAN-on is refused in movie mode, and what made a camera in still mode refuse with `0x80` ([connection lifecycle](connection-lifecycle.md#when-the-camera-refuses))? Are new ssid/passphrase/freq/security values applied only at the next WLAN-on?
 9. Which models lack wlanFreq / security / available5GHz (GR III/IIIx vs GR IV)? Which branch selects the reduced settings apply?
 
 **Other characteristics and payloads**

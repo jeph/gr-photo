@@ -839,6 +839,10 @@
   "@connectionFailureWifiMissingTitle": {
     "description": "Title when the Mac has no Wi-Fi to join the camera's network with."
   },
+  "connectionFailureWifiMovieModeBody": "The camera is set to record video, and it can't turn its Wi-Fi on then. Switch it to photos, then try again.",
+  "@connectionFailureWifiMovieModeBody": {
+    "description": "Under connectionFailureWifiTitle: the camera itself refused to turn its Wi-Fi on because it is switched to recording video instead of taking photos."
+  },
   "connectionFailureWifiOffBody": "Turn on Wi-Fi on this Mac, then try again.",
   "@connectionFailureWifiOffBody": {
     "description": "Shown when Wi-Fi is turned off on the Mac."
@@ -846,6 +850,10 @@
   "connectionFailureWifiOffTitle": "Wi-Fi is off",
   "@connectionFailureWifiOffTitle": {
     "description": "Title when Wi-Fi is turned off on the Mac."
+  },
+  "connectionFailureWifiRefusedBody": "The camera didn't turn its Wi-Fi on. Unplug any USB cable, turn the camera off and on, then try again.",
+  "@connectionFailureWifiRefusedBody": {
+    "description": "Under connectionFailureWifiTitle: the camera itself refused to turn its Wi-Fi on, without saying why. Turning it off and on has helped; Ricoh says a USB connection can be the reason."
   },
   "connectionFailureWifiTitle": "Couldn't join {cameraName}'s Wi-Fi",
   "@connectionFailureWifiTitle": {
@@ -1582,6 +1590,10 @@
   "libraryDesktopDownloaded": "Downloaded",
   "@libraryDesktopDownloaded": {
     "description": "What a screen reader says after the name of a shot in the Mac Library whose files are all downloaded."
+  },
+  "libraryDesktopNoLocation": "None",
+  "@libraryDesktopNoLocation": {
+    "description": "In the details of a photo or video, after the label Location (geotagSection): the camera saved no location with it."
   },
   "libraryDesktopOpen": "Open",
   "@libraryDesktopOpen": {

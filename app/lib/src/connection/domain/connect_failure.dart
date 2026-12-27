@@ -34,6 +34,13 @@ enum ConnectFailureKind {
   /// turns it on.
   wifiOff,
 
+  /// The camera answers over Bluetooth but does not turn its Wi-Fi on, and
+  /// doesn't say why.
+  wifiRefused,
+
+  /// Like [wifiRefused], because the camera is in movie mode.
+  wifiMovieMode,
+
   /// This computer has no Wi-Fi the camera's network could be joined with.
   wifiMissing,
 

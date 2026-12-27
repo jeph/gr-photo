@@ -1,6 +1,6 @@
 # GR Photo on macOS: pairing, Wi-Fi and distribution
 
-How GR Photo works on macOS, and why. The app is built, with its own layout (`AGENTS.md`, Desktop layout), pairing (§3) and the camera's Wi-Fi (§5), and tried in a virtual machine with a simulated camera. It has not run on a real Mac with a camera yet: §7 has that test step by step. It is not released. The hard part is pairing, because a Mac that pairs normally can never reconnect to the camera. The design pairs with a macOS debug setting switched on for that one pairing, then puts the Mac back as it was.
+How GR Photo works on macOS, and why. The app is built, with its own layout (`AGENTS.md`, Desktop layout), pairing (§3) and the camera's Wi-Fi (§5), and tried in a virtual machine with a simulated camera. On a real Mac with a camera it has paired, joined the Wi-Fi and shown the photos (2026-12-27, below §7's list); most of the test in §7 is still to do. It is not released. The hard part is pairing, because a Mac that pairs normally can never reconnect to the camera. The design pairs with a macOS debug setting switched on for that one pairing, then puts the Mac back as it was.
 
 Status of each statement: **observed** (our own hardware runs, GR IV HDF, fw 1.20, macOS 27, 2026-11-07, in the [results log](hardware-validation.md#4-results-log)), **observed in the VM** (macOS 27.2 under Tart, which has no Bluetooth radio, 2026-12-26; §8), **found in code** (disassembly of that macOS's `bluetoothd`), **reported** (measured by [nimbus-ricoh-grabber](https://github.com/njoubert/nimbus-ricoh-grabber), a macOS app built on these notes, on a GR IV, fw 1.21, macOS 27.2.1; its write-up `docs/spikes/2026-12-25-ble-wifi-spike.md`, read 2026-12-26; not reproduced by us), **design** (our choice), **inferred** or **unknown**. That project is GPL-3.0: use its findings, not its code.
 
@@ -124,7 +124,7 @@ The flow is needed again for a second camera, after the pairing is deleted on ei
 
 ## 5. Wi-Fi
 
-What this section calls **found in code** was read in the `networksetup` and CoreWLAN of macOS 27, and **observed in a VM** was run in a macOS 27.2 VM, which has no Wi-Fi (§8), both on 2026-12-26. No join of GR Photo's own has run against a camera yet: everything about it is a design until then.
+What this section calls **found in code** was read in the `networksetup` and CoreWLAN of macOS 27, and **observed in a VM** was run in a macOS 27.2 VM, which has no Wi-Fi (§8), both on 2026-12-26. GR Photo's own joins worked with a camera on 2026-12-27 ([§7](#what-has-been-seen)); what isn't listed there is a design until it is seen.
 
 - **Join with `networksetup -setairportnetwork <interface> <network> -`**, which worked in our prototype with the passphrase as an argument (observed) and in the reported runs. `CWInterface.associate` failed with error -3900 on a camera set to WPA3 on 5 GHz (reported); whether WPA3 or missing Location access is the cause is unknown. `networksetup` calls CoreWLAN too (found in code), so the difference may be who asks.
 - **The passphrase goes in on standard input.** As an argument it is visible in the process list while the command runs (reported). With `-` in its place `networksetup` reads one line from standard input (its own help says so, found in code, and observed in a VM: the command waited for the line).
@@ -149,7 +149,7 @@ What this section calls **found in code** was read in the `networksetup` and Cor
 
 ### What GR Photo does on a Mac
 
-`MacWifiControl` (Dart) runs `networksetup`; `HostNetwork.swift` tells it about the Mac's connections. Design, untested with a camera:
+`MacWifiControl` (Dart) runs `networksetup`; `HostNetwork.swift` tells it about the Mac's connections. Design, seen with a camera only where [§7](#what-has-been-seen) says so:
 
 - **Join.** Repeat `networksetup` until the time is over, a second apart. A join succeeds when the Wi-Fi interface has an address in `192.168.0.0/24`; without one after 15 s it is tried again. A home network can use the same addresses, so an address the Mac had there before is distrusted for 2 s, and the serial number in `/v1/props` stays the proof. Wi-Fi that is off, and a Mac without Wi-Fi, fail at once as `WifiUnavailable.off` and `.missing`, and end the recovery of a lost connection too.
 - **Loss.** The connection is lost when that address leaves the Wi-Fi interface (`SCDynamicStore`, `State:/Network/Interface/<name>/IPv4`; its reports were observed in a VM on other interfaces).
@@ -208,6 +208,18 @@ The main risk is that the setting is undocumented and Apple can remove it in any
 The root step works in a VM: one approval sets the override, stays while the user pairs and restores it, also after a cancel, a timeout and an app that is killed, and the launch check finds what a killed root process left (§3).
 
 The app is complete and its flows pass against the virtual camera. What is left needs a real Mac with a camera.
+
+### What has been seen
+
+**Observed** 2026-12-27: GR IV HDF, fw 1.21, macOS 27.3, the optimised dev build, with Ethernet connected.
+
+- **Pairing** (steps 5 and 8) worked the first time. The setting was on about 3 s after the approval, was put back after pairing, and the connection made after that, which proves the pairing lasts, held at once.
+- **Wi-Fi** (step 16): four joins, each 20 to 24 s after the Wi-Fi-on write. The photos were listed and live view ran.
+- **Staying online over Ethernet** (step 25): the app saw it and asked nothing.
+- **Turning the camera off and on over Bluetooth** (step 13): the first connection to the off camera failed each time with "Failed to encrypt the connection", and the second held after about 7 s.
+- **Quitting** (step 20) turned the camera off or its Wi-Fi off, as it should.
+- **A new build is a new app to macOS** when it is signed ad hoc: it asks for Bluetooth again, and the app waits at "Connecting…" until it is allowed.
+- **The camera refused to turn its Wi-Fi on** from one start until the next, for a reason not known: [connection lifecycle](protocol/connection-lifecycle.md#when-the-camera-refuses).
 
 ### The first test, in order
 

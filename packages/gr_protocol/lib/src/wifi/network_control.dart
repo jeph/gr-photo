@@ -44,19 +44,33 @@ final class WifiJoinVpnSuspected implements Exception {
   String toString() => 'WifiJoinVpnSuspected: $message';
 }
 
-/// Thrown by [WifiNetworkControl.join] when this device's Wi-Fi cannot join
-/// any network. Sessions never retry it: only the user can change it.
+/// Why there is no joining the camera's Wi-Fi until the user changes something:
+/// on this device, thrown by [WifiNetworkControl.join], or at the camera, told
+/// by a session.
 enum WifiUnavailable implements Exception {
-  /// Wi-Fi is turned off.
+  /// This device's Wi-Fi is turned off.
   off,
 
-  /// There is no Wi-Fi hardware.
-  missing;
+  /// This device has no Wi-Fi hardware.
+  missing,
+
+  /// The camera answers over Bluetooth but does not turn its Wi-Fi on, and
+  /// doesn't say why
+  /// (research/protocol/connection-lifecycle.md, "When the camera refuses").
+  refused,
+
+  /// As [refused], by a camera in movie mode.
+  movieMode;
+
+  /// Set for [off] and [missing], which trying again never changes by itself.
+  bool get onThisDevice => this == off || this == missing;
 
   @override
   String toString() => switch (this) {
     off => 'WifiUnavailable: Wi-Fi is turned off',
     missing => 'WifiUnavailable: there is no Wi-Fi hardware',
+    refused => 'WifiUnavailable: the camera refuses to turn its Wi-Fi on',
+    movieMode => 'WifiUnavailable: the camera is in movie mode',
   };
 }
 

@@ -850,7 +850,12 @@ Future<T> _guard<T>(Future<T> Function() op) async {
   try {
     return await op();
   } on UniversalBleException catch (e) {
-    throw BleException(bleErrorCodeFor(e.code), e.message);
+    // For an operation the camera refused, its ATT error code.
+    final native = e.details;
+    throw BleException(
+      bleErrorCodeFor(e.code),
+      native is String ? '${e.message} ($native)' : e.message,
+    );
   } on TimeoutException catch (e) {
     throw BleException(BleErrorCode.timeout, e.message ?? 'timed out');
   }

@@ -1,4 +1,5 @@
 • Javítva: a GR II hozzáadása néha elakadt csatlakozás közben.
 • Javítva: a képernyőolvasók nem mindig tudták megnyomni a zárkioldót, vagy váltani a Távkioldó és az Élőkép között.
 • Javítva: a például japán, orosz vagy görög nevű stílusokat nem lehetett betölteni a C1–C3 helyekre.
-• Javítva: a Bluetooth ki- és bekapcsolása után a fényképezőgépeket néha csak az alkalmazás újraindítása után lehetett újra megtalálni vagy csatlakoztatni.
+• Javítva: a Bluetooth ki- és bekapcsolása után a fényképezőgépeket néha csak az alkalmazás újraindítása után lehetett megtalálni.
+• A GR Photo jelzi, mi a teendő, ha a kamera nem kapcsolja be a Wi-Fit.

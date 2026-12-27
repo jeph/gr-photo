@@ -68,6 +68,8 @@ String connectFailureTitle(
   ),
   ConnectFailureKind.wifiOff => l10n.connectionFailureWifiOffTitle,
   ConnectFailureKind.wifiMissing => l10n.connectionFailureWifiMissingTitle,
+  ConnectFailureKind.wifiRefused || ConnectFailureKind.wifiMovieMode =>
+    l10n.connectionFailureWifiTitle(cameraName),
   ConnectFailureKind.cameraOff => l10n.connectionFailureCameraOffTitle(
     cameraName,
   ),
@@ -133,6 +135,9 @@ class ConnectFailureView extends StatelessWidget {
         l10n.connectionFailureWifiAddressesBody,
       ConnectFailureKind.wifiOff => l10n.connectionFailureWifiOffBody,
       ConnectFailureKind.wifiMissing => l10n.connectionFailureWifiMissingBody,
+      ConnectFailureKind.wifiRefused => l10n.connectionFailureWifiRefusedBody,
+      ConnectFailureKind.wifiMovieMode =>
+        l10n.connectionFailureWifiMovieModeBody,
       ConnectFailureKind.cameraOff => l10n.connectionFailureCameraOffBody,
     };
     final pairAgain =
@@ -260,6 +265,8 @@ class ConnectFailureView extends StatelessWidget {
             ConnectFailureKind.wifiAddressConflict ||
             ConnectFailureKind.wifiOff ||
             ConnectFailureKind.wifiMissing ||
+            ConnectFailureKind.wifiRefused ||
+            ConnectFailureKind.wifiMovieMode ||
             ConnectFailureKind.cameraOff => const <Widget>[],
           };
     final detail = _detail(l10n);

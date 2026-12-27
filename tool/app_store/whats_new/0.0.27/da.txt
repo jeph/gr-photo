@@ -2,3 +2,4 @@
 • Rettet: Skærmlæsere kunne ikke altid trykke på udløseren eller skifte mellem Fjernbetjening og Live view.
 • Rettet: Looks med navne på f.eks. japansk, russisk eller græsk kunne ikke indlæses i C1 til C3.
 • Rettet: Når Bluetooth blev slået fra og til, blev kameraer nogle gange ikke fundet eller forbundet igen, før appen blev genstartet.
+• GR Photo siger nu, hvad du kan gøre, når kameraet ikke slår Wi-Fi til.

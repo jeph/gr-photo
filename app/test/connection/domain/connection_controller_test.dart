@@ -588,7 +588,7 @@ void main() {
         timeout: const Duration(seconds: 5),
       );
       expect(connection.inSession, isFalse);
-      expect(connection.failure?.kind, ConnectFailureKind.wifi);
+      expect(connection.failure?.kind, ConnectFailureKind.wifiRefused);
       expect(connection.failure?.loss, ConnectLoss.wifi);
       expect(await app.camera.wifi.currentSsid(), isNull);
     });
@@ -655,6 +655,26 @@ void main() {
         expect(connection.reconnecting, isFalse);
       },
     );
+
+    test('a camera the app turned on is turned off when the user leaves '
+        'right after it refused its Wi-Fi', () async {
+      final app = await connected(
+        const FakeCameraConfig(bonded: true, poweredOn: false),
+      );
+      final connection = app.models.connection..selectTab(CameraTab.shoot);
+      await connection.leaveUnusedWifi(const UnusedFor(Duration(minutes: 5)));
+      expect(app.camera.poweredOn, isTrue);
+      app.camera.refusesWifi = true;
+      unawaited(connection.openCamera(CameraTab.library));
+      await _until(() => connection.step == ConnectStep.wifi);
+      // The refusal is in, but not shown yet.
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+      expect(connection.step, ConnectStep.wifi);
+
+      await connection.disconnectWifi();
+      await _until(() => !app.camera.poweredOn);
+      expect(connection.status, ConnectionStatus.bluetooth);
+    });
 
     test(
       'leaving the Wi-Fi of a camera that was already on leaves it on',
