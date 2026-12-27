@@ -675,24 +675,22 @@ void main() {
     await app.dispose();
   }, variant: onMac);
 
-  testWidgets('the sidebar is collapsed with its button and expanded with the '
-      'one on any page; a narrow window has neither and collapses it anyway', (
-    tester,
-  ) async {
+  testWidgets('a button that stays in its place on every page collapses the '
+      'sidebar and expands it; a narrow window has none and collapses it '
+      'anyway', (tester) async {
     final app = await _open(tester, connectWhenNearby: false);
     final settings = app.models.settings;
     final toggle = find.byKey(const Key('sidebar-toggle')).hitTestable();
     final sidebar = find.byType(DesktopSidebar);
     bool isRail() => tester.getSize(sidebar).width < 100;
-    bool onSidebar() =>
-        find.descendant(of: sidebar, matching: toggle).evaluate().isNotEmpty;
     Future<void> resize(Size size) async {
       setWindowSize(tester, size);
       await pumpRounds(tester, 3);
     }
 
     expect(isRail(), isFalse);
-    expect(onSidebar(), isTrue);
+    final place = tester.getRect(toggle);
+    expect(place.overlaps(tester.getRect(sidebar)), isFalse);
     await tester.tap(toggle);
     await pumpRounds(tester, 3);
     expect(isRail(), isTrue);
@@ -702,8 +700,7 @@ void main() {
           ? unawaited(app.models.desktopNavigation.showCamera(_first))
           : app.models.desktopNavigation.show(page);
       await pumpRounds(tester, 3);
-      expect(toggle, findsOneWidget, reason: '$page');
-      expect(onSidebar(), isFalse);
+      expect(tester.getRect(toggle), place, reason: '$page');
     }
 
     await resize(const Size(1040, 700));
@@ -719,7 +716,10 @@ void main() {
     expect(toggle, findsNothing);
     await resize(const Size(1041, 700));
     expect(isRail(), isFalse);
-    expect(onSidebar(), isTrue);
+    expect(tester.getRect(toggle), place);
+    app.desktopWindow!.fullScreen.value = true;
+    await tester.pump();
+    expect(tester.getRect(toggle).left, lessThan(place.left));
     await app.dispose();
   }, variant: onMac);
 
@@ -735,7 +735,7 @@ void main() {
       await _until(tester, app, ConnectionStatus.connected);
       final navigation = app.models.desktopNavigation;
       app.models.settings.sidebarCollapsed = true;
-      // The wider one has the button to expand the sidebar on its toolbars.
+      // Just wide enough for the button that expands the sidebar.
       for (final width in [960.0, 1041.0]) {
         setWindowSize(tester, Size(width, 640));
         for (final page in DesktopPage.values) {

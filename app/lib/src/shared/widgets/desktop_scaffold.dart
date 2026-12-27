@@ -12,8 +12,9 @@ import 'package:material_ui/material_ui.dart';
 bool isNarrowDesktop(BuildContext context) =>
     MediaQuery.sizeOf(context).width <= 1040;
 
-/// A page of the desktop window: a toolbar, [body] under it, and beside that
-/// an optional [sidePanel] ([DesktopSidePanel]).
+/// A page of the desktop window: a toolbar as wide as the window, [body] under
+/// it, and beside that an optional [sidePanel] ([DesktopSidePanel]). It leaves
+/// the room under the toolbar's start to the sidebar ([DesktopSidebarMode]).
 class DesktopScaffold extends StatelessWidget {
   const new({
     required this.title,
@@ -64,6 +65,7 @@ class DesktopScaffold extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = GrColors.of(context);
+    final sidebar = DesktopSidebarMode.maybeOf(context);
     return Material(
       color: c.bg,
       textStyle: TextStyle(
@@ -79,34 +81,41 @@ class DesktopScaffold extends StatelessWidget {
             decoration: BoxDecoration(
               border: Border(bottom: BorderSide(color: c.line)),
             ),
-            child: SizedBox(
-              height: WindowDragArea.titleBarHeight,
-              child: WindowDragArea(
-                child: _toolbar(DesktopSidebarMode.maybeOf(context)),
-              ),
-            ),
-          ),
-          AnimatedSize(
-            duration: const Duration(milliseconds: 160),
-            curve: Curves.easeOut,
-            alignment: Alignment.topCenter,
-            child: banner ?? const SizedBox(width: double.infinity),
+            child: DesktopTitleBar(child: _toolbar(sidebar)),
           ),
           Expanded(
-            child: LayoutBuilder(
-              builder: (context, box) => _content(context, box.maxWidth),
+            child: Padding(
+              padding: EdgeInsetsDirectional.only(start: sidebar?.width ?? 0),
+              child: _page(),
             ),
-          ),
-          AnimatedSize(
-            duration: const Duration(milliseconds: 160),
-            curve: Curves.easeOut,
-            alignment: Alignment.topCenter,
-            child: footer ?? const SizedBox(width: double.infinity),
           ),
         ],
       ),
     );
   }
+
+  Widget _page() => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      AnimatedSize(
+        duration: const Duration(milliseconds: 160),
+        curve: Curves.easeOut,
+        alignment: Alignment.topCenter,
+        child: banner ?? const SizedBox(width: double.infinity),
+      ),
+      Expanded(
+        child: LayoutBuilder(
+          builder: (context, box) => _content(context, box.maxWidth),
+        ),
+      ),
+      AnimatedSize(
+        duration: const Duration(milliseconds: 160),
+        curve: Curves.easeOut,
+        alignment: Alignment.topCenter,
+        child: footer ?? const SizedBox(width: double.infinity),
+      ),
+    ],
+  );
 
   /// The body stays at one place in the tree with and without a panel, or it
   /// would lose its state, such as how far it is scrolled, with each change.
@@ -144,52 +153,48 @@ class DesktopScaffold extends StatelessWidget {
     );
   }
 
-  Widget _toolbar(DesktopSidebarMode? sidebar) => Padding(
-    padding: const EdgeInsetsDirectional.fromSTEB(18, 0, 14, 0),
-    child: Row(
-      children: [
-        if (sidebar != null && sidebar.rail && sidebar.onToggle != null) ...[
-          DesktopSidebarButton(mode: sidebar),
-          const SizedBox(width: 8),
-        ],
-        if (leading case final leading?) ...[leading, const SizedBox(width: 8)],
-        ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 280),
-          child: IgnorePointer(
-            child: Semantics(
-              header: true,
-              child: Text(
-                title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: -.2,
-                ),
+  Widget _toolbar(DesktopSidebarMode? sidebar) => Row(
+    children: [
+      if (sidebar != null && sidebar.onToggle != null)
+        DesktopSidebarButton(mode: sidebar),
+      const SizedBox(width: 10),
+      if (leading case final leading?) ...[leading, const SizedBox(width: 8)],
+      ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 280),
+        child: IgnorePointer(
+          child: Semantics(
+            header: true,
+            child: Text(
+              title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w700,
+                letterSpacing: -.2,
               ),
             ),
           ),
         ),
-        const SizedBox(width: 16),
-        Expanded(
-          child: tools.isEmpty
-              ? const SizedBox.shrink()
-              : Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: Row(spacing: 6, children: tools),
-                  ),
+      ),
+      const SizedBox(width: 16),
+      Expanded(
+        child: tools.isEmpty
+            ? const SizedBox.shrink()
+            : Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(spacing: 6, children: tools),
                 ),
-        ),
-        if (middle case final middle?) ...[
-          middle,
-          const Expanded(child: SizedBox.shrink()),
-        ],
-        for (final action in actions) ...[const SizedBox(width: 8), action],
+              ),
+      ),
+      if (middle case final middle?) ...[
+        middle,
+        const Expanded(child: SizedBox.shrink()),
       ],
-    ),
+      for (final action in actions) ...[const SizedBox(width: 8), action],
+    ],
   );
 }
 

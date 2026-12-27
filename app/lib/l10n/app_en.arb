@@ -4459,11 +4459,11 @@
   },
   "sidebarCollapse": "Collapse sidebar",
   "@sidebarCollapse": {
-    "description": "Mac only. Tooltip of the button at the top of the sidebar that makes it narrow, with icons only. It doesn't go away."
+    "description": "Mac only. Tooltip of the button after the window's own that makes the sidebar narrow, with icons only. It doesn't go away."
   },
   "sidebarExpand": "Expand sidebar",
   "@sidebarExpand": {
-    "description": "Mac only. Tooltip of the button before a page's title that makes the narrow sidebar wide again, with the names of the pages and cameras."
+    "description": "Mac only. Tooltip of the same button when it makes the narrow sidebar wide again, with the names of the pages and cameras."
   },
   "updateAvailable": "GR Photo {version} is available",
   "@updateAvailable": {

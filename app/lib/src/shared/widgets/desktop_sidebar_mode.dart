@@ -18,6 +18,9 @@ class DesktopSidebarMode extends InheritedWidget {
   /// Collapses or expands it; null where the window has no room for that.
   final VoidCallback? onToggle;
 
+  /// What the sidebar takes of the window's width.
+  double get width => rail ? 78 : 224;
+
   static DesktopSidebarMode of(BuildContext context) => maybeOf(context)!;
 
   /// Null outside the window's pages, such as over them.
@@ -29,8 +32,8 @@ class DesktopSidebarMode extends InheritedWidget {
       rail != old.rail || (onToggle == null) != (old.onToggle == null);
 }
 
-/// Collapses or expands the sidebar. It is on the sidebar while that is
-/// expanded, else on the page's toolbar.
+/// Collapses or expands the sidebar. It is on every page's toolbar, which runs
+/// over the sidebar, so it stays where it is when that changes.
 class DesktopSidebarButton extends StatelessWidget {
   const new({required this.mode, super.key});
 

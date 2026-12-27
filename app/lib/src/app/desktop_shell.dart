@@ -28,11 +28,13 @@ import 'package:grphoto/src/shared/scope.dart';
 import 'package:grphoto/src/shared/widgets/desktop_scaffold.dart';
 import 'package:grphoto/src/shared/widgets/desktop_sidebar_mode.dart';
 import 'package:grphoto/src/shared/widgets/gr_dialog.dart';
+import 'package:grphoto/src/shared/widgets/window_drag_area.dart';
 import 'package:grphoto/src/shared/window/desktop_window.dart';
 import 'package:grphoto/src/shoot/presentation/desktop_shoot_page.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The root of a desktop window: the sidebar beside the page the user chose
+/// The root of a desktop window: the sidebar beside the page the user chose,
+/// under that page's toolbar
 /// ([DesktopNavigation]), or the welcome screen until a camera is paired.
 /// Unlike a phone's (`RootScreen`), its pages stay open without a camera.
 class DesktopShell extends StatefulWidget {
@@ -250,32 +252,45 @@ class _DesktopShellState extends State<DesktopShell>
     child: _sidebarAndPage(),
   );
 
-  Widget _sidebarAndPage() => Row(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      // Tab goes through one before the other, and not across by height.
-      FocusTraversalGroup(
-        child: DesktopSidebar(
-          presence: _scan.presence,
-          onSelectCamera: (camera) => unawaited(_selectCamera(camera)),
-          onAddCamera: () => unawaited(DesktopPairingSheet.show(context)),
-          foot: [
-            const DesktopDownloadStatus(),
-            DesktopWifiStatus(
-              onShowCamera: () => unawaited(_showCurrentCamera()),
-              onDisconnect: () => unawaited(connection.leaveWifi()),
+  /// The page's toolbar runs over both. Tab goes through the sidebar and then
+  /// the page, not across by height.
+  Widget _sidebarAndPage() => FocusTraversalGroup(
+    policy: OrderedTraversalPolicy(),
+    child: Stack(
+      fit: StackFit.expand,
+      children: [
+        FocusTraversalOrder(
+          order: const NumericFocusOrder(2),
+          child: FocusTraversalGroup(
+            child: _Pages(
+              navigation: _navigation,
+              presence: _scan.presence,
+              onSelect: _scan.select,
             ),
-          ],
-        ),
-      ),
-      Expanded(
-        child: FocusTraversalGroup(
-          child: _Pages(
-            navigation: _navigation,
-            presence: _scan.presence,
-            onSelect: _scan.select,
           ),
         ),
+        PositionedDirectional(
+          top: WindowDragArea.titleBarHeight,
+          start: 0,
+          bottom: 0,
+          child: FocusTraversalOrder(
+            order: const NumericFocusOrder(1),
+            child: FocusTraversalGroup(child: _sidebar()),
+          ),
+        ),
+      ],
+    ),
+  );
+
+  Widget _sidebar() => DesktopSidebar(
+    presence: _scan.presence,
+    onSelectCamera: (camera) => unawaited(_selectCamera(camera)),
+    onAddCamera: () => unawaited(DesktopPairingSheet.show(context)),
+    foot: [
+      const DesktopDownloadStatus(),
+      DesktopWifiStatus(
+        onShowCamera: () => unawaited(_showCurrentCamera()),
+        onDisconnect: () => unawaited(connection.leaveWifi()),
       ),
     ],
   );

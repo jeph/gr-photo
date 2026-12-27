@@ -11,7 +11,6 @@ import 'package:grphoto/src/shared/theme/tokens.dart';
 import 'package:grphoto/src/shared/widgets/desktop_pressable.dart';
 import 'package:grphoto/src/shared/widgets/desktop_sidebar_mode.dart';
 import 'package:grphoto/src/shared/widgets/window_drag_area.dart';
-import 'package:grphoto/src/shared/window/desktop_window.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The desktop window's pages and saved cameras, the active one, which the
@@ -25,9 +24,6 @@ class DesktopSidebar extends StatelessWidget {
     required this.foot,
     super.key,
   });
-
-  static const double _width = 224;
-  static const double _railWidth = 78;
 
   final CameraPresence presence;
   final ValueChanged<SavedCamera> onSelectCamera;
@@ -43,9 +39,9 @@ class DesktopSidebar extends StatelessWidget {
     final navigation = Provided.of<DesktopNavigation>(context);
     final cameras = Provided.of<CameraStore>(context);
     final connection = Provided.of<ConnectionController>(context);
-    final rail = DesktopSidebarMode.of(context).rail;
+    final mode = DesktopSidebarMode.of(context);
     return Container(
-      width: rail ? _railWidth : _width,
+      width: mode.width,
       decoration: BoxDecoration(
         color: c.brightness == Brightness.light ? c.s2 : c.s1,
         border: BorderDirectional(end: BorderSide(color: c.line)),
@@ -60,7 +56,7 @@ class DesktopSidebar extends StatelessWidget {
         ),
         child: WindowDragArea(
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(10, 0, 10, 10),
+            padding: const EdgeInsets.all(10),
             child: ListenableBuilder(
               listenable: Listenable.merge([
                 navigation,
@@ -73,7 +69,7 @@ class DesktopSidebar extends StatelessWidget {
                 navigation: navigation,
                 cameras: cameras,
                 connection: connection,
-                rail: rail,
+                rail: mode.rail,
               ),
             ),
           ),
@@ -121,7 +117,6 @@ class DesktopSidebar extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const _TitleBar(),
         item(DesktopPage.library),
         item(DesktopPage.shoot),
         item(DesktopPage.looks),
@@ -184,30 +179,6 @@ String desktopPageName(AppLocalizations l10n, DesktopPage page) =>
       DesktopPage.camera => l10n.camerasDetailsTooltip,
       DesktopPage.settings => l10n.settingsTitle,
     };
-
-/// Above the pages, where the system draws the window's buttons unless the
-/// window fills the screen. The rail has no room beside them for the button
-/// that expands it.
-class _TitleBar extends StatelessWidget {
-  const new();
-
-  @override
-  Widget build(BuildContext context) {
-    final mode = DesktopSidebarMode.of(context);
-    return ValueListenableBuilder(
-      valueListenable: Provided.of<DesktopWindow>(context).fullScreen,
-      builder: (context, fullScreen, _) => mode.rail
-          ? SizedBox(height: fullScreen ? 10 : WindowDragArea.titleBarHeight)
-          : SizedBox(
-              height: WindowDragArea.titleBarHeight,
-              child: Align(
-                alignment: AlignmentDirectional.centerEnd,
-                child: DesktopSidebarButton(mode: mode),
-              ),
-            ),
-    );
-  }
-}
 
 /// On the rail, which has no room for [text], a line.
 class _Heading extends StatelessWidget {
