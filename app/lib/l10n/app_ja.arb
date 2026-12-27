@@ -10,6 +10,7 @@
   "cameraWifiNoticeJoiningTitle": "カメラのWi-Fiに接続しています…",
   "cameraWifiNoticeText": "{minutes}分間使わないと切断します",
   "cameraWifiNoticeTitle": "カメラのWi-Fiに接続中",
+  "camerasActiveCamera": "使用中のカメラ",
   "camerasAddCamera": "カメラを追加",
   "camerasBack": "戻る",
   "camerasCancel": "キャンセル",

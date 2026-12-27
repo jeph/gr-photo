@@ -10,6 +10,7 @@
   "cameraWifiNoticeJoiningTitle": "正在连接到相机的 Wi-Fi…",
   "cameraWifiNoticeText": "{minutes} 分钟未使用后断开",
   "cameraWifiNoticeTitle": "已连接到相机的 Wi-Fi",
+  "camerasActiveCamera": "当前相机",
   "camerasAddCamera": "添加相机",
   "camerasBack": "返回",
   "camerasCancel": "取消",

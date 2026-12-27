@@ -10,6 +10,7 @@
   "cameraWifiNoticeJoiningTitle": "Připojování k Wi-Fi fotoaparátu…",
   "cameraWifiNoticeText": "Odpojí se po {minutes} min nečinnosti",
   "cameraWifiNoticeTitle": "Připojeno k Wi-Fi fotoaparátu",
+  "camerasActiveCamera": "Aktivní fotoaparát",
   "camerasAddCamera": "Přidat fotoaparát",
   "camerasBack": "Zpět",
   "camerasCancel": "Zrušit",

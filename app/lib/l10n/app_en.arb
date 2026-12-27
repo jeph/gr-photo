@@ -47,6 +47,10 @@
   "@cameraWifiNoticeTitle": {
     "description": "Android: title of the notification shown while the phone is on the camera's Wi-Fi with GR Photo running; the camera's name is shown next to it. Mac: the same, at the foot of the narrow sidebar."
   },
+  "camerasActiveCamera": "Active camera",
+  "@camerasActiveCamera": {
+    "description": "Mac only. Sidebar heading above the one camera that the Library and Shoot are for, while there are others below. The camera may be switched off. As short as possible."
+  },
   "camerasAddCamera": "Add a camera",
   "@camerasAddCamera": {
     "description": "Button on the Cameras screen (welcome page and the list of cameras) that starts pairing a new camera."
@@ -272,7 +276,7 @@
   },
   "camerasOtherCameras": "Other cameras",
   "@camerasOtherCameras": {
-    "description": "Section heading on the Cameras screen above the other paired cameras."
+    "description": "Section heading on the Cameras screen, and in the Mac's sidebar, above the other paired cameras."
   },
   "camerasPowerOff": "Turn {cameraName} off",
   "@camerasPowerOff": {

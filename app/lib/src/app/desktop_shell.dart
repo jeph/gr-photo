@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:clock/clock.dart';
+import 'package:flutter/gestures.dart';
 import 'package:grphoto/l10n/l10n.dart';
 import 'package:grphoto/src/app/connection_root.dart';
 import 'package:grphoto/src/cameras/domain/camera_presence.dart';
@@ -184,10 +186,18 @@ class _DesktopShellState extends State<DesktopShell>
     return _cameras.cameras.any((c) => !c.isWifiOnly && c.serial != linked);
   }
 
+  DateTime? _switchedAt;
+
   /// The camera used last only shows its page; choosing another one is
   /// switching to it.
   Future<void> _selectCamera(SavedCamera camera) async {
     final other = camera.serial != _cameras.current?.serial;
+    // The camera chosen moves up, and the one before it to under the pointer,
+    // where a double click would choose that again.
+    final now = clock.now();
+    final last = _switchedAt;
+    if (last != null && now.difference(last) < kDoubleTapTimeout) return;
+    if (other) _switchedAt = now;
     final shown = await _navigation.showCamera(camera.serial);
     if (shown && other) unawaited(_scan.connect(camera.serial));
   }

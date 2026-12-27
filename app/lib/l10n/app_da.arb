@@ -10,6 +10,7 @@
   "cameraWifiNoticeJoiningTitle": "Forbinder til kameraets Wi-Fi…",
   "cameraWifiNoticeText": "Afbrydes efter {minutes} min. uden brug",
   "cameraWifiNoticeTitle": "Forbundet til kameraets Wi-Fi",
+  "camerasActiveCamera": "Aktivt kamera",
   "camerasAddCamera": "Tilføj et kamera",
   "camerasBack": "Tilbage",
   "camerasCancel": "Annuller",

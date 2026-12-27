@@ -10,6 +10,7 @@
   "cameraWifiNoticeJoiningTitle": "Mit dem WLAN der Kamera verbinden …",
   "cameraWifiNoticeText": "Trennt nach {minutes} Min. ohne Nutzung",
   "cameraWifiNoticeTitle": "Mit dem WLAN der Kamera verbunden",
+  "camerasActiveCamera": "Aktive Kamera",
   "camerasAddCamera": "Kamera hinzufügen",
   "camerasBack": "Zurück",
   "camerasCancel": "Abbrechen",

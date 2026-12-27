@@ -10,6 +10,7 @@
   "cameraWifiNoticeJoiningTitle": "Yhdistetään kameran Wi-Fi-verkkoon…",
   "cameraWifiNoticeText": "Yhteys katkeaa, kun sovellusta ei ole käytetty {minutes} min",
   "cameraWifiNoticeTitle": "Yhdistetty kameran Wi-Fi-verkkoon",
+  "camerasActiveCamera": "Aktiivinen kamera",
   "camerasAddCamera": "Lisää kamera",
   "camerasBack": "Takaisin",
   "camerasCancel": "Peruuta",

@@ -14,7 +14,8 @@ import 'package:grphoto/src/shared/widgets/window_drag_area.dart';
 import 'package:grphoto/src/shared/window/desktop_window.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The desktop window's pages and saved cameras. In a narrow window
+/// The desktop window's pages and saved cameras, the active one, which the
+/// pages are for, apart from the others. In a narrow window
 /// ([isNarrowDesktop]) it is a rail of icons.
 class DesktopSidebar extends StatelessWidget {
   const new({
@@ -97,10 +98,26 @@ class DesktopSidebar extends StatelessWidget {
       selected: navigation.page == page,
       onPressed: () => navigation.show(page),
     );
-    // Connecting moves a camera to the front of the store; here each keeps
-    // its place.
-    final byAge = [...cameras.cameras]
-      ..sort((a, b) => a.pairedAt.compareTo(b.pairedAt));
+    final active = cameras.current;
+    // The store has the one used last first; here each keeps its place.
+    final others = [
+      for (final camera in cameras.cameras)
+        if (camera.serial != active?.serial) camera,
+    ]..sort((a, b) => a.pairedAt.compareTo(b.pairedAt));
+    _CameraItem cameraItem(SavedCamera camera) => _CameraItem(
+      key: Key('sidebar-camera-${camera.serial}'),
+      camera: camera,
+      state: DesktopCameraState.of(
+        context,
+        camera: camera,
+        connection: connection,
+        presence: presence,
+      ),
+      selected:
+          navigation.page == DesktopPage.camera &&
+          navigation.cameraSerial == camera.serial,
+      onPressed: () => onSelectCamera(camera),
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -115,28 +132,14 @@ class DesktopSidebar extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  if (narrow)
-                    const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 8),
-                      child: Divider(),
-                    )
-                  else
-                    _Heading(l10n.camerasTitle),
-                  for (final camera in byAge)
-                    _CameraItem(
-                      key: Key('sidebar-camera-${camera.serial}'),
-                      camera: camera,
-                      state: DesktopCameraState.of(
-                        context,
-                        camera: camera,
-                        connection: connection,
-                        presence: presence,
-                      ),
-                      selected:
-                          navigation.page == DesktopPage.camera &&
-                          navigation.cameraSerial == camera.serial,
-                      onPressed: () => onSelectCamera(camera),
-                    ),
+                  _Heading(
+                    others.isEmpty
+                        ? l10n.camerasTitle
+                        : l10n.camerasActiveCamera,
+                  ),
+                  if (active != null) cameraItem(active),
+                  if (others.isNotEmpty) _Heading(l10n.camerasOtherCameras),
+                  ...others.map(cameraItem),
                   _PageItem(
                     key: const Key('sidebar-add-camera'),
                     icon: Icons.add_rounded,
@@ -195,26 +198,39 @@ class _WindowButtonsRoom extends StatelessWidget {
   );
 }
 
+/// On the rail, which has no room for [text], a line.
 class _Heading extends StatelessWidget {
   const new(this.text);
 
   final String text;
 
   @override
-  Widget build(BuildContext context) => Semantics(
-    header: true,
-    child: Padding(
-      padding: const EdgeInsets.fromLTRB(10, 18, 10, 6),
-      child: Text(
-        text,
-        style: TextStyle(
-          fontSize: 11.5,
-          fontWeight: FontWeight.w600,
-          color: GrColors.of(context).t3,
+  Widget build(BuildContext context) {
+    if (isNarrowDesktop(context)) {
+      return Semantics(
+        header: true,
+        label: text,
+        child: const Padding(
+          padding: EdgeInsets.symmetric(vertical: 8),
+          child: Divider(),
+        ),
+      );
+    }
+    return Semantics(
+      header: true,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(10, 18, 10, 6),
+        child: Text(
+          text,
+          style: TextStyle(
+            fontSize: 11.5,
+            fontWeight: FontWeight.w600,
+            color: GrColors.of(context).t3,
+          ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 class _PageItem extends StatelessWidget {

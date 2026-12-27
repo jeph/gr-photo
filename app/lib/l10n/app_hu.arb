@@ -10,6 +10,7 @@
   "cameraWifiNoticeJoiningTitle": "Csatlakozás a kamera Wi-Fi-hálózatához…",
   "cameraWifiNoticeText": "Leválaszt {minutes} perc tétlenség után",
   "cameraWifiNoticeTitle": "Csatlakozva a kamera Wi-Fi-hálózatához",
+  "camerasActiveCamera": "Aktív kamera",
   "camerasAddCamera": "Kamera hozzáadása",
   "camerasBack": "Vissza",
   "camerasCancel": "Mégse",

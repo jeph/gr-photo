@@ -10,6 +10,7 @@
   "cameraWifiNoticeJoiningTitle": "Verbinden met de Wi-Fi van de camera…",
   "cameraWifiNoticeText": "Verbreekt na {minutes} min zonder gebruik",
   "cameraWifiNoticeTitle": "Verbonden met de Wi-Fi van de camera",
+  "camerasActiveCamera": "Actieve camera",
   "camerasAddCamera": "Camera toevoegen",
   "camerasBack": "Terug",
   "camerasCancel": "Annuleren",

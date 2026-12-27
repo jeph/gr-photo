@@ -10,6 +10,7 @@
   "cameraWifiNoticeJoiningTitle": "Kameranın Wi-Fi ağına bağlanıyor…",
   "cameraWifiNoticeText": "{minutes} dk kullanılmazsa bağlantıyı keser",
   "cameraWifiNoticeTitle": "Kameranın Wi-Fi ağına bağlı",
+  "camerasActiveCamera": "Etkin kamera",
   "camerasAddCamera": "Kamera ekle",
   "camerasBack": "Geri",
   "camerasCancel": "İptal",

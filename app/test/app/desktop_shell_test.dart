@@ -428,6 +428,88 @@ void main() {
     await tester.runAsync(other.close);
   }, variant: onMac);
 
+  testWidgets('the active camera has its own heading, apart from the others '
+      'when there are any; a double click on another only switches once', (
+    tester,
+  ) async {
+    const third = '7654323';
+    final app = await _open(tester, connectWhenNearby: false);
+    List<String> sidebar() => [
+      for (final text in tester.widgetList<Text>(
+        find.descendant(
+          of: find.byType(DesktopSidebar),
+          matching: find.byType(Text),
+        ),
+      ))
+        if (const {
+          'Cameras',
+          'Active camera',
+          'Other cameras',
+          'GR IV',
+          'Second',
+          'Third',
+        }.contains(text.data))
+          text.data!,
+    ];
+    expect(sidebar(), ['Cameras', 'GR IV']);
+
+    await tester.runAsync(() async {
+      await _addSecond(app);
+      await app.models.cameras.add(
+        SavedCamera(
+          paired: const GrPairedCamera(
+            deviceId: '00:00:5E:00:53:BA',
+            serialNumber: third,
+            modelName: 'RICOH GR IIIx',
+            firmwareRevision: '1.50',
+            bluetoothDeviceName: 'GR_0053BA',
+          ),
+          name: 'Third',
+          pairedAt: DateTime(2026, 11, 9),
+        ),
+      );
+      await app.models.cameras.select(_first);
+    });
+    await tester.pump();
+    expect(sidebar(), [
+      'Active camera',
+      'GR IV',
+      'Other cameras',
+      'Second',
+      'Third',
+    ]);
+
+    final place = tester.getCenter(
+      find.byKey(const Key('sidebar-camera-$_second')),
+    );
+    await tester.tapAt(place);
+    await pumpUntil(
+      tester,
+      () => app.models.cameras.current?.serial == _second,
+      reason: 'the camera clicked',
+    );
+    await tester.pump();
+    expect(sidebar(), [
+      'Active camera',
+      'Second',
+      'Other cameras',
+      'GR IV',
+      'Third',
+    ]);
+    await tester.tapAt(place);
+    await pumpRounds(tester, 5);
+    expect(app.models.cameras.current?.serial, _second);
+    await tester.pump(const Duration(seconds: 1));
+    await tester.tapAt(place);
+    await pumpUntil(
+      tester,
+      () => app.models.cameras.current?.serial == _first,
+      reason: 'the one there now',
+    );
+    await _until(tester, app, ConnectionStatus.bluetooth);
+    await app.dispose();
+  }, variant: onMac);
+
   testWidgets('a page the user is asked about and stays on is not left for '
       'another page or camera, nor by quitting', (tester) async {
     final app = await _open(

@@ -10,6 +10,7 @@
   "cameraWifiNoticeJoiningTitle": "Łączenie z Wi-Fi aparatu…",
   "cameraWifiNoticeText": "Rozłącza się po {minutes} min bezczynności",
   "cameraWifiNoticeTitle": "Połączono z Wi-Fi aparatu",
+  "camerasActiveCamera": "Aktywny aparat",
   "camerasAddCamera": "Dodaj aparat",
   "camerasBack": "Wstecz",
   "camerasCancel": "Anuluj",

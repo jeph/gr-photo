@@ -10,6 +10,7 @@
   "cameraWifiNoticeJoiningTitle": "Σύνδεση στο Wi-Fi της κάμερας…",
   "cameraWifiNoticeText": "Αποσυνδέεται μετά από {minutes} λεπ. χωρίς χρήση",
   "cameraWifiNoticeTitle": "Συνδέθηκε στο Wi-Fi της κάμερας",
+  "camerasActiveCamera": "Ενεργή κάμερα",
   "camerasAddCamera": "Προσθήκη κάμερας",
   "camerasBack": "Πίσω",
   "camerasCancel": "Ακύρωση",

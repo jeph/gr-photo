@@ -10,6 +10,7 @@
   "cameraWifiNoticeJoiningTitle": "A ligar ao Wi-Fi da câmara…",
   "cameraWifiNoticeText": "Desliga-se após {minutes} min sem utilização",
   "cameraWifiNoticeTitle": "Ligado ao Wi-Fi da câmara",
+  "camerasActiveCamera": "Câmara ativa",
   "camerasAddCamera": "Adicionar câmara",
   "camerasBack": "Voltar",
   "camerasCancel": "Cancelar",

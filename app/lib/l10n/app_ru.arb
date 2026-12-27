@@ -10,6 +10,7 @@
   "cameraWifiNoticeJoiningTitle": "Подключение к Wi-Fi камеры…",
   "cameraWifiNoticeText": "Отключится через {minutes} мин бездействия",
   "cameraWifiNoticeTitle": "Подключено к Wi-Fi камеры",
+  "camerasActiveCamera": "Активная камера",
   "camerasAddCamera": "Добавить камеру",
   "camerasBack": "Назад",
   "camerasCancel": "Отменить",

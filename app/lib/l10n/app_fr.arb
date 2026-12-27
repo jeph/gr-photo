@@ -10,6 +10,7 @@
   "cameraWifiNoticeJoiningTitle": "Connexion au Wi-Fi de l'appareil photo…",
   "cameraWifiNoticeText": "Déconnexion après {minutes} min d'inactivité",
   "cameraWifiNoticeTitle": "Connecté au Wi-Fi de l'appareil photo",
+  "camerasActiveCamera": "Appareil photo actif",
   "camerasAddCamera": "Ajouter un appareil photo",
   "camerasBack": "Retour",
   "camerasCancel": "Annuler",

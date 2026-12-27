@@ -10,6 +10,7 @@
   "cameraWifiNoticeJoiningTitle": "กำลังเชื่อมต่อกับ Wi-Fi ของกล้อง…",
   "cameraWifiNoticeText": "ตัดการเชื่อมต่อเมื่อไม่ได้ใช้ {minutes} นาที",
   "cameraWifiNoticeTitle": "เชื่อมต่อกับ Wi-Fi ของกล้องอยู่",
+  "camerasActiveCamera": "กล้องที่ใช้งานอยู่",
   "camerasAddCamera": "เพิ่มกล้อง",
   "camerasBack": "กลับ",
   "camerasCancel": "ยกเลิก",
