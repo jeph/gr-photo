@@ -163,13 +163,27 @@ Future<void> _download(WidgetTester tester) async {
     await marked(index);
   }
   await _click(tester, 2);
-  await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+  await tester.sendKeyDownEvent(
+    LogicalKeyboardKey.shiftLeft,
+    physicalKey: PhysicalKeyboardKey.shiftLeft,
+  );
   await _click(tester, 3);
-  await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+  await tester.sendKeyUpEvent(
+    LogicalKeyboardKey.shiftLeft,
+    physicalKey: PhysicalKeyboardKey.shiftLeft,
+  );
   await tapWhenShown(tester, const Key('library-download'));
   await marked(2);
   await marked(3);
 }
+
+/// A release build has no key names, by which the tester would find the
+/// physical key.
+Future<void> _press(
+  WidgetTester tester,
+  LogicalKeyboardKey key,
+  PhysicalKeyboardKey physicalKey,
+) => tester.sendKeyEvent(key, physicalKey: physicalKey);
 
 /// A click on a shot of its own, not the second one of a double click.
 Future<void> _click(WidgetTester tester, int index) async {
@@ -183,15 +197,19 @@ Future<void> _click(WidgetTester tester, int index) async {
 Future<void> _viewer(WidgetTester tester) async {
   final viewer = find.byType(DesktopShotViewer);
   await _click(tester, 0);
-  await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+  await _press(tester, LogicalKeyboardKey.enter, PhysicalKeyboardKey.enter);
   await pumpUntil(
     tester,
     () => viewer.evaluate().isNotEmpty,
     reason: 'the viewer',
   );
-  await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+  await _press(
+    tester,
+    LogicalKeyboardKey.arrowRight,
+    PhysicalKeyboardKey.arrowRight,
+  );
   await tester.pump();
-  await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+  await _press(tester, LogicalKeyboardKey.escape, PhysicalKeyboardKey.escape);
   await pumpUntil(
     tester,
     () => viewer.evaluate().isEmpty,
@@ -224,7 +242,7 @@ Future<void> _shootWithRemote(
   await tester.tap(_shutter);
   await waitForCamera(tester, camera, 'pictures', photos + 1);
   await _waitForShutter(tester);
-  await tester.sendKeyEvent(LogicalKeyboardKey.space);
+  await _press(tester, LogicalKeyboardKey.space, PhysicalKeyboardKey.space);
   await waitForCamera(tester, camera, 'pictures', photos + 2);
 }
 
@@ -266,7 +284,7 @@ Future<void> _shootInLiveView(
   );
 
   await _waitForShutter(tester);
-  await tester.sendKeyEvent(LogicalKeyboardKey.space);
+  await _press(tester, LogicalKeyboardKey.space, PhysicalKeyboardKey.space);
   final taken = find.descendant(
     of: find.byType(DesktopShootPage),
     matching: find.byType(CameraImage),
