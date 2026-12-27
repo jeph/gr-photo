@@ -1,1 +1,2 @@
 Naprawiono: dodawanie aparatu GR II czasami zawieszało się podczas łączenia.
+Naprawiono: czytniki ekranu nie zawsze mogły nacisnąć migawkę ani przełączać między trybami Pilot i Podgląd na żywo.

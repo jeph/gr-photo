@@ -1,6 +1,8 @@
 import 'package:gr_camera/gr_camera.dart';
 import 'package:grphoto/l10n/l10n.dart';
+import 'package:grphoto/src/shoot/domain/live_view_controller.dart';
 import 'package:grphoto/src/shoot/domain/shoot_drive.dart';
+import 'package:grphoto/src/shoot/domain/shoot_model.dart';
 
 extension ShootTimerLabel on ShootTimer {
   /// `Off`, `2 s`, `10 s`.
@@ -67,6 +69,18 @@ String httpExposureLabel(AppLocalizations l10n, String mode) => switch (mode) {
   'auto' => l10n.shootExposureAuto,
   'movie' => l10n.shootExposureMovie,
   _ => mode,
+};
+
+/// The name of the `/v1/props` setting [key].
+String settingName(AppLocalizations l10n, String key) => switch (key) {
+  'av' => l10n.liveViewAperture,
+  'tv' => l10n.liveViewShutter,
+  'sv' => l10n.liveViewIso,
+  'xv' => l10n.liveViewEv,
+  'meteringMode' => l10n.liveViewMetering,
+  'effect' => l10n.liveViewImageControl,
+  'WBMode' => l10n.liveViewWhiteBalance,
+  _ => key,
 };
 
 /// A `/v1/props` setting value as the camera shows it
@@ -176,3 +190,30 @@ String _evLabel(String value) {
   if (v == 0) return '±0.0';
   return value.startsWith('+') || value.startsWith('-') ? value : '+$value';
 }
+
+String settingRefusalMessage(AppLocalizations l10n, SettingRefusal refusal) =>
+    switch (refusal) {
+      SettingRefusalNotOnWifi() => l10n.liveViewNotOnWifi,
+      SettingRefusalByCamera(code: null) => l10n.liveViewSettingFailed,
+      SettingRefusalByCamera(code: final code?) =>
+        l10n.liveViewSettingFailedCode(code),
+    };
+
+String shootRefusalMessage(AppLocalizations l10n, ShootRefusal refusal) =>
+    switch ((refusal.request, refusal.code)) {
+      (ShootRequest.shutter, null) => l10n.shootShutterFailed,
+      (ShootRequest.shutter, final code?) => l10n.shootShutterFailedCode(code),
+      (ShootRequest.driveMode, null) => l10n.shootDriveFailed,
+      (ShootRequest.driveMode, final code?) => l10n.shootDriveFailedCode(code),
+    };
+
+/// Why the camera did not turn on, under "Couldn't turn … on".
+String shootPowerFailureMessage(
+  AppLocalizations l10n,
+  ShootPowerFailure failure,
+) => switch (failure) {
+  ShootPowerFailure.bluetoothOff => l10n.shootPowerFailureBluetoothOff,
+  ShootPowerFailure.needsPairing => l10n.shootPowerFailureNeedsPairing,
+  ShootPowerFailure.linkLost => l10n.shootPowerFailureLinkLost,
+  ShootPowerFailure.noAnswer => l10n.shootPowerFailureNoAnswer,
+};

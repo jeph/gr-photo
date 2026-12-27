@@ -5,6 +5,8 @@ import 'package:gr_camera/gr_camera.dart';
 import 'package:grphoto/src/connection/domain/camera_error_code.dart';
 import 'package:grphoto/src/connection/domain/connection_controller.dart';
 import 'package:grphoto/src/connection/domain/connection_status.dart';
+import 'package:grphoto/src/connection/domain/idle_disconnect.dart';
+import 'package:grphoto/src/library/domain/shot.dart';
 
 enum LiveViewPhase {
   off,
@@ -40,18 +42,23 @@ final class SettingRefusalByCamera extends SettingRefusal {
 ///
 /// Not wanting it (another tab or mode, or the app no longer in front)
 /// stops live view and leaves the Wi-Fi up for the next page that needs it
-/// ([ConnectionController.leaveUnusedWifi] leaves it). \[design\]
+/// ([ConnectionController.leaveUnusedWifi] leaves it). \[design\] While it
+/// streams it holds the Wi-Fi ([IdleDisconnect.hold]): watching is use.
 ///
-/// The pictures taken ([shots]) are kept until live view is left
+/// The pictures taken ([taken]) are kept until live view is left
 /// ([forgetShots], and when the camera's pages close): through the app
 /// leaving the front and the Wi-Fi going and coming back. \[design\]
 final class LiveViewController extends ChangeNotifier {
-  new({required this.connection}) {
+  new({required this.connection, required this._idle}) {
     connection.addListener(_sync);
     _wifiUp = connection.wifiUp.listen((_) => _sync());
   }
 
   final ConnectionController connection;
+  final IdleDisconnect _idle;
+
+  /// Ends the hold on the Wi-Fi; null while not streaming.
+  VoidCallback? _release;
 
   /// The newest frame; changes many times a second, so it is separate from
   /// this notifier.
@@ -63,6 +70,10 @@ final class LiveViewController extends ChangeNotifier {
   bool _covered = false;
   bool _askedToJoin = false;
   bool _disposed = false;
+
+  /// The files last grouped into [_taken].
+  List<CameraFile>? _takenFiles;
+  List<Shot> _taken = const [];
 
   /// The focus result [_focusClear] hides, and one it has hidden.
   FocusMark? _timedFocus;
@@ -86,8 +97,10 @@ final class LiveViewController extends ChangeNotifier {
   /// not answered yet.
   GrProps? get props => _live?.props;
 
-  /// Whether the camera's current exposure mode lets [key] change.
-  bool isSettingEditable(String key) => _live?.isSettingEditable(key) ?? false;
+  /// The setting [key] with its values, while the camera's current exposure
+  /// mode lets it change; null otherwise.
+  GrSetting? editableSetting(String key) =>
+      _live?.isSettingEditable(key) ?? false ? props?.setting(key) : null;
 
   /// Whether an HTTP shutter release ([shoot]) can fire now (GR II).
   bool get canShoot => _live?.canShoot ?? false;
@@ -118,9 +131,16 @@ final class LiveViewController extends ChangeNotifier {
     return identical(f, _hiddenFocus) ? null : f;
   }
 
-  /// The files of the pictures taken since live view was opened, oldest
-  /// first; see [CameraLiveView.shots].
-  List<CameraFile> get shots => _live?.shots ?? const [];
+  /// The pictures taken since live view was opened, newest first, as the
+  /// Library shows them: a RAW+JPEG pair is one. See [CameraLiveView.shots].
+  List<Shot> get taken {
+    final files = _live?.shots ?? const [];
+    if (!identical(files, _takenFiles)) {
+      _takenFiles = files;
+      _taken = groupShots(files);
+    }
+    return _taken;
+  }
 
   void forgetShots() => _live?.forgetShots();
 
@@ -142,7 +162,7 @@ final class LiveViewController extends ChangeNotifier {
     _sync();
   }
 
-  /// Whether a page lies over live view (the viewer of [shots]). Live
+  /// Whether a page lies over live view (the viewer of [taken]). Live
   /// view stops under it and starts again when it goes \[design\]: nobody
   /// sees the picture then, and the camera's Wi-Fi is left to the page's
   /// own requests. It is still [wanted], which keeps the Wi-Fi.
@@ -184,7 +204,7 @@ final class LiveViewController extends ChangeNotifier {
     _attach(connection.cameraSession?.liveView);
     final live = _live;
     if (!_wanted) {
-      notifyListeners();
+      _changed();
       return;
     }
     switch (connection.status) {
@@ -204,7 +224,21 @@ final class LiveViewController extends ChangeNotifier {
           ConnectionStatus.failed:
         live?.stop();
     }
+    _changed();
+  }
+
+  void _changed() {
+    _holdWhileStreaming();
     notifyListeners();
+  }
+
+  void _holdWhileStreaming() {
+    if (phase == LiveViewPhase.streaming) {
+      _release ??= _idle.hold();
+      return;
+    }
+    _release?.call();
+    _release = null;
   }
 
   void _attach(CameraLiveView? live) {
@@ -241,12 +275,13 @@ final class LiveViewController extends ChangeNotifier {
         });
       }
     }
-    notifyListeners();
+    _changed();
   }
 
   @override
   void dispose() {
     _disposed = true;
+    _release?.call();
     if (_wanted) connection.liveViewWanted = false;
     connection.removeListener(_sync);
     _focusClear?.cancel();

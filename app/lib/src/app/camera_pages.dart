@@ -27,6 +27,7 @@ class _CameraPagesState extends State<CameraPages> {
   late final ShootModel _shoot = ShootModel(
     connection: _connection,
     settings: Provided.of(context),
+    idle: Provided.of(context),
   );
   late final LooksModel _looks = LooksModel.camera(
     connection: _connection,

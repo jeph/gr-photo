@@ -1,1 +1,2 @@
 Corretto: l'aggiunta di una GR II a volte si bloccava durante la connessione.
+Corretto: gli screen reader non sempre riuscivano a premere il pulsante di scatto o a passare tra Telecomando e Live view.

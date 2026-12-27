@@ -1,1 +1,2 @@
 Åtgärdat: när en GR II lades till kunde anslutningen ibland fastna.
+Åtgärdat: skärmläsare kunde inte alltid trycka på avtryckaren eller växla mellan Fjärrstyrning och Livevisning.

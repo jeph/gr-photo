@@ -1,1 +1,2 @@
 Fixed adding a GR II sometimes getting stuck while connecting.
+Fixed screen readers not always being able to press the shutter or switch between Remote and Live view.

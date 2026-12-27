@@ -1,1 +1,2 @@
 Opgelost: het toevoegen van een GR II bleef soms hangen tijdens het verbinden.
+Opgelost: schermlezers konden soms niet op de ontspanknop drukken of wisselen tussen Op afstand en Live view.

@@ -1,1 +1,2 @@
 Javítva: a GR II hozzáadása néha elakadt csatlakozás közben.
+Javítva: a képernyőolvasók nem mindig tudták megnyomni a zárkioldót, vagy váltani a Távkioldó és az Élőkép között.

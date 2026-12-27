@@ -1,1 +1,2 @@
 Correction : l'ajout d'un GR II restait parfois bloqué pendant la connexion.
+Correction : les lecteurs d'écran ne pouvaient pas toujours appuyer sur le déclencheur ni passer de Télécommande à Visée directe.

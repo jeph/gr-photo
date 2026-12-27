@@ -277,6 +277,25 @@ void main() {
     await app.dispose();
   });
 
+  testWidgets('a screen reader can press the shutter and switch to live '
+      'view', (tester) async {
+    final semantics = tester.ensureSemantics();
+    final app = await _inShoot(tester);
+    await _untilReady(tester);
+    final before = app.camera.photos.length;
+    tester.semantics.tap(find.semantics.byLabel('Shutter'));
+    await pumpUntil(
+      tester,
+      () => app.camera.photos.length == before + 1,
+      reason: 'picture taken',
+    );
+
+    tester.semantics.tap(find.semantics.byLabel('Live view'));
+    await pumpUntilFound(tester, find.byKey(const Key('live-picture')));
+    await app.dispose();
+    semantics.dispose();
+  });
+
   testWidgets('a phone on its side shows all of Remote at once, with the '
       'shutter at full size beside the readouts, the self-timer and the '
       'drive; upright it sits between them', (tester) async {

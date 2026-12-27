@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:gr_camera/gr_camera.dart';
 import 'package:grphoto/src/connection/domain/camera_error_code.dart';
 import 'package:grphoto/src/connection/domain/connection_controller.dart';
+import 'package:grphoto/src/connection/domain/idle_disconnect.dart';
 import 'package:grphoto/src/settings/domain/settings.dart';
 import 'package:grphoto/src/shoot/domain/live_view_controller.dart';
 import 'package:grphoto/src/shoot/domain/shoot_drive.dart';
@@ -78,8 +79,11 @@ final class ShootRefusal {
 /// capture mode, or switches a camera that is on to capture
 /// ([CameraRemote.wake]), once per visit.
 final class ShootModel extends ChangeNotifier {
-  new({required this.connection, required this.settings})
-    : liveView = LiveViewController(connection: connection) {
+  new({
+    required this.connection,
+    required this.settings,
+    required IdleDisconnect idle,
+  }) : liveView = LiveViewController(connection: connection, idle: idle) {
     connection.addListener(_sync);
     _sync();
   }
@@ -143,6 +147,10 @@ final class ShootModel extends ChangeNotifier {
       ? (_power == ShootPower.ready && linked)
       : liveView.canShoot;
 
+  /// Whether [setTimer] can change the self-timer now: the current drive has
+  /// one ([ShootDrive.hasTimer]) as far as it is known.
+  bool get canSetTimer => canShoot && (driveAndTimer?.$1.hasTimer ?? true);
+
   bool get linked => connection.bleLinked;
 
   ShootMode get mode =>
@@ -203,6 +211,15 @@ final class ShootModel extends ChangeNotifier {
     } on Object catch (e) {
       _refuse(ShootRequest.shutter, e);
     }
+  }
+
+  /// Fires the shutter for a key that stands for it, if it can be pressed now.
+  /// False when the key is not Shoot's: another tab shows, or the viewer of
+  /// live view's pictures, where a movie plays, lies over live view.
+  bool shutterKeyPressed() {
+    if (!_visible || liveView.covered) return false;
+    if (canShoot) unawaited(shutter());
+    return true;
   }
 
   Future<void> setTimer(ShootTimer timer) {

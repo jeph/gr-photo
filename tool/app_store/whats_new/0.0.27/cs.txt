@@ -1,1 +1,2 @@
 Opraveno: přidávání fotoaparátu GR II se někdy zaseklo při připojování.
+Opraveno: čtečky obrazovky někdy nemohly stisknout spoušť ani přepnout mezi režimy Ovladač a Živý náhled.

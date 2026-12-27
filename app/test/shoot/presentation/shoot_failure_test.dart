@@ -6,7 +6,7 @@ import 'package:gr_camera/gr_camera.dart';
 import 'package:grphoto/l10n/l10n.dart';
 import 'package:grphoto/src/connection/domain/camera_error_code.dart';
 import 'package:grphoto/src/shoot/domain/shoot_model.dart';
-import 'package:grphoto/src/shoot/presentation/shoot_screen.dart';
+import 'package:grphoto/src/shoot/presentation/shoot_format.dart';
 
 void main() {
   final en = lookupAppLocalizations(const Locale('en'));

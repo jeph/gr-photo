@@ -3,15 +3,11 @@ import 'dart:math' as math;
 
 import 'package:gr_camera/gr_camera.dart';
 import 'package:grphoto/l10n/l10n.dart';
-import 'package:grphoto/src/connection/domain/connection_status.dart';
 import 'package:grphoto/src/connection/presentation/camera_pill.dart';
-import 'package:grphoto/src/connection/presentation/connect_failure_view.dart';
-import 'package:grphoto/src/connection/presentation/connect_steps.dart';
 import 'package:grphoto/src/library/domain/shot.dart';
 import 'package:grphoto/src/library/presentation/library_context.dart';
 import 'package:grphoto/src/library/presentation/shot_cell.dart';
 import 'package:grphoto/src/library/presentation/shot_format_label.dart';
-import 'package:grphoto/src/library/presentation/viewer.dart';
 import 'package:grphoto/src/navigation/presentation/camera_top_bar.dart';
 import 'package:grphoto/src/settings/domain/settings.dart';
 import 'package:grphoto/src/shared/scope.dart';
@@ -23,8 +19,9 @@ import 'package:grphoto/src/shared/window/window_pose.dart';
 import 'package:grphoto/src/shoot/domain/live_view_controller.dart';
 import 'package:grphoto/src/shoot/domain/shoot_drive.dart';
 import 'package:grphoto/src/shoot/domain/shoot_model.dart';
+import 'package:grphoto/src/shoot/presentation/live_picture.dart';
+import 'package:grphoto/src/shoot/presentation/shoot_actions.dart';
 import 'package:grphoto/src/shoot/presentation/shoot_format.dart';
-import 'package:grphoto/src/shoot/presentation/shoot_screen.dart';
 import 'package:grphoto/src/shoot/presentation/shoot_widgets.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -74,77 +71,30 @@ class _LiveLayoutState extends State<_LiveLayout> {
 
   late final LibraryContext _library = Provided.of(context);
 
-  /// [LiveViewController.shots] as last grouped into [_grouped].
-  List<CameraFile>? _groupedFiles;
-  List<Shot> _grouped = const [];
-
   ShootModel get _model => widget.model;
   LiveViewController get _live => _model.liveView;
 
-  /// The pictures taken since live view was opened, newest first, as the
-  /// Library shows them: a RAW+JPEG pair is one.
-  List<Shot> get _taken {
-    final files = _live.shots;
-    if (!identical(files, _groupedFiles)) {
-      _groupedFiles = files;
-      _grouped = groupShots(files);
-    }
-    return _grouped;
-  }
-
-  /// Live view stops under the viewer ([LiveViewController.covered]).
-  Future<void> _viewTaken() async {
-    final shots = _taken;
-    if (shots.isEmpty) return;
-    final live = _live..covered = true;
-    try {
-      await Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (_) => ShotViewer(shots: shots, initialIndex: 0),
-        ),
-      );
-    } finally {
-      live.covered = false;
-    }
-  }
-
   Widget _lastShot() => _LastShot(
     serial: _library.model.serial,
-    shots: _taken,
-    onTap: () => unawaited(_viewTaken()),
+    shots: _live.taken,
+    onTap: () => unawaited(viewTakenShots(context, _live)),
   );
 
   /// `/v1/props` keys, left to right.
   static const _readouts = ['av', 'tv', 'sv', 'xv'];
 
-  /// A setting the camera lets the app change now.
-  GrSetting? _editable(String key) =>
-      _live.isSettingEditable(key) ? _live.props?.setting(key) : null;
-
-  Future<void> _set(String key, String value) async {
-    final refusal = await _live.setSetting(key, value);
-    if (refusal == null || !mounted) return;
-    final l10n = context.l10n;
-    final message = switch (refusal) {
-      SettingRefusalNotOnWifi() => l10n.liveViewNotOnWifi,
-      SettingRefusalByCamera(code: null) => l10n.liveViewSettingFailed,
-      SettingRefusalByCamera(code: final code?) =>
-        l10n.liveViewSettingFailedCode(code),
-    };
-    Toasts.of(context).failed(message);
-  }
-
-  Future<void> _pick(String key, String title) async {
-    final s = _editable(key);
+  Future<void> _pick(String key) async {
+    final s = _live.editableSetting(key);
     if (s == null) return;
     final value = await showSettingPicker(
       context,
-      title: title,
+      title: settingName(context.l10n, key),
       key: key,
       options: s.options!,
       current: s.current,
     );
-    if (value != null && value != s.current) await _set(key, value);
+    if (value == null || value == s.current || !mounted) return;
+    await changeLiveSetting(context, _live, key, value);
   }
 
   Future<void> _pickTimer() async {
@@ -291,7 +241,7 @@ class _LiveLayoutState extends State<_LiveLayout> {
 
   @override
   Widget build(BuildContext context) {
-    final dialKey = _dialKey != null && _editable(_dialKey!) != null
+    final dialKey = _dialKey != null && _live.editableSetting(_dialKey!) != null
         ? _dialKey
         : null;
     final window = MediaQuery.sizeOf(context);
@@ -380,7 +330,7 @@ class _LiveLayoutState extends State<_LiveLayout> {
     children: [
       LayoutId(
         id: _Bar.picture,
-        child: _Picture(model: _model, stepsWidth: stepsWidth),
+        child: LivePicture(model: _model, stepsWidth: stepsWidth),
       ),
       LayoutId(
         id: _Bar.top,
@@ -649,7 +599,7 @@ class _LiveLayoutState extends State<_LiveLayout> {
       children: [
         Positioned.fromRect(
           rect: pictureBox,
-          child: _Picture(model: _model),
+          child: LivePicture(model: _model),
         ),
         PositionedDirectional(
           start: 0,
@@ -845,25 +795,22 @@ class _LiveLayoutState extends State<_LiveLayout> {
           key: const Key('live-chip-timer'),
           icon: Icons.timer_outlined,
           label: split?.$2.label(l10n) ?? '—',
-          onTap: _model.canShoot && split?.$1 != ShootDrive.continuous
-              ? () => unawaited(_pickTimer())
-              : null,
+          onTap: _model.canSetTimer ? () => unawaited(_pickTimer()) : null,
         ),
       ],
-      for (final (key, icon, title) in [
-        ('meteringMode', Icons.filter_center_focus, l10n.liveViewMetering),
-        ('effect', Icons.tune_rounded, l10n.liveViewImageControl),
-        if (supportsWb)
-          ('WBMode', Icons.wb_sunny_outlined, l10n.liveViewWhiteBalance),
+      for (final (key, icon) in [
+        ('meteringMode', Icons.filter_center_focus),
+        ('effect', Icons.tune_rounded),
+        if (supportsWb) ('WBMode', Icons.wb_sunny_outlined),
       ])
         if (_live.props?.setting(key)?.current case final v?)
           _Chip(
             key: Key('live-chip-$key'),
             icon: icon,
             label: settingLabel(l10n, key, v),
-            onTap: _editable(key) == null
+            onTap: _live.editableSetting(key) == null
                 ? null
-                : () => unawaited(_pick(key, title)),
+                : () => unawaited(_pick(key)),
           ),
     ];
   }
@@ -933,14 +880,14 @@ class _LiveLayoutState extends State<_LiveLayout> {
     perRow: perRow,
     readouts: _readouts,
     selected: dialKey,
-    editable: (k) => _editable(k) != null,
+    editable: (k) => _live.editableSetting(k) != null,
     onTap: (k) => setState(() => _dialKey = dialKey == k ? null : k),
   );
 
   Widget _dial(String key) => _Dial(
     key: Key('live-dial-$key'),
-    setting: _editable(key)!,
-    onSelect: (v) => unawaited(_set(key, v)),
+    setting: _live.editableSetting(key)!,
+    onSelect: (v) => unawaited(changeLiveSetting(context, _live, key, v)),
   );
 
   Widget _shutter({double size = _shutterSize}) => DecoratedBox(
@@ -1083,218 +1030,6 @@ class _Scrim extends StatelessWidget {
   );
 }
 
-/// The picture, turned upright as the camera is held, with the focus mark;
-/// or, until frames come, the steps of joining the camera's Wi-Fi or why it
-/// failed.
-class _Picture extends StatelessWidget {
-  const new({required this.model, this.stepsWidth});
-
-  final ShootModel model;
-
-  /// How much of the picture's room, from its start, what shows until
-  /// frames come keeps to; null for all of it.
-  final double? stepsWidth;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = GrColors.of(context);
-    final live = model.liveView;
-    final connection = live.connection;
-    final failure = connection.failure;
-    final camera = connection.camera;
-    final phase = live.phase;
-    if (phase != LiveViewPhase.streaming) {
-      final Widget content;
-      if (phase == LiveViewPhase.off) {
-        // Turning the camera on first, or it is off.
-        content = ShootPowerLine(model: model);
-      } else if (phase == LiveViewPhase.joining &&
-          failure != null &&
-          failure.step == ConnectStep.wifi &&
-          camera != null) {
-        content = ConnectFailureView(
-          camera: camera,
-          failure: failure,
-          connection: connection,
-        );
-      } else if (phase == LiveViewPhase.joining) {
-        content = Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              switch (camera?.name) {
-                final name? => context.l10n.liveViewJoining(name),
-                null => context.l10n.liveViewJoiningUnnamed,
-              },
-              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
-            ),
-            const SizedBox(height: 16),
-            ConnectSteps(connection: connection),
-          ],
-        );
-      } else {
-        content = Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const CircularProgressIndicator(),
-            const SizedBox(height: 14),
-            Text(context.l10n.liveViewStarting, style: TextStyle(color: c.t2)),
-          ],
-        );
-      }
-      final stepsWidth = this.stepsWidth;
-      return LayoutBuilder(
-        builder: (context, box) => SingleChildScrollView(
-          child: ConstrainedBox(
-            constraints: BoxConstraints(minHeight: box.maxHeight),
-            child: Padding(
-              padding: EdgeInsetsDirectional.only(
-                end: stepsWidth == null ? 0 : box.maxWidth - stepsWidth,
-              ),
-              child: Center(
-                child: Padding(
-                  key: Key('live-${phase.name}'),
-                  padding: const EdgeInsets.symmetric(horizontal: 32),
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 420),
-                    child: content,
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-      );
-    }
-    final turns = live.orientation?.quarterTurns ?? 0;
-    return ValueListenableBuilder<LiveViewFrame?>(
-      valueListenable: live.frame,
-      builder: (context, frame, _) {
-        if (frame == null) return const SizedBox.shrink();
-        final d = frame.dimensions;
-        final aspect = d == null || d.width == 0 || d.height == 0
-            ? 3 / 2
-            : d.width / d.height;
-        return Center(
-          child: AspectRatio(
-            aspectRatio: turns.isOdd ? 1 / aspect : aspect,
-            // Turned as a whole: taps and the focus mark stay in the
-            // frame's own layout, which is how the camera takes a focus
-            // point (remote-shooting.md §3.2).
-            child: RotatedBox(
-              key: Key('live-turned-$turns'),
-              quarterTurns: turns,
-              child: LayoutBuilder(
-                builder: (context, box) => GestureDetector(
-                  key: const Key('live-picture'),
-                  onTapUp: live.canFocus
-                      ? (t) => unawaited(
-                          live.cameraLiveView?.focusAt(
-                            Offset(
-                              t.localPosition.dx / box.maxWidth,
-                              t.localPosition.dy / box.maxHeight,
-                            ),
-                          ),
-                        )
-                      : null,
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      Image.memory(
-                        frame.jpeg,
-                        gaplessPlayback: true,
-                        fit: BoxFit.fill,
-                      ),
-                      if (live.focus case final f?)
-                        _FocusMark(mark: f, size: box.biggest),
-                      if (live.focusLocked)
-                        Positioned(
-                          left: 12,
-                          top: 12,
-                          child: GestureDetector(
-                            key: const Key('live-af-locked'),
-                            onTap: () => unawaited(live.unlockFocus()),
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 8,
-                                vertical: 4,
-                              ),
-                              decoration: BoxDecoration(
-                                color: Colors.black.withValues(alpha: .72),
-                                borderRadius: BorderRadius.circular(6),
-                                border: Border.all(
-                                  color: c.ok.withValues(alpha: .7),
-                                ),
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Text(
-                                    context.l10n.liveViewAfLocked,
-                                    style: GrFonts.monoStyle(
-                                      context,
-                                      size: 10.5,
-                                      color: c.ok,
-                                      weight: FontWeight.w600,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 4),
-                                  Icon(
-                                    Icons.close_rounded,
-                                    size: 12,
-                                    color: c.ok,
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
-        );
-      },
-    );
-  }
-}
-
-class _FocusMark extends StatelessWidget {
-  const new({required this.mark, required this.size});
-
-  final FocusMark mark;
-  final Size size;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = GrColors.of(context);
-    const side = 72.0;
-    final color = switch (mark.state) {
-      FocusState.focusing => c.accent,
-      FocusState.focused => c.ok,
-      FocusState.missed => c.danger,
-    };
-    return Positioned(
-      key: Key('live-focus-${mark.state.name}'),
-      left: mark.at.dx * size.width - side / 2,
-      top: mark.at.dy * size.height - side / 2,
-      width: side,
-      height: side,
-      child: IgnorePointer(
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            border: Border.all(color: color, width: 1.5),
-            borderRadius: BorderRadius.circular(4),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 /// Aperture, shutter, ISO and EV; tapping one the camera lets the app change
 /// opens the dial for it.
 class _Readouts extends StatelessWidget {
@@ -1358,7 +1093,7 @@ class _Readouts extends StatelessWidget {
             FittedBox(
               fit: BoxFit.scaleDown,
               child: Text(
-                l10n.upperCase(_readoutLabel(l10n, key)),
+                l10n.upperCase(settingName(l10n, key)),
                 style: TextStyle(
                   fontSize: 10.5,
                   fontWeight: FontWeight.w600,
@@ -1393,14 +1128,6 @@ class _Readouts extends StatelessWidget {
     );
   }
 }
-
-String _readoutLabel(AppLocalizations l10n, String key) => switch (key) {
-  'av' => l10n.liveViewAperture,
-  'tv' => l10n.liveViewShutter,
-  'sv' => l10n.liveViewIso,
-  'xv' => l10n.liveViewEv,
-  _ => key,
-};
 
 /// The values of one setting in a row, the current one centred.
 class _Dial extends StatefulWidget {

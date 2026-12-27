@@ -1,1 +1,2 @@
 Corregido: al añadir una GR II, la conexión a veces se quedaba bloqueada.
+Corregido: los lectores de pantalla no siempre podían pulsar el disparador ni cambiar entre Remoto y Vista en directo.

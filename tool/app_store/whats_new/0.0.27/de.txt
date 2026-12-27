@@ -1,1 +1,2 @@
 Behoben: Beim Hinzufügen einer GR II blieb das Verbinden manchmal hängen.
+Behoben: Screenreader konnten manchmal weder den Auslöser drücken noch zwischen Fernauslöser und Live-View wechseln.

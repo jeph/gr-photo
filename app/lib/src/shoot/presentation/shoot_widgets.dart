@@ -1,7 +1,9 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:grphoto/l10n/l10n.dart';
+import 'package:grphoto/src/connection/domain/connection_status.dart';
 import 'package:grphoto/src/settings/domain/settings.dart';
 import 'package:grphoto/src/shared/theme/tokens.dart';
 import 'package:grphoto/src/shared/widgets/pressable.dart';
@@ -11,6 +13,10 @@ import 'package:grphoto/src/shoot/domain/shoot_model.dart';
 import 'package:grphoto/src/shoot/presentation/shoot_format.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
+
+/// Android delivers the volume buttons to the app as key events; iOS does
+/// not, so the hint only promises them on Android.
+bool get volumeShutter => defaultTargetPlatform == TargetPlatform.android;
 
 /// Remote / Live view. Both modes put it in the same place ([inTopBar],
 /// [shootPages]), so switching between them leaves it where it is.
@@ -71,6 +77,7 @@ class ShootModeSwitch extends StatelessWidget {
               Semantics(
                 button: true,
                 selected: m == mode,
+                onTap: () => onChanged(m),
                 excludeSemantics: true,
                 label: label,
                 child: Pressable(
@@ -186,6 +193,7 @@ class _ShutterButtonState extends State<ShutterButton> {
     final length = model.countdown;
     final size = widget.size;
     final enabled = model.canShoot;
+    final onTap = enabled ? () => unawaited(model.shutter()) : null;
     final l10n = context.l10n;
     final Widget face;
     final String label;
@@ -246,10 +254,11 @@ class _ShutterButtonState extends State<ShutterButton> {
       button: true,
       enabled: enabled,
       label: label,
+      onTap: onTap,
       excludeSemantics: true,
       child: Pressable(
         key: const Key('shoot-shutter'),
-        onTap: enabled ? () => unawaited(model.shutter()) : null,
+        onTap: onTap,
         shape: const CircleBorder(),
         child: AnimatedOpacity(
           opacity: enabled ? 1 : .35,
@@ -295,6 +304,83 @@ class _RingPainter extends CustomPainter {
   @override
   bool shouldRepaint(_RingPainter old) =>
       old.fraction != fraction || old.color != color || old.track != track;
+}
+
+/// Under the shutter: what to do, or why it can't be pressed yet.
+class ShootPowerLine extends StatelessWidget {
+  const new({required this.model, super.key});
+
+  final ShootModel model;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = GrColors.of(context);
+    final connection = model.connection;
+    final l10n = context.l10n;
+    final style = TextStyle(fontSize: 13, color: c.t2);
+    final name = connection.camera?.name;
+    Widget waiting(String text) => Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        SizedBox.square(
+          dimension: 12,
+          child: CircularProgressIndicator(strokeWidth: 1.6, color: c.t2),
+        ),
+        const SizedBox(width: 8),
+        Flexible(child: Text(text, style: style)),
+      ],
+    );
+    final linking =
+        connection.status == ConnectionStatus.connecting &&
+        connection.step == ConnectStep.bluetooth;
+    if (linking || !model.linked) {
+      return waiting(
+        name == null
+            ? l10n.shootConnectingBluetoothUnnamed
+            : l10n.shootConnectingBluetooth(name),
+      );
+    }
+    return switch (model.power) {
+      ShootPower.idle || ShootPower.waking => waiting(
+        name == null ? l10n.shootTurningOnUnnamed : l10n.shootTurningOn(name),
+      ),
+      ShootPower.ready when model.countdownEnds != null => Text(
+        l10n.shootTapToCancelTimer,
+        style: style,
+      ),
+      ShootPower.ready => Text(
+        volumeShutter ? l10n.shootTapToShootVolume : l10n.shootTapToShoot,
+        style: style,
+      ),
+      ShootPower.off || ShootPower.failed => Column(
+        key: const Key('shoot-off'),
+        children: [
+          Text(switch ((model.power, name)) {
+            (ShootPower.off, null) => l10n.shootCameraOffUnnamed,
+            (ShootPower.off, final name?) => l10n.shootCameraOff(name),
+            (_, null) => l10n.shootTurnOnFailedUnnamed,
+            (_, final name?) => l10n.shootTurnOnFailed(name),
+          }, style: style),
+          if (model.powerFailure case final failure?)
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Text(
+                shootPowerFailureMessage(l10n, failure),
+                key: const Key('shoot-power-failure'),
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 12, color: c.t3),
+              ),
+            ),
+          const SizedBox(height: 10),
+          FilledButton(
+            key: const Key('shoot-turn-on'),
+            onPressed: model.turnOn,
+            child: Text(l10n.shootTurnOn),
+          ),
+        ],
+      ),
+    };
+  }
 }
 
 Future<void> showDrivePicker(BuildContext context, ShootModel model) async {

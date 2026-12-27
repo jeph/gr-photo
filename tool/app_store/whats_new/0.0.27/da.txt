@@ -1,1 +1,2 @@
 Rettet: Tilføjelse af en GR II kunne gå i stå under oprettelse af forbindelse.
+Rettet: Skærmlæsere kunne ikke altid trykke på udløseren eller skifte mellem Fjernbetjening og Live view.

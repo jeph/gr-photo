@@ -1,1 +1,2 @@
 Düzeltildi: GR II eklenirken bağlantı bazen takılıp kalıyordu.
+Düzeltildi: Ekran okuyucular bazen deklanşöre basamıyor veya Kumanda ile Canlı görüntü arasında geçiş yapamıyordu.

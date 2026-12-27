@@ -1,12 +1,8 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:grphoto/l10n/l10n.dart';
 import 'package:grphoto/src/connection/domain/connection_controller.dart';
-import 'package:grphoto/src/connection/domain/connection_status.dart';
-import 'package:grphoto/src/connection/domain/idle_disconnect.dart'
-    show IdleDisconnect;
 import 'package:grphoto/src/connection/presentation/camera_pill.dart'
     show formatBattery;
 import 'package:grphoto/src/connection/presentation/storage_counts.dart';
@@ -16,20 +12,15 @@ import 'package:grphoto/src/shared/scope.dart';
 import 'package:grphoto/src/shared/theme/tokens.dart';
 import 'package:grphoto/src/shared/widgets/gr_segmented.dart';
 import 'package:grphoto/src/shared/widgets/group.dart';
-import 'package:grphoto/src/shared/widgets/toast.dart';
 import 'package:grphoto/src/shared/widgets/trailing_fit.dart';
 import 'package:grphoto/src/shared/widgets/window_layout.dart';
-import 'package:grphoto/src/shoot/domain/live_view_controller.dart';
 import 'package:grphoto/src/shoot/domain/shoot_drive.dart';
 import 'package:grphoto/src/shoot/domain/shoot_model.dart';
 import 'package:grphoto/src/shoot/presentation/live_view_page.dart';
+import 'package:grphoto/src/shoot/presentation/shoot_actions.dart';
 import 'package:grphoto/src/shoot/presentation/shoot_format.dart';
 import 'package:grphoto/src/shoot/presentation/shoot_widgets.dart';
 import 'package:material_ui/material_ui.dart';
-
-/// Android delivers the volume buttons to the app as key events; iOS does
-/// not, so the hint only promises them on Android.
-bool get volumeShutter => defaultTargetPlatform == TargetPlatform.android;
 
 /// The Shoot page: Remote over Bluetooth or Live view over the camera's Wi-Fi.
 class ShootScreen extends StatefulWidget {
@@ -42,81 +33,43 @@ class ShootScreen extends StatefulWidget {
 }
 
 class _ShootScreenState extends State<ShootScreen> {
-  late final StreamSubscription<ShootRefusal> _refusals;
   late final ConnectionController _connection = Provided.of(context);
-  late final IdleDisconnect _idle;
-  VoidCallback? _release;
-  bool _started = false;
 
   ShootModel get _model => widget.model;
 
   @override
   void initState() {
     super.initState();
-    _idle = Provided.of(context);
-    _refusals = _model.refusals.listen(_sayRefused);
     HardwareKeyboard.instance.addHandler(_onKey);
-    _model.liveView.addListener(_holdWhileStreaming);
-  }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (!_started) {
-      _started = true;
-      _holdWhileStreaming();
-    }
   }
 
   @override
   void dispose() {
-    unawaited(_refusals.cancel());
     HardwareKeyboard.instance.removeHandler(_onKey);
-    _model.liveView.removeListener(_holdWhileStreaming);
-    _release?.call();
     super.dispose();
   }
 
-  void _sayRefused(ShootRefusal refusal) {
-    if (!mounted) return;
-    final message = shootRefusalMessage(context.l10n, refusal);
-    Toasts.of(context).failed(message);
-  }
-
-  /// Watching live view is use: it keeps the camera's Wi-Fi from being left
-  /// for lack of use ([IdleDisconnect]).
-  void _holdWhileStreaming() {
-    final streaming = _model.liveView.phase == LiveViewPhase.streaming;
-    if (streaming && _release == null) {
-      _release = _idle.hold();
-    } else if (!streaming && _release != null) {
-      _release!();
-      _release = null;
-    }
-  }
-
-  /// Volume up or down fires the shutter while Shoot is showing, and not
-  /// under the viewer of live view's pictures, where a movie plays.
+  /// Volume up or down is the shutter.
   bool _onKey(KeyEvent event) {
-    if (!_model.visible || _model.liveView.covered || event is! KeyDownEvent) {
-      return false;
-    }
+    if (event is! KeyDownEvent) return false;
     final key = event.logicalKey;
     if (key != LogicalKeyboardKey.audioVolumeUp &&
         key != LogicalKeyboardKey.audioVolumeDown) {
       return false;
     }
-    if (_model.canShoot) unawaited(_model.shutter());
-    return true;
+    return _model.shutterKeyPressed();
   }
 
   @override
-  Widget build(BuildContext context) => ListenableBuilder(
-    listenable: Listenable.merge([_model, _connection]),
-    builder: (context, _) => switch (_model.mode) {
-      ShootMode.remote => _RemoteView(model: _model),
-      ShootMode.liveView => LiveViewPage(model: _model),
-    },
+  Widget build(BuildContext context) => ShootRefusalToasts(
+    model: _model,
+    child: ListenableBuilder(
+      listenable: Listenable.merge([_model, _connection]),
+      builder: (context, _) => switch (_model.mode) {
+        ShootMode.remote => _RemoteView(model: _model),
+        ShootMode.liveView => LiveViewPage(model: _model),
+      },
+    ),
   );
 }
 
@@ -354,14 +307,12 @@ class _RemoteView extends StatelessWidget {
 
   Widget _selfTimer(BuildContext context, {required bool labelInline}) {
     final l10n = context.l10n;
-    final split = model.driveAndTimer;
     final choices = GrSegmented<ShootTimer>(
       key: const Key('shoot-timer'),
       values: ShootTimer.values,
-      selected: split?.$2,
+      selected: model.driveAndTimer?.$2,
       label: (t) => t.label(l10n),
-      // Continuous drive has no self-timer.
-      enabled: model.canShoot && split?.$1 != ShootDrive.continuous,
+      enabled: model.canSetTimer,
       onSelect: (t) => unawaited(model.setTimer(t)),
     );
     if (labelInline) {
@@ -478,99 +429,3 @@ class _StatText extends StatelessWidget {
     ),
   );
 }
-
-/// Under the shutter: what to do, or why it can't be pressed yet.
-class ShootPowerLine extends StatelessWidget {
-  const new({required this.model, super.key});
-
-  final ShootModel model;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = GrColors.of(context);
-    final connection = model.connection;
-    final l10n = context.l10n;
-    final style = TextStyle(fontSize: 13, color: c.t2);
-    final name = connection.camera?.name;
-    Widget waiting(String text) => Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        SizedBox.square(
-          dimension: 12,
-          child: CircularProgressIndicator(strokeWidth: 1.6, color: c.t2),
-        ),
-        const SizedBox(width: 8),
-        Flexible(child: Text(text, style: style)),
-      ],
-    );
-    final linking =
-        connection.status == ConnectionStatus.connecting &&
-        connection.step == ConnectStep.bluetooth;
-    if (linking || !model.linked) {
-      return waiting(
-        name == null
-            ? l10n.shootConnectingBluetoothUnnamed
-            : l10n.shootConnectingBluetooth(name),
-      );
-    }
-    return switch (model.power) {
-      ShootPower.idle || ShootPower.waking => waiting(
-        name == null ? l10n.shootTurningOnUnnamed : l10n.shootTurningOn(name),
-      ),
-      ShootPower.ready when model.countdownEnds != null => Text(
-        l10n.shootTapToCancelTimer,
-        style: style,
-      ),
-      ShootPower.ready => Text(
-        volumeShutter ? l10n.shootTapToShootVolume : l10n.shootTapToShoot,
-        style: style,
-      ),
-      ShootPower.off || ShootPower.failed => Column(
-        key: const Key('shoot-off'),
-        children: [
-          Text(switch ((model.power, name)) {
-            (ShootPower.off, null) => l10n.shootCameraOffUnnamed,
-            (ShootPower.off, final name?) => l10n.shootCameraOff(name),
-            (_, null) => l10n.shootTurnOnFailedUnnamed,
-            (_, final name?) => l10n.shootTurnOnFailed(name),
-          }, style: style),
-          if (model.powerFailure case final failure?)
-            Padding(
-              padding: const EdgeInsets.only(top: 4),
-              child: Text(
-                shootPowerFailureMessage(l10n, failure),
-                key: const Key('shoot-power-failure'),
-                textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 12, color: c.t3),
-              ),
-            ),
-          const SizedBox(height: 10),
-          FilledButton(
-            key: const Key('shoot-turn-on'),
-            onPressed: model.turnOn,
-            child: Text(l10n.shootTurnOn),
-          ),
-        ],
-      ),
-    };
-  }
-}
-
-String shootRefusalMessage(AppLocalizations l10n, ShootRefusal refusal) =>
-    switch ((refusal.request, refusal.code)) {
-      (ShootRequest.shutter, null) => l10n.shootShutterFailed,
-      (ShootRequest.shutter, final code?) => l10n.shootShutterFailedCode(code),
-      (ShootRequest.driveMode, null) => l10n.shootDriveFailed,
-      (ShootRequest.driveMode, final code?) => l10n.shootDriveFailedCode(code),
-    };
-
-/// Why the camera did not turn on, under "Couldn't turn … on".
-String shootPowerFailureMessage(
-  AppLocalizations l10n,
-  ShootPowerFailure failure,
-) => switch (failure) {
-  ShootPowerFailure.bluetoothOff => l10n.shootPowerFailureBluetoothOff,
-  ShootPowerFailure.needsPairing => l10n.shootPowerFailureNeedsPairing,
-  ShootPowerFailure.linkLost => l10n.shootPowerFailureLinkLost,
-  ShootPowerFailure.noAnswer => l10n.shootPowerFailureNoAnswer,
-};
