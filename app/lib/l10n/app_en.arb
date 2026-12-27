@@ -3396,6 +3396,28 @@
   "@shootConnectingBluetoothUnnamed": {
     "description": "Shoot: under the shutter while the Bluetooth link to a camera whose name is unknown comes up."
   },
+  "shootDesktopLiveHint": "Space to shoot, click the picture to focus",
+  "@shootDesktopLiveHint": {
+    "description": "Mac: under the shutter beside live view."
+  },
+  "shootDesktopModeHint": "Set with the dial on the camera",
+  "@shootDesktopModeHint": {
+    "description": "Mac: tooltip of the camera's exposure mode (such as Av) in Shoot's toolbar. The mode is changed with the mode dial on the camera only."
+  },
+  "shootDesktopSetByCamera": "{setting}, set by the camera",
+  "@shootDesktopSetByCamera": {
+    "description": "Mac: name of an exposure setting beside live view, such as Shutter, that the camera chooses in its current exposure mode.",
+    "placeholders": {
+      "setting": {
+        "type": "String",
+        "description": "Aperture, Shutter, ISO or EV, as translated."
+      }
+    }
+  },
+  "shootDesktopTaken": "Taken since live view opened",
+  "@shootDesktopTaken": {
+    "description": "Mac: beside the row of thumbnails under live view."
+  },
   "shootDrive": "Drive",
   "@shootDrive": {
     "description": "Shoot: title of the drive mode row and of the drive mode picker."
@@ -3566,17 +3588,29 @@
   "@shootModeRemote": {
     "description": "Shoot mode switch: control the camera over Bluetooth, without a picture."
   },
-  "shootPowerFailureBluetoothOff": "Bluetooth is off on this phone.",
+  "shootPowerFailureBluetoothOff": "{device, select, mac{Bluetooth is off on this Mac.} other{Bluetooth is off on this phone.}}",
   "@shootPowerFailureBluetoothOff": {
-    "description": "Shoot: under \"Couldn't turn … on\", when Bluetooth is off on the phone."
+    "description": "Shoot: under \"Couldn't turn … on\", when Bluetooth is off on the phone.",
+    "placeholders": {
+      "device": {
+        "type": "String",
+        "description": "What the app runs on: mac, or phone. Not shown."
+      }
+    }
   },
   "shootPowerFailureLinkLost": "The Bluetooth connection dropped.",
   "@shootPowerFailureLinkLost": {
     "description": "Shoot: under \"Couldn't turn … on\", when the Bluetooth link to the camera dropped."
   },
-  "shootPowerFailureNeedsPairing": "The camera no longer accepts this phone. Pair it again.",
+  "shootPowerFailureNeedsPairing": "{device, select, mac{The camera no longer accepts this Mac. Pair it again.} other{The camera no longer accepts this phone. Pair it again.}}",
   "@shootPowerFailureNeedsPairing": {
-    "description": "Shoot: under \"Couldn't turn … on\", when the camera refused this phone's pairing and only pairing again helps."
+    "description": "Shoot: under \"Couldn't turn … on\", when the camera refused this phone's pairing and only pairing again helps.",
+    "placeholders": {
+      "device": {
+        "type": "String",
+        "description": "What the app runs on: mac, or phone. Not shown."
+      }
+    }
   },
   "shootPowerFailureNoAnswer": "The camera didn't answer.",
   "@shootPowerFailureNoAnswer": {
@@ -3616,13 +3650,25 @@
   "@shootStatShotsLeft": {
     "description": "Shoot remote readout label (shown in capitals): how many more pictures fit on each of the camera's storages, the SD card and the internal memory."
   },
-  "shootTapToCancelTimer": "Tap to cancel the self-timer",
+  "shootTapToCancelTimer": "{device, select, mac{Click or press Space to cancel the self-timer} other{Tap to cancel the self-timer}}",
   "@shootTapToCancelTimer": {
-    "description": "Shoot: under the shutter while the self-timer counts down."
+    "description": "Shoot: under the shutter while the self-timer counts down.",
+    "placeholders": {
+      "device": {
+        "type": "String",
+        "description": "What the app runs on: mac, or phone. Not shown."
+      }
+    }
   },
-  "shootTapToShoot": "Tap to shoot",
+  "shootTapToShoot": "{device, select, mac{Click or press Space to shoot} other{Tap to shoot}}",
   "@shootTapToShoot": {
-    "description": "Shoot: under the shutter when the camera is ready."
+    "description": "Shoot: under the shutter when the camera is ready.",
+    "placeholders": {
+      "device": {
+        "type": "String",
+        "description": "What the app runs on: mac, or phone. Not shown."
+      }
+    }
   },
   "shootTapToShootVolume": "Tap to shoot · volume buttons work too",
   "@shootTapToShootVolume": {

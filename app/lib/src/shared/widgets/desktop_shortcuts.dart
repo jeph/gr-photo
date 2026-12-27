@@ -66,10 +66,12 @@ class _DesktopShortcutsState extends State<DesktopShortcuts> {
   static bool _focusedControlTakes(LogicalKeyboardKey key) {
     final focus = FocusManager.instance.primaryFocus;
     final focused = focus?.context;
-    if (focused == null || focus is FocusScopeNode) return false;
+    if (focused == null) return false;
+    // Also with none of its items focused.
+    if (MenuController.maybeOf(focused)?.isOpen ?? false) return true;
+    if (focus is FocusScopeNode) return false;
     final typing = focused.findAncestorStateOfType<EditableTextState>() != null;
-    final inMenu = MenuController.maybeOf(focused)?.isOpen ?? false;
-    if (typing || inMenu) return true;
+    if (typing) return true;
     if (_pressing.contains(key)) {
       return Actions.maybeFind<ActivateIntent>(focused) != null;
     }

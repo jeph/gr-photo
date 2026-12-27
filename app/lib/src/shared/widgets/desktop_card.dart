@@ -136,6 +136,7 @@ class DesktopRow extends StatelessWidget {
     return DesktopPressable(
       onPressed: onPressed,
       radius: DesktopCard.radius,
+      ringInside: true,
       builder: (context, press) => ColoredBox(
         color: press.hovered ? c.line : Colors.transparent,
         child: row,

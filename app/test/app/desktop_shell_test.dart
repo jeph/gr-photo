@@ -19,7 +19,9 @@ import 'package:grphoto/src/connection/presentation/desktop_not_connected.dart';
 import 'package:grphoto/src/library/presentation/desktop_library_page.dart';
 import 'package:grphoto/src/library/presentation/desktop_shot_grid.dart';
 import 'package:grphoto/src/navigation/domain/desktop_navigation.dart';
+import 'package:grphoto/src/navigation/presentation/desktop_sidebar.dart';
 import 'package:grphoto/src/settings/domain/settings.dart';
+import 'package:grphoto/src/shared/widgets/desktop_pressable.dart';
 import 'package:grphoto/src/shared/window/desktop_window.dart';
 import 'package:grphoto/src/shoot/presentation/desktop_shoot_page.dart';
 import 'package:material_ui/material_ui.dart';
@@ -80,6 +82,42 @@ String _state(WidgetTester tester, String serial) =>
 Finder get _library => find.byType(DesktopLibraryPage).hitTestable();
 
 void main() {
+  testWidgets('Tab goes through the page and the sidebar one after the '
+      'other', (tester) async {
+    final app = await _open(tester);
+    await _click(tester, 'sidebar-shoot');
+    await pumpUntil(
+      tester,
+      () =>
+          tester
+              .widgetList<DesktopPressable>(
+                find.byKey(const Key('shoot-shutter')),
+              )
+              .singleOrNull
+              ?.onPressed !=
+          null,
+      reason: 'the page with its controls',
+    );
+    final sides = <bool>[];
+    final visited = <FocusNode>{};
+    while (true) {
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pump();
+      final focus = FocusManager.instance.primaryFocus!;
+      if (!visited.add(focus)) break;
+      sides.add(
+        focus.context!.findAncestorWidgetOfExactType<DesktopSidebar>() != null,
+      );
+    }
+    expect(sides, containsAll([true, false]));
+    var changes = 0;
+    for (var i = 1; i < sides.length; i++) {
+      if (sides[i] != sides[i - 1]) changes++;
+    }
+    expect(changes, 1, reason: '$sides');
+    await app.dispose();
+  }, variant: onMac);
+
   testWidgets('the Library joins the Wi-Fi of a camera seen nearby, says '
       'above its photos when the camera is gone, and tries again when it is '
       'chosen again', (tester) async {

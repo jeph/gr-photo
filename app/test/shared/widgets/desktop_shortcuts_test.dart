@@ -128,6 +128,19 @@ void main() {
     expect(done, ['escape']);
   }, variant: mac);
 
+  testWidgets('an open menu takes the keys with none of its items focused', (
+    tester,
+  ) async {
+    await pump(tester);
+    await tester.tap(find.text('Menu'));
+    await tester.pumpAndSettle();
+    FocusManager.instance.primaryFocus!.unfocus();
+    await tester.pump();
+    await tester.sendKeyEvent(LogicalKeyboardKey.space);
+    expect(done, isEmpty);
+    expect(find.text('Option 1'), findsOneWidget);
+  }, variant: mac);
+
   testWidgets('a page that is not shown, or is under another, runs nothing', (
     tester,
   ) async {

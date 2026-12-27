@@ -171,23 +171,28 @@ class _DesktopShellState extends State<DesktopShell>
   Widget _window(BuildContext context) => Row(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      DesktopSidebar(
-        presence: _scan.presence,
-        onSelectCamera: _selectCamera,
-        onAddCamera: () => unawaited(PairingFlow.push(context)),
-        foot: [
-          const DesktopDownloadStatus(),
-          DesktopWifiStatus(
-            onShowCamera: _showCurrentCamera,
-            onDisconnect: _disconnectWifi,
-          ),
-        ],
+      // Tab goes through one before the other, and not across by height.
+      FocusTraversalGroup(
+        child: DesktopSidebar(
+          presence: _scan.presence,
+          onSelectCamera: _selectCamera,
+          onAddCamera: () => unawaited(PairingFlow.push(context)),
+          foot: [
+            const DesktopDownloadStatus(),
+            DesktopWifiStatus(
+              onShowCamera: _showCurrentCamera,
+              onDisconnect: _disconnectWifi,
+            ),
+          ],
+        ),
       ),
       Expanded(
-        child: _Pages(
-          navigation: _navigation,
-          presence: _scan.presence,
-          onConnect: _connect,
+        child: FocusTraversalGroup(
+          child: _Pages(
+            navigation: _navigation,
+            presence: _scan.presence,
+            onConnect: _connect,
+          ),
         ),
       ),
     ],

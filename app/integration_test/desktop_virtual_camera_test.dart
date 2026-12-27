@@ -7,6 +7,9 @@ import 'package:grphoto/src/library/presentation/desktop_library_page.dart';
 import 'package:grphoto/src/library/presentation/desktop_shot_grid.dart';
 import 'package:grphoto/src/library/presentation/desktop_shot_viewer.dart';
 import 'package:grphoto/src/library/presentation/shot_cell.dart';
+import 'package:grphoto/src/settings/domain/settings.dart';
+import 'package:grphoto/src/shared/widgets/desktop_pressable.dart';
+import 'package:grphoto/src/shoot/presentation/desktop_shoot_page.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -22,7 +25,7 @@ void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
   testWidgets(
-    'pair, download, and come back after each loss',
+    'pair, download, shoot, and come back after each loss',
     (tester) async {
       final camera = VirtualCameraControl();
       addTearDown(camera.close);
@@ -33,6 +36,8 @@ void main() {
       await _libraryOpensByItself(tester);
       await _download(tester);
       await _viewer(tester);
+      await _shootWithRemote(tester, camera);
+      await _shootInLiveView(tester, camera);
       await _wifiDrops(tester, camera);
       await _newShot(tester, camera);
       await _cameraOffAndOn(tester, camera);
@@ -133,6 +138,99 @@ Future<void> _viewer(WidgetTester tester) async {
     reason: 'the Library again',
   );
   expect(tester.widget<DesktopShotCell>(_cells.at(1)).selected, isTrue);
+}
+
+final Finder _shutter = find.byKey(const Key('shoot-shutter'));
+
+/// Waits until the shutter takes a press.
+Future<void> _waitForShutter(WidgetTester tester) => pumpUntil(
+  tester,
+  () => tester
+      .widgetList<DesktopPressable>(_shutter)
+      .any((shutter) => shutter.onPressed != null),
+  timeout: const Duration(seconds: 90),
+  reason: 'the shutter to take a press',
+);
+
+/// Remote takes a picture with a click and with Space.
+Future<void> _shootWithRemote(
+  WidgetTester tester,
+  VirtualCameraControl camera,
+) async {
+  final photos = (await camera.state())['pictures']! as int;
+  await tapWhenShown(tester, const Key('sidebar-shoot'));
+  await tapWhenShown(tester, const ValueKey(ShootMode.remote));
+  await _waitForShutter(tester);
+  await tester.tap(_shutter);
+  await waitForCamera(tester, camera, 'pictures', photos + 1);
+  await _waitForShutter(tester);
+  await tester.sendKeyEvent(LogicalKeyboardKey.space);
+  await waitForCamera(tester, camera, 'pictures', photos + 2);
+}
+
+/// Live view comes up, takes a setting and a picture, and opens the picture
+/// from the row under it. Ends in the Library.
+Future<void> _shootInLiveView(
+  WidgetTester tester,
+  VirtualCameraControl camera,
+) async {
+  await tapWhenShown(tester, const ValueKey(ShootMode.liveView));
+  final aperture = find.byKey(const Key('shoot-stepper-av'));
+  await pumpUntil(
+    tester,
+    () =>
+        find.byKey(const Key('live-picture')).evaluate().isNotEmpty &&
+        find
+            .descendant(of: aperture, matching: find.text('f/3.2'))
+            .evaluate()
+            .isNotEmpty,
+    timeout: const Duration(seconds: 90),
+    reason: 'the live picture and the settings',
+  );
+  await tester.tap(
+    find.descendant(
+      of: aperture,
+      matching: find.byIcon(Icons.chevron_right_rounded),
+    ),
+  );
+  // The value, and the same in the row under it.
+  await pumpUntil(
+    tester,
+    () =>
+        find
+            .descendant(of: aperture, matching: find.text('f/3.2'))
+            .evaluate()
+            .length ==
+        2,
+    reason: 'the aperture stepped to f/3.2',
+  );
+
+  await _waitForShutter(tester);
+  await tester.sendKeyEvent(LogicalKeyboardKey.space);
+  final taken = find.descendant(
+    of: find.byType(DesktopShootPage),
+    matching: find.byType(CameraImage),
+  );
+  await pumpUntil(
+    tester,
+    () => taken.evaluate().length == 1,
+    reason: 'the picture under live view',
+  );
+  await tester.tap(taken);
+  final viewer = find.byType(DesktopShotViewer);
+  await pumpUntil(
+    tester,
+    () => viewer.evaluate().isNotEmpty,
+    reason: 'the picture in the viewer',
+  );
+  await Navigator.of(tester.element(viewer)).maybePop();
+  await pumpUntil(
+    tester,
+    () => viewer.evaluate().isEmpty,
+    reason: 'the viewer closed',
+  );
+  await tapWhenShown(tester, const Key('sidebar-library'));
+  await _waitForState(tester, _onWifi);
 }
 
 /// The camera's Wi-Fi drops, and the app gets it back by itself.

@@ -6,8 +6,11 @@ import 'package:grphoto/l10n/l10n.dart';
 import 'package:grphoto/src/connection/domain/connection_status.dart';
 import 'package:grphoto/src/settings/domain/settings.dart';
 import 'package:grphoto/src/shared/theme/tokens.dart';
+import 'package:grphoto/src/shared/widgets/desktop_button.dart';
+import 'package:grphoto/src/shared/widgets/desktop_pressable.dart';
 import 'package:grphoto/src/shared/widgets/pressable.dart';
 import 'package:grphoto/src/shared/widgets/window_layout.dart';
+import 'package:grphoto/src/shared/window/desktop_layout.dart';
 import 'package:grphoto/src/shoot/domain/shoot_drive.dart';
 import 'package:grphoto/src/shoot/domain/shoot_model.dart';
 import 'package:grphoto/src/shoot/presentation/shoot_format.dart';
@@ -134,6 +137,7 @@ class ShutterButton extends StatefulWidget {
     required this.color,
     required this.ringGap,
     super.key,
+    this.ringWidth = 4,
   });
 
   final ShootModel model;
@@ -141,6 +145,7 @@ class ShutterButton extends StatefulWidget {
   final Color color;
 
   final double ringGap;
+  final double ringWidth;
 
   @override
   State<ShutterButton> createState() => _ShutterButtonState();
@@ -231,7 +236,7 @@ class _ShutterButtonState extends State<ShutterButton> {
       face = DecoratedBox(
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          border: Border.all(color: widget.color, width: 4),
+          border: Border.all(color: widget.color, width: widget.ringWidth),
         ),
         child: Padding(
           padding: EdgeInsets.all(widget.ringGap),
@@ -250,6 +255,24 @@ class _ShutterButtonState extends State<ShutterButton> {
         ),
       );
     }
+    final button = AnimatedOpacity(
+      opacity: enabled ? 1 : .35,
+      duration: const Duration(milliseconds: 200),
+      child: SizedBox.square(dimension: size, child: face),
+    );
+    if (usesDesktopLayout) {
+      return DesktopPressable(
+        key: const Key('shoot-shutter'),
+        onPressed: onTap,
+        radius: size / 2,
+        label: label,
+        builder: (context, press) => AnimatedScale(
+          scale: press.pressed ? .95 : (press.hovered ? 1.02 : 1),
+          duration: const Duration(milliseconds: 80),
+          child: button,
+        ),
+      );
+    }
     return Semantics(
       button: true,
       enabled: enabled,
@@ -260,11 +283,7 @@ class _ShutterButtonState extends State<ShutterButton> {
         key: const Key('shoot-shutter'),
         onTap: onTap,
         shape: const CircleBorder(),
-        child: AnimatedOpacity(
-          opacity: enabled ? 1 : .35,
-          duration: const Duration(milliseconds: 200),
-          child: SizedBox.square(dimension: size, child: face),
-        ),
+        child: button,
       ),
     );
   }
@@ -345,11 +364,13 @@ class ShootPowerLine extends StatelessWidget {
         name == null ? l10n.shootTurningOnUnnamed : l10n.shootTurningOn(name),
       ),
       ShootPower.ready when model.countdownEnds != null => Text(
-        l10n.shootTapToCancelTimer,
+        l10n.shootTapToCancelTimer(thisDevice),
         style: style,
       ),
       ShootPower.ready => Text(
-        volumeShutter ? l10n.shootTapToShootVolume : l10n.shootTapToShoot,
+        volumeShutter
+            ? l10n.shootTapToShootVolume
+            : l10n.shootTapToShoot(thisDevice),
         style: style,
       ),
       ShootPower.off || ShootPower.failed => Column(
@@ -372,11 +393,18 @@ class ShootPowerLine extends StatelessWidget {
               ),
             ),
           const SizedBox(height: 10),
-          FilledButton(
-            key: const Key('shoot-turn-on'),
-            onPressed: model.turnOn,
-            child: Text(l10n.shootTurnOn),
-          ),
+          if (usesDesktopLayout)
+            DesktopButton.primary(
+              key: const Key('shoot-turn-on'),
+              label: l10n.shootTurnOn,
+              onPressed: model.turnOn,
+            )
+          else
+            FilledButton(
+              key: const Key('shoot-turn-on'),
+              onPressed: model.turnOn,
+              child: Text(l10n.shootTurnOn),
+            ),
         ],
       ),
     };

@@ -1,11 +1,12 @@
 import 'package:grphoto/src/shared/theme/tokens.dart';
+import 'package:grphoto/src/shared/widgets/desktop_card.dart';
 import 'package:grphoto/src/shared/widgets/desktop_pressable.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// A menu of [values] with a check mark on [selected], opened by the control
 /// the builder draws, such as a `DesktopChip` or `DesktopButton` with an
 /// arrow. The arrow keys, Enter and Esc work in it.
-class DesktopMenu<T> extends StatelessWidget {
+class DesktopMenu<T> extends StatefulWidget {
   const new({
     required this.values,
     required this.selected,
@@ -26,33 +27,59 @@ class DesktopMenu<T> extends StatelessWidget {
   final Widget Function(BuildContext context, VoidCallback? open) builder;
 
   @override
+  State<DesktopMenu<T>> createState() => _DesktopMenuState<T>();
+}
+
+class _DesktopMenuState<T> extends State<DesktopMenu<T>> {
+  /// Of the label of the value chosen.
+  final GlobalKey _chosen = GlobalKey();
+
+  /// A menu too long to show whole opens on the value chosen. Only then: the
+  /// value can change while the menu is open, and the user is pointing at
+  /// another.
+  void _onOpen() => WidgetsBinding.instance.addPostFrameCallback((_) {
+    if (_chosen.currentContext case final chosen?) {
+      Scrollable.ensureVisible(chosen, alignment: .5);
+    }
+  });
+
+  @override
   Widget build(BuildContext context) {
     final c = GrColors.of(context);
-    final onSelected = this.onSelected;
+    final DesktopMenu(:values, :selected, :labelOf, :onSelected) = widget;
+    // The keyboard starts there. A camera may have a value it does not list.
+    final first = values.contains(selected) ? selected : values.firstOrNull;
     return MenuAnchor(
       alignmentOffset: const Offset(0, 4),
       style: _menuStyle(c),
+      onOpen: _onOpen,
       menuChildren: [
         if (onSelected != null)
           for (final value in values)
-            MenuItemButton(
+            Focus(
               key: ValueKey(value),
-              autofocus: value == (selected ?? values.first),
-              style: _itemStyle(c),
-              leadingIcon: SizedBox.square(
-                dimension: 16,
-                child: value == selected
-                    ? Icon(Icons.check_rounded, size: 16, color: c.accent)
-                    : null,
-              ),
-              onPressed: () => onSelected(value),
-              child: Semantics(
-                selected: value == selected,
-                child: Text(labelOf(value)),
+              canRequestFocus: false,
+              skipTraversal: true,
+              onKeyEvent: ignoreHeldPress,
+              child: MenuItemButton(
+                autofocus: value == first,
+                style: _itemStyle(c),
+                leadingIcon: SizedBox.square(
+                  dimension: 16,
+                  child: value == selected
+                      ? Icon(Icons.check_rounded, size: 16, color: c.accent)
+                      : null,
+                ),
+                onPressed: () => onSelected(value),
+                child: Semantics(
+                  key: value == selected ? _chosen : null,
+                  selected: value == selected,
+                  child: Text(labelOf(value)),
+                ),
               ),
             ),
       ],
-      builder: (context, menu, _) => builder(
+      builder: (context, menu, _) => widget.builder(
         context,
         onSelected == null
             ? null
@@ -156,40 +183,45 @@ class DesktopOptionRow<T> extends StatelessWidget {
       onSelected: onSelected,
       builder: (context, open) => DesktopPressable(
         onPressed: open,
+        radius: DesktopCard.radius,
+        ringInside: true,
         builder: (context, press) => Container(
           height: 42,
           padding: const EdgeInsetsDirectional.fromSTEB(14, 0, 10, 0),
           color: press.hovered ? c.line : null,
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 13, color: c.t2),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Flexible(
-                child: Text(
-                  selected == null ? '' : labelOf(selected),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w500,
-                    color: open == null ? c.t3 : c.t1,
+          child: LayoutBuilder(
+            builder: (context, box) => Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 13, color: c.t2),
                   ),
                 ),
-              ),
-              const SizedBox(width: 4),
-              Icon(
-                Icons.expand_more_rounded,
-                size: 18,
-                color: open == null ? c.t3 : c.t2,
-              ),
-            ],
+                const SizedBox(width: 8),
+                ConstrainedBox(
+                  constraints: BoxConstraints(maxWidth: box.maxWidth * .6),
+                  child: Text(
+                    selected == null ? '' : labelOf(selected),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w500,
+                      color: open == null ? c.t3 : c.t1,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 4),
+                Icon(
+                  Icons.expand_more_rounded,
+                  size: 18,
+                  color: open == null ? c.t3 : c.t2,
+                ),
+              ],
+            ),
           ),
         ),
       ),

@@ -345,7 +345,6 @@ class _RemoteView extends StatelessWidget {
 
   Widget _drive(BuildContext context, {required double bottomMargin}) {
     final l10n = context.l10n;
-    final drive = model.driveAndTimer?.$1;
     return GroupBox(
       margin: EdgeInsets.fromLTRB(16, 12, 16, bottomMargin),
       children: [
@@ -358,8 +357,7 @@ class _RemoteView extends StatelessWidget {
           trailing: TrailingFit(
             maxWidth: 160,
             child: Text(
-              drive?.label(l10n) ??
-                  (model.drive == null ? '—' : '${model.drive}'),
+              driveName(l10n, model),
               style: TextStyle(fontSize: 15, color: GrColors.of(context).t2),
             ),
           ),

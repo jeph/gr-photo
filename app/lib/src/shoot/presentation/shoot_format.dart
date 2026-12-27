@@ -1,5 +1,6 @@
 import 'package:gr_camera/gr_camera.dart';
 import 'package:grphoto/l10n/l10n.dart';
+import 'package:grphoto/src/shared/window/desktop_layout.dart';
 import 'package:grphoto/src/shoot/domain/live_view_controller.dart';
 import 'package:grphoto/src/shoot/domain/shoot_drive.dart';
 import 'package:grphoto/src/shoot/domain/shoot_model.dart';
@@ -23,6 +24,11 @@ extension ShootDriveLabel on ShootDrive {
     ShootDrive.intervalComposite => l10n.shootDriveIntervalComposite,
   };
 }
+
+/// The camera's drive, or its raw value for one outside the GR III/IV table.
+String driveName(AppLocalizations l10n, ShootModel model) =>
+    model.driveAndTimer?.$1.label(l10n) ??
+    (model.drive == null ? '—' : '${model.drive}');
 
 /// Mode dial label: `Av`, `U1`, `SFP` as the camera's dial reads; the modes
 /// named by a word (Auto, Movie, Astro) are messages.
@@ -212,8 +218,12 @@ String shootPowerFailureMessage(
   AppLocalizations l10n,
   ShootPowerFailure failure,
 ) => switch (failure) {
-  ShootPowerFailure.bluetoothOff => l10n.shootPowerFailureBluetoothOff,
-  ShootPowerFailure.needsPairing => l10n.shootPowerFailureNeedsPairing,
+  ShootPowerFailure.bluetoothOff => l10n.shootPowerFailureBluetoothOff(
+    thisDevice,
+  ),
+  ShootPowerFailure.needsPairing => l10n.shootPowerFailureNeedsPairing(
+    thisDevice,
+  ),
   ShootPowerFailure.linkLost => l10n.shootPowerFailureLinkLost,
   ShootPowerFailure.noAnswer => l10n.shootPowerFailureNoAnswer,
 };

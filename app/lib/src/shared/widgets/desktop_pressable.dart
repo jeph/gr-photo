@@ -1,10 +1,24 @@
 import 'dart:math' as math;
 
+import 'package:flutter/services.dart';
 import 'package:grphoto/src/shared/theme/tokens.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// How a [DesktopPressable] is pointed at.
 typedef DesktopPress = ({bool hovered, bool pressed});
+
+final Set<LogicalKeyboardKey> _pressing = {
+  LogicalKeyboardKey.space,
+  LogicalKeyboardKey.enter,
+  LogicalKeyboardKey.numpadEnter,
+};
+
+/// For a control's `onKeyEvent`: Space or Enter held down is one press. More
+/// would take picture after picture, or open and close a menu.
+KeyEventResult ignoreHeldPress(FocusNode _, KeyEvent event) =>
+    event is KeyRepeatEvent && _pressing.contains(event.logicalKey)
+    ? KeyEventResult.handled
+    : KeyEventResult.ignored;
 
 /// What every control of the desktop layout is made of: a click, Space or
 /// Enter runs [onPressed], and focus from the keyboard shows as a ring round
@@ -16,6 +30,7 @@ class DesktopPressable extends StatefulWidget {
     required this.builder,
     super.key,
     this.radius = 9,
+    this.ringInside = false,
     this.label,
     this.tooltip,
     this.selected,
@@ -26,6 +41,10 @@ class DesktopPressable extends StatefulWidget {
 
   /// Of the control's corners, which the focus ring follows.
   final double radius;
+
+  /// Draws the focus ring within the control's edge: for one that fills the
+  /// width of a card, which cuts off what lies outside.
+  final bool ringInside;
 
   /// Said by a screen reader instead of what [builder] draws.
   final String? label;
@@ -43,12 +62,38 @@ class _DesktopPressableState extends State<DesktopPressable> {
   bool _hovered = false;
   bool _pressed = false;
   bool _focused = false;
+  final _focus = FocusNode(onKeyEvent: ignoreHeldPress);
 
   late final _actions = <Type, Action<Intent>>{
     ActivateIntent: CallbackAction<ActivateIntent>(
       onInvoke: (_) => widget.onPressed?.call(),
     ),
   };
+
+  @override
+  void didUpdateWidget(DesktopPressable old) {
+    super.didUpdateWidget(old);
+    if (widget.onPressed == null) _giveUpFocus();
+  }
+
+  @override
+  void deactivate() {
+    _giveUpFocus();
+    super.deactivate();
+  }
+
+  @override
+  void dispose() {
+    _focus.dispose();
+    super.dispose();
+  }
+
+  /// Before the control is disabled or goes away, when the focus would pass
+  /// back to the control that had it last, anywhere in the window, and Space
+  /// or Enter would press that one.
+  void _giveUpFocus() {
+    if (_focus.hasFocus) _focus.unfocus();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -67,6 +112,7 @@ class _DesktopPressableState extends State<DesktopPressable> {
       onTap: widget.onPressed,
       child: FocusableActionDetector(
         enabled: enabled,
+        focusNode: _focus,
         actions: _actions,
         onShowHoverHighlight: (on) => setState(() => _hovered = on),
         onShowFocusHighlight: (on) => setState(() => _focused = on),
@@ -79,7 +125,11 @@ class _DesktopPressableState extends State<DesktopPressable> {
           onTap: widget.onPressed,
           child: CustomPaint(
             foregroundPainter: enabled && _focused
-                ? _FocusRing(GrColors.of(context).accent, widget.radius)
+                ? _FocusRing(
+                    GrColors.of(context).accent,
+                    widget.radius,
+                    inside: widget.ringInside,
+                  )
                 : null,
             child: label == null ? child : ExcludeSemantics(child: child),
           ),
@@ -98,7 +148,7 @@ class _DesktopPressableState extends State<DesktopPressable> {
 }
 
 class _FocusRing extends CustomPainter {
-  const new(this.color, this.radius);
+  const new(this.color, this.radius, {required this.inside});
 
   static const _width = 2.0;
 
@@ -107,10 +157,11 @@ class _FocusRing extends CustomPainter {
 
   final Color color;
   final double radius;
+  final bool inside;
 
   @override
   void paint(Canvas canvas, Size size) {
-    const out = _gap + _width / 2;
+    final out = inside ? -_width / 2 : _gap + _width / 2;
     final corner = math.min(radius, size.shortestSide / 2) + out;
     canvas.drawRRect(
       RRect.fromRectAndRadius(
@@ -126,5 +177,5 @@ class _FocusRing extends CustomPainter {
 
   @override
   bool shouldRepaint(_FocusRing old) =>
-      old.color != color || old.radius != radius;
+      old.color != color || old.radius != radius || old.inside != inside;
 }

@@ -11,6 +11,13 @@ import 'package:grphoto/src/shoot/domain/shoot_model.dart';
 import 'package:grphoto/src/shoot/presentation/shoot_widgets.dart';
 import 'package:material_ui/material_ui.dart';
 
+/// The theme round a [LivePicture], always dark: the chosen one when that is
+/// dark, and otherwise the Dark theme.
+ThemeData viewfinderTheme(BuildContext context) {
+  final chosen = GrColors.of(context);
+  return grTheme(chosen.brightness == Brightness.dark ? chosen : GrColors.dark);
+}
+
 /// The picture, turned upright as the camera is held, with the focus mark;
 /// or, until frames come, the steps of joining the camera's Wi-Fi or why it
 /// failed.

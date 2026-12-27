@@ -42,18 +42,13 @@ class LiveViewPage extends StatelessWidget {
   final ShootModel model;
 
   @override
-  Widget build(BuildContext context) {
-    final chosen = GrColors.of(context);
-    return Theme(
-      data: grTheme(
-        chosen.brightness == Brightness.dark ? chosen : GrColors.dark,
-      ),
-      child: ListenableBuilder(
-        listenable: model.liveView,
-        builder: (context, _) => _LiveLayout(model: model),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => Theme(
+    data: viewfinderTheme(context),
+    child: ListenableBuilder(
+      listenable: model.liveView,
+      builder: (context, _) => _LiveLayout(model: model),
+    ),
+  );
 }
 
 class _LiveLayout extends StatefulWidget {
@@ -77,7 +72,7 @@ class _LiveLayoutState extends State<_LiveLayout> {
   Widget _lastShot() => _LastShot(
     serial: _library.model.serial,
     shots: _live.taken,
-    onTap: () => unawaited(viewTakenShots(context, _live)),
+    onTap: () => unawaited(viewTakenShots(context, _live, index: 0)),
   );
 
   /// `/v1/props` keys, left to right.
