@@ -1,3 +1,4 @@
 • Correction : l'ajout d'un GR II restait parfois bloqué pendant la connexion.
 • Correction : les lecteurs d'écran ne pouvaient pas toujours appuyer sur le déclencheur ni passer de Télécommande à Visée directe.
 • Correction : les styles dont le nom est en japonais, en russe ou en grec, par exemple, ne se chargeaient pas dans C1 à C3.
+• Correction : après avoir désactivé puis réactivé le Bluetooth, les appareils photo n'étaient parfois plus détectés ou connectés avant le redémarrage de l'app.

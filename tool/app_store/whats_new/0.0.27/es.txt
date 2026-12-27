@@ -1,3 +1,4 @@
 • Corregido: al añadir una GR II, la conexión a veces se quedaba bloqueada.
 • Corregido: los lectores de pantalla no siempre podían pulsar el disparador ni cambiar entre Remoto y Vista en directo.
 • Corregido: los estilos con nombres en otros alfabetos, como el japonés, el ruso o el griego, no se cargaban en C1 a C3.
+• Corregido: al desactivar y volver a activar el Bluetooth, a veces las cámaras no se encontraban o no se conectaban hasta reiniciar la app.

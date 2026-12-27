@@ -1577,11 +1577,16 @@ final class GrSession {
   /// from, in place of the one running. The new one is asked for before
   /// the old one is cancelled, so the transport goes from one to the other
   /// without a stop in between.
-  void _watchParked(BleScanRate rate) {
+  ///
+  /// A scan that fails is asked for again after a pause that grows with the
+  /// [failures] in a row: Android refuses one while Bluetooth is off, and
+  /// nothing else would listen for the camera once it is back on.
+  void _watchParked(BleScanRate rate, {int failures = 0}) {
     final before = _parkWatch;
     _parkWatchRate = rate;
     _emit('ble.parkWatch', {'rate': rate.name});
-    _parkWatch = transport
+    late final StreamSubscription<BleAdvertisement> watch;
+    watch = _parkWatch = transport
         .scan(serviceUuids: [GrBleServices.cameraInformation.uuid], rate: rate)
         .listen(
           (ad) {
@@ -1593,11 +1598,26 @@ final class GrSession {
               _seenOn();
             }
           },
-          // Without a scan (Bluetooth off, or another owner's scan
-          // running) only a wake links the camera.
-          onError: (Object e) => _emit('ble.parkWatchFailed', {'error': '$e'}),
+          onError: (Object e) {
+            _emit('ble.parkWatchFailed', {'error': '$e'});
+            unawaited(_watchParkedAgain(watch, failures));
+          },
         );
     unawaited(before?.cancel());
+  }
+
+  /// Replaces [failed] after its pause, unless the session went on or
+  /// replaced it meanwhile.
+  Future<void> _watchParkedAgain(
+    StreamSubscription<BleAdvertisement> failed,
+    int failures,
+  ) async {
+    await _until(
+      _closeSignal.future,
+      Future<void>.delayed(_delay(options.bleReconnectDelays, failures)),
+    );
+    if (_closing || !identical(_parkWatch, failed)) return;
+    _watchParked(_parkWatchRate, failures: failures + 1);
   }
 
   /// Whether [ad] is this session's camera: its device id, or without one

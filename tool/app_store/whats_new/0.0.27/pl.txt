@@ -1,3 +1,4 @@
 • Naprawiono: dodawanie aparatu GR II czasami zawieszało się podczas łączenia.
 • Naprawiono: czytniki ekranu nie zawsze mogły nacisnąć migawkę ani przełączać między trybami Pilot i Podgląd na żywo.
 • Naprawiono: style z nazwami na przykład po japońsku, rosyjsku lub grecku nie wczytywały się do C1–C3.
+• Naprawiono: po wyłączeniu i włączeniu Bluetooth aparaty czasami nie były znajdowane lub łączone, dopóki aplikacja nie została uruchomiona ponownie.

@@ -1,3 +1,4 @@
 • Behoben: Beim Hinzufügen einer GR II blieb das Verbinden manchmal hängen.
 • Behoben: Screenreader konnten manchmal weder den Auslöser drücken noch zwischen Fernauslöser und Live-View wechseln.
 • Behoben: Looks mit Namen etwa auf Japanisch, Russisch oder Griechisch ließen sich nicht in C1 bis C3 laden.
+• Behoben: Nach dem Aus- und Einschalten von Bluetooth wurden Kameras manchmal erst nach einem Neustart der App wieder gefunden oder verbunden.

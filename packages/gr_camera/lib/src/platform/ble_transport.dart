@@ -15,11 +15,24 @@ import 'package:universal_ble/universal_ble.dart';
 /// cannot drop the link a newer session or pairing run has been given.
 /// Connects and disconnects of one device run one after another, so a
 /// connect never gets a link that is still being set up or closed.
+///
+/// Turning Bluetooth off ends the platform scan and every link without a
+/// word to their owners (research/protocol/connection-lifecycle.md §9,
+/// "When the phone's Bluetooth goes away"), so from the first scan or
+/// connect on the transport follows the adapter's state: links end, and
+/// scans go on once Bluetooth is back.
 final class UniversalBleTransport implements BleTransport {
+  /// A transport that reports to the trace what it does by itself: following
+  /// the adapter, and starting, stopping and resuming the platform scan.
+  new({required this._trace});
+
   /// GR WORLD requests a 512-byte MTU right after connecting (ble.md
   /// §Connection, pairing and reconnect).
   static const requestedMtu = 512;
 
+  final TraceSink _trace;
+
+  /// Links that are open or being opened.
   final Map<String, _UniversalBleLink> _links = {};
 
   final _deviceOps = _Serial();
@@ -35,17 +48,60 @@ final class UniversalBleTransport implements BleTransport {
   /// for while the previous one is stopping starts once that has completed.
   Future<void> _scanOp = Future.value();
 
+  /// Bluetooth came back, so the platform scan has to start anew.
+  bool _resumeScan = false;
+
+  StreamSubscription<AvailabilityState>? _adapterReports;
+
+  /// The adapter's state as last reported; null before the first report.
+  BleAdapterState? _adapter;
+
+  /// The devices heard since CoreBluetooth last reset; null while it has
+  /// not. A reset makes it forget every peripheral, and `universal_ble`
+  /// holds on to the forgotten one until the device is heard again.
+  Set<String>? _heardSinceReset;
+
   @override
-  Future<BleAdapterState> adapterState() async {
-    final state = await _guard(UniversalBle.getBluetoothAvailabilityState);
-    return switch (state) {
-      AvailabilityState.unknown => BleAdapterState.unknown,
-      AvailabilityState.resetting => BleAdapterState.resetting,
-      AvailabilityState.unsupported => BleAdapterState.unsupported,
-      AvailabilityState.unauthorized => BleAdapterState.unauthorized,
-      AvailabilityState.poweredOff => BleAdapterState.poweredOff,
-      AvailabilityState.poweredOn => BleAdapterState.poweredOn,
-    };
+  Future<BleAdapterState> adapterState() async =>
+      _adapterState(await _guard(UniversalBle.getBluetoothAvailabilityState));
+
+  /// Follows the adapter from now on. Not before the first scan or connect:
+  /// asking for the state makes iOS show its Bluetooth prompt.
+  void _followAdapter() => _adapterReports ??= UniversalBle.availabilityStream
+      .listen((state) => _onAdapter(_adapterState(state)));
+
+  /// The first report may only tell the state Bluetooth was in all along.
+  /// Any later one is a change, even to the state reported before: Android
+  /// delivers the changes an app slept through late, each with the state
+  /// the adapter is in by then. So there a later report that Bluetooth is on
+  /// ends the links too. CoreBluetooth doesn't skip states, but can report
+  /// that it is on twice as it starts, with a connect already under way.
+  void _onAdapter(BleAdapterState state) {
+    final first = _adapter == null;
+    _adapter = state;
+    _emit('adapter', {'state': state.name});
+    if (state == BleAdapterState.poweredOn) {
+      if (first) return;
+      _resumeScan = true;
+      if (!_isApple) _dropLinks('Bluetooth was off');
+    } else {
+      _resumeScan = false;
+      _platformScanEnded();
+      _dropLinks('Bluetooth is ${state.name}');
+      if (state == BleAdapterState.resetting && _isApple) _heardSinceReset = {};
+    }
+    // A stop that fails here has no caller; [_stopPlatformScan] traced it.
+    _syncScan().ignore();
+  }
+
+  /// Ends every link, open or being opened, and has the platform let go of
+  /// what it still holds for it before the next connect.
+  void _dropLinks(String reason) {
+    for (final link in _links.values.toList()) {
+      _emit('link.lost', {'deviceId': link.deviceId, 'reason': reason});
+      link.bluetoothGone(reason);
+      unawaited(_deviceOps.run(link.deviceId, () => _cancel(link.deviceId)));
+    }
   }
 
   /// Asks for the runtime Bluetooth permissions the platform needs before
@@ -60,6 +116,10 @@ final class UniversalBleTransport implements BleTransport {
   /// Without a [rate], a scan without a filter listens all the time,
   /// because Android's low-power mode misses cameras, and a filtered one
   /// is a watch at low power.
+  ///
+  /// A scan that is running when Bluetooth goes away goes on when it is
+  /// back. One asked for while Bluetooth is off fails where the platform
+  /// refuses it, and otherwise waits as well.
   @override
   Stream<BleAdvertisement> scan({
     List<String> serviceUuids = const [],
@@ -68,6 +128,7 @@ final class UniversalBleTransport implements BleTransport {
     late final _Scanner scanner;
     final controller = StreamController<BleAdvertisement>(
       onListen: () {
+        _followAdapter();
         _scanners.add(scanner);
         // A stop of the scan before that failed: the listeners hear of it.
         unawaited(_syncScan().catchError(_fail));
@@ -85,50 +146,23 @@ final class UniversalBleTransport implements BleTransport {
 
   /// Brings the platform scan in line with [_scanners], after every start
   /// and stop asked for before. A start that fails ends every scan
-  /// listening then with its error; a stop that fails is the error of the
+  /// listening then with its error, except that Bluetooth being off ends
+  /// only the ones that never ran; a stop that fails is the error of the
   /// call that asked for it.
   Future<void> _syncScan() {
     final op = _scanOp.then((_) async {
       final need = _ScanNeed.of(_scanners);
-      if (need == _scanning) return;
-      if (_scanning != null) {
-        _scanning = null;
-        await _results?.cancel();
-        _results = null;
-        await _guard(UniversalBle.stopScan);
+      final resume = _resumeScan;
+      _resumeScan = false;
+      if (need != _scanning || resume) {
+        // Also before resuming: Android may still hold the scan from before,
+        // or one `universal_ble` has put off.
+        if (_scanning != null || resume) await _stopPlatformScan();
+        if (need != null && _mayStart) await _startPlatformScan(need);
       }
-      if (need == null) return;
-      _results = UniversalBle.scanStream.listen(_deliver, onError: _fail);
-      _scanning = need;
-      try {
-        await _guard(
-          () => UniversalBle.startScan(
-            scanFilter: need.services.isEmpty
-                ? null
-                : ScanFilter(withServices: need.services.toList()),
-            platformConfig: PlatformConfig(
-              android: AndroidOptions(
-                // How much each mode listens, and what Android makes of
-                // it with the screen off:
-                // research/protocol/power-on-grworld.md §8.1.
-                scanMode: switch (need.rate) {
-                  BleScanRate.full => AndroidScanMode.lowLatency,
-                  BleScanRate.balanced => AndroidScanMode.balanced,
-                  BleScanRate.low => AndroidScanMode.lowPower,
-                },
-              ),
-            ),
-          ),
-        );
-      } on Object catch (e, s) {
-        _scanning = null;
-        await _results?.cancel();
-        _results = null;
-        _fail(e, s);
-        for (final scanner in _scanners.toList()) {
-          _scanners.remove(scanner);
-          unawaited(scanner.controller.close());
-        }
+      if (_scanning == null) return;
+      for (final scanner in _scanners) {
+        scanner.hasRun = true;
       }
     });
     // The next start or stop only waits; the error is this caller's.
@@ -136,7 +170,77 @@ final class UniversalBleTransport implements BleTransport {
     return op;
   }
 
+  /// Whether starting the platform scan can lead anywhere. While Bluetooth
+  /// restarts every scan waits; while it is off the platform is asked only
+  /// for a scan that never ran, which may have to be told.
+  bool get _mayStart => switch (_adapter) {
+    null || BleAdapterState.poweredOn => true,
+    BleAdapterState.unknown || BleAdapterState.resetting => false,
+    BleAdapterState.poweredOff ||
+    BleAdapterState.unauthorized ||
+    BleAdapterState.unsupported => _scanners.any((s) => !s.hasRun),
+  };
+
+  Future<void> _startPlatformScan(_ScanNeed need) async {
+    _emit('platformScan.start', {
+      'serviceUuids': need.services.toList(),
+      'rate': need.rate.name,
+    });
+    _results = UniversalBle.scanStream.listen(_deliver, onError: _fail);
+    _scanning = need;
+    try {
+      await _guard(
+        () => UniversalBle.startScan(
+          scanFilter: need.services.isEmpty
+              ? null
+              : ScanFilter(withServices: need.services.toList()),
+          platformConfig: PlatformConfig(
+            android: AndroidOptions(
+              // How much each mode listens, and what Android makes of
+              // it with the screen off:
+              // research/protocol/power-on-grworld.md §8.1.
+              scanMode: switch (need.rate) {
+                BleScanRate.full => AndroidScanMode.lowLatency,
+                BleScanRate.balanced => AndroidScanMode.balanced,
+                BleScanRate.low => AndroidScanMode.lowPower,
+              },
+            ),
+          ),
+        ),
+      );
+    } on Object catch (e, s) {
+      _emit('platformScan.start.error', {'error': '$e'});
+      _platformScanEnded();
+      final off = e is BleException && e.code == BleErrorCode.poweredOff;
+      for (final scanner in _scanners.toList()) {
+        if (off && scanner.hasRun) continue;
+        _scanners.remove(scanner);
+        scanner.controller.addError(e, s);
+        unawaited(scanner.controller.close());
+      }
+    }
+  }
+
+  Future<void> _stopPlatformScan() async {
+    _emit('platformScan.stop');
+    _platformScanEnded();
+    try {
+      await _guard(UniversalBle.stopScan);
+    } on BleException catch (e) {
+      _emit('platformScan.stop.error', {'error': '$e'});
+      // Bluetooth turned off has stopped the scan already.
+      if (e.code != BleErrorCode.poweredOff) rethrow;
+    }
+  }
+
+  void _platformScanEnded() {
+    _scanning = null;
+    unawaited(_results?.cancel());
+    _results = null;
+  }
+
   void _deliver(BleDevice device) {
+    _heardSinceReset?.add(device.deviceId);
     final advertisement = _advertisement(device);
     for (final scanner in _scanners.toList()) {
       if (scanner.wants(advertisement)) scanner.controller.add(advertisement);
@@ -155,39 +259,72 @@ final class UniversalBleTransport implements BleTransport {
 
   Future<BleConnection> _connect(String deviceId, Duration timeout) async {
     final existing = _links[deviceId];
-    if (existing != null && !existing.isClosed) return existing.handOut();
-    late final _UniversalBleLink link;
-    link = _UniversalBleLink(
+    if (existing != null) return existing.handOut();
+    _followAdapter();
+    _checkBluetoothOn();
+    final elapsed = Stopwatch()..start();
+    await _hearAgain(deviceId, timeout);
+    _checkBluetoothOn();
+    final link = _links[deviceId] = _UniversalBleLink(
       deviceId,
-      onClosed: () {
+      onClosed: (link) {
         if (identical(_links[deviceId], link)) _links.remove(deviceId);
       },
       serialize: (op) => _deviceOps.run(deviceId, op),
     );
     try {
-      await _guard(() => UniversalBle.connect(deviceId, timeout: timeout));
+      await link.open(timeout - elapsed.elapsed);
     } on Object catch (e) {
       final bondRejected = link.bondRejected;
-      link.dispose();
+      link.abandon();
       // CoreBluetooth and Android keep a connect request pending after the
       // Dart-side timeout; cancel it so it cannot complete later or block
       // the next attempt.
-      try {
-        await UniversalBle.disconnect(
-          deviceId,
-          timeout: const Duration(seconds: 2),
-        );
-      } on Object {
-        // Nothing pending; the original failure is what matters.
-      }
+      await _cancel(deviceId);
       if (bondRejected) {
         throw BleException(BleErrorCode.bondRejected, '$e');
       }
       rethrow;
     }
-    _links[deviceId] = link;
-    await link.negotiateMtu(timeout);
     return link.handOut();
+  }
+
+  /// CoreBluetooth never answers a connect it gets while Bluetooth is not
+  /// on.
+  void _checkBluetoothOn() {
+    final adapter = _adapter;
+    if (adapter == null || adapter == BleAdapterState.poweredOn) return;
+    throw BleException(BleErrorCode.poweredOff, 'Bluetooth is ${adapter.name}');
+  }
+
+  /// Waits, for [timeout] at most, until a device CoreBluetooth forgot in a
+  /// reset advertises: only then can it be connected to again. The scan
+  /// doesn't pass the environment's tracing transport, so it has its own.
+  Future<void> _hearAgain(String deviceId, Duration timeout) async {
+    if (_heardSinceReset?.contains(deviceId) ?? true) return;
+    _emit('connect.hearAgain', {'deviceId': deviceId});
+    final heard = await findGrAdvertisement(
+      TracingBleTransport(this, _trace),
+      where: (ad) => ad.deviceId == deviceId,
+      timeout: timeout,
+    );
+    if (heard != null) return;
+    throw const BleException(
+      BleErrorCode.timeout,
+      'not advertising since Bluetooth restarted',
+    );
+  }
+
+  /// Has the platform drop its link, or connect request, to [deviceId].
+  Future<void> _cancel(String deviceId) async {
+    try {
+      await UniversalBle.disconnect(
+        deviceId,
+        timeout: const Duration(seconds: 2),
+      );
+    } on Object {
+      // Nothing left to drop; what ended the link has been reported.
+    }
   }
 
   @override
@@ -196,10 +333,22 @@ final class UniversalBleTransport implements BleTransport {
     // is delivered.
     _scanners.clear();
     await _syncScan();
+    await _adapterReports?.cancel();
+    _adapterReports = null;
+    _adapter = null;
     for (final link in _links.values.toList()) {
       await link.disconnect();
     }
   }
+
+  void _emit(String kind, [Map<String, Object?> fields = const {}]) => _trace(
+    TraceEvent(
+      channel: TraceChannel.ble,
+      direction: TraceDirection.internal,
+      kind: 'transport.$kind',
+      fields: fields,
+    ),
+  );
 
   static BleAdvertisement _advertisement(BleDevice d) => BleAdvertisement(
     deviceId: d.deviceId,
@@ -222,6 +371,9 @@ final class _Scanner {
   final Set<String> services;
 
   final BleScanRate rate;
+
+  /// The platform has scanned for it.
+  bool hasRun = false;
 
   bool wants(BleAdvertisement advertisement) =>
       services.isEmpty || advertisement.serviceUuids.any(services.contains);
@@ -388,13 +540,14 @@ final class _UniversalBleLink {
   bool bondRejected = false;
 
   final String deviceId;
-  final void Function() _onClosed;
+  final void Function(_UniversalBleLink link) _onClosed;
 
   /// Runs an operation in turn with the transport's connects and
   /// disconnects of this device.
   final Future<void> Function(Future<void> Function() op) _serialize;
   late final StreamSubscription<BleConnectionChange> _connectionSub;
   final Completer<BleDisconnect> _disconnected = Completer();
+  final Completer<BleException> _bluetoothGone = Completer();
   final Map<String, Set<BleCharacteristicProperty>> _properties = {};
   bool _requested = false;
   int? _maximumWriteLength;
@@ -427,6 +580,27 @@ final class _UniversalBleLink {
       if (!identical(connection, _newest)) return connection._letGo();
       await disconnect();
     });
+  }
+
+  /// Connects and sets the link up, within [timeout] for each; fails at once
+  /// when Bluetooth goes away meanwhile ([bluetoothGone]).
+  Future<void> open(Duration timeout) => Future.any([
+    _open(timeout),
+    _bluetoothGone.future.then((gone) => throw gone),
+  ]);
+
+  Future<void> _open(Duration timeout) async {
+    await _guard(() => UniversalBle.connect(deviceId, timeout: timeout));
+    if (isClosed) return;
+    await negotiateMtu(timeout);
+  }
+
+  /// Bluetooth itself went away, and the link with it. The platform may
+  /// never say so for a single link.
+  void bluetoothGone(String reason) {
+    if (isClosed) return;
+    _bluetoothGone.complete(BleException(BleErrorCode.poweredOff, reason));
+    _finish(reason);
   }
 
   /// Best effort: CoreBluetooth negotiates the MTU itself and Windows may
@@ -607,8 +781,10 @@ final class _UniversalBleLink {
     ),
   );
 
-  void dispose() {
+  /// The link never opened.
+  void abandon() {
     unawaited(_connectionSub.cancel());
+    _onClosed(this);
   }
 
   void _finish(String? reason) {
@@ -620,8 +796,8 @@ final class _UniversalBleLink {
         bondRejected: bondRejected,
       ),
     );
-    dispose();
-    _onClosed();
+    unawaited(_connectionSub.cancel());
+    _onClosed(this);
   }
 
   static BleCharacteristicProperty? _property(CharacteristicProperty p) =>
@@ -647,6 +823,19 @@ final class _Serial {
     return result;
   }
 }
+
+bool get _isApple =>
+    defaultTargetPlatform == TargetPlatform.iOS ||
+    defaultTargetPlatform == TargetPlatform.macOS;
+
+BleAdapterState _adapterState(AvailabilityState state) => switch (state) {
+  AvailabilityState.unknown => BleAdapterState.unknown,
+  AvailabilityState.resetting => BleAdapterState.resetting,
+  AvailabilityState.unsupported => BleAdapterState.unsupported,
+  AvailabilityState.unauthorized => BleAdapterState.unauthorized,
+  AvailabilityState.poweredOff => BleAdapterState.poweredOff,
+  AvailabilityState.poweredOn => BleAdapterState.poweredOn,
+};
 
 String _canonicalOrSelf(String uuid) {
   try {

@@ -1,3 +1,4 @@
 • Åtgärdat: när en GR II lades till kunde anslutningen ibland fastna.
 • Åtgärdat: skärmläsare kunde inte alltid trycka på avtryckaren eller växla mellan Fjärrstyrning och Livevisning.
 • Åtgärdat: stilar med namn på till exempel japanska, ryska eller grekiska gick inte att lägga in i C1–C3.
+• Åtgärdat: när Bluetooth stängdes av och slogs på igen kunde kameror ibland inte hittas eller anslutas förrän appen startades om.

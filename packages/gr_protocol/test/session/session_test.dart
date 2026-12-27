@@ -77,6 +77,10 @@ final class BondedCamera implements BleTransport {
 
   /// What a scan delivers; no advertisements when null.
   StreamController<BleAdvertisement>? advertising;
+
+  /// While set, a scan is refused with it, as Android does with Bluetooth
+  /// off.
+  BleException? scanError;
   final _links = <_Link>[];
 
   /// Links that have not dropped or been disconnected.
@@ -101,6 +105,7 @@ final class BondedCamera implements BleTransport {
   }) {
     scans++;
     scanRates.add(rate);
+    if (scanError case final error?) return Stream.error(error);
     final source = advertising;
     if (source == null) return const Stream.empty();
     StreamSubscription<BleAdvertisement>? upstream;
@@ -2213,6 +2218,41 @@ void main() {
       expect(s.ble, isNotNull);
       expect(camera.advertising!.hasListener, isFalse);
       expect(camera.connectTimeouts, hasLength(connects + 1));
+      await s.close();
+    });
+
+    test('is still linked when it comes on after Bluetooth was off as the '
+        'session changed to its slower scan', () async {
+      final camera = BondedCamera(operationMode: 2)
+        ..advertising = StreamController<BleAdvertisement>.broadcast();
+      final s = parkSession(
+        camera,
+        fullRate: const Duration(milliseconds: 100),
+      );
+      await s.connectBluetooth(deviceId: 'cam');
+      final parked = next(s, 'ble.parked');
+      camera.dropAll();
+      await parked;
+
+      final refused = next(s, 'ble.parkWatchFailed');
+      camera.scanError = const BleException(
+        BleErrorCode.poweredOff,
+        'Bluetooth not enabled',
+      );
+      await refused;
+      final refusedAgain = next(s, 'ble.parkWatchFailed');
+      await refusedAgain;
+      final watching = next(s, 'ble.parkWatch');
+      camera.scanError = null;
+      await watching;
+      expect(camera.scanRates.last, BleScanRate.balanced);
+
+      final ready = next(s, 'ble.ready');
+      camera
+        ..operationMode = 1
+        ..advertising!.add(advertisement(on));
+      await ready;
+      expect(s.cameraOff, isFalse);
       await s.close();
     });
 

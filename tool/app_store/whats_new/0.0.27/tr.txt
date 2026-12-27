@@ -1,3 +1,4 @@
 • Düzeltildi: GR II eklenirken bağlantı bazen takılıp kalıyordu.
 • Düzeltildi: Ekran okuyucular bazen deklanşöre basamıyor veya Kumanda ile Canlı görüntü arasında geçiş yapamıyordu.
 • Düzeltildi: Adı örneğin Japonca, Rusça veya Yunanca olan stiller C1-C3 yuvalarına yüklenmiyordu.
+• Düzeltildi: Bluetooth kapatılıp açıldıktan sonra kameralar bazen uygulama yeniden başlatılana kadar bulunamıyor veya bağlanamıyordu.

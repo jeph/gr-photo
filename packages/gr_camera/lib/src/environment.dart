@@ -51,7 +51,7 @@ final class GrCameraEnvironment {
   factory device({required TraceSink trace}) {
     final wifi = PlatformWifiControl(trace: trace);
     return GrCameraEnvironment(
-      ble: UniversalBleTransport(),
+      ble: UniversalBleTransport(trace: trace),
       wifi: wifi,
       trace: trace,
       location: PlatformPhoneLocation(trace: trace),
