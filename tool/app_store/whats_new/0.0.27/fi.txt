@@ -1,2 +1,3 @@
-Korjattu: GR II:n lisääminen jäi joskus jumiin yhdistettäessä.
-Korjattu: näytönlukijat eivät aina voineet painaa laukaisinta tai vaihtaa Kaukolaukaisimen ja Live-kuvan välillä.
+• Korjattu: GR II:n lisääminen jäi joskus jumiin yhdistettäessä.
+• Korjattu: näytönlukijat eivät aina voineet painaa laukaisinta tai vaihtaa Kaukolaukaisimen ja Live-kuvan välillä.
+• Korjattu: tyyli, jonka nimi oli esimerkiksi japaniksi, venäjäksi tai kreikaksi, ei siirtynyt paikkoihin C1–C3.

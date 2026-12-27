@@ -369,6 +369,7 @@
   "looksGroupEffects": "Эффекты",
   "looksGroupTone": "Тон",
   "looksLoadConfirmBody": "Стиль заменит содержимое C{number} на камере.",
+  "looksLoadConfirmCameraName": "Камера принимает названия только из простых латинских букв, поэтому на ней стиль будет называться «{name}».",
   "looksLoadConfirmReplaces": "Стиль заменит «{current}» в C{number} на камере.",
   "looksLoadConfirmTitle": "Записать стиль «{name}» в C{number}?",
   "looksLoadFailed": "Камера не приняла стиль в C{number}.",

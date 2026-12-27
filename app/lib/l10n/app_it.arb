@@ -369,6 +369,7 @@
   "looksGroupEffects": "Effetti",
   "looksGroupTone": "Tono",
   "looksLoadConfirmBody": "Lo stile sostituisce il contenuto di C{number} sulla fotocamera.",
+  "looksLoadConfirmCameraName": "La fotocamera accetta solo nomi in lettere latine senza accenti, quindi lì lo stile si chiamerà “{name}”.",
   "looksLoadConfirmReplaces": "Lo stile sostituisce “{current}” in C{number} sulla fotocamera.",
   "looksLoadConfirmTitle": "Caricare “{name}” in C{number}?",
   "looksLoadFailed": "La fotocamera non ha accettato lo stile in C{number}.",

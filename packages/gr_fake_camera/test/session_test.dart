@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:gr_fake_camera/gr_fake_camera.dart';
 import 'package:gr_protocol/gr_protocol.dart';
@@ -24,6 +25,35 @@ void main() {
     await Future<void>.delayed(Duration.zero);
     return s;
   }
+
+  test('a slot name longer than the camera registers is left unanswered, and '
+      'one GR WORLD could not type is refused; the slot keeps its '
+      'name', () async {
+    camera = await startCamera(fastConfig(bonded: true));
+    final link = await camera.transport.connect(
+      camera.config.deviceId,
+      timeout: ms(1000),
+    );
+    const slot = GrBleCatalog.imageControl2Name;
+    Future<void> write(String name) => link.write(
+      slot.service.uuid,
+      slot.uuid,
+      utf8.encode(name),
+      timeout: ms(50),
+    );
+    Matcher fails(BleErrorCode code) =>
+        throwsA(isA<BleException>().having((e) => e.code, 'code', code));
+
+    await expectLater(write('a' * 33), fails(BleErrorCode.timeout));
+    // 11 characters, 33 bytes.
+    await expectLater(write('クロスプロセス調の写真'), fails(BleErrorCode.timeout));
+    await expectLater(write('Rétro'), fails(BleErrorCode.gatt));
+    expect(camera.lookSlot(2).name, 'Daido');
+
+    await write('a' * 32);
+    expect(camera.lookSlot(2).name, 'a' * 32);
+    await link.disconnect();
+  });
 
   test('pairing, then a session on the paired device id', () async {
     camera = await startCamera(

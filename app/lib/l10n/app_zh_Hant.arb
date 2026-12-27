@@ -369,6 +369,7 @@
   "looksGroupEffects": "效果",
   "looksGroupTone": "階調",
   "looksLoadConfirmBody": "這個風格會取代相機上 C{number} 目前的內容。",
+  "looksLoadConfirmCameraName": "相機只接受由基本拉丁字母組成的名稱，因此這個風格在相機上會命名為「{name}」。",
   "looksLoadConfirmReplaces": "這個風格會取代相機上 C{number} 中的「{current}」。",
   "looksLoadConfirmTitle": "要將「{name}」載入 C{number} 嗎？",
   "looksLoadFailed": "相機沒有將風格載入 C{number}。",

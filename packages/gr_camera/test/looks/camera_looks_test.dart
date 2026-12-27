@@ -107,6 +107,53 @@ void main() {
     });
   });
 
+  test('a look whose name the camera cannot take loads under one it can, and '
+      'the trace has both', () async {
+    rig = await ShootRig.start();
+    final looks = rig.session.looks;
+    await looks.wake();
+    await looks.readSlots();
+    final positive = Look.onBase(LookBase.positiveFilm);
+
+    final slot = await looks.load(2, name: 'ポジフィルム調', look: positive);
+
+    expect(slot.name, 'Positive Film');
+    expect(rig.camera.lookSlot(2).name, 'Positive Film');
+    expect(_held(rig, 2).settings, positive.settings);
+    expect(
+      rig.events('looks.load').single,
+      allOf(
+        containsPair('name', 'Positive Film'),
+        containsPair('nameOnPhone', 'ポジフィルム調'),
+      ),
+    );
+    expect(rig.events('looks.loaded').single, containsPair('sameName', true));
+  });
+
+  for (final (what, name, expected) in [
+    ('a name the camera takes', "Tokyo Night #2 (B&W) @'26", null),
+    ('32 characters', 'abcdefghijklmnopqrstuvwxyz012345', null),
+    ('letters with accents', 'Película positiva', 'Pelicula positiva'),
+    ('an accent of its own', 'Cafe\u0301 noir', 'Cafe noir'),
+    ('letters written as two', 'Weiß & Œuvre', 'Weiss & OEuvre'),
+    ('typographic marks', '“Neon” – Tom’s…', '"Neon" - Tom\'s...'),
+    ('symbols and emoji', r'Tokyo 🌃 {50$}; night', 'Tokyo 50 night'),
+    ('a wide space', 'Tokyo\u3000Night', 'Tokyo Night'),
+    ('nothing but emoji', '🌃🌃', 'Negative Film'),
+    ('Cyrillic beside digits', 'Портра 400', 'Negative Film'),
+    ('Thai', 'ฟิล์มเนกาทีฟ', 'Negative Film'),
+    ('Japanese beside Latin letters', 'HDR調', 'Negative Film'),
+    (
+      'letters that make it too long',
+      'Straße Straße Straße Straße Straß',
+      'Strasse Strasse Strasse Strasse',
+    ),
+  ]) {
+    test('the camera gets ${expected ?? 'the name itself'} for $what', () {
+      expect(cameraLookName(name, LookBase.negativeFilm), expected ?? name);
+    });
+  }
+
   test('looks with more or fewer parameters than the slot held load and '
       'read back', () async {
     rig = await ShootRig.start();

@@ -369,6 +369,7 @@
   "looksGroupEffects": "Effekter",
   "looksGroupTone": "Ton",
   "looksLoadConfirmBody": "Stilen ersätter det som finns i C{number} på kameran.",
+  "looksLoadConfirmCameraName": "Kameran tar bara emot namn med vanliga latinska bokstäver, så där får stilen heta ”{name}”.",
   "looksLoadConfirmReplaces": "Stilen ersätter ”{current}” i C{number} på kameran.",
   "looksLoadConfirmTitle": "Lägga in ”{name}” i C{number}?",
   "looksLoadFailed": "Kameran tog inte emot stilen i C{number}.",

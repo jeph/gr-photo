@@ -1,2 +1,3 @@
-Åtgärdat: när en GR II lades till kunde anslutningen ibland fastna.
-Åtgärdat: skärmläsare kunde inte alltid trycka på avtryckaren eller växla mellan Fjärrstyrning och Livevisning.
+• Åtgärdat: när en GR II lades till kunde anslutningen ibland fastna.
+• Åtgärdat: skärmläsare kunde inte alltid trycka på avtryckaren eller växla mellan Fjärrstyrning och Livevisning.
+• Åtgärdat: stilar med namn på till exempel japanska, ryska eller grekiska gick inte att lägga in i C1–C3.

@@ -369,6 +369,7 @@
   "looksGroupEffects": "Efektler",
   "looksGroupTone": "Ton",
   "looksLoadConfirmBody": "Stil, kameradaki C{number} yuvasının içeriğinin yerini alır.",
+  "looksLoadConfirmCameraName": "Kamera yalnızca temel Latin harfleriyle yazılmış adları kabul eder. Bu yüzden stilin kameradaki adı “{name}” olacak.",
   "looksLoadConfirmReplaces": "Stil, kameradaki C{number} yuvasında “{current}” yerine geçer.",
   "looksLoadConfirmTitle": "“{name}” C{number} yuvasına yüklensin mi?",
   "looksLoadFailed": "Kamera, stili C{number} yuvasına almadı.",

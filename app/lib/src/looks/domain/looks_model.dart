@@ -99,6 +99,12 @@ final class LooksModel extends ChangeNotifier {
   /// What C1–C3 hold; null until read on this connection.
   List<LookSlot>? get slots => _looks?.slots;
 
+  /// The slots cannot be shown, for the camera's firmware or because reading
+  /// them failed ([state]).
+  bool get slotsUnavailable =>
+      state == SlotsState.needsFirmware ||
+      (state == SlotsState.failed && slots == null);
+
   /// The slot (1–3) a load is being written to.
   int? get loading => _loading;
 
@@ -152,17 +158,35 @@ final class LooksModel extends ChangeNotifier {
 
   /// The saved look [slot] holds: one with the same settings
   /// ([LookSettings]). A library from before saved looks had to differ can
-  /// hold several; the one under the slot's name comes first.
+  /// hold several; the one under the slot's name comes first, then the one
+  /// the camera has under that name ([cameraLookName]).
   SavedLook? savedLookIn(LookSlot slot) {
     final inSlot = slot.look?.settings;
     if (inSlot == null) return null;
     SavedLook? same;
+    SavedLook? renamed;
     for (final saved in store.looks) {
       if (saved.settings != inSlot) continue;
       if (saved.name == slot.name) return saved;
+      if (_isCameraNameOf(saved, slot)) renamed ??= saved;
       same ??= saved;
     }
-    return same;
+    return renamed ?? same;
+  }
+
+  /// What the look in [slot] is called on the phone: the name of the saved
+  /// look it holds when the slot's name is what the camera got for that
+  /// ([cameraLookName]), else the slot's name.
+  String nameOf(LookSlot slot) {
+    final saved = savedLookIn(slot);
+    return saved != null && _isCameraNameOf(saved, slot)
+        ? saved.name
+        : slot.name;
+  }
+
+  static bool _isCameraNameOf(SavedLook saved, LookSlot slot) {
+    final base = saved.look?.base;
+    return base != null && cameraLookName(saved.name, base) == slot.name;
   }
 
   /// The slots (1–3) holding [look]; none away from a camera.

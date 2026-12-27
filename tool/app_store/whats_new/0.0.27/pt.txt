@@ -1,2 +1,3 @@
-Corrigido: ao adicionar uma GR II, a ligação às vezes ficava bloqueada.
-Corrigido: os leitores de ecrã nem sempre conseguiam premir o obturador ou alternar entre Remoto e Vista ao vivo.
+• Corrigido: ao adicionar uma GR II, a ligação às vezes ficava bloqueada.
+• Corrigido: os leitores de ecrã nem sempre conseguiam premir o obturador ou alternar entre Remoto e Vista ao vivo.
+• Corrigido: os estilos com nomes noutros alfabetos, como japonês, russo ou grego, não eram carregados em C1 a C3.

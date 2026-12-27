@@ -369,6 +369,7 @@
   "looksGroupEffects": "Effektusok",
   "looksGroupTone": "Tónus",
   "looksLoadConfirmBody": "A stílus felülírja a kamera C{number} helyének tartalmát.",
+  "looksLoadConfirmCameraName": "A kamera csak ékezet nélküli latin betűs neveket fogad el, ezért ott ez lesz a stílus neve: „{name}”.",
   "looksLoadConfirmReplaces": "A stílus felülírja a kamera C{number} helyén lévő stílust („{current}”).",
   "looksLoadConfirmTitle": "Betölti a stílust („{name}”) a C{number} helyre?",
   "looksLoadFailed": "A kamera nem vette át a stílust a C{number} helyre.",

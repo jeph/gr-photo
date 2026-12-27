@@ -4,6 +4,16 @@ part of 'fake_camera.dart';
 /// long, so failure paths stay quick in tests and the demo.
 const _unreachableGiveUp = Duration(seconds: 2);
 
+/// The most bytes the camera registers for a Custom slot's name
+/// (research/protocol/image-control.md §1).
+const _lookNameBytes = 32;
+
+/// The names GR WORLD can type (research/protocol/image-control.md §2).
+final _lookName = RegExp(r'''^[a-zA-Z0-9@#%:.,/+\\"'`~^*=()<>\[\]!?&_ -]*$''');
+
+bool _isLookName(GrBleCharacteristic<Object> c) =>
+    GrBleCatalog.imageControlSlots.any((slot) => slot.name == c);
+
 final class _FakeTransport implements BleTransport {
   new(this._camera);
 
@@ -75,17 +85,23 @@ final class _FakeLink implements BleConnection {
   /// restarting lets it run into [timeout] or the end of the link.
   Future<void> _ready([Duration? timeout]) async {
     await Future<void>.delayed(_camera.config.bleLatency);
-    if (_booting && _open) {
-      await (timeout == null
-          ? _down.future
-          : _down.future.timeout(
-              timeout,
-              onTimeout: () => throw const BleException(
-                BleErrorCode.timeout,
-                'the camera did not answer',
-              ),
-            ));
-    }
+    if (_booting && _open) await _unanswered(timeout);
+    _requireLink();
+  }
+
+  /// An operation the camera never answers: ends with the link, or throws
+  /// after [timeout].
+  Future<void> _unanswered(Duration? timeout) => timeout == null
+      ? _down.future
+      : _down.future.timeout(
+          timeout,
+          onTimeout: () => throw const BleException(
+            BleErrorCode.timeout,
+            'the camera did not answer',
+          ),
+        );
+
+  void _requireLink() {
     if (!_open) {
       throw const BleException(BleErrorCode.notConnected, 'link is down');
     }
@@ -132,8 +148,14 @@ final class _FakeLink implements BleConnection {
     }
     _camera
       .._requireBond(c)
-      .._requireMainFirmware(c)
-      .._write(this, c, Uint8List.fromList(value));
+      .._requireMainFirmware(c);
+    // Bytes past what the camera registered for a slot name are dropped
+    // without an answer (image-control.md §1).
+    if (_isLookName(c) && value.length > _lookNameBytes) {
+      await _unanswered(timeout);
+      _requireLink();
+    }
+    _camera._write(this, c, Uint8List.fromList(value));
   }
 
   @override
@@ -490,6 +512,14 @@ extension on FakeGrCamera {
           throw BleException(BleErrorCode.gatt, '${c.key}: invalid value');
         }
         _setDriveMode(first);
+      // The real camera has only been given names GR WORLD can type; what
+      // it does with another is \[unknown\], so none may be sent
+      // \[design\] (image-control.md §2).
+      case _ when _isLookName(c):
+        if (!_lookName.hasMatch(utf8.decode(v, allowMalformed: true))) {
+          throw BleException(BleErrorCode.gatt, '${c.key}: invalid value');
+        }
+        _values[c.uuid] = v;
       case GrBleCatalog.imageControl1Data ||
           GrBleCatalog.imageControl2Data ||
           GrBleCatalog.imageControl3Data:

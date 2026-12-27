@@ -369,6 +369,7 @@
   "looksGroupEffects": "Tehosteet",
   "looksGroupTone": "Valo",
   "looksLoadConfirmBody": "Tyyli korvaa kameran paikan C{number} sisällön.",
+  "looksLoadConfirmCameraName": "Kamera hyväksyy vain nimet, joissa on tavallisia latinalaisia kirjaimia, joten kamerassa tyylin nimi on ”{name}”.",
   "looksLoadConfirmReplaces": "Tyyli korvaa kameran paikassa C{number} olevan tyylin ”{current}”.",
   "looksLoadConfirmTitle": "Siirretäänkö tyyli ”{name}” paikkaan C{number}?",
   "looksLoadFailed": "Kamera ei ottanut tyyliä vastaan paikkaan C{number}.",

@@ -105,7 +105,7 @@ export 'src/looks/camera_looks.dart'
         CameraLooks,
         LookNotOffered,
         LookSlot,
-        lookNameCharacters,
+        cameraLookName,
         lookNameMaxLength;
 export 'src/looks/image_control.dart'
     show

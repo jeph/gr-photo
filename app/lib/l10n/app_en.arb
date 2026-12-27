@@ -1982,6 +1982,16 @@
       }
     }
   },
+  "looksLoadConfirmCameraName": "The camera only takes names in plain Latin letters, so the look will be called {name} there.",
+  "@looksLoadConfirmCameraName": {
+    "description": "Added to the body of the load confirmation when the camera can't have the look's name as it is, because of its accents, its script or its length.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "description": "What the look will be called on the camera, in plain Latin letters."
+      }
+    }
+  },
   "looksLoadConfirmReplaces": "The look replaces {current} in C{number} on the camera.",
   "@looksLoadConfirmReplaces": {
     "description": "Body of the load confirmation, naming the look the slot holds now.",

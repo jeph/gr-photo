@@ -369,6 +369,7 @@
   "looksGroupEffects": "効果",
   "looksGroupTone": "トーン",
   "looksLoadConfirmBody": "カメラのC{number}の内容が、このルックに置き換わります。",
+  "looksLoadConfirmCameraName": "カメラに登録できる名前は半角の英数字と記号だけなので、カメラでの名前は「{name}」になります。",
   "looksLoadConfirmReplaces": "カメラのC{number}にある「{current}」が、このルックに置き換わります。",
   "looksLoadConfirmTitle": "「{name}」をC{number}に登録しますか？",
   "looksLoadFailed": "カメラのC{number}にルックを登録できませんでした。",

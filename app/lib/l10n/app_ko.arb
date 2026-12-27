@@ -369,6 +369,7 @@
   "looksGroupEffects": "효과",
   "looksGroupTone": "톤",
   "looksLoadConfirmBody": "카메라의 C{number}에 있던 내용이 이 룩으로 바뀝니다.",
+  "looksLoadConfirmCameraName": "카메라에는 기본 라틴 문자로 된 이름만 등록할 수 있습니다. 카메라에 등록되는 이름: ‘{name}’",
   "looksLoadConfirmReplaces": "카메라의 C{number}에 있던 ‘{current}’ 대신 이 룩이 등록됩니다.",
   "looksLoadConfirmTitle": "‘{name}’ 룩을 C{number}에 등록할까요?",
   "looksLoadFailed": "카메라의 C{number}에 룩을 등록하지 못했습니다.",

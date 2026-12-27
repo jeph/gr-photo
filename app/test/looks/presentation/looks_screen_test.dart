@@ -274,6 +274,50 @@ void main() {
     await app.dispose();
   });
 
+  testWidgets('a look named in Russian says what the camera will call it, '
+      'loads under that, and keeps its own name on the phone when it is '
+      'opened from the slot and changed', (tester) async {
+    final app = await _inLooks(tester);
+    await pumpUntilFound(tester, _inSlot(2, 'Daido'));
+    final store = app.models.looks;
+    final saved = (await tester.runAsync(
+      () => store.add(
+        name: 'Позитивная пленка',
+        data: Look.onBase(LookBase.positiveFilm).toBytes(),
+      ),
+    ))!;
+    await tapWhenReady(tester, find.byKey(Key('look-menu:${saved.id}')));
+    await tapWhenReady(tester, find.text('Load into C2'));
+    await pumpUntilFound(
+      tester,
+      find.text(
+        'The look replaces Daido in C2 on the camera.\n\n'
+        'The camera only takes names in plain Latin letters, so the look '
+        'will be called Positive Film there.',
+      ),
+    );
+    await tapWhenReady(tester, find.byKey(const Key('looks-load-confirm')));
+    await pumpUntilFound(tester, find.text('Loaded Позитивная пленка into C2'));
+    expect(app.camera.lookSlot(2).name, 'Positive Film');
+    expect(find.text('In C2'), findsOneWidget);
+
+    await tapWhenReady(tester, find.byKey(const Key('looks-slot-2')));
+    await _editorOpen(tester);
+    expect(find.text('Позитивная пленка').hitTestable(), findsOneWidget);
+    final save = find.byKey(const Key('look-save'));
+    expect(
+      tester.widget<ButtonStyleButton>(save).onPressed,
+      isNull,
+      reason: 'nothing to save',
+    );
+    await tapWhenReady(tester, find.byKey(const Key('look-base-next')));
+    await tapWhenReady(tester, save);
+    await pumpUntilFound(tester, find.text('Saved Позитивная пленка'));
+    expect(store.looks.single.name, 'Позитивная пленка');
+    expect(store.looks.single.look!.base, LookBase.bleachBypass);
+    await app.dispose();
+  });
+
   testWidgets('a look on a base the camera does not offer cannot be loaded '
       'until it is moved to one it does', (tester) async {
     final app = await _inLooks(tester, model: 'RICOH GR IV Monochrome');
@@ -2242,6 +2286,32 @@ void main() {
     await tapWhenReady(tester, find.byKey(const Key('looks-name-ok')));
     await pumpUntilFound(tester, find.text('Saved Daido'));
     expect(app.models.looks.looks.single.name, 'Daido');
+    await app.dispose();
+  });
+
+  testWidgets('a look is renamed though the phone is unfolded while the name '
+      'is asked for', (tester) async {
+    final app = await _inLooks(tester);
+    await pumpUntilFound(tester, _inSlot(1, 'Tokyo Night'));
+    final saved = await _savePlain(tester, app);
+    await _toDuo(tester, app, DuoWindow.closed);
+    final menu = find.byKey(Key('look-menu:${saved.id}'));
+    await tester.ensureVisible(menu);
+    await tapWhenReady(tester, menu);
+    await tapWhenReady(tester, find.text('Rename'));
+    final field = find.byKey(const Key('looks-name-field'));
+    await pumpUntilFound(tester, field);
+    await tester.enterText(field, 'Unfolded');
+
+    await _toDuo(tester, app, DuoWindow.open);
+    await tapWhenReady(tester, find.byKey(const Key('looks-name-ok')));
+
+    await pumpUntil(
+      tester,
+      () => app.models.looks.looks.single.name == 'Unfolded',
+      reason: 'the look to be renamed',
+    );
+    await pumpUntilFound(tester, find.text('Unfolded'));
     await app.dispose();
   });
 

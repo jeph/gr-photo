@@ -369,6 +369,7 @@
   "looksGroupEffects": "Effekte",
   "looksGroupTone": "Tonwerte",
   "looksLoadConfirmBody": "Der Look ersetzt den Inhalt von C{number} auf der Kamera.",
+  "looksLoadConfirmCameraName": "Die Kamera nimmt nur Namen in einfachen lateinischen Buchstaben an. Dort heißt der Look deshalb „{name}“.",
   "looksLoadConfirmReplaces": "Der Look ersetzt „{current}“ in C{number} auf der Kamera.",
   "looksLoadConfirmTitle": "„{name}“ in C{number} laden?",
   "looksLoadFailed": "Die Kamera hat den Look nicht in C{number} übernommen.",

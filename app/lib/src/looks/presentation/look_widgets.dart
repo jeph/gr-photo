@@ -1,8 +1,9 @@
 import 'dart:io' show File;
 
-import 'package:flutter/services.dart';
 import 'package:gr_camera/gr_camera.dart';
 import 'package:grphoto/l10n/l10n.dart';
+import 'package:grphoto/src/looks/domain/look_draft.dart';
+import 'package:grphoto/src/looks/domain/look_save_exception.dart';
 import 'package:grphoto/src/looks/domain/looks_model.dart';
 import 'package:grphoto/src/looks/domain/looks_store.dart';
 import 'package:grphoto/src/looks/domain/saved_look.dart';
@@ -144,8 +145,61 @@ class MiniTag extends StatelessWidget {
   }
 }
 
+/// Which Custom slots hold a saved look ([LooksModel.slotsHolding]), or that
+/// it is only saved.
+class SavedLookTags extends StatelessWidget {
+  const new({required this.inSlots, super.key});
+
+  final List<int> inSlots;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    if (inSlots.isEmpty) return MiniTag(l10n.looksTagSaved);
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: 4,
+      children: [
+        for (final n in inSlots) MiniTag(l10n.looksTagInSlot(n), accent: true),
+      ],
+    );
+  }
+}
+
+/// What is under the finger or the pointer while [saved] is dragged onto a
+/// slot.
+class LookDragPicture extends StatelessWidget {
+  const new({required this.photo, required this.saved, super.key});
+
+  /// The path of the look's photo, if it has one.
+  final String? photo;
+  final SavedLook saved;
+
+  @override
+  Widget build(BuildContext context) => Material(
+    color: Colors.transparent,
+    child: Container(
+      width: 72,
+      height: 72,
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(14),
+        boxShadow: [
+          BoxShadow(color: GrColors.of(context).shadow, blurRadius: 18),
+        ],
+      ),
+      child: LookThumb(
+        photo: photo,
+        orientation: saved.photoOrientation,
+        look: saved.look,
+      ),
+    ),
+  );
+}
+
 /// Asks before loading [look] under [name] into slot [number], naming what
-/// it replaces, then loads it and says so in a toast. Returns whether
+/// it replaces and what the camera will call it when that differs
+/// ([cameraLookName]), then loads it and says so in a toast. Returns whether
 /// the camera took it; a refusal reaches [LooksModel.refusals].
 Future<bool> confirmAndLoad(
   BuildContext context,
@@ -155,15 +209,21 @@ Future<bool> confirmAndLoad(
   required int number,
 }) async {
   final current = model.slots?[number - 1];
+  final base = look.base;
+  final cameraName = base == null ? name : cameraLookName(name, base);
   final l10n = context.l10n;
   final toasts = Toasts.of(context);
   final ok = await showDialog<bool>(
     context: context,
     builder: (context) => GrDialog(
       title: l10n.looksLoadConfirmTitle(name, number),
-      message: current == null || current.name.isEmpty
-          ? l10n.looksLoadConfirmBody(number)
-          : l10n.looksLoadConfirmReplaces(number, current.name),
+      message: [
+        if (current == null || current.name.isEmpty)
+          l10n.looksLoadConfirmBody(number)
+        else
+          l10n.looksLoadConfirmReplaces(number, current.name),
+        if (cameraName != name) l10n.looksLoadConfirmCameraName(cameraName),
+      ].join('\n\n'),
       actions: [
         GrDialogAction(
           label: l10n.commonCancel,
@@ -181,6 +241,81 @@ Future<bool> confirmAndLoad(
   final loaded = await model.load(number, name: name, look: look);
   if (loaded) toasts.done(l10n.looksLoaded(name, number));
   return loaded;
+}
+
+/// Says that the camera did not take a look.
+void showLoadRefusal(BuildContext context, LoadRefusal refusal) {
+  final l10n = context.l10n;
+  final code = refusal.code;
+  Toasts.of(context).failed(
+    code == null
+        ? l10n.looksLoadFailed(refusal.slot)
+        : l10n.looksLoadFailedWithCode(refusal.slot, code),
+  );
+}
+
+/// A new look for [model]'s page: the first base image it can be given
+/// ([LooksModel.basesFor]), with every adjustment neutral and the header of
+/// [LooksModel.template] when there is one.
+LookToEdit newLook(AppLocalizations l10n, LooksModel model) {
+  final template = model.template;
+  final base = model.basesFor(template ?? Look.onBase(LookBase.standard)).first;
+  return LookToEdit.unsaved(
+    name: baseLabel(l10n, base),
+    look: Look.onBase(base, template: template),
+  );
+}
+
+/// Saves [draft], asking for the name of one that is not in the library yet,
+/// and says how it went.
+Future<void> saveLook(BuildContext context, LookDraft draft) async {
+  final l10n = context.l10n;
+  final toasts = Toasts.of(context);
+  final name = await _storeNamed(
+    context,
+    draft.saved != null
+        ? Future.syncValue(draft.name)
+        : askLookName(context, initial: draft.name),
+    draft.save,
+  );
+  if (name != null) toasts.done(l10n.looksSaved(name));
+}
+
+/// Asks for a new name for [saved] and stores it.
+Future<void> renameSavedLook(
+  BuildContext context,
+  LooksStore store,
+  SavedLook saved,
+) => _storeNamed(
+  context,
+  askLookName(context, initial: saved.name),
+  (name) => store.update(saved.copyWith(name: name)),
+);
+
+/// Runs [store] with the look's name once [asked] has answered, and says why
+/// when the library or the phone's storage refuses it. Returns the name when
+/// the look is stored.
+///
+/// The look is stored even when [context] is gone by then: unfolding a phone
+/// while the name is asked for builds the page under the dialog anew.
+Future<String?> _storeNamed(
+  BuildContext context,
+  Future<String?> asked,
+  Future<void> Function(String name) store,
+) async {
+  final l10n = context.l10n;
+  final toasts = Toasts.of(context);
+  final name = await asked;
+  if (name == null) return null;
+  try {
+    await store(name);
+    return name;
+  } on LookConflict catch (conflict) {
+    if (context.mounted) await showLookConflict(context, conflict);
+  } on LookSaveException {
+    toasts.failed(l10n.looksSaveFailed(name));
+  }
+  return null;
 }
 
 /// Null when cancelled.
@@ -228,9 +363,6 @@ class _LookNameDialogState extends State<_LookNameDialog> {
         controller: _name,
         autofocus: true,
         maxLength: lookNameMaxLength,
-        inputFormatters: [
-          FilteringTextInputFormatter.allow(lookNameCharacters),
-        ],
         onSubmitted: (v) => Navigator.pop(context, v),
       ),
       actions: [
@@ -275,8 +407,14 @@ Future<void> showLookConflict(BuildContext context, LookConflict conflict) {
   );
 }
 
-Future<bool> confirmDelete(BuildContext context, SavedLook saved) async {
+/// Asks before deleting [saved], then deletes it. Returns whether it is gone.
+Future<bool> confirmAndDelete(
+  BuildContext context,
+  LooksStore store,
+  SavedLook saved,
+) async {
   final l10n = context.l10n;
+  final toasts = Toasts.of(context);
   final ok = await showDialog<bool>(
     context: context,
     builder: (context) => GrDialog(
@@ -295,5 +433,12 @@ Future<bool> confirmDelete(BuildContext context, SavedLook saved) async {
       ],
     ),
   );
-  return ok ?? false;
+  if (ok != true) return false;
+  try {
+    await store.delete(saved);
+    return true;
+  } on LookSaveException {
+    toasts.failed(l10n.looksDeleteFailed(saved.name));
+    return false;
+  }
 }

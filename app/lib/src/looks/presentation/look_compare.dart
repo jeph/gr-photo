@@ -426,6 +426,7 @@ class OverPicture extends StatelessWidget {
   }
 }
 
+/// The ways to compare, one beside the other, on whatever ground they are put.
 class LookCompareModeSwitch extends StatelessWidget {
   const new({required this.selected, required this.onSelect, super.key});
 
@@ -436,60 +437,57 @@ class LookCompareModeSwitch extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = GrColors.of(context);
     final l10n = context.l10n;
-    return OverPicture(
-      padding: const EdgeInsets.all(3),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          for (final mode in LookCompareMode.values)
-            Tooltip(
-              message: switch (mode) {
-                LookCompareMode.slide => l10n.looksCompareSlide,
-                LookCompareMode.sideBySide => l10n.looksCompareSideBySide,
-                LookCompareMode.single => l10n.looksCompareSingle,
-              },
-              child: Semantics(
-                button: true,
-                selected: mode == selected,
-                child: Pressable(
-                  key: ValueKey('look-compare:${mode.name}'),
-                  onTap: () => onSelect(mode),
-                  shape: RoundedRectangleBorder(
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (final mode in LookCompareMode.values)
+          Tooltip(
+            message: switch (mode) {
+              LookCompareMode.slide => l10n.looksCompareSlide,
+              LookCompareMode.sideBySide => l10n.looksCompareSideBySide,
+              LookCompareMode.single => l10n.looksCompareSingle,
+            },
+            child: Semantics(
+              button: true,
+              selected: mode == selected,
+              child: Pressable(
+                key: ValueKey('look-compare:${mode.name}'),
+                onTap: () => onSelect(mode),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(9),
+                ),
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 160),
+                  width: 36,
+                  height: 30,
+                  decoration: BoxDecoration(
+                    color: mode == selected ? c.s4 : Colors.transparent,
                     borderRadius: BorderRadius.circular(9),
                   ),
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 160),
-                    width: 36,
-                    height: 30,
-                    decoration: BoxDecoration(
-                      color: mode == selected ? c.s4 : Colors.transparent,
-                      borderRadius: BorderRadius.circular(9),
+                  alignment: Alignment.center,
+                  child: IconTheme(
+                    data: IconThemeData(
+                      size: 18,
+                      color: mode == selected ? c.t1 : c.t2,
                     ),
-                    alignment: Alignment.center,
-                    child: IconTheme(
-                      data: IconThemeData(
-                        size: 18,
-                        color: mode == selected ? c.t1 : c.t2,
+                    child: switch (mode) {
+                      LookCompareMode.slide => const Icon(
+                        Icons.compare_rounded,
                       ),
-                      child: switch (mode) {
-                        LookCompareMode.slide => const Icon(
-                          Icons.compare_rounded,
-                        ),
-                        LookCompareMode.sideBySide => const RotatedBox(
-                          quarterTurns: 1,
-                          child: Icon(Icons.splitscreen_rounded),
-                        ),
-                        LookCompareMode.single => const Icon(
-                          Icons.crop_din_rounded,
-                        ),
-                      },
-                    ),
+                      LookCompareMode.sideBySide => const RotatedBox(
+                        quarterTurns: 1,
+                        child: Icon(Icons.splitscreen_rounded),
+                      ),
+                      LookCompareMode.single => const Icon(
+                        Icons.crop_din_rounded,
+                      ),
+                    },
                   ),
                 ),
               ),
             ),
-        ],
-      ),
+          ),
+      ],
     );
   }
 }

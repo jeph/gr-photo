@@ -1,64 +1,34 @@
 import 'dart:async';
-import 'dart:io' show File;
 import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
 import 'package:gr_camera/gr_camera.dart';
 import 'package:grphoto/l10n/l10n.dart';
-import 'package:grphoto/src/looks/domain/look_save_exception.dart';
+import 'package:grphoto/src/looks/domain/look_draft.dart';
 import 'package:grphoto/src/looks/domain/looks_model.dart';
-import 'package:grphoto/src/looks/domain/looks_store.dart';
-import 'package:grphoto/src/looks/domain/saved_look.dart';
 import 'package:grphoto/src/looks/presentation/look_base_stepper.dart';
 import 'package:grphoto/src/looks/presentation/look_compare.dart';
+import 'package:grphoto/src/looks/presentation/look_parameter_row.dart';
+import 'package:grphoto/src/looks/presentation/look_preview_photos.dart';
 import 'package:grphoto/src/looks/presentation/look_spec.dart';
 import 'package:grphoto/src/looks/presentation/look_widgets.dart';
 import 'package:grphoto/src/navigation/presentation/camera_top_bar.dart';
 import 'package:grphoto/src/shared/theme/tokens.dart';
 import 'package:grphoto/src/shared/widgets/gr_segmented.dart';
 import 'package:grphoto/src/shared/widgets/pressable.dart';
-import 'package:grphoto/src/shared/widgets/sample_photos.dart';
 import 'package:grphoto/src/shared/widgets/toast.dart';
 import 'package:grphoto/src/shared/widgets/window_layout.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Opens the editor on [look] under [name]. [saved] is the library entry it
-/// edits, if any; [slot] is the Custom slot its Load button loads into;
-/// [source] says where a look that is not saved yet came from.
 Future<void> openLookEditor(
   BuildContext context, {
   required LooksModel model,
-  required String name,
-  required Look look,
-  SavedLook? saved,
-  int? slot,
-  String? source,
+  required LookToEdit start,
 }) => Navigator.of(context).push(
   MaterialPageRoute<void>(
-    builder: (_) => LookEditor(
-      model: model,
-      name: name,
-      look: look,
-      saved: saved,
-      slot: slot,
-      source: source,
-    ),
+    builder: (_) => LookEditor(model: model, start: start),
   ),
 );
-
-/// Opens the editor on a new look: the first base image it can be given
-/// ([LooksModel.basesFor]), with every adjustment neutral and the header of
-/// [LooksModel.template] when there is one.
-Future<void> openNewLook(BuildContext context, LooksModel model) async {
-  final template = model.template;
-  final base = model.basesFor(template ?? Look.onBase(LookBase.standard)).first;
-  await openLookEditor(
-    context,
-    model: model,
-    name: baseLabel(context.l10n, base),
-    look: Look.onBase(base, template: template),
-  );
-}
 
 /// The look editor: a preview of the look on a photo ([LookCompare]), the
 /// base image ([LookBaseStepper]) and its parameters, then Save and, when it
@@ -78,25 +48,10 @@ Future<void> openNewLook(BuildContext context, LooksModel model) async {
 /// ([BarColumn]) and the bar across the top is the look's name alone, over the
 /// preview's page only where the fold divides the window \[design\].
 class LookEditor extends StatefulWidget {
-  const new({
-    required this.model,
-    required this.name,
-    required this.look,
-    super.key,
-    this.saved,
-    this.slot,
-    this.source,
-  });
+  const new({required this.model, required this.start, super.key});
 
   final LooksModel model;
-  final String name;
-  final Look look;
-  final SavedLook? saved;
-
-  /// The Custom slot (1–3) the editor was opened from, if any.
-  final int? slot;
-
-  final String? source;
+  final LookToEdit start;
 
   @override
   State<LookEditor> createState() => _LookEditorState();
@@ -106,9 +61,7 @@ enum _EditorAction { rename, load1, load2, load3, delete }
 
 class _LookEditorState extends State<LookEditor>
     with SingleTickerProviderStateMixin {
-  late Look _look = widget.look;
-  late String _name = widget.name;
-  late SavedLook? _saved = widget.saved;
+  late final LookDraft _draft = LookDraft(widget.model, widget.start);
   LookGroup? _group;
 
   /// 0 with the preview in its place in the editor, 1 with the whole screen.
@@ -123,6 +76,7 @@ class _LookEditorState extends State<LookEditor>
   void dispose() {
     if (_fullscreen) _showSystemBars();
     _expansion.dispose();
+    _draft.dispose();
     super.dispose();
   }
 
@@ -158,37 +112,13 @@ class _LookEditorState extends State<LookEditor>
 
   LooksModel get _model => widget.model;
 
-  /// The look differs from its saved version, or has none.
-  bool get _unsaved {
-    final saved = _saved;
-    return saved == null ||
-        saved.name != _name ||
-        saved.settings != _look.settings;
-  }
-
-  late final LookRenderer _renderer = lookRendererFor(_model.body);
-
-  /// The photos the look can be previewed on: the one it was saved from, when
-  /// it has one, then GR Photo's sample photos.
-  ///
-  /// A sample's own look has nothing to do with the look being edited, so the
-  /// comparison starts from the sample under Standard instead \[design\]. The
-  /// look's own photo is compared as it was taken.
-  late final List<PreviewPhoto> _photos = [
-    ?_findOwnPhoto(),
-    for (final sample in samplePhotos)
-      PreviewPhoto(
-        image: _previewSized(AssetImage(sample.asset)),
-        rerender: LookRerender(_renderer, source: sample.look),
-        before: Look.onBase(LookBase.standard),
-      ),
-  ];
-
-  /// Whether the first of [_photos] is the look's own.
-  late final bool _hasOwnPhoto = _photos.length > samplePhotos.length;
+  late final PreviewPhotos _photos = PreviewPhotos.of(
+    _model,
+    widget.start.saved,
+  );
 
   /// Which of [_photos] the user picked; null while the editor chooses
-  /// ([_shown]).
+  /// ([PreviewPhotos.shown]).
   int? _picked;
 
   LookCompareMode _mode = LookCompareMode.slide;
@@ -210,79 +140,30 @@ class _LookEditorState extends State<LookEditor>
   final GlobalKey _placeKey = GlobalKey();
   final GlobalKey _stageKey = GlobalKey();
 
-  /// [photo] no larger than the picture the renderer's effects come out
-  /// best on.
-  ImageProvider _previewSized(ImageProvider photo) => ResizeImage(
-    photo,
-    width: _renderer.pictureLongSide,
-    height: _renderer.pictureLongSide,
-    policy: ResizeImagePolicy.fit,
+  Future<void> _load(int number) => confirmAndLoad(
+    context,
+    _model,
+    name: _draft.name,
+    look: _draft.look,
+    number: number,
   );
 
-  /// Null for a look without a photo.
-  PreviewPhoto? _findOwnPhoto() {
-    final saved = widget.saved;
-    final photo = saved == null ? null : _model.store.photoOf(saved);
-    if (saved == null || photo == null) return null;
-    return PreviewPhoto(
-      image: _previewSized(FileImage(File(photo))),
-      rerender: LookRerender(_renderer, source: saved.photoLook),
-      orientation: saved.photoOrientation,
-    );
-  }
+  Future<void> _save() => saveLook(context, _draft);
 
-  Future<void> _save() async {
-    final l10n = context.l10n;
-    final toasts = Toasts.of(context);
-    final saved = _saved;
-    final data = _look.toBytes();
-    final name = saved != null
-        ? _name
-        : await askLookName(context, initial: _name);
-    if (name == null || !mounted) return;
-    setState(() => _name = name);
-    final SavedLook stored;
-    try {
-      if (saved == null) {
-        stored = await _model.store.add(
-          name: name,
-          data: data,
-          source: widget.source,
-        );
-      } else {
-        stored = saved.copyWith(name: name, data: data);
-        await _model.store.update(stored);
-      }
-    } on LookConflict catch (conflict) {
-      if (mounted) await showLookConflict(context, conflict);
-      return;
-    } on LookSaveException {
-      toasts.failed(l10n.looksSaveFailed(name));
-      return;
-    }
-    if (mounted) setState(() => _saved = stored);
-    toasts.done(l10n.looksSaved(name));
-  }
-
-  Future<void> _load(int number) =>
-      confirmAndLoad(context, _model, name: _name, look: _look, number: number);
-
-  void _setBase(LookBase base) => setState(() => _look = _look.withBase(base));
-
-  Future<void> _pickBase(List<LookBase> bases) async {
+  Future<void> _pickBase() async {
     final picked = await showLookBaseList(
       context,
-      bases: bases,
-      selected: _look.base,
+      bases: _draft.bases,
+      selected: _draft.look.base,
     );
-    if (picked != null && mounted) _setBase(picked);
+    if (picked != null && mounted) _draft.setBase(picked);
   }
 
   Future<void> _act(_EditorAction action) async {
     switch (action) {
       case _EditorAction.rename:
-        final name = await askLookName(context, initial: _name);
-        if (name != null && mounted) setState(() => _name = name);
+        final name = await askLookName(context, initial: _draft.name);
+        if (name != null && mounted) _draft.rename(name);
       case _EditorAction.load1:
         await _load(1);
       case _EditorAction.load2:
@@ -290,25 +171,18 @@ class _LookEditorState extends State<LookEditor>
       case _EditorAction.load3:
         await _load(3);
       case _EditorAction.delete:
-        final saved = _saved;
-        final l10n = context.l10n;
-        final toasts = Toasts.of(context);
-        if (saved == null || !await confirmDelete(context, saved)) return;
-        try {
-          await _model.store.delete(saved);
-        } on LookSaveException {
-          toasts.failed(l10n.looksDeleteFailed(saved.name));
-          return;
-        }
-        if (mounted) Navigator.of(context).pop();
+        final saved = _draft.saved;
+        if (saved == null) return;
+        final deleted = await confirmAndDelete(context, _model.store, saved);
+        if (deleted && mounted) Navigator.of(context).pop();
     }
   }
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
-    listenable: _model,
+    listenable: Listenable.merge([_model, _draft]),
     builder: (context, _) {
-      final canLoad = _model.canLoad(_look);
+      final canLoad = _draft.canLoad;
       final table = _tableFold(context);
       final book = table == null
           ? WindowFold.book(context, leastPage: _narrowestControls)
@@ -463,7 +337,7 @@ class _LookEditorState extends State<LookEditor>
   PreferredSizeWidget _bar(BuildContext context, {required bool canLoad}) =>
       AppBar(
         leading: const BackButton(),
-        title: Text(_name, overflow: TextOverflow.ellipsis),
+        title: Text(_draft.name, overflow: TextOverflow.ellipsis),
         actions: [_menu(context, canLoad: canLoad, round: false)],
       );
 
@@ -482,7 +356,7 @@ class _LookEditorState extends State<LookEditor>
         primary: false,
         automaticallyImplyLeading: false,
         centerTitle: false,
-        title: Text(_name, overflow: TextOverflow.ellipsis),
+        title: Text(_draft.name, overflow: TextOverflow.ellipsis),
       ),
     ),
   );
@@ -525,7 +399,7 @@ class _LookEditorState extends State<LookEditor>
               enabled: canLoad,
               child: Text(l10n.looksLoadInto(n)),
             ),
-        if (_saved != null)
+        if (_draft.saved != null)
           PopupMenuItem(
             value: _EditorAction.delete,
             child: Text(l10n.looksDelete, style: TextStyle(color: c.danger)),
@@ -694,29 +568,8 @@ class _LookEditorState extends State<LookEditor>
   static bool _stripAtSide(Size window) =>
       window.height < _shortUnder && window.width >= _wideFrom;
 
-  /// Which of [_photos] the preview is on, how well it suits the look, and
-  /// what there is to say about the preview.
-  ({int index, LookSourceFit fit, String? note}) _shown(AppLocalizations l10n) {
-    final firstSample = _hasOwnPhoto ? 1 : 0;
-    // Until the user picks, the look's own photo when the look it was taken
-    // with can be undone without a rougher result, and the first sample photo
-    // otherwise \[design\].
-    final ownFit = _hasOwnPhoto ? _photos.first.rerender.fitFor(_look) : null;
-    final startsOnOwn =
-        ownFit == LookSourceFit.good || ownFit == LookSourceFit.unknown;
-    final index = _picked ?? (startsOnOwn ? 0 : firstSample);
-    final fit = _photos[index].rerender.fitFor(_look);
-    final note = switch (fit) {
-      // Why the editor did not start on the look's own photo.
-      _ when _hasOwnPhoto && _picked == null && index == firstSample =>
-        l10n.looksPreviewSample,
-      LookSourceFit.rough => l10n.looksPreviewRough,
-      LookSourceFit.unknown => l10n.looksPreviewUnknownLook,
-      LookSourceFit.unusable => l10n.looksPreviewAsTaken,
-      LookSourceFit.good => null,
-    };
-    return (index: index, fit: fit, note: note);
-  }
+  ({int index, LookSourceFit fit, String? note}) _shown(BuildContext context) =>
+      _photos.shown(context.l10n, _draft.look, picked: _picked);
 
   /// The picture with its controls, then a note about the preview and the
   /// photos to pick from. With [photosInGrid] those are a grid of larger
@@ -727,17 +580,17 @@ class _LookEditorState extends State<LookEditor>
     required bool pictureAlone,
     required bool photosInGrid,
   }) {
-    final shown = _shown(context.l10n);
+    final shown = _shown(context);
     final picture = KeyedSubtree(
       key: _paneKey,
       child: Stack(
         fit: StackFit.expand,
         children: [
           LookCompare(
-            photo: _photos[shown.index],
+            photo: _photos.photos[shown.index],
             // A photo whose own look cannot be undone for this look has no
             // preview: it is shown as it was taken.
-            look: shown.fit == LookSourceFit.unusable ? null : _look,
+            look: shown.fit == LookSourceFit.unusable ? null : _draft.look,
             mode: _mode,
           ),
           // Over the comparison, so a touch on them is not one on the
@@ -745,9 +598,12 @@ class _LookEditorState extends State<LookEditor>
           PositionedDirectional(
             top: _overPicture,
             start: _overPicture,
-            child: LookCompareModeSwitch(
-              selected: _mode,
-              onSelect: (m) => setState(() => _mode = m),
+            child: OverPicture(
+              padding: const EdgeInsets.all(3),
+              child: LookCompareModeSwitch(
+                selected: _mode,
+                onSelect: (m) => setState(() => _mode = m),
+              ),
             ),
           ),
           PositionedDirectional(
@@ -803,7 +659,7 @@ class _LookEditorState extends State<LookEditor>
     required String? note,
   }) {
     final grid = PreviewPhotoSwitch.gridHeight(
-      count: _photos.length,
+      count: _photos.photos.length,
       width: place.maxWidth - _aroundPhotosAcross.horizontal,
     );
     final underPicture =
@@ -822,7 +678,7 @@ class _LookEditorState extends State<LookEditor>
   /// The note and the photos on the flat half of a foldable half-open on a
   /// table.
   Widget _photoChoice(BuildContext context) {
-    final shown = _shown(context.l10n);
+    final shown = _shown(context);
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -883,7 +739,6 @@ class _LookEditorState extends State<LookEditor>
     int shown,
     PreviewPhotoLayout layout,
   ) {
-    final l10n = context.l10n;
     final down = layout == PreviewPhotoLayout.column;
     return Padding(
       padding: down
@@ -894,16 +749,12 @@ class _LookEditorState extends State<LookEditor>
             ? Alignment.topCenter
             : AlignmentDirectional.centerStart,
         child: PreviewPhotoSwitch(
-          photos: _photos,
-          labels: [
-            if (_hasOwnPhoto) l10n.looksPhotoOwn,
-            for (var n = 1; n <= samplePhotos.length; n++)
-              l10n.looksPhotoSample(n),
-          ],
+          photos: _photos.photos,
+          labels: _photos.labels(context.l10n),
           selected: shown,
           onSelect: (i) => setState(() => _picked = i),
           layout: layout,
-          ownFirst: _hasOwnPhoto,
+          ownFirst: _photos.ownFirst,
         ),
       ),
     );
@@ -1009,27 +860,21 @@ class _LookEditorState extends State<LookEditor>
   _controlParts(BuildContext context, {required bool canLoad}) {
     final c = GrColors.of(context);
     final l10n = context.l10n;
-    final base = _look.base;
-    final params = [
-      for (final p in _look.values.keys)
-        if (shownIn(_look, p)) p,
-    ];
-    final groups = [
-      for (final g in LookGroup.values)
-        if (params.any((p) => groupOf(p) == g)) g,
-    ];
-    final group = groups.contains(_group) ? _group! : groups.firstOrNull;
-    final bases = _model.basesFor(_look);
+    final look = _draft.look;
+    final parameters = parametersByGroup(look);
+    final group = parameters.containsKey(_group)
+        ? _group
+        : parameters.keys.firstOrNull;
     return (
       bases: Padding(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
         child: LookBaseStepper(
           key: const Key('look-bases'),
-          name: lookBaseLabel(l10n, _look),
-          bases: bases,
-          selected: base,
-          onSelect: _setBase,
-          onList: () => unawaited(_pickBase(bases)),
+          name: lookBaseLabel(l10n, look),
+          bases: _draft.bases,
+          selected: look.base,
+          onSelect: _draft.setBase,
+          onList: () => unawaited(_pickBase()),
         ),
       ),
       groups: group == null
@@ -1038,34 +883,33 @@ class _LookEditorState extends State<LookEditor>
               padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
               child: GrSegmented<LookGroup>(
                 key: const Key('look-groups'),
-                values: groups,
+                values: [...parameters.keys],
                 selected: group,
                 label: (g) => groupLabel(l10n, g),
                 onSelect: (g) => setState(() => _group = g),
               ),
             ),
       parameters: [
-        if (base == null)
+        if (look.base == null)
           Padding(
             padding: const EdgeInsets.all(20),
             child: Text(l10n.looksUnreadable, style: TextStyle(color: c.t2)),
           ),
-        for (final p in params)
-          if (groupOf(p) == group)
-            _ParameterRow(
-              key: ValueKey('look-param:${p.name}'),
-              parameter: p,
-              base: _look.base,
-              value: _look.valueOf(p)!,
-              onChanged: (v) => setState(() => _look = _look.withValue(p, v)),
-            ),
+        for (final p in parameters[group] ?? const <LookParameter>[])
+          LookParameterRow(
+            key: ValueKey('look-param:${p.name}'),
+            parameter: p,
+            base: look.base,
+            value: look.valueOf(p)!,
+            onChanged: (v) => _draft.setValue(p, v),
+          ),
       ],
-      notOffered: _model.onCamera && !_look.offeredBy(_model.body)
+      notOffered: _draft.notOffered
           ? Padding(
               key: const Key('look-not-offered'),
               padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
               child: Text(
-                l10n.looksNotOffered(lookBaseLabel(l10n, _look)),
+                l10n.looksNotOffered(lookBaseLabel(l10n, look)),
                 style: TextStyle(fontSize: 12.5, color: c.t2),
               ),
             )
@@ -1119,8 +963,8 @@ class _LookEditorState extends State<LookEditor>
   /// meant for any slot, and the menu loads it into each \[design\].
   Widget _actions(BuildContext context, {required bool canLoad}) {
     final l10n = context.l10n;
-    final save = _unsaved ? () => unawaited(_save()) : null;
-    final slot = widget.slot;
+    final save = _draft.unsaved ? () => unawaited(_save()) : null;
+    final slot = _draft.slot;
     if (slot == null) {
       return SizedBox(
         width: double.infinity,
@@ -1158,187 +1002,5 @@ class _LookEditorState extends State<LookEditor>
         ),
       ],
     );
-  }
-}
-
-/// One parameter: a slider for a signed adjustment, a segmented control for a
-/// choice, or just the value when its range is not known and it stays as the
-/// camera set it.
-class _ParameterRow extends StatelessWidget {
-  const new({
-    required this.parameter,
-    required this.base,
-    required this.value,
-    required this.onChanged,
-    super.key,
-  });
-
-  final LookParameter parameter;
-
-  /// The look's base image, which decides the values on offer.
-  final LookBase? base;
-  final int value;
-  final ValueChanged<int> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = GrColors.of(context);
-    final l10n = context.l10n;
-    final range = lookRange(parameter, base);
-    final header = Row(
-      children: [
-        Expanded(
-          child: Text(
-            parameterLabel(l10n, parameter),
-            style: const TextStyle(fontSize: 14),
-          ),
-        ),
-        Text(
-          valueLabel(l10n, parameter, value),
-          style: GrFonts.monoStyle(context, size: 13, color: c.t2),
-        ),
-      ],
-    );
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          header,
-          switch (range?.kind) {
-            null => Padding(
-              padding: const EdgeInsets.only(top: 4, bottom: 4),
-              child: Text(
-                l10n.looksParamFixed,
-                style: TextStyle(fontSize: 12, color: c.t3),
-              ),
-            ),
-            LookValueKind.steps => _StepSlider(
-              parameter: parameter,
-              range: range!,
-              value: value,
-              onChanged: onChanged,
-            ),
-            LookValueKind.choice => Padding(
-              padding: const EdgeInsets.only(top: 10),
-              child: GrSegmented<int>(
-                values: range!.values,
-                selected: value,
-                label: (v) => valueLabel(l10n, parameter, v),
-                onSelect: onChanged,
-              ),
-            ),
-          },
-        ],
-      ),
-    );
-  }
-}
-
-/// A slider for a signed adjustment whose fill runs from 0 to the knob.
-class _StepSlider extends StatelessWidget {
-  const new({
-    required this.parameter,
-    required this.range,
-    required this.value,
-    required this.onChanged,
-  });
-
-  final LookParameter parameter;
-  final LookRange range;
-  final int value;
-  final ValueChanged<int> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = GrColors.of(context);
-    final l10n = context.l10n;
-    final span = range.max - range.min;
-    return SliderTheme(
-      data: SliderThemeData(
-        trackHeight: 4,
-        activeTrackColor: c.accent,
-        inactiveTrackColor: c.s4,
-        thumbColor: Colors.white,
-        overlayShape: SliderComponentShape.noOverlay,
-        showValueIndicator: ShowValueIndicator.never,
-        tickMarkShape: SliderTickMarkShape.noTickMark,
-        trackShape: _OriginTrackShape(
-          origin: (range.initial - range.min) / span,
-          mark: c.t3,
-        ),
-        padding: const EdgeInsets.symmetric(vertical: 12),
-      ),
-      child: Slider(
-        value: value.clamp(range.min, range.max).toDouble(),
-        min: range.min.toDouble(),
-        max: range.max.toDouble(),
-        divisions: span,
-        semanticFormatterCallback: (v) =>
-            valueLabel(l10n, parameter, v.round()),
-        onChanged: (v) {
-          if (v.round() != value) onChanged(v.round());
-        },
-      ),
-    );
-  }
-}
-
-/// A track filled between [origin] (a fraction of its length) and the
-/// thumb, with a [mark] at the origin.
-class _OriginTrackShape extends SliderTrackShape with BaseSliderTrackShape {
-  const new({required this.origin, required this.mark});
-
-  final double origin;
-  final Color mark;
-
-  @override
-  void paint(
-    PaintingContext context,
-    Offset offset, {
-    required RenderBox parentBox,
-    required SliderThemeData sliderTheme,
-    required Animation<double> enableAnimation,
-    required Offset thumbCenter,
-    required TextDirection textDirection,
-    Offset? secondaryOffset,
-    bool isEnabled = false,
-    bool isDiscrete = false,
-  }) {
-    final rect = getPreferredRect(
-      parentBox: parentBox,
-      offset: offset,
-      sliderTheme: sliderTheme,
-      isEnabled: isEnabled,
-      isDiscrete: isDiscrete,
-    );
-    final canvas = context.canvas;
-    final radius = Radius.circular(rect.height / 2);
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(rect, radius),
-      Paint()..color = sliderTheme.inactiveTrackColor!,
-    );
-    final x = textDirection == TextDirection.rtl
-        ? rect.right - rect.width * origin
-        : rect.left + rect.width * origin;
-    final fill = Rect.fromLTRB(
-      x < thumbCenter.dx ? x : thumbCenter.dx,
-      rect.top,
-      x < thumbCenter.dx ? thumbCenter.dx : x,
-      rect.bottom,
-    );
-    canvas
-      ..drawRRect(
-        RRect.fromRectAndRadius(fill, radius),
-        Paint()..color = sliderTheme.activeTrackColor!,
-      )
-      ..drawRect(
-        Rect.fromCenter(
-          center: Offset(x, rect.center.dy),
-          width: 2,
-          height: 12,
-        ),
-        Paint()..color = mark,
-      );
   }
 }

@@ -369,6 +369,7 @@
   "looksGroupEffects": "效果",
   "looksGroupTone": "影调",
   "looksLoadConfirmBody": "此风格将替换相机上 C{number} 中的现有内容。",
+  "looksLoadConfirmCameraName": "相机只接受由基本拉丁字母组成的名称，因此此风格在相机上将命名为“{name}”。",
   "looksLoadConfirmReplaces": "此风格将替换相机上 C{number} 中的“{current}”。",
   "looksLoadConfirmTitle": "要将“{name}”载入 C{number} 吗？",
   "looksLoadFailed": "相机未能将此风格载入 C{number}。",

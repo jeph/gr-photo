@@ -369,6 +369,7 @@
   "looksGroupEffects": "Efectos",
   "looksGroupTone": "Tono",
   "looksLoadConfirmBody": "El estilo sustituirá lo que contiene C{number} en la cámara.",
+  "looksLoadConfirmCameraName": "La cámara solo admite nombres con letras latinas sin acentos, así que allí el estilo se llamará «{name}».",
   "looksLoadConfirmReplaces": "El estilo sustituirá a «{current}» en C{number} de la cámara.",
   "looksLoadConfirmTitle": "¿Cargar «{name}» en C{number}?",
   "looksLoadFailed": "La cámara no aceptó el estilo en C{number}.",

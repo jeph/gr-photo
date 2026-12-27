@@ -369,6 +369,7 @@
   "looksGroupEffects": "Effets",
   "looksGroupTone": "Tons",
   "looksLoadConfirmBody": "Le style remplace le contenu de C{number} sur l'appareil photo.",
+  "looksLoadConfirmCameraName": "L'appareil photo n'accepte que des noms en lettres latines sans accents : le style s'y appellera « {name} ».",
   "looksLoadConfirmReplaces": "Le style remplace « {current} » dans C{number} sur l'appareil photo.",
   "looksLoadConfirmTitle": "Charger « {name} » dans C{number} ?",
   "looksLoadFailed": "L'appareil photo n'a pas chargé le style dans C{number}.",

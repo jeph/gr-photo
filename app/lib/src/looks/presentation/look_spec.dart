@@ -3,10 +3,10 @@ import 'package:grphoto/l10n/l10n.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The tabs of the look editor.
+/// The groups the look editor puts its parameters in.
 enum LookGroup { tone, colour, detail, effects }
 
-/// The editor tab [parameter] is on; null for the custom filter's R, G
+/// The group [parameter] is in; null for the custom filter's R, G
 /// and B bytes, which GR WORLD never shows either.
 LookGroup? groupOf(LookParameter parameter) => switch (parameter) {
   LookParameter.key ||
@@ -55,6 +55,20 @@ bool shownIn(Look look, LookParameter parameter) {
       (look.valueOf(LookParameter.grain) ?? 0) != 0,
     _ => true,
   };
+}
+
+/// The parameters the editor shows of [look], in the look's order, by the
+/// group each is in; a group without any is left out.
+Map<LookGroup, List<LookParameter>> parametersByGroup(Look look) {
+  final groups = <LookGroup, List<LookParameter>>{};
+  for (final group in LookGroup.values) {
+    final parameters = [
+      for (final p in look.values.keys)
+        if (groupOf(p) == group && shownIn(look, p)) p,
+    ];
+    if (parameters.isNotEmpty) groups[group] = parameters;
+  }
+  return groups;
 }
 
 String groupLabel(AppLocalizations l10n, LookGroup group) => switch (group) {

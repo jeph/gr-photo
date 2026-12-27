@@ -1,2 +1,3 @@
-Correction : l'ajout d'un GR II restait parfois bloqué pendant la connexion.
-Correction : les lecteurs d'écran ne pouvaient pas toujours appuyer sur le déclencheur ni passer de Télécommande à Visée directe.
+• Correction : l'ajout d'un GR II restait parfois bloqué pendant la connexion.
+• Correction : les lecteurs d'écran ne pouvaient pas toujours appuyer sur le déclencheur ni passer de Télécommande à Visée directe.
+• Correction : les styles dont le nom est en japonais, en russe ou en grec, par exemple, ne se chargeaient pas dans C1 à C3.

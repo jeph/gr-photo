@@ -1,2 +1,3 @@
-Rettet: Tilføjelse af en GR II kunne gå i stå under oprettelse af forbindelse.
-Rettet: Skærmlæsere kunne ikke altid trykke på udløseren eller skifte mellem Fjernbetjening og Live view.
+• Rettet: Tilføjelse af en GR II kunne gå i stå under oprettelse af forbindelse.
+• Rettet: Skærmlæsere kunne ikke altid trykke på udløseren eller skifte mellem Fjernbetjening og Live view.
+• Rettet: Looks med navne på f.eks. japansk, russisk eller græsk kunne ikke indlæses i C1 til C3.

@@ -369,6 +369,7 @@
   "looksGroupEffects": "Effecten",
   "looksGroupTone": "Toon",
   "looksLoadConfirmBody": "De look vervangt wat er op de camera in C{number} staat.",
+  "looksLoadConfirmCameraName": "De camera accepteert alleen namen met gewone Latijnse letters, dus daar heet de look “{name}”.",
   "looksLoadConfirmReplaces": "De look vervangt “{current}” in C{number} op de camera.",
   "looksLoadConfirmTitle": "“{name}” in C{number} laden?",
   "looksLoadFailed": "De camera heeft de look niet in C{number} opgenomen.",

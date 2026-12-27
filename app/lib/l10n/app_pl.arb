@@ -369,6 +369,7 @@
   "looksGroupEffects": "Efekty",
   "looksGroupTone": "Ton",
   "looksLoadConfirmBody": "Styl zastąpi obecną zawartość C{number} w aparacie.",
+  "looksLoadConfirmCameraName": "Aparat przyjmuje tylko nazwy zapisane podstawowymi literami łacińskimi, więc styl będzie się tam nazywać „{name}”.",
   "looksLoadConfirmReplaces": "Styl zastąpi „{current}” w C{number} w aparacie.",
   "looksLoadConfirmTitle": "Wczytać styl „{name}” do C{number}?",
   "looksLoadFailed": "Aparat nie przyjął stylu do C{number}.",

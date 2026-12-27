@@ -369,6 +369,7 @@
   "looksGroupEffects": "เอฟเฟกต์",
   "looksGroupTone": "โทน",
   "looksLoadConfirmBody": "ลุคนี้จะแทนที่สิ่งที่อยู่ใน C{number} บนกล้อง",
+  "looksLoadConfirmCameraName": "กล้องรับเฉพาะชื่อที่เป็นตัวอักษรละตินพื้นฐาน ลุคนี้จึงจะใช้ชื่อ “{name}” บนกล้อง",
   "looksLoadConfirmReplaces": "ลุคนี้จะแทนที่ “{current}” ใน C{number} บนกล้อง",
   "looksLoadConfirmTitle": "โหลด “{name}” ลง C{number} ใช่ไหม",
   "looksLoadFailed": "กล้องไม่ได้รับลุคลง C{number}",

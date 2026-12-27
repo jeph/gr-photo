@@ -369,6 +369,7 @@
   "looksGroupEffects": "Effekter",
   "looksGroupTone": "Tone",
   "looksLoadConfirmBody": "Looket erstatter indholdet af C{number} på kameraet.",
+  "looksLoadConfirmCameraName": "Kameraet kan kun bruge navne med almindelige latinske bogstaver, så dér kommer looket til at hedde »{name}«.",
   "looksLoadConfirmReplaces": "Looket erstatter »{current}« i C{number} på kameraet.",
   "looksLoadConfirmTitle": "Indlæs »{name}« i C{number}?",
   "looksLoadFailed": "Kameraet tog ikke imod looket i C{number}.",

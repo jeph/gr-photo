@@ -4,17 +4,144 @@ import 'package:gr_camera/src/environment.dart';
 import 'package:gr_camera/src/looks/look.dart';
 import 'package:gr_protocol/gr_protocol.dart';
 
-/// The longest slot name, in characters: GR WORLD's name editor stops at
-/// 32 (code 0x960724), and Ricoh's GR WORLD page says "up to 32
-/// single-byte characters" (research/protocol/image-control.md §2).
+/// The longest name a look can have, in characters of any language. It is
+/// also the camera's own limit for a slot name, in single-byte characters:
+/// GR WORLD's name editor stops at 32 (code 0x960724), and the camera leaves
+/// a write of more than 32 bytes unanswered
+/// (research/protocol/image-control.md §1, §2).
 const lookNameMaxLength = 32;
 
-/// The characters GR WORLD lets a slot name have (pool 0x32898): ASCII
-/// letters, digits, spaces and common symbols. Whether the camera shows
-/// other characters is \[unknown\].
-final lookNameCharacters = RegExp(
-  r'''[a-zA-Z0-9@#%:.,/+\\"'`~^*=()<>\[\]!?&_\s-]''',
-);
+/// The name the camera gets for a look on [base] that is called [name] on
+/// the phone: [name] itself when it keeps to what Ricoh documents for a slot
+/// name, which is up to [lookNameMaxLength] of GR WORLD's characters
+/// (research/protocol/image-control.md §2). What the camera makes of any
+/// other name is \[unknown\], so it is never sent one \[design\]:
+///
+/// - letters lose their accents, and symbols the camera does not take are
+///   left out;
+/// - a name with a letter or digit that has no plain form, as in Japanese or
+///   Russian, becomes the English name of [base], since what is left of such
+///   a name says nothing.
+String cameraLookName(String name, LookBase base) {
+  if (_cameraName.hasMatch(name)) return name;
+  final plain = StringBuffer();
+  for (final rune in name.runes) {
+    final character = String.fromCharCode(rune);
+    final form = _plainForm(character);
+    if (form == null) return _englishName(base);
+    plain.write(form);
+  }
+  final words = plain.toString().replaceAll(RegExp(' +'), ' ').trim();
+  if (words.isEmpty) return _englishName(base);
+  return words.length <= lookNameMaxLength
+      ? words
+      : words.substring(0, lookNameMaxLength).trimRight();
+}
+
+/// The ASCII characters GR WORLD lets a slot name have (pool 0x32898).
+const _cameraCharacters = r'''[a-zA-Z0-9@#%:.,/+\\"'`~^*=()<>\[\]!?&_ -]''';
+final _cameraCharacter = RegExp(_cameraCharacters);
+final _cameraName = RegExp('^$_cameraCharacters{0,$lookNameMaxLength}\$');
+
+final _space = RegExp(r'\s');
+final _letterOrDigit = RegExp(r'[\p{L}\p{N}]', unicode: true);
+
+/// [character] in characters the camera takes: empty for a symbol or a
+/// combining accent to leave out, null for a letter or digit that has no
+/// plain form.
+String? _plainForm(String character) {
+  if (_cameraCharacter.hasMatch(character)) return character;
+  if (_space.hasMatch(character)) return ' ';
+  final plain = _plainForms[character];
+  if (plain != null) return plain;
+  return _letterOrDigit.hasMatch(character) ? null : '';
+}
+
+/// The plain form of the Latin letters with accents and of the punctuation
+/// that phones type in place of ASCII's.
+final Map<String, String> _plainForms = {
+  for (final MapEntry(key: plain, value: written) in const {
+    'A': 'ÀÁÂÃÄÅĀĂĄ',
+    'AE': 'Æ',
+    'C': 'ÇĆĈĊČ',
+    'D': 'ÐĎĐ',
+    'E': 'ÈÉÊËĒĔĖĘĚ',
+    'G': 'ĜĞĠĢ',
+    'H': 'ĤĦ',
+    'I': 'ÌÍÎÏĨĪĬĮİ',
+    'IJ': 'Ĳ',
+    'J': 'Ĵ',
+    'K': 'Ķ',
+    'L': 'ĹĻĽĿŁ',
+    'N': 'ÑŃŅŇŊ',
+    'O': 'ÒÓÔÕÖØŌŎŐ',
+    'OE': 'Œ',
+    'R': 'ŔŖŘ',
+    'S': 'ŚŜŞŠȘ',
+    'SS': 'ẞ',
+    'T': 'ŢŤŦȚ',
+    'Th': 'Þ',
+    'U': 'ÙÚÛÜŨŪŬŮŰŲ',
+    'W': 'Ŵ',
+    'Y': 'ÝŶŸ',
+    'Z': 'ŹŻŽ',
+    'a': 'àáâãäåāăąª',
+    'ae': 'æ',
+    'c': 'çćĉċč',
+    'd': 'ðďđ',
+    'e': 'èéêëēĕėęě',
+    'g': 'ĝğġģ',
+    'h': 'ĥħ',
+    'i': 'ìíîïĩīĭįı',
+    'ij': 'ĳ',
+    'j': 'ĵ',
+    'k': 'ķĸ',
+    'l': 'ĺļľŀł',
+    'n': 'ñńņňŋ',
+    'o': 'òóôõöøōŏőº',
+    'oe': 'œ',
+    'r': 'ŕŗř',
+    's': 'śŝşšșſ',
+    'ss': 'ß',
+    't': 'ţťŧț',
+    'th': 'þ',
+    'u': 'ùúûüũūŭůűų',
+    'w': 'ŵ',
+    'y': 'ýÿŷ',
+    'z': 'źżž',
+    "'": '‘’‚‛',
+    '"': '“”„‟«»',
+    '-': '‐‑‒–—―−',
+    '...': '…',
+  }.entries)
+    for (final rune in written.runes) String.fromCharCode(rune): plain,
+};
+
+/// The base image's name in the camera's English menu
+/// (research/protocol/image-control.md §5).
+String _englishName(LookBase base) => switch (base) {
+  LookBase.standard || LookBase.standardMono => 'Standard',
+  LookBase.vivid => 'Vivid',
+  LookBase.monotone => 'Monotone',
+  LookBase.softMonotone => 'Soft Monotone',
+  LookBase.hardMonotone => 'Hard Monotone',
+  LookBase.highContrast => 'Hi-Contrast B&W',
+  LookBase.positiveFilm => 'Positive Film',
+  LookBase.bleachBypass => 'Bleach Bypass',
+  LookBase.retro => 'Retro',
+  LookBase.hdrTone || LookBase.hdrMono => 'HDR Tone',
+  LookBase.negativeFilm => 'Negative Film',
+  LookBase.cineYellow => 'Cinema (Yellow)',
+  LookBase.cineGreen => 'Cinema (Green)',
+  LookBase.crossProcess => 'Cross Processing',
+  LookBase.softMono => 'Soft',
+  LookBase.highContrastMono => 'High Contrast',
+  LookBase.grainy => 'Grainy',
+  LookBase.solid => 'Solid',
+  LookBase.palette => 'Palette',
+  LookBase.solarization => 'Solarized Effect',
+  LookBase.pictorialist => 'Pictorialist Effect',
+};
 
 /// [CameraLooks.load] refused a look the connected camera does not offer
 /// ([Look.offeredBy]). Nothing was written.
@@ -114,9 +241,10 @@ final class CameraLooks extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Loads [look] into slot [number] (1–3) under [name], then reads the
-  /// slot back into [slots] and returns it. The camera may keep the look in
-  /// a form of its own, so the slot read back can differ from [look].
+  /// Loads [look] into slot [number] (1–3) under [name], or under what the
+  /// camera gets for it ([cameraLookName]), then reads the slot back into
+  /// [slots] and returns it. The camera may keep the look in a form of its
+  /// own, so the slot read back can differ from [look].
   /// Throws [LookNotOffered], before writing anything, when the camera's
   /// model does not offer [look]'s base image; throws when a write or the
   /// read fails, or without a link ([BleException] `notConnected`).
@@ -132,31 +260,34 @@ final class CameraLooks extends ChangeNotifier {
     }
     final bytes = look.toBytes();
     final camera = _body();
-    if (!look.offeredBy(camera)) {
+    final base = look.base;
+    if (base == null || !look.offeredBy(camera)) {
       _camera.event('looks.refused', {
         'slot': number,
         'name': name,
         'hex': BleBytes.toHex(bytes),
         'model': camera.model?.name,
         'firmware': camera.firmware,
-        'reason': look.base == null
+        'reason': base == null
             ? 'base ${look.unknownBaseNumber} unknown'
-            : '${look.base!.name} not offered by this camera',
+            : '${base.name} not offered by this camera',
       });
-      throw LookNotOffered(base: look.base, model: camera.model);
+      throw LookNotOffered(base: base, model: camera.model);
     }
+    final cameraName = cameraLookName(name, base);
     _camera.event('looks.load', {
       'slot': number,
-      'name': name,
+      'name': cameraName,
+      if (cameraName != name) 'nameOnPhone': name,
       'hex': BleBytes.toHex(bytes),
     });
     await ble.writeImageControlData(number, look.blob);
-    await ble.writeImageControlName(number, name);
+    await ble.writeImageControlName(number, cameraName);
     final slot = await _read(ble, number);
     _camera.event('looks.loaded', {
       'slot': number,
       'sameData': listEquals(slot.data, bytes),
-      'sameName': slot.name == name,
+      'sameName': slot.name == cameraName,
     });
     final slots = _slots;
     if (!_closed && slots != null) {

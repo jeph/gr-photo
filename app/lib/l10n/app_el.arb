@@ -369,6 +369,7 @@
   "looksGroupEffects": "Εφέ",
   "looksGroupTone": "Τόνος",
   "looksLoadConfirmBody": "Το στιλ αντικαθιστά ό,τι περιέχει το C{number} στην κάμερα.",
+  "looksLoadConfirmCameraName": "Η κάμερα δέχεται ονόματα μόνο με απλούς λατινικούς χαρακτήρες, οπότε εκεί το στιλ θα λέγεται «{name}».",
   "looksLoadConfirmReplaces": "Το στιλ αντικαθιστά το «{current}» στο C{number} της κάμερας.",
   "looksLoadConfirmTitle": "Φόρτωση του στιλ «{name}» στο C{number};",
   "looksLoadFailed": "Η κάμερα δεν δέχτηκε το στιλ στο C{number}.",

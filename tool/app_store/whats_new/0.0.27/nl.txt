@@ -1,2 +1,3 @@
-Opgelost: het toevoegen van een GR II bleef soms hangen tijdens het verbinden.
-Opgelost: schermlezers konden soms niet op de ontspanknop drukken of wisselen tussen Op afstand en Live view.
+• Opgelost: het toevoegen van een GR II bleef soms hangen tijdens het verbinden.
+• Opgelost: schermlezers konden soms niet op de ontspanknop drukken of wisselen tussen Op afstand en Live view.
+• Opgelost: looks met namen in bijvoorbeeld het Japans, Russisch of Grieks werden niet in C1 tot en met C3 geladen.
