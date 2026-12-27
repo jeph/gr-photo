@@ -373,9 +373,17 @@ final class ConnectionController extends ChangeNotifier {
   /// Null without a session. Its changes notify this controller's listeners.
   CameraStatus? get cameraStatus => _session?.status;
 
+  /// The camera keeps [cameraStatus] current: over Bluetooth, or over its
+  /// Wi-Fi. Without either the last values stay, and may be old.
+  bool get statusLive =>
+      (_session?.bleLinked ?? false) || (inSession && !reconnecting);
+
   /// The camera network's name, once the session has read it or as saved for
   /// a Wi-Fi-only camera.
   String? get ssid => _session?.ssid ?? camera?.wifiSsid;
+
+  /// The camera network's password, known when [ssid] is.
+  String? get passphrase => _session?.passphrase ?? camera?.wifiPassphrase;
 
   /// Emits every time the Wi-Fi link comes up, or comes back after a loss.
   Stream<void> get wifiUp => _wifiUp.stream;

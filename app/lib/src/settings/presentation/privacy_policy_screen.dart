@@ -6,60 +6,72 @@ import 'package:material_ui/material_ui.dart';
 
 /// GR Photo's privacy policy. It is the legal text and stays in English;
 /// only the screen around it is translated.
-class PrivacyPolicyScreen extends StatefulWidget {
+class PrivacyPolicyScreen extends StatelessWidget {
   const new({super.key});
-
-  /// The policy as Markdown, in the subset [PrivacyPolicyScreen] renders:
-  /// `#` and `##` headings, paragraphs and `- ` bullets.
-  static const asset = 'assets/privacy.md';
 
   static Future<void> push(BuildContext context) => Navigator.of(
     context,
   ).push(MaterialPageRoute<void>(builder: (_) => const PrivacyPolicyScreen()));
 
   @override
-  State<PrivacyPolicyScreen> createState() => _PrivacyPolicyScreenState();
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: Text(context.l10n.privacyPolicyTitle)),
+    body: PrivacyPolicyText(
+      padding: EdgeInsets.fromLTRB(
+        22,
+        8,
+        22,
+        24 + MediaQuery.paddingOf(context).bottom,
+      ),
+    ),
+  );
 }
 
-class _PrivacyPolicyScreenState extends State<PrivacyPolicyScreen> {
+/// The policy itself, which scrolls.
+class PrivacyPolicyText extends StatefulWidget {
+  const new({required this.padding, super.key});
+
+  /// The policy as Markdown, in the subset this renders: `#` and `##`
+  /// headings, paragraphs and `- ` bullets.
+  static const asset = 'assets/privacy.md';
+
+  final EdgeInsets padding;
+
+  @override
+  State<PrivacyPolicyText> createState() => _PrivacyPolicyTextState();
+}
+
+class _PrivacyPolicyTextState extends State<PrivacyPolicyText> {
   late final Future<List<_Block>> _blocks = DefaultAssetBundle.of(context)
-      .loadString(PrivacyPolicyScreen.asset)
+      .loadString(PrivacyPolicyText.asset)
       .then(_parse);
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(context.l10n.privacyPolicyTitle)),
-    body: FutureBuilder(
-      future: _blocks,
-      builder: (context, snapshot) {
-        if (snapshot.hasError) {
-          return Center(
-            child: Padding(
-              padding: const EdgeInsets.all(24),
-              child: Text(
-                context.l10n.privacyPolicyLoadFailed,
-                textAlign: TextAlign.center,
-              ),
+  Widget build(BuildContext context) => FutureBuilder(
+    future: _blocks,
+    builder: (context, snapshot) {
+      if (snapshot.hasError) {
+        return Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Text(
+              context.l10n.privacyPolicyLoadFailed,
+              textAlign: TextAlign.center,
             ),
-          );
-        }
-        final blocks = snapshot.data;
-        if (blocks == null) {
-          return const Center(child: CircularProgressIndicator());
-        }
-        return SelectionArea(
-          child: ListView(
-            padding: EdgeInsets.fromLTRB(
-              22,
-              8,
-              22,
-              24 + MediaQuery.paddingOf(context).bottom,
-            ),
-            children: [for (final block in blocks) _BlockView(block)],
           ),
         );
-      },
-    ),
+      }
+      final blocks = snapshot.data;
+      if (blocks == null) {
+        return const Center(child: CircularProgressIndicator());
+      }
+      return SelectionArea(
+        child: ListView(
+          padding: widget.padding,
+          children: [for (final block in blocks) _BlockView(block)],
+        ),
+      );
+    },
   );
 }
 

@@ -234,4 +234,17 @@ void main() {
     expect(calls.single.method, 'forgetFolder');
     expect(calls.single.arguments, {'id': 'folder-1'});
   });
+
+  test('showing the folder names the album or the picked folder', () async {
+    await PlatformMediaSaver().showFolder(album);
+    await PlatformMediaSaver().showFolder(
+      const SaveFolder(id: '/Volumes/Card', name: 'Card'),
+    );
+
+    expect(calls.map((c) => c.method), ['showFolder', 'showFolder']);
+    expect(calls.map((c) => c.arguments), [
+      {'album': 'GR Photo'},
+      {'folder': '/Volumes/Card'},
+    ]);
+  });
 }

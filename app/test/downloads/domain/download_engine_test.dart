@@ -1118,4 +1118,7 @@ final class _StoppingSaver implements MediaSaver {
 
   @override
   Future<void> forgetFolder(SaveFolder folder) async {}
+
+  @override
+  Future<void> showFolder(SaveDestination to) async {}
 }

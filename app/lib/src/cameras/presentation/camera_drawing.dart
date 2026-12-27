@@ -16,6 +16,9 @@ import 'package:material_ui/material_ui.dart';
 class CameraDrawing extends StatelessWidget {
   const new({required this.body, super.key, this.strokeWidth = 1.6});
 
+  static const double aspectRatio =
+      _CameraPainter.width / _CameraPainter.height;
+
   /// An unknown model is drawn as a GR with the 28 mm lens and no focal
   /// length on it.
   final CameraBody body;
@@ -27,7 +30,7 @@ class CameraDrawing extends StatelessWidget {
   Widget build(BuildContext context) {
     final lens40mm = body.supports(CameraFeature.lens40mm);
     return AspectRatio(
-      aspectRatio: _CameraPainter.width / _CameraPainter.height,
+      aspectRatio: aspectRatio,
       child: CustomPaint(
         painter: _CameraPainter(
           colors: GrColors.of(context),

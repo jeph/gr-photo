@@ -6,11 +6,11 @@ import 'package:grphoto/src/cameras/domain/camera_store.dart';
 import 'package:grphoto/src/cameras/domain/saved_camera.dart';
 import 'package:grphoto/src/cameras/presentation/camera_drawing.dart';
 import 'package:grphoto/src/cameras/presentation/camera_identity.dart';
-import 'package:grphoto/src/connection/domain/camera_power_change.dart';
 import 'package:grphoto/src/connection/domain/connection_controller.dart';
 import 'package:grphoto/src/connection/domain/connection_status.dart';
 import 'package:grphoto/src/connection/presentation/camera_pill.dart';
 import 'package:grphoto/src/connection/presentation/connect_failure_view.dart';
+import 'package:grphoto/src/connection/presentation/link_control.dart';
 import 'package:grphoto/src/connection/presentation/storage_counts.dart';
 import 'package:grphoto/src/pairing/presentation/pairing_flow.dart';
 import 'package:grphoto/src/shared/scope.dart';
@@ -77,7 +77,13 @@ class CameraSheet extends StatelessWidget {
               SectionLabel(l10n.connectionSheetLink),
               GroupBox(
                 children: [
-                  if (!camera.isWifiOnly) _bluetoothRow(l10n, connection),
+                  if (!camera.isWifiOnly)
+                    _LinkRow(
+                      name: 'bluetooth',
+                      icon: Icons.bluetooth_rounded,
+                      title: l10n.connectionSheetLinkBluetooth,
+                      link: LinkControl.bluetooth(l10n, connection),
+                    ),
                   _wifiRow(l10n, connection, camera),
                 ],
               ),
@@ -97,152 +103,23 @@ class CameraSheet extends StatelessWidget {
     );
   }
 
-  static _LinkRow _bluetoothRow(
-    AppLocalizations l10n,
-    ConnectionController connection,
-  ) {
-    const name = 'bluetooth';
-    const icon = Icons.bluetooth_rounded;
-    final title = l10n.connectionSheetLinkBluetooth;
-    void disconnect() => unawaited(connection.disconnect());
-    switch (connection.status) {
-      case ConnectionStatus.offline || ConnectionStatus.failed:
-        return _LinkRow(
-          name: name,
-          icon: icon,
-          title: title,
-          state: l10n.connectionPillNotConnected,
-          action: _LinkAction.connect,
-          onPressed: () => unawaited(connection.connect()),
-        );
-      case ConnectionStatus.connecting
-          when connection.step == ConnectStep.bluetooth:
-        return _LinkRow(
-          name: name,
-          icon: icon,
-          title: title,
-          state: l10n.connectionPillConnecting,
-          action: _LinkAction.cancel,
-          onPressed: disconnect,
-        );
-      case ConnectionStatus.connecting ||
-          ConnectionStatus.bluetooth ||
-          ConnectionStatus.connected:
-        // The session outlives its link, which the camera drops when it is
-        // woken or turned off.
-        final linked = connection.cameraSession?.bleLinked ?? false;
-        final powerChange = connection.powerChange;
-        final linking = connection.bleLinking || powerChange != null;
-        if (linked || linking) {
-          return _LinkRow(
-            name: name,
-            icon: icon,
-            title: title,
-            state: linked
-                ? l10n.connectionSheetConnected
-                : switch (powerChange) {
-                    CameraPowerChange.on => l10n.connectionPillTurningOn,
-                    CameraPowerChange.off => l10n.connectionPillTurningOff,
-                    null => l10n.connectionPillReconnecting,
-                  },
-            action: _LinkAction.disconnect,
-            onPressed: disconnect,
-          );
-        }
-        // There is no link to disconnect: turning the camera on is what
-        // links it again.
-        if (connection.parked) {
-          return _LinkRow(
-            name: name,
-            icon: icon,
-            title: title,
-            state: l10n.connectionPillCameraOff,
-            action: _LinkAction.turnOn,
-            onPressed: () => unawaited(connection.powerOn()),
-          );
-        }
-        // The reconnect gave up while the camera's Wi-Fi is in use, which
-        // carries on without the link: it is linked again only once the
-        // Wi-Fi is left, which the Wi-Fi row does.
-        return _LinkRow(
-          name: name,
-          icon: icon,
-          title: title,
-          state: l10n.connectionPillNotConnected,
-        );
-    }
-  }
-
   static _LinkRow _wifiRow(
     AppLocalizations l10n,
     ConnectionController connection,
     SavedCamera camera,
   ) {
-    const name = 'wifi';
-    const icon = Icons.wifi_rounded;
-    final title = l10n.connectionSheetLinkWifi;
-    void disconnect() => unawaited(connection.disconnectWifi());
-    final reconnecting = connection.reconnecting;
+    final link = LinkControl.wifi(l10n, connection);
     final ssid = camera.isWifiOnly ? camera.wifiSsid : null;
-    String subtitle(String state) => ssid != null && ssid.isNotEmpty
-        ? l10n.connectionSheetWifiSsidState(ssid, state)
-        : state;
-    switch (connection.status) {
-      case ConnectionStatus.connected:
-        return _LinkRow(
-          name: name,
-          icon: icon,
-          title: title,
-          state: subtitle(
-            !reconnecting
-                ? l10n.connectionSheetConnected
-                : connection.cameraOff
-                ? l10n.connectionPillCameraOff
-                : l10n.connectionPillReconnecting,
-          ),
-          action: _LinkAction.disconnect,
-          onPressed: disconnect,
-        );
-      case ConnectionStatus.connecting when connection.step == ConnectStep.wifi:
-        return _LinkRow(
-          name: name,
-          icon: icon,
-          title: title,
-          state: subtitle(
-            reconnecting
-                ? l10n.connectionPillReconnecting
-                : l10n.connectionPillConnecting,
-          ),
-          action: _LinkAction.cancel,
-          onPressed: disconnect,
-        );
-      case ConnectionStatus.offline ||
-          ConnectionStatus.failed ||
-          ConnectionStatus.connecting ||
-          ConnectionStatus.bluetooth:
-        return _LinkRow(
-          name: name,
-          icon: icon,
-          title: title,
-          state: subtitle(l10n.connectionPillNotConnected),
-          action: _LinkAction.connect,
-          onPressed: () => unawaited(
-            camera.isWifiOnly ? connection.connect() : connection.joinWifi(),
-          ),
-        );
-    }
+    return _LinkRow(
+      name: 'wifi',
+      icon: Icons.wifi_rounded,
+      title: l10n.connectionSheetLinkWifi,
+      link: link,
+      state: ssid != null && ssid.isNotEmpty
+          ? l10n.connectionSheetWifiSsidState(ssid, link.state)
+          : link.state,
+    );
   }
-}
-
-enum _LinkAction {
-  connect,
-
-  /// Stops connecting.
-  cancel,
-  disconnect,
-
-  /// Turns on a camera that is off, which links it again.
-  turnOn,
 }
 
 /// What one link, Bluetooth or Wi-Fi, is doing, and a button for what can
@@ -252,43 +129,35 @@ class _LinkRow extends StatelessWidget {
     required this.name,
     required this.icon,
     required this.title,
-    required this.state,
-    this.action,
-    this.onPressed,
+    required this.link,
+    this.state,
   });
 
   /// `bluetooth` or `wifi`, for the row's keys.
   final String name;
   final IconData icon;
   final String title;
-  final String state;
+  final LinkControl link;
 
-  /// Null for a row without a button.
-  final _LinkAction? action;
-  final VoidCallback? onPressed;
+  /// In place of the link's own words.
+  final String? state;
 
   @override
   Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final action = this.action;
+    final action = link.action;
     return GroupRow(
       key: Key('camera-sheet-$name'),
       icon: icon,
       title: title,
-      subtitle: state,
+      subtitle: state ?? link.state,
       trailing: action == null
           ? null
           : TrailingFit(
               child: OutlinedButton(
                 key: Key('camera-sheet-$name-${action.name}'),
                 style: smallOutlinedStyle,
-                onPressed: onPressed,
-                child: Text(switch (action) {
-                  _LinkAction.connect => l10n.camerasConnect,
-                  _LinkAction.cancel => l10n.camerasCancel,
-                  _LinkAction.disconnect => l10n.connectionSheetDisconnect,
-                  _LinkAction.turnOn => l10n.connectionSheetTurnOn,
-                }),
+                onPressed: link.run,
+                child: Text(action.label(context.l10n)),
               ),
             ),
     );

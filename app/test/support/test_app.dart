@@ -592,6 +592,21 @@ final class RecordingMediaSaver implements MediaSaver {
   Future<void> forgetFolder(SaveFolder folder) async =>
       forgotten.add(folder.id);
 
+  /// The folders shown in the file manager, by album name or folder id.
+  final List<String> shown = [];
+
+  /// Set to make showing a folder fail.
+  MediaSaveException? showFailsWith;
+
+  @override
+  Future<void> showFolder(SaveDestination to) async {
+    if (showFailsWith case final failure?) throw failure;
+    shown.add(switch (to) {
+      SaveToAlbum(:final name) => name,
+      SaveFolder(:final id) => id,
+    });
+  }
+
   @override
   Future<void> saveShot(
     List<String> paths, {

@@ -3,12 +3,11 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:grphoto/l10n/l10n.dart';
 import 'package:grphoto/src/downloads/domain/media_saver.dart';
-import 'package:grphoto/src/downloads/domain/save_destination.dart';
 import 'package:grphoto/src/settings/domain/settings.dart';
+import 'package:grphoto/src/settings/presentation/save_folder.dart';
 import 'package:grphoto/src/shared/widgets/gr_dialog.dart';
 import 'package:grphoto/src/shared/widgets/gr_text_field.dart';
 import 'package:grphoto/src/shared/widgets/group.dart';
-import 'package:grphoto/src/shared/widgets/toast.dart';
 import 'package:grphoto/src/shared/widgets/trailing_fit.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -39,49 +38,14 @@ class DownloadsGroup extends StatelessWidget {
     settings.albumName = name;
   }
 
-  /// Leaving the picker without a folder changes nothing.
-  Future<void> _pickFolder(BuildContext context) async {
-    final toasts = Toasts.of(context);
-    final l10n = context.l10n;
-    final SaveFolder? picked;
-    try {
-      picked = await media.pickFolder();
-    } on MediaSaveException catch (e) {
-      debugPrint('Picking a folder for downloads failed: $e');
-      toasts.failed(l10n.settingsFolderPickFailed);
-      return;
-    }
-    if (picked == null) return;
-    final previous = settings.saveFolder;
-    settings.saveFolder = picked;
-    // Android knows a folder picked again by the id it had, and that
-    // access is the one just taken.
-    if (previous != null && previous.id != picked.id) await _forget(previous);
-  }
-
-  Future<void> _saveToPhotoLibrary() async {
-    final folder = settings.saveFolder;
-    if (folder == null) return;
-    settings.saveFolder = null;
-    await _forget(folder);
-  }
-
-  /// Gives up the access to [folder], which downloads no longer go to. A
-  /// failure only leaves the platform with access GR Photo does not use.
-  Future<void> _forget(SaveFolder folder) async {
-    try {
-      await media.forgetFolder(folder);
-    } on MediaSaveException catch (e) {
-      debugPrint('Giving up the access to a downloads folder failed: $e');
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final folder = settings.saveFolder;
     void toggle() => unawaited(
-      folder == null ? _pickFolder(context) : _saveToPhotoLibrary(),
+      folder == null
+          ? pickSaveFolder(context, settings: settings, media: media)
+          : leaveSaveFolder(settings: settings, media: media),
     );
     return GroupBox(
       children: [
@@ -114,7 +78,9 @@ class DownloadsGroup extends StatelessWidget {
             title: l10n.settingsFolder,
             trailing: TrailingFit.value(context, folder.name),
             chevron: true,
-            onTap: () => unawaited(_pickFolder(context)),
+            onTap: () => unawaited(
+              pickSaveFolder(context, settings: settings, media: media),
+            ),
           ),
       ],
     );

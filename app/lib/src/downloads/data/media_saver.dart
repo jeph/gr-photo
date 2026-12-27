@@ -44,10 +44,7 @@ final class PlatformMediaSaver implements MediaSaver {
       );
     }
     await _invoke<void>('saveShot', {
-      ...switch (to) {
-        SaveToAlbum(:final name) => {'album': name},
-        SaveFolder(:final id) => {'folder': id},
-      },
+      ..._destination(to),
       'files': [
         for (final e in entries)
           {
@@ -79,6 +76,15 @@ final class PlatformMediaSaver implements MediaSaver {
   @override
   Future<void> forgetFolder(SaveFolder folder) =>
       _invoke<void>('forgetFolder', {'id': folder.id});
+
+  @override
+  Future<void> showFolder(SaveDestination to) =>
+      _invoke<void>('showFolder', _destination(to));
+
+  static Map<String, Object?> _destination(SaveDestination to) => switch (to) {
+    SaveToAlbum(:final name) => {'album': name},
+    SaveFolder(:final id) => {'folder': id},
+  };
 
   /// Calls [method], turning what the platform reports into a
   /// [MediaSaveException].

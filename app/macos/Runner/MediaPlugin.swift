@@ -1,7 +1,7 @@
 import Cocoa
 import FlutterMacOS
 
-/// `io.jeph.grphoto/media`: copies one shot into a folder. `album` is a
+/// `io.jeph.grphoto/media`: copies one shot into a folder, and shows it. `album` is a
 /// folder of that name in the user's Pictures folder, `folder` one the user
 /// picked. Nothing goes to the Photos app. GR Photo is not sandboxed, so a
 /// picked folder's id is its path and there is no access to keep or forget.
@@ -25,6 +25,8 @@ final class MediaPlugin: NSObject, FlutterPlugin {
       pickFolder(result: result)
     case "forgetFolder":
       result(nil)
+    case "showFolder":
+      showFolder(call.arguments as? [String: Any], result: result)
     default:
       result(FlutterMethodNotImplemented)
     }
@@ -38,15 +40,7 @@ final class MediaPlugin: NSObject, FlutterPlugin {
       }
       return ShotFile(url: URL(fileURLWithPath: path), name: name)
     }
-    let folder: URL
-    switch (args?["album"] as? String, args?["folder"] as? String) {
-    case (let album?, nil):
-      folder = FileManager.default.homeDirectoryForCurrentUser
-        .appendingPathComponent("Pictures", isDirectory: true)
-        .appendingPathComponent(album, isDirectory: true)
-    case (nil, let picked?):
-      folder = URL(fileURLWithPath: picked, isDirectory: true)
-    default:
+    guard let folder = Self.folder(args) else {
       result(Self.failed("saveShot needs an album or a folder"))
       return
     }
@@ -58,6 +52,36 @@ final class MediaPlugin: NSObject, FlutterPlugin {
     DispatchQueue.global(qos: .userInitiated).async {
       let error = Self.save(files, in: folder, creating: mayCreate)
       DispatchQueue.main.async { result(error) }
+    }
+  }
+
+  /// Opens the folder that shots are saved to in the Finder. An album's is
+  /// there before anything was saved to it, as `saveShot` would create it.
+  private func showFolder(_ args: [String: Any]?, result: @escaping FlutterResult) {
+    guard let folder = Self.folder(args) else {
+      result(Self.failed("showFolder needs an album or a folder"))
+      return
+    }
+    if let error = Self.ensure(folder, creating: args?["album"] != nil) {
+      result(error)
+      return
+    }
+    result(
+      NSWorkspace.shared.open(folder)
+        ? nil : Self.failed("the Finder did not open \(folder.path)"))
+  }
+
+  /// The folder `album` or `folder` names; nil when there is not one of them.
+  private static func folder(_ args: [String: Any]?) -> URL? {
+    switch (args?["album"] as? String, args?["folder"] as? String) {
+    case (let album?, nil):
+      FileManager.default.homeDirectoryForCurrentUser
+        .appendingPathComponent("Pictures", isDirectory: true)
+        .appendingPathComponent(album, isDirectory: true)
+    case (nil, let picked?):
+      URL(fileURLWithPath: picked, isDirectory: true)
+    default:
+      nil
     }
   }
 
@@ -73,18 +97,24 @@ final class MediaPlugin: NSObject, FlutterPlugin {
         result(nil)
         return
       }
-      result(["id": folder.path, "name": FileManager.default.displayName(atPath: folder.path)])
+      result(["id": folder.path, "name": Self.displayPath(folder)])
     }
   }
 
-  /// Copies `files` into `folder` under their names, never over a file that
-  /// is there: when one of the names is taken, every file of the shot gets
-  /// the same ` (1)`, ` (2)`, … before its extension, so a RAW+JPEG pair
-  /// keeps one base name. What was copied is removed when a later file
-  /// fails.
-  private static func save(
-    _ files: [ShotFile], in folder: URL, creating: Bool
-  ) -> FlutterError? {
+  /// `folder` as the Finder names it and the folders around it, from the
+  /// user's home folder or its disk on: `Pictures/Card`.
+  private static func displayPath(_ folder: URL) -> String {
+    let manager = FileManager.default
+    let home = manager.homeDirectoryForCurrentUser.path
+    let names = manager.componentsToDisplay(forPath: folder.path) ?? []
+    let inHome = folder.path.hasPrefix(home + "/")
+    let above = inHome ? (manager.componentsToDisplay(forPath: home) ?? []).count : 0
+    guard names.count > above else { return manager.displayName(atPath: folder.path) }
+    return names.dropFirst(above).joined(separator: "/")
+  }
+
+  /// Checks that `folder` is there, or creates it when it may.
+  private static func ensure(_ folder: URL, creating: Bool) -> FlutterError? {
     let manager = FileManager.default
     var isDirectory: ObjCBool = false
     if !manager.fileExists(atPath: folder.path, isDirectory: &isDirectory), creating {
@@ -99,6 +129,19 @@ final class MediaPlugin: NSObject, FlutterPlugin {
       return FlutterError(
         code: "folderUnavailable", message: "\(folder.path) is not there", details: nil)
     }
+    return nil
+  }
+
+  /// Copies `files` into `folder` under their names, never over a file that
+  /// is there: when one of the names is taken, every file of the shot gets
+  /// the same ` (1)`, ` (2)`, … before its extension, so a RAW+JPEG pair
+  /// keeps one base name. What was copied is removed when a later file
+  /// fails.
+  private static func save(
+    _ files: [ShotFile], in folder: URL, creating: Bool
+  ) -> FlutterError? {
+    let manager = FileManager.default
+    if let error = ensure(folder, creating: creating) { return error }
     func destination(_ file: ShotFile, _ number: Int) -> URL {
       guard number > 0 else { return folder.appendingPathComponent(file.name) }
       let name = file.name as NSString

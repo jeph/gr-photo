@@ -1,5 +1,6 @@
 import 'package:grphoto/l10n/l10n.dart';
 import 'package:grphoto/src/connection/domain/link_state.dart';
+import 'package:grphoto/src/connection/domain/unused_wifi.dart';
 
 extension LinkLabelText on LinkLabel {
   String text(AppLocalizations l10n) => switch (this) {
@@ -15,3 +16,10 @@ extension LinkLabelText on LinkLabel {
     LinkLabel.turningOff => l10n.connectionPillTurningOff,
   };
 }
+
+/// Why the camera's Wi-Fi was left without the user asking for it.
+String unusedWifiText(AppLocalizations l10n, UnusedWifi unused) =>
+    switch (unused) {
+      UnusedFor(:final after) => l10n.camerasChipIdle(after.inMinutes),
+      UnusedInBackground() => l10n.camerasChipBackground,
+    };

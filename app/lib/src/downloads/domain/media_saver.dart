@@ -17,6 +17,11 @@ abstract interface class MediaSaver {
   /// Gives up the access [pickFolder] took to [folder]. Throws
   /// [MediaSaveException] when the platform could not be asked.
   Future<void> forgetFolder(SaveFolder folder);
+
+  /// Opens the folder that [to] is in the computer's file manager. Throws
+  /// [MediaSaveException] when the folder is not there any more, and on a
+  /// phone, which has nothing to show it in.
+  Future<void> showFolder(SaveDestination to);
 }
 
 enum MediaSaveFailure {

@@ -12,6 +12,7 @@ import 'package:grphoto/src/shared/theme/tokens.dart';
 import 'package:grphoto/src/shared/widgets/group.dart';
 import 'package:grphoto/src/shared/widgets/number_tile.dart';
 import 'package:grphoto/src/shared/widgets/trailing_fit.dart';
+import 'package:grphoto/src/shared/window/desktop_layout.dart';
 import 'package:material_ui/material_ui.dart';
 
 const _smallSize = Size(0, 34);
@@ -103,18 +104,24 @@ class ConnectFailureView extends StatelessWidget {
     );
     final ssid = camera.wifiSsid;
     final body = switch (kind) {
-      ConnectFailureKind.bluetoothOff => l10n.connectionFailureBluetoothOffBody,
+      ConnectFailureKind.bluetoothOff => l10n.connectionFailureBluetoothOffBody(
+        thisDevice,
+      ),
       ConnectFailureKind.bluetoothDenied =>
-        l10n.connectionFailureBluetoothDeniedBody,
+        l10n.connectionFailureBluetoothDeniedBody(thisDevice),
       ConnectFailureKind.unreachable || ConnectFailureKind.wifi when wifiOnly =>
         ssid != null && ssid.isNotEmpty
             ? l10n.connectionFailureGr2WifiBody(ssid)
             : l10n.connectionFailureGr2WifiBodyNoSsid,
       ConnectFailureKind.unreachable => l10n.connectionFailureUnreachableBody,
-      ConnectFailureKind.needsPairing => l10n.connectionFailureNeedsPairingBody,
-      ConnectFailureKind.wifi => l10n.connectionFailureWifiBody,
+      ConnectFailureKind.needsPairing => l10n.connectionFailureNeedsPairingBody(
+        thisDevice,
+      ),
+      ConnectFailureKind.wifi => l10n.connectionFailureWifiBody(thisDevice),
       ConnectFailureKind.wifiDeclined => l10n.connectionFailureWifiDeclinedBody,
-      ConnectFailureKind.wifiVpn => l10n.connectionFailureWifiVpnBody,
+      ConnectFailureKind.wifiVpn => l10n.connectionFailureWifiVpnBody(
+        thisDevice,
+      ),
       ConnectFailureKind.cameraOff => l10n.connectionFailureCameraOffBody,
     };
     final pairAgain = onPairAgain ?? () => unawaited(PairingFlow.push(context));
@@ -179,8 +186,8 @@ class ConnectFailureView extends StatelessWidget {
               ),
               GroupRow(
                 icon: Icons.info_outline_rounded,
-                title: l10n.connectionFailureCheckForgotten,
-                subtitle: l10n.connectionFailureCheckForgottenHint,
+                title: l10n.connectionFailureCheckForgotten(thisDevice),
+                subtitle: l10n.connectionFailureCheckForgottenHint(thisDevice),
                 trailing: TrailingFit(
                   child: TextButton(
                     key: const Key('connect-pair-again'),
@@ -193,11 +200,11 @@ class ConnectFailureView extends StatelessWidget {
             ConnectFailureKind.needsPairing => [
               GroupRow(
                 leading: const NumberTile(1),
-                title: l10n.connectionFailurePairStep1,
+                title: l10n.connectionFailurePairStep1(thisDevice),
               ),
               GroupRow(
                 leading: const NumberTile(2),
-                title: l10n.connectionFailurePairStep2,
+                title: l10n.connectionFailurePairStep2(thisDevice),
               ),
               GroupRow(
                 leading: const NumberTile(3),
@@ -207,11 +214,11 @@ class ConnectFailureView extends StatelessWidget {
             ConnectFailureKind.wifi => [
               GroupRow(
                 icon: Icons.wifi_rounded,
-                title: l10n.connectionFailureCheckStayClose,
+                title: l10n.connectionFailureCheckStayClose(thisDevice),
               ),
               GroupRow(
                 icon: Icons.check_circle_outline_rounded,
-                title: l10n.connectionFailureCheckAllowJoin,
+                title: l10n.connectionFailureCheckAllowJoin(thisDevice),
               ),
             ],
             ConnectFailureKind.wifiVpn => [

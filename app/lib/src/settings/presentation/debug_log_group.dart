@@ -7,6 +7,7 @@ import 'package:grphoto/src/shared/widgets/gr_dialog.dart';
 import 'package:grphoto/src/shared/widgets/group.dart';
 import 'package:grphoto/src/shared/widgets/toast.dart';
 import 'package:grphoto/src/shared/widgets/trailing_fit.dart';
+import 'package:grphoto/src/shared/window/desktop_layout.dart';
 import 'package:material_ui/material_ui.dart';
 
 class DebugLogGroup extends StatelessWidget {
@@ -44,71 +45,74 @@ class DebugLogGroup extends StatelessWidget {
                 context,
                 formatLogSize(l10n, log.sizeBytes),
               ),
-              onTap: () => unawaited(_export(context)),
+              onTap: () => unawaited(exportDebugLog(context, log)),
             ),
           ),
           GroupRow(
             key: const Key('setting-debug-log-clear'),
             icon: Icons.delete_outline_rounded,
             title: l10n.debugLogClear,
-            onTap: () => unawaited(_clear(context)),
+            onTap: () => unawaited(clearDebugLog(context, log)),
           ),
         ],
       ),
     );
   }
+}
 
-  Future<void> _export(BuildContext context) async {
-    final toasts = Toasts.of(context);
-    final l10n = context.l10n;
-    // The iPad share sheet points at the row it came from.
-    final box = context.findRenderObject() as RenderBox?;
-    Rectangle<double>? origin;
-    if (box != null) {
-      final corner = box.localToGlobal(Offset.zero);
-      origin = Rectangle(corner.dx, corner.dy, box.size.width, box.size.height);
-    }
-    final bool exported;
-    try {
-      exported = await log.export(origin: origin);
-    } on Exception {
-      // A full disk while copying, or the share sheet failing to open.
-      toasts.failed(l10n.debugLogExportFailed);
-      return;
-    }
-    if (!exported) toasts.failed(l10n.debugLogEmpty);
+/// Shares the log, from where [context]'s widget is, and says when that
+/// failed or there is nothing in it.
+Future<void> exportDebugLog(BuildContext context, DebugLog log) async {
+  final toasts = Toasts.of(context);
+  final l10n = context.l10n;
+  // The share sheet of an iPad or a Mac points at the row it came from.
+  final box = context.findRenderObject() as RenderBox?;
+  Rectangle<double>? origin;
+  if (box != null) {
+    final corner = box.localToGlobal(Offset.zero);
+    origin = Rectangle(corner.dx, corner.dy, box.size.width, box.size.height);
   }
+  final bool exported;
+  try {
+    exported = await log.export(origin: origin);
+  } on Exception {
+    // A full disk while copying, or the share sheet failing to open.
+    toasts.failed(l10n.debugLogExportFailed);
+    return;
+  }
+  if (!exported) toasts.failed(l10n.debugLogEmpty);
+}
 
-  Future<void> _clear(BuildContext context) async {
-    final toasts = Toasts.of(context);
-    final l10n = context.l10n;
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => GrDialog(
-        title: l10n.debugLogClearTitle,
-        message: l10n.debugLogClearBody,
-        actions: [
-          GrDialogAction(
-            label: l10n.commonCancel,
-            onPressed: () => Navigator.of(context).pop(false),
-          ),
-          GrDialogAction.destructive(
-            key: const Key('debug-log-clear-confirm'),
-            label: l10n.debugLogClearConfirm,
-            onPressed: () => Navigator.of(context).pop(true),
-          ),
-        ],
-      ),
-    );
-    if (confirmed != true) return;
-    try {
-      await log.clear();
-    } on Exception {
-      toasts.failed(l10n.debugLogClearFailed);
-      return;
-    }
-    toasts.done(l10n.debugLogCleared);
+/// Deletes the log after asking.
+Future<void> clearDebugLog(BuildContext context, DebugLog log) async {
+  final toasts = Toasts.of(context);
+  final l10n = context.l10n;
+  final confirmed = await showDialog<bool>(
+    context: context,
+    builder: (context) => GrDialog(
+      title: l10n.debugLogClearTitle,
+      message: l10n.debugLogClearBody(thisDevice),
+      actions: [
+        GrDialogAction(
+          label: l10n.commonCancel,
+          onPressed: () => Navigator.of(context).pop(false),
+        ),
+        GrDialogAction.destructive(
+          key: const Key('debug-log-clear-confirm'),
+          label: l10n.debugLogClearConfirm,
+          onPressed: () => Navigator.of(context).pop(true),
+        ),
+      ],
+    ),
+  );
+  if (confirmed != true) return;
+  try {
+    await log.clear();
+  } on Exception {
+    toasts.failed(l10n.debugLogClearFailed);
+    return;
   }
+  toasts.done(l10n.debugLogCleared);
 }
 
 /// `1234567` → `1.2 MB` in English; the log size shown next to Export.

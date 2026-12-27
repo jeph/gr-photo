@@ -9,8 +9,7 @@ import 'package:material_ui/material_ui.dart';
 ///
 /// Every storage shows because the camera does not say which one it saves
 /// to: a GR IV follows its Shooting Memory Setting, which it reports over
-/// neither link (research/protocol/ble.md §Storage information). The SD
-/// card comes first \[design\].
+/// neither link (research/protocol/ble.md §Storage information).
 class StorageCounts extends StatelessWidget {
   const new({
     required this.storages,
@@ -38,7 +37,7 @@ class StorageCounts extends StatelessWidget {
     final count = NumberFormat.decimalPattern(
       Localizations.localeOf(context).toString(),
     );
-    final present = _presentSdFirst();
+    final present = presentStorages(storages);
     if (present.isEmpty) {
       return Text(
         '—',
@@ -62,7 +61,7 @@ class StorageCounts extends StatelessWidget {
               textBaseline: TextBaseline.alphabetic,
               children: [
                 Text(
-                  _label(l10n, storage),
+                  cameraStorageLabel(l10n, storage),
                   style: TextStyle(fontSize: 11.5, color: c.t2),
                 ),
                 const SizedBox(width: 6),
@@ -76,22 +75,23 @@ class StorageCounts extends StatelessWidget {
       ),
     );
   }
-
-  List<CameraStorage> _presentSdFirst() {
-    int rank(CameraStorage storage) => switch (storage.kind) {
-      CameraStorageKind.sd1 => 0,
-      CameraStorageKind.internal => 2,
-      _ => 1,
-    };
-    return storages.where((s) => s.present).toList()
-      ..sort((a, b) => rank(a).compareTo(rank(b)));
-  }
-
-  static String _label(AppLocalizations l10n, CameraStorage storage) =>
-      switch (storage.kind) {
-        CameraStorageKind.sd1 => l10n.connectionSheetStorageSd,
-        CameraStorageKind.internal => l10n.connectionSheetStorageInternal,
-        _ when storage.id == '?' => l10n.connectionSheetStorageUnnamed,
-        _ => storage.id,
-      };
 }
+
+/// Those of [storages] that are there, the SD card first \[design\].
+List<CameraStorage> presentStorages(List<CameraStorage> storages) {
+  int rank(CameraStorage storage) => switch (storage.kind) {
+    CameraStorageKind.sd1 => 0,
+    CameraStorageKind.internal => 2,
+    _ => 1,
+  };
+  return storages.where((s) => s.present).toList()
+    ..sort((a, b) => rank(a).compareTo(rank(b)));
+}
+
+String cameraStorageLabel(AppLocalizations l10n, CameraStorage storage) =>
+    switch (storage.kind) {
+      CameraStorageKind.sd1 => l10n.connectionSheetStorageSd,
+      CameraStorageKind.internal => l10n.connectionSheetStorageInternal,
+      _ when storage.id == '?' => l10n.connectionSheetStorageUnnamed,
+      _ => storage.id,
+    };

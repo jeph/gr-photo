@@ -6,6 +6,7 @@ import 'package:grphoto/src/cameras/domain/forget_camera.dart';
 import 'package:grphoto/src/cameras/domain/saved_camera.dart';
 import 'package:grphoto/src/cameras/presentation/camera_drawing.dart';
 import 'package:grphoto/src/cameras/presentation/camera_edit_wifi.dart';
+import 'package:grphoto/src/cameras/presentation/camera_forget.dart';
 import 'package:grphoto/src/cameras/presentation/camera_identity.dart';
 import 'package:grphoto/src/cameras/presentation/camera_rename.dart';
 import 'package:grphoto/src/geotag/domain/geotag_controller.dart';
@@ -13,10 +14,10 @@ import 'package:grphoto/src/geotag/presentation/geotag_section.dart';
 import 'package:grphoto/src/shared/format/format.dart';
 import 'package:grphoto/src/shared/scope.dart';
 import 'package:grphoto/src/shared/theme/tokens.dart';
-import 'package:grphoto/src/shared/widgets/gr_dialog.dart';
 import 'package:grphoto/src/shared/widgets/gr_icon_button.dart';
 import 'package:grphoto/src/shared/widgets/group.dart';
 import 'package:grphoto/src/shared/widgets/trailing_fit.dart';
+import 'package:grphoto/src/shared/window/desktop_layout.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// One paired camera, from ⋯ on the Cameras screen. Connecting is on that
@@ -111,7 +112,7 @@ class CameraDetailsScreen extends StatelessWidget {
                         ? context.l10n.camerasDetailsForgetWifiOnlyHint(
                             camera.name,
                           )
-                        : context.l10n.camerasDetailsUnpairHint,
+                        : context.l10n.camerasDetailsUnpairHint(thisDevice),
                     style: TextStyle(
                       fontSize: 12.5,
                       height: 1.45,
@@ -214,7 +215,7 @@ class _SyncClockRow extends StatelessWidget {
       title: l10n.geotagSyncClock,
       subtitle: camera.isWifiOnly
           ? l10n.geotagSyncClockWifiSubtitle
-          : l10n.geotagSyncClockSubtitle,
+          : l10n.geotagSyncClockSubtitle(thisDevice),
       trailing: Switch(
         key: const Key('camera-details-clock-switch'),
         value: on,
@@ -272,25 +273,7 @@ class _ForgetRow extends StatelessWidget {
   Future<void> _forget(BuildContext context) async {
     final forgetCamera = Provided.of<ForgetCamera>(context);
     final navigator = Navigator.of(context);
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => GrDialog(
-        title: context.l10n.camerasDetailsForgetTitle(camera.name),
-        message: context.l10n.camerasDetailsForgetMessage,
-        actions: [
-          GrDialogAction(
-            label: context.l10n.camerasDetailsForgetCancel,
-            onPressed: () => Navigator.of(context).pop(false),
-          ),
-          GrDialogAction.destructive(
-            key: const Key('camera-forget-confirm'),
-            label: context.l10n.camerasDetailsForgetConfirm,
-            onPressed: () => Navigator.of(context).pop(true),
-          ),
-        ],
-      ),
-    );
-    if (confirmed != true) return;
+    if (!await confirmForgetCamera(context, camera)) return;
     navigator.pop();
     await forgetCamera(camera.serial);
   }

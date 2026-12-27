@@ -193,6 +193,9 @@ final class CameraSession {
   /// The camera network's name, once the session has read it.
   String? get ssid => _session.credentials?.ssid;
 
+  /// The camera network's passphrase, once the session has read it.
+  String? get passphrase => _session.credentials?.passphrase;
+
   /// Links the camera over Bluetooth: directly to [deviceId], which pairing
   /// recorded, matching [serial]. [saved] is the model and firmware last
   /// recorded for it, for [body]. A camera that is off is not woken; it

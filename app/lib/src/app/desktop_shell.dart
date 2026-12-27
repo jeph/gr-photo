@@ -128,10 +128,8 @@ class _DesktopShellState extends State<DesktopShell>
   void _selectCamera(SavedCamera camera) {
     final other = camera.serial != _cameras.current?.serial;
     _navigation.showCamera(camera.serial);
-    if (other) _connect(camera.serial);
+    if (other) unawaited(_scan.connect(camera.serial));
   }
-
-  void _connect(String serial) => unawaited(_scan.connect(serial));
 
   void _showCurrentCamera() {
     final current = _cameras.current;
@@ -191,7 +189,7 @@ class _DesktopShellState extends State<DesktopShell>
           child: _Pages(
             navigation: _navigation,
             presence: _scan.presence,
-            onConnect: _connect,
+            onSelect: _scan.select,
           ),
         ),
       ),
@@ -205,12 +203,12 @@ class _Pages extends StatefulWidget {
   const new({
     required this.navigation,
     required this.presence,
-    required this.onConnect,
+    required this.onSelect,
   });
 
   final DesktopNavigation navigation;
   final CameraPresence presence;
-  final ValueChanged<String> onConnect;
+  final Future<void> Function(String serial) onSelect;
 
   @override
   State<_Pages> createState() => _PagesState();
@@ -254,7 +252,7 @@ class _PagesState extends State<_Pages> {
         key: ValueKey(serial),
         serial: serial,
         presence: widget.presence,
-        onConnect: () => widget.onConnect(serial),
+        onSelect: () => widget.onSelect(serial),
       ),
     },
     DesktopPage.settings => const DesktopSettingsPage(),

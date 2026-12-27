@@ -78,6 +78,14 @@
   "@camerasConnect": {
     "description": "Button that connects to a paired camera (other cameras list), or one of its links (Bluetooth and Wi-Fi rows on the camera sheet)."
   },
+  "camerasDesktopForgetSubtitle": "Deletes its file list, previews and download history from this Mac",
+  "@camerasDesktopForgetSubtitle": {
+    "description": "Under Forget camera on the camera page of the Mac app; its button asks first. Only the Mac app shows it."
+  },
+  "camerasDesktopRename": "Rename",
+  "@camerasDesktopRename": {
+    "description": "Button that changes the camera's name, on the camera page of the desktop window."
+  },
   "camerasDetailsAdded": "Added",
   "@camerasDetailsAdded": {
     "description": "Row on the camera details screen showing the date a Wi-Fi-only camera (GR II) was added."
@@ -106,9 +114,15 @@
   "@camerasDetailsForgetConfirm": {
     "description": "Button of the forget-camera confirmation that removes the camera."
   },
-  "camerasDetailsForgetMessage": "GR Photo stops connecting to this camera and deletes its file list, thumbnails, previews, videos and download history from this phone. Photos and videos you already downloaded stay where they were saved, and so do your saved looks.",
+  "camerasDetailsForgetMessage": "{device, select, mac{GR Photo stops connecting to this camera and deletes its file list, thumbnails, previews, videos and download history from this Mac. Photos and videos you already downloaded stay where they were saved, and so do your saved looks.} other{GR Photo stops connecting to this camera and deletes its file list, thumbnails, previews, videos and download history from this phone. Photos and videos you already downloaded stay where they were saved, and so do your saved looks.}}",
   "@camerasDetailsForgetMessage": {
-    "description": "Body of the forget-camera confirmation."
+    "description": "Body of the forget-camera confirmation.",
+    "placeholders": {
+      "device": {
+        "type": "String",
+        "description": "What the app runs on: mac, or phone. Not shown."
+      }
+    }
   },
   "camerasDetailsForgetTitle": "Forget {cameraName}?",
   "@camerasDetailsForgetTitle": {
@@ -146,9 +160,15 @@
   "@camerasDetailsTooltip": {
     "description": "Tooltip of the ⋯ button on the camera card that opens the camera details screen."
   },
-  "camerasDetailsUnpairHint": "To unpair completely, also delete the camera from this phone's Bluetooth settings and delete this phone from the camera's Paired Devices.",
+  "camerasDetailsUnpairHint": "{device, select, mac{To unpair completely, also delete the camera from this Mac's Bluetooth settings and delete this Mac from the camera's Paired Devices.} other{To unpair completely, also delete the camera from this phone's Bluetooth settings and delete this phone from the camera's Paired Devices.}}",
   "@camerasDetailsUnpairHint": {
-    "description": "Note under Forget camera on the camera details screen. Paired Devices is the camera's menu entry."
+    "description": "Note under Forget camera on the camera details screen. Paired Devices is the camera's menu entry.",
+    "placeholders": {
+      "device": {
+        "type": "String",
+        "description": "What the app runs on: mac, or phone. Not shown."
+      }
+    }
   },
   "camerasExperimentalBadge": "Experimental",
   "@camerasExperimentalBadge": {
@@ -444,6 +464,17 @@
   "@connectionDesktopNotOnWifi": {
     "description": "Mac: on a page that needs the camera's Wi-Fi while only Bluetooth is connected, beside a Connect button."
   },
+  "connectionDesktopShotsLeft": "{count, plural, one{{count} shot left} other{{count} shots left}}",
+  "@connectionDesktopShotsLeft": {
+    "description": "How many more pictures fit on the camera's memory card or internal memory, beside its name on the camera page of the desktop window.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern",
+        "description": "How many pictures still fit."
+      }
+    }
+  },
   "connectionDesktopStateWithBattery": "{state}, {battery}",
   "@connectionDesktopStateWithBattery": {
     "description": "Mac: a camera's connection and its battery in the sidebar, for example \"Wi-Fi, 82%\".",
@@ -458,17 +489,29 @@
       }
     }
   },
-  "connectionFailureBluetoothDeniedBody": "Allow Bluetooth (on Android: Nearby devices) for GR Photo in the phone's settings, then try again.",
+  "connectionFailureBluetoothDeniedBody": "{device, select, mac{Allow Bluetooth for GR Photo in System Settings › Privacy & Security, then try again.} other{Allow Bluetooth (on Android: Nearby devices) for GR Photo in the phone's settings, then try again.}}",
   "@connectionFailureBluetoothDeniedBody": {
-    "description": "Body of the connection failure when GR Photo may not use Bluetooth. Nearby devices is Android's name for the permission."
+    "description": "Body of the connection failure when GR Photo may not use Bluetooth. Nearby devices is Android's name for the permission.",
+    "placeholders": {
+      "device": {
+        "type": "String",
+        "description": "What the app runs on: mac, or phone. Not shown."
+      }
+    }
   },
   "connectionFailureBluetoothDeniedTitle": "GR Photo can't use Bluetooth",
   "@connectionFailureBluetoothDeniedTitle": {
     "description": "Title of the connection failure when GR Photo may not use Bluetooth."
   },
-  "connectionFailureBluetoothOffBody": "Turn on Bluetooth on this phone, then try again.",
+  "connectionFailureBluetoothOffBody": "{device, select, mac{Turn on Bluetooth on this Mac, then try again.} other{Turn on Bluetooth on this phone, then try again.}}",
   "@connectionFailureBluetoothOffBody": {
-    "description": "Body of the connection failure when the phone's Bluetooth is off."
+    "description": "Body of the connection failure when the phone's Bluetooth is off.",
+    "placeholders": {
+      "device": {
+        "type": "String",
+        "description": "What the app runs on: mac, or phone. Not shown."
+      }
+    }
   },
   "connectionFailureBluetoothOffTitle": "Bluetooth is off",
   "@connectionFailureBluetoothOffTitle": {
@@ -504,25 +547,49 @@
   "@connectionFailureCheckActionModePathBluetoothSetting": {
     "description": "Where the Action Mode setting of a GR III or GR IIIx is, as named in the camera's menus."
   },
-  "connectionFailureCheckAllowJoin": "If the phone asks to join the camera's network, allow it",
+  "connectionFailureCheckAllowJoin": "{device, select, mac{If macOS asks to join the camera's network, allow it} other{If the phone asks to join the camera's network, allow it}}",
   "@connectionFailureCheckAllowJoin": {
-    "description": "Check in the list under a failed join of the camera's Wi-Fi."
+    "description": "Check in the list under a failed join of the camera's Wi-Fi.",
+    "placeholders": {
+      "device": {
+        "type": "String",
+        "description": "What the app runs on: mac, or phone. Not shown."
+      }
+    }
   },
   "connectionFailureCheckBattery": "The camera is close and its battery isn't empty",
   "@connectionFailureCheckBattery": {
     "description": "Check in the list under a camera that could not be reached."
   },
-  "connectionFailureCheckForgotten": "Camera forgot this phone?",
+  "connectionFailureCheckForgotten": "{device, select, mac{Camera forgot this Mac?} other{Camera forgot this phone?}}",
   "@connectionFailureCheckForgotten": {
-    "description": "Check in the list under a camera that could not be reached; its button pairs again."
+    "description": "Check in the list under a camera that could not be reached; its button pairs again.",
+    "placeholders": {
+      "device": {
+        "type": "String",
+        "description": "What the app runs on: mac, or phone. Not shown."
+      }
+    }
   },
-  "connectionFailureCheckForgottenHint": "If its Paired Devices list doesn't show this phone",
+  "connectionFailureCheckForgottenHint": "{device, select, mac{If its Paired Devices list doesn't show this Mac} other{If its Paired Devices list doesn't show this phone}}",
   "@connectionFailureCheckForgottenHint": {
-    "description": "Explains the camera forgot this phone check. Paired Devices is the camera's menu entry."
+    "description": "Explains the camera forgot this phone check. Paired Devices is the camera's menu entry.",
+    "placeholders": {
+      "device": {
+        "type": "String",
+        "description": "What the app runs on: mac, or phone. Not shown."
+      }
+    }
   },
-  "connectionFailureCheckStayClose": "The phone stays close to the camera",
+  "connectionFailureCheckStayClose": "{device, select, mac{The Mac stays close to the camera} other{The phone stays close to the camera}}",
   "@connectionFailureCheckStayClose": {
-    "description": "Check in the list under a failed join of the camera's Wi-Fi."
+    "description": "Check in the list under a failed join of the camera's Wi-Fi.",
+    "placeholders": {
+      "device": {
+        "type": "String",
+        "description": "What the app runs on: mac, or phone. Not shown."
+      }
+    }
   },
   "connectionFailureCheckVpnExclude": "In the VPN app's settings, exclude GR Photo (often called split tunneling)",
   "@connectionFailureCheckVpnExclude": {
@@ -618,9 +685,15 @@
   "@connectionFailureJoinWifi": {
     "description": "Button under the note that the phone is not on the camera's Wi-Fi: joins it."
   },
-  "connectionFailureNeedsPairingBody": "The camera no longer accepts this phone's pairing, so trying again won't help. To pair again:",
+  "connectionFailureNeedsPairingBody": "{device, select, mac{The camera no longer accepts this Mac's pairing, so trying again won't help. To pair again:} other{The camera no longer accepts this phone's pairing, so trying again won't help. To pair again:}}",
   "@connectionFailureNeedsPairingBody": {
-    "description": "Body of the connection failure when the camera refuses the pairing; numbered steps follow."
+    "description": "Body of the connection failure when the camera refuses the pairing; numbered steps follow.",
+    "placeholders": {
+      "device": {
+        "type": "String",
+        "description": "What the app runs on: mac, or phone. Not shown."
+      }
+    }
   },
   "connectionFailureNeedsPairingTitle": "Pair {cameraName} again",
   "@connectionFailureNeedsPairingTitle": {
@@ -636,13 +709,25 @@
   "@connectionFailurePairAgain": {
     "description": "Button under a connection failure that pairs the camera again."
   },
-  "connectionFailurePairStep1": "Delete this phone from the camera's Paired Devices",
+  "connectionFailurePairStep1": "{device, select, mac{Delete this Mac from the camera's Paired Devices} other{Delete this phone from the camera's Paired Devices}}",
   "@connectionFailurePairStep1": {
-    "description": "First step to pair again. Paired Devices is the camera's menu entry."
+    "description": "First step to pair again. Paired Devices is the camera's menu entry.",
+    "placeholders": {
+      "device": {
+        "type": "String",
+        "description": "What the app runs on: mac, or phone. Not shown."
+      }
+    }
   },
-  "connectionFailurePairStep2": "Delete the camera from this phone's Bluetooth settings",
+  "connectionFailurePairStep2": "{device, select, mac{Delete the camera from this Mac's Bluetooth settings} other{Delete the camera from this phone's Bluetooth settings}}",
   "@connectionFailurePairStep2": {
-    "description": "Second step to pair again."
+    "description": "Second step to pair again.",
+    "placeholders": {
+      "device": {
+        "type": "String",
+        "description": "What the app runs on: mac, or phone. Not shown."
+      }
+    }
   },
   "connectionFailurePairStep3": "Open Execute Pairing on the camera and pair",
   "@connectionFailurePairStep3": {
@@ -670,9 +755,15 @@
       }
     }
   },
-  "connectionFailureWifiBody": "Bluetooth works, but the phone couldn't join or keep the camera's Wi-Fi.",
+  "connectionFailureWifiBody": "{device, select, mac{Bluetooth works, but the Mac couldn't join or keep the camera's Wi-Fi.} other{Bluetooth works, but the phone couldn't join or keep the camera's Wi-Fi.}}",
   "@connectionFailureWifiBody": {
-    "description": "Body of the connection failure when the camera's Wi-Fi could not be joined or was lost."
+    "description": "Body of the connection failure when the camera's Wi-Fi could not be joined or was lost.",
+    "placeholders": {
+      "device": {
+        "type": "String",
+        "description": "What the app runs on: mac, or phone. Not shown."
+      }
+    }
   },
   "connectionFailureWifiDeclinedBody": "Photos come over the camera's own Wi-Fi. Join it to browse and download them.",
   "@connectionFailureWifiDeclinedBody": {
@@ -698,9 +789,15 @@
       }
     }
   },
-  "connectionFailureWifiVpnBody": "The phone joined the camera's Wi-Fi, but Android didn't let GR Photo use it while a VPN was on. If connecting keeps failing:",
+  "connectionFailureWifiVpnBody": "{device, select, mac{The Mac joined the camera's Wi-Fi, but GR Photo couldn't reach the camera while a VPN was on. If connecting keeps failing:} other{The phone joined the camera's Wi-Fi, but Android didn't let GR Photo use it while a VPN was on. If connecting keeps failing:}}",
   "@connectionFailureWifiVpnBody": {
-    "description": "Body of the connection failure when the phone joined the camera's Wi-Fi but Android would not let the app use it while a VPN was on; the checks to try follow."
+    "description": "Body of the connection failure when the phone joined the camera's Wi-Fi but Android would not let the app use it while a VPN was on; the checks to try follow.",
+    "placeholders": {
+      "device": {
+        "type": "String",
+        "description": "What the app runs on: mac, or phone. Not shown."
+      }
+    }
   },
   "connectionFailureWifiVpnTitle": "A VPN may be blocking {cameraName}'s Wi-Fi",
   "@connectionFailureWifiVpnTitle": {
@@ -930,9 +1027,15 @@
   "@debugLogClear": {
     "description": "Settings row that deletes the debug log."
   },
-  "debugLogClearBody": "The debug log is deleted from this phone.",
+  "debugLogClearBody": "{device, select, mac{The debug log is deleted from this Mac.} other{The debug log is deleted from this phone.}}",
   "@debugLogClearBody": {
-    "description": "Body of the dialog that confirms deleting the debug log."
+    "description": "Body of the dialog that confirms deleting the debug log.",
+    "placeholders": {
+      "device": {
+        "type": "String",
+        "description": "What the app runs on: mac, or phone. Not shown."
+      }
+    }
   },
   "debugLogClearConfirm": "Clear",
   "@debugLogClearConfirm": {
@@ -1304,9 +1407,15 @@
   "@geotagSyncClock": {
     "description": "Title of the switch row in the camera's details that keeps the camera's clock on the phone's time."
   },
-  "geotagSyncClockSubtitle": "Keeps the camera's clock in sync with this phone. Stays on while background geotagging is on.",
+  "geotagSyncClockSubtitle": "{device, select, mac{Keeps the camera's clock in sync with this Mac} other{Keeps the camera's clock in sync with this phone. Stays on while background geotagging is on.}}",
   "@geotagSyncClockSubtitle": {
-    "description": "Subtitle of the Sync camera clock row, the same whether the switch is on or off: what the setting does, and that the switch is on and cannot be changed while background geotagging is on for the camera, which matches photos by the time the camera wrote into them. Two short sentences."
+    "description": "Subtitle of the Sync camera clock row, the same whether the switch is on or off: what the setting does, and that the switch is on and cannot be changed while background geotagging is on for the camera, which matches photos by the time the camera wrote into them. Two short sentences.",
+    "placeholders": {
+      "device": {
+        "type": "String",
+        "description": "What the app runs on: mac, or phone. Not shown."
+      }
+    }
   },
   "geotagSyncClockWifiSubtitle": "Sets the camera's clock when Wi-Fi connects",
   "@geotagSyncClockWifiSubtitle": {
@@ -3283,6 +3392,36 @@
   "settingsDeleteHistoryTitle": "Delete location history?",
   "@settingsDeleteHistoryTitle": {
     "description": "Title of the confirmation shown before the location history is deleted."
+  },
+  "settingsDesktopAboutSubtitle": "Privacy policy, licenses and debug log",
+  "@settingsDesktopAboutSubtitle": {
+    "description": "Under About in the settings of the desktop window: what opens there."
+  },
+  "settingsDesktopChangeFolder": "Change…",
+  "@settingsDesktopChangeFolder": {
+    "description": "Button that opens the folder picker for downloads. Use the word macOS uses."
+  },
+  "settingsDesktopDefaultFolder": "Use default",
+  "@settingsDesktopDefaultFolder": {
+    "description": "Button that saves downloads to the folder in Pictures again, after another folder was chosen. As short as possible."
+  },
+  "settingsDesktopPicturesFolder": "Pictures/{folder}",
+  "@settingsDesktopPicturesFolder": {
+    "description": "Where downloads are saved: a folder in the user's Pictures folder, by the name the Finder shows for it in this language.",
+    "placeholders": {
+      "folder": {
+        "type": "String",
+        "description": "The folder's name, for example GR Photo."
+      }
+    }
+  },
+  "settingsDesktopSaveTo": "Save to",
+  "@settingsDesktopSaveTo": {
+    "description": "Row that names the folder downloads are saved to; the folder is on the line below."
+  },
+  "settingsDesktopShowInFinder": "Show in Finder",
+  "@settingsDesktopShowInFinder": {
+    "description": "Button that opens the folder for downloads in the Finder. Use the words macOS uses."
   },
   "settingsDownloads": "Downloads",
   "@settingsDownloads": {

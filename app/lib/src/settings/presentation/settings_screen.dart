@@ -50,7 +50,7 @@ class SettingsScreen extends StatelessWidget {
                   title: l10n.settingsLanguage,
                   trailing: TrailingFit.value(
                     context,
-                    _languageLabel(l10n, settings.language),
+                    languageLabel(l10n, settings.language),
                   ),
                   chevron: true,
                   onTap: () => unawaited(_chooseLanguage(context)),
@@ -80,7 +80,7 @@ class SettingsScreen extends StatelessWidget {
                   subtitle: l10n.settingsAutoDisconnectSubtitle,
                   trailing: TrailingFit.value(
                     context,
-                    _autoDisconnectLabel(l10n, settings.autoDisconnect),
+                    autoDisconnectLabel(l10n, settings.autoDisconnect),
                   ),
                   chevron: true,
                   onTap: () => unawaited(_chooseAutoDisconnect(context)),
@@ -154,12 +154,6 @@ class SettingsScreen extends StatelessWidget {
   }
 }
 
-String _autoDisconnectLabel(AppLocalizations l10n, AutoDisconnect choice) =>
-    switch (choice.after) {
-      null => l10n.settingsAutoDisconnectNever,
-      final after => l10n.settingsAutoDisconnectMinutes(after.inMinutes),
-    };
-
 Future<void> _chooseAutoDisconnect(BuildContext context) {
   final settings = Provided.of<SettingsController>(context);
   return _showChoices(
@@ -168,13 +162,10 @@ Future<void> _chooseAutoDisconnect(BuildContext context) {
     choices: AutoDisconnect.values,
     selected: settings.autoDisconnect,
     keyOf: (choice) => 'auto-disconnect:${choice.name}',
-    labelOf: _autoDisconnectLabel,
+    labelOf: autoDisconnectLabel,
     onChosen: (choice) => settings.autoDisconnect = choice,
   );
 }
-
-String _languageLabel(AppLocalizations l10n, Locale? language) =>
-    language == null ? l10n.settingsLanguageSystem : languageName(language);
 
 Future<void> _chooseLanguage(BuildContext context) {
   final settings = Provided.of<SettingsController>(context);
@@ -184,7 +175,7 @@ Future<void> _chooseLanguage(BuildContext context) {
     choices: [null, ...AppLocalizations.supportedLocales],
     selected: settings.language,
     keyOf: (choice) => 'language:${choice?.toLanguageTag() ?? 'system'}',
-    labelOf: _languageLabel,
+    labelOf: languageLabel,
     onChosen: (choice) => settings.language = choice,
   );
 }

@@ -370,7 +370,12 @@ void main() {
   testWidgets('a page is as it was left when it is shown again', (
     tester,
   ) async {
-    final app = await _open(tester, connectWhenNearby: false);
+    final app = await _open(
+      tester,
+      connectWhenNearby: false,
+      // Low enough for Settings to scroll.
+      size: const Size(960, 440),
+    );
     await _click(tester, 'sidebar-settings');
     final list = find
         .descendant(
@@ -379,11 +384,11 @@ void main() {
           matchRoot: true,
         )
         .last;
-    final position = tester.state<ScrollableState>(list).position..jumpTo(120);
+    final position = tester.state<ScrollableState>(list).position..jumpTo(60);
     await _click(tester, 'sidebar-library');
     await _click(tester, 'sidebar-settings');
     expect(tester.state<ScrollableState>(list).position, same(position));
-    expect(position.pixels, 120);
+    expect(position.pixels, 60);
     await app.dispose();
   }, variant: onMac);
 

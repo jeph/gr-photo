@@ -34,6 +34,7 @@ class DesktopPressable extends StatefulWidget {
     this.label,
     this.tooltip,
     this.selected,
+    this.toggled,
   });
 
   final VoidCallback? onPressed;
@@ -51,8 +52,11 @@ class DesktopPressable extends StatefulWidget {
 
   final String? tooltip;
 
-  /// For one of several choices, or a control that is on or off.
+  /// For one of several choices, or a button that stays down.
   final bool? selected;
+
+  /// For a switch, which a screen reader then calls that and not a button.
+  final bool? toggled;
 
   @override
   State<DesktopPressable> createState() => _DesktopPressableState();
@@ -105,9 +109,10 @@ class _DesktopPressableState extends State<DesktopPressable> {
     ));
     final control = Semantics(
       container: true,
-      button: true,
+      button: widget.toggled == null,
       enabled: enabled,
       selected: widget.selected,
+      toggled: widget.toggled,
       label: label,
       onTap: widget.onPressed,
       child: FocusableActionDetector(

@@ -128,6 +128,13 @@ final class CamerasScan {
     await _connection.connectTo(serial);
   }
 
+  /// Makes the paired camera [serial] the current one, stopping the scan
+  /// before what comes next uses Bluetooth.
+  Future<void> select(String serial) async {
+    await presence.stop();
+    await _cameras.select(serial);
+  }
+
   void dispose() {
     _disposed = true;
     _cameras.removeListener(update);

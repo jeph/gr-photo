@@ -3,11 +3,15 @@ import 'dart:ui' show PointerDeviceKind;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:grphoto/main.dart' as app;
+import 'package:grphoto/src/downloads/domain/media_saver.dart';
+import 'package:grphoto/src/downloads/domain/save_destination.dart';
 import 'package:grphoto/src/library/presentation/desktop_library_page.dart';
 import 'package:grphoto/src/library/presentation/desktop_shot_grid.dart';
 import 'package:grphoto/src/library/presentation/desktop_shot_viewer.dart';
 import 'package:grphoto/src/library/presentation/shot_cell.dart';
+import 'package:grphoto/src/settings/domain/download_album.dart';
 import 'package:grphoto/src/settings/domain/settings.dart';
+import 'package:grphoto/src/shared/scope.dart';
 import 'package:grphoto/src/shared/widgets/desktop_pressable.dart';
 import 'package:grphoto/src/shoot/presentation/desktop_shoot_page.dart';
 import 'package:integration_test/integration_test.dart';
@@ -42,6 +46,8 @@ void main() {
       await _newShot(tester, camera);
       await _cameraOffAndOn(tester, camera);
       await _outOfRangeAndBack(tester, camera);
+      await _cameraPage(tester, camera);
+      await _folderInFinder(tester);
     },
     skip: !hasVirtualCamera,
     timeout: const Timeout(Duration(minutes: 10)),
@@ -285,4 +291,60 @@ Future<void> _outOfRangeAndBack(
   await _waitForState(tester, _onWifi);
   expect(library, findsOneWidget);
   expect(_cells, findsWidgets);
+}
+
+/// The camera's page leaves its Wi-Fi and joins it again, turns the camera
+/// off and on, and says why it cannot be reached.
+Future<void> _cameraPage(
+  WidgetTester tester,
+  VirtualCameraControl camera,
+) async {
+  await tapWhenShown(tester, const Key('sidebar-camera-1234567'));
+  await tapWhenShown(tester, const Key('camera-wifi-disconnect'));
+  await _waitForState(tester, RegExp(r'Bluetooth, \d+%$'));
+  await tapWhenShown(tester, const Key('camera-wifi-connect'));
+  await _waitForState(tester, _onWifi);
+  await tapWhenShown(tester, const Key('camera-wifi-disconnect'));
+  await _waitForState(tester, RegExp(r'Bluetooth, \d+%$'));
+
+  final power = find.byKey(const Key('camera-power'));
+  // Off, the camera is linked again all the same: the button says which.
+  for (final next in ['Turn GR IV on', 'Turn GR IV off']) {
+    await tapWhenShown(tester, const Key('camera-power'));
+    await pumpUntil(
+      tester,
+      () => tester.widget<DesktopPressable>(power).label == next,
+      timeout: const Duration(seconds: 90),
+      reason: 'the button to say $next',
+    );
+    await _waitForState(tester, RegExp(r'Bluetooth, \d+%$'));
+  }
+
+  await tapWhenShown(tester, const Key('camera-bluetooth-disconnect'));
+  await camera.act('range', {'on': false});
+  await tapWhenShown(tester, const Key('camera-bluetooth-connect'));
+  const retry = Key('connect-retry');
+  await pumpUntil(
+    tester,
+    () => find.byKey(retry).evaluate().isNotEmpty,
+    timeout: const Duration(minutes: 2),
+    reason: 'the page to say why the camera cannot be reached',
+  );
+  await camera.act('range', {'on': true});
+  await tapWhenShown(tester, retry);
+  await _waitForState(tester, RegExp(r'Bluetooth, \d+%$'));
+}
+
+/// The Finder opens the folder the shots were saved to. Last, as it comes in
+/// front of the app.
+Future<void> _folderInFinder(WidgetTester tester) async {
+  await tapWhenShown(tester, const Key('sidebar-settings'));
+  final media = Provided.of<MediaSaver>(
+    tester.element(find.byKey(const Key('setting-show-folder'))),
+  );
+  final album = Provided.of<DownloadAlbum>(
+    tester.element(find.byKey(const Key('setting-show-folder'))),
+  );
+  // Throws when the folder is not there or the Finder does not take it.
+  await media.showFolder(SaveToAlbum(album.name));
 }

@@ -25,3 +25,13 @@ AppLocalizations settingsL10n(SettingsController settings) =>
             AppLocalizations.supportedLocales,
           ),
     );
+
+String autoDisconnectLabel(AppLocalizations l10n, AutoDisconnect choice) =>
+    switch (choice.after) {
+      null => l10n.settingsAutoDisconnectNever,
+      final after => l10n.settingsAutoDisconnectMinutes(after.inMinutes),
+    };
+
+/// Null for the system's language.
+String languageLabel(AppLocalizations l10n, Locale? language) =>
+    language == null ? l10n.settingsLanguageSystem : languageName(language);

@@ -29,6 +29,7 @@ class DesktopButton extends StatelessWidget {
     this.icon,
     this.trailingIcon,
     this.size = DesktopButtonSize.regular,
+    this.semanticsLabel,
   }) : _role = _ButtonRole.plain;
 
   const new primary({
@@ -38,6 +39,7 @@ class DesktopButton extends StatelessWidget {
     this.icon,
     this.trailingIcon,
     this.size = DesktopButtonSize.regular,
+    this.semanticsLabel,
   }) : _role = _ButtonRole.primary;
 
   const new danger({
@@ -47,6 +49,7 @@ class DesktopButton extends StatelessWidget {
     this.icon,
     this.trailingIcon,
     this.size = DesktopButtonSize.regular,
+    this.semanticsLabel,
   }) : _role = _ButtonRole.danger;
 
   final String label;
@@ -60,6 +63,10 @@ class DesktopButton extends StatelessWidget {
   final IconData? trailingIcon;
 
   final DesktopButtonSize size;
+
+  /// Said by a screen reader instead of [label], where that alone does not
+  /// say what the button is for.
+  final String? semanticsLabel;
   final _ButtonRole _role;
 
   @override
@@ -77,6 +84,7 @@ class DesktopButton extends StatelessWidget {
       child: DesktopPressable(
         onPressed: onPressed,
         radius: radius,
+        label: semanticsLabel,
         builder: (context, press) {
           final lit = press.hovered && !press.pressed;
           final color = primary

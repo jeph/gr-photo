@@ -13,7 +13,14 @@ enum Presence {
   nearbyOff,
 
   /// Advertising as switched on.
-  nearbyOn,
+  nearbyOn;
+
+  /// Whether the camera is on; null when its advertisements do not say.
+  bool? get on => switch (this) {
+    nearbyOn => true,
+    nearbyOff => false,
+    nearby || away => null,
+  };
 }
 
 /// Which paired cameras are nearby and switched on, from their Bluetooth

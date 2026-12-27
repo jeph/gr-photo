@@ -12,7 +12,6 @@ import 'package:grphoto/src/connection/domain/camera_tab.dart';
 import 'package:grphoto/src/connection/domain/connection_controller.dart';
 import 'package:grphoto/src/connection/domain/connection_status.dart';
 import 'package:grphoto/src/connection/domain/link_state.dart';
-import 'package:grphoto/src/connection/domain/unused_wifi.dart';
 import 'package:grphoto/src/connection/presentation/camera_pill.dart';
 import 'package:grphoto/src/connection/presentation/camera_sheet.dart';
 import 'package:grphoto/src/connection/presentation/connect_failure_view.dart';
@@ -20,6 +19,8 @@ import 'package:grphoto/src/connection/presentation/link_label_text.dart';
 import 'package:grphoto/src/geotag/presentation/live_geotag_switch.dart';
 import 'package:grphoto/src/home/domain/cameras_scan.dart';
 import 'package:grphoto/src/home/presentation/camera_details.dart';
+import 'package:grphoto/src/home/presentation/camera_power.dart';
+import 'package:grphoto/src/home/presentation/welcome_photos.dart';
 import 'package:grphoto/src/navigation/presentation/camera_tab_bar.dart';
 import 'package:grphoto/src/navigation/presentation/camera_top_bar.dart';
 import 'package:grphoto/src/pairing/presentation/pairing_flow.dart';
@@ -28,8 +29,6 @@ import 'package:grphoto/src/shared/scope.dart';
 import 'package:grphoto/src/shared/theme/tokens.dart';
 import 'package:grphoto/src/shared/widgets/gr_icon_button.dart';
 import 'package:grphoto/src/shared/widgets/group.dart';
-import 'package:grphoto/src/shared/widgets/sample_photos.dart';
-import 'package:grphoto/src/shared/widgets/toast.dart';
 import 'package:grphoto/src/shared/window/desktop_layout.dart';
 import 'package:grphoto/src/updates/domain/app_updates.dart';
 import 'package:grphoto/src/updates/presentation/update_screen.dart';
@@ -156,7 +155,7 @@ class _Welcome extends StatelessWidget {
               left: 0,
               right: 0,
               height: photo,
-              child: const _WelcomePhotos(),
+              child: const WelcomePhotos(),
             ),
             Positioned(
               top: photo * .53,
@@ -253,107 +252,6 @@ class _Welcome extends StatelessWidget {
       },
     );
   }
-}
-
-/// GR Photo's own photos ([samplePhotos]) one after another, each fading in
-/// over the one before \[design\]. Where the phone asks for less motion
-/// the next photo takes its place at once.
-class _WelcomePhotos extends StatefulWidget {
-  const new();
-
-  @override
-  State<_WelcomePhotos> createState() => _WelcomePhotosState();
-}
-
-class _WelcomePhotosState extends State<_WelcomePhotos>
-    with SingleTickerProviderStateMixin {
-  /// From one photo starting to fade in to the next doing so, and how
-  /// long fading in takes.
-  static const Duration _perPhoto = Duration(seconds: 6);
-  static const Duration _fadeIn = Duration(milliseconds: 1200);
-
-  /// How far the photo shown has faded in. At 1 the photos are rebuilt,
-  /// which takes away the one underneath.
-  late final AnimationController _arrival =
-      AnimationController(vsync: this, duration: _fadeIn, value: 1)
-        ..addStatusListener((status) {
-          if (status.isCompleted) setState(() {});
-        });
-  late final CurvedAnimation _opacity = CurvedAnimation(
-    parent: _arrival,
-    curve: Curves.easeInOut,
-  );
-  late final Timer _turns;
-
-  /// Which of [samplePhotos] is shown, and which one it is fading in over.
-  int _shown = 0;
-  int _under = 0;
-
-  bool _decodingAhead = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _turns = Timer.periodic(_perPhoto, (_) => _showNext());
-  }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (_decodingAhead) return;
-    _decodingAhead = true;
-    _decodeNext();
-  }
-
-  /// Decodes the photo after the one shown before its turn, so it fades in
-  /// from its start rather than appearing partway through. One at a time:
-  /// each is some 11 MB decoded.
-  void _decodeNext() {
-    final next = samplePhotos[(_shown + 1) % samplePhotos.length];
-    unawaited(precacheImage(AssetImage(next.asset), context));
-  }
-
-  @override
-  void dispose() {
-    _turns.cancel();
-    _opacity.dispose();
-    _arrival.dispose();
-    super.dispose();
-  }
-
-  void _showNext() {
-    setState(() {
-      _under = _shown;
-      _shown = (_shown + 1) % samplePhotos.length;
-    });
-    _decodeNext();
-    if (MediaQuery.disableAnimationsOf(context)) {
-      _arrival.value = 1;
-    } else {
-      _arrival.forward(from: 0);
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) => Stack(
-    key: const Key('cameras-welcome-photos'),
-    fit: StackFit.expand,
-    children: [
-      if (!_arrival.isCompleted)
-        KeyedSubtree(key: const ValueKey('under'), child: _photo(_under)),
-      FadeTransition(
-        key: const ValueKey('shown'),
-        opacity: _opacity,
-        child: _photo(_shown),
-      ),
-    ],
-  );
-
-  static Widget _photo(int index) => Image.asset(
-    samplePhotos[index].asset,
-    fit: BoxFit.cover,
-    excludeFromSemantics: true,
-  );
 }
 
 class _ModelChip extends StatelessWidget {
@@ -484,18 +382,6 @@ class _CameraCard extends StatelessWidget {
   final CameraPresence presence;
   final ConnectionController connection;
 
-  /// Whether the camera is on: from its session while there is one, else
-  /// from its advertisement; null when neither says.
-  bool? _cameraOn(Presence seen) => switch (connection.status) {
-    ConnectionStatus.bluetooth ||
-    ConnectionStatus.connected => !connection.cameraOff,
-    _ => switch (seen) {
-      Presence.nearbyOn => true,
-      Presence.nearbyOff => false,
-      Presence.nearby || Presence.away => null,
-    },
-  };
-
   /// The link as the chip words it. A camera that is not linked and not seen
   /// nearby has no words: the crossed-out Bluetooth icon says it \[design\].
   Widget _chip(BuildContext context, Presence seen) {
@@ -532,10 +418,7 @@ class _CameraCard extends StatelessWidget {
     if (link == _Link.bluetooth && unused != null) {
       return _LinkChip(
         link: _Link.idle,
-        label: switch (unused) {
-          UnusedFor(:final after) => l10n.camerasChipIdle(after.inMinutes),
-          UnusedInBackground() => l10n.camerasChipBackground,
-        },
+        label: unusedWifiText(l10n, unused),
         onTap: openSheet,
       );
     }
@@ -560,7 +443,7 @@ class _CameraCard extends StatelessWidget {
     final c = GrColors.of(context);
     final l10n = context.l10n;
     final seen = presence.of(camera);
-    final on = _cameraOn(seen);
+    final on = currentCameraOn(connection, seen);
     final linking =
         connection.status == ConnectionStatus.connecting &&
         connection.step == ConnectStep.bluetooth;
@@ -903,27 +786,6 @@ class _PowerButton extends StatelessWidget {
   /// turns it on.
   final bool? on;
 
-  Future<void> _press(BuildContext context) async {
-    final toasts = Toasts.of(context);
-    final l10n = context.l10n;
-    final turnOff = on ?? false;
-    final done = turnOff
-        ? await connection.powerOff()
-        : await connection.powerOn();
-    // A link that could not be made shows on the card instead, and one
-    // that was cancelled needs no word.
-    final linked = switch (connection.status) {
-      ConnectionStatus.bluetooth || ConnectionStatus.connected => true,
-      _ => false,
-    };
-    if (done || !linked) return;
-    toasts.failed(
-      turnOff
-          ? l10n.camerasPowerOffFailed(camera.name)
-          : l10n.camerasPowerOnFailed(camera.name),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final c = GrColors.of(context);
@@ -933,7 +795,16 @@ class _PowerButton extends StatelessWidget {
         ? context.l10n.camerasPowerOff(camera.name)
         : context.l10n.camerasPowerOn(camera.name);
     final color = lit ? c.invFg : c.t1;
-    final onTap = busy ? null : () => unawaited(_press(context));
+    final onTap = busy
+        ? null
+        : () => unawaited(
+            switchCameraPower(
+              context,
+              camera: camera,
+              connection: connection,
+              turnOff: lit,
+            ),
+          );
     return Tooltip(
       message: label,
       // One node for the button, kept apart from the card's even while it
