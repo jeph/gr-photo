@@ -352,6 +352,9 @@ class ShootPowerLine extends StatelessWidget {
     final linking =
         connection.status == ConnectionStatus.connecting &&
         connection.step == ConnectStep.bluetooth;
+    if (connection.status == ConnectionStatus.connecting && !linking) {
+      return waiting(l10n.connectionPillConnectingWifi);
+    }
     if (linking || !model.linked) {
       return waiting(
         name == null

@@ -114,7 +114,13 @@ class _BeforePicture extends StatelessWidget {
     final camera = connection.camera;
     final phase = live.phase;
     final Widget content;
-    if (phase == LiveViewPhase.off) {
+    // Another page asked for the join, before live view could turn the camera
+    // on.
+    final joining =
+        phase == LiveViewPhase.joining ||
+        (connection.status == ConnectionStatus.connecting &&
+            connection.step == ConnectStep.wifi);
+    if (phase == LiveViewPhase.off && !joining) {
       // Turning the camera on first, or it is off.
       content = ShootPowerLine(model: model);
     } else if (phase == LiveViewPhase.joining &&
@@ -126,7 +132,7 @@ class _BeforePicture extends StatelessWidget {
         failure: failure,
         connection: connection,
       );
-    } else if (phase == LiveViewPhase.joining) {
+    } else if (joining) {
       content = Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,

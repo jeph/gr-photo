@@ -220,6 +220,49 @@ void main() {
     await app.dispose();
   });
 
+  testWidgets('opened while the Library joins the Wi-Fi, Remote says that and '
+      'Live view shows the steps', (tester) async {
+    tester.view
+      ..physicalSize = const Size(1170, 2532)
+      ..devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    final app = (await tester.runAsync(
+      () => createTestApp(
+        config: const FakeCameraConfig(
+          bonded: true,
+          joinDelay: Duration(seconds: 5),
+        ),
+        saveCamera: true,
+        sessionOptions: _quietLiveness,
+      ),
+    ))!;
+    await app.pumpApp(tester);
+    await tapWhenReady(tester, find.byKey(const Key('camera-card-library')));
+    await pumpUntilFound(tester, find.byType(LibraryScreen).hitTestable());
+    await pumpUntil(
+      tester,
+      () => app.models.connection.step == ConnectStep.wifi,
+      reason: 'joining the Wi-Fi',
+    );
+    await tapWhenReady(tester, find.byKey(const Key('camera-tab-shoot')));
+    await pumpUntilFound(
+      tester,
+      find
+          .descendant(
+            of: find.byType(ShootPowerLine),
+            matching: find.text('Connecting to Wi-Fi…'),
+          )
+          .hitTestable(),
+    );
+    await tester.tap(find.byKey(const Key('shoot-mode-liveView')));
+    await pumpUntilFound(
+      tester,
+      find.text("Live view comes over GR IV's Wi-Fi").hitTestable(),
+    );
+    await pumpUntilFound(tester, find.byKey(const Key('live-picture')));
+    await app.dispose();
+  });
+
   testWidgets('Shoot turns on a camera that dropped its link while off, '
       'which the session let go of', (tester) async {
     tester.view

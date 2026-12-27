@@ -525,5 +525,36 @@ void main() {
       await _untilReady(tester);
       await app.dispose();
     }, variant: onMac);
+
+    testWidgets('a join under way for the Library shows as one here too', (
+      tester,
+    ) async {
+      final app = (await tester.runAsync(
+        () => createTestApp(
+          config: const FakeCameraConfig(
+            bonded: true,
+            joinDelay: Duration(seconds: 5),
+          ),
+          saveCamera: true,
+        ),
+      ))!;
+      await app.pumpDesktop(tester);
+      await pumpUntilFound(tester, find.text('Connected via Bluetooth'));
+      await tester.tap(find.byKey(const Key('sidebar-shoot')));
+      await pumpUntilFound(tester, _page);
+      expect(
+        find.descendant(of: _page, matching: find.text('Connecting to Wi-Fi…')),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.byKey(const ValueKey(ShootMode.liveView)));
+      await tester.pump();
+      expect(
+        find.text("Live view comes over GR IV's Wi-Fi").hitTestable(),
+        findsOneWidget,
+      );
+      await _untilStreaming(tester);
+      await app.dispose();
+    }, variant: onMac);
   });
 }
