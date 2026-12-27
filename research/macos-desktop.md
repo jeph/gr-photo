@@ -1,6 +1,6 @@
 # GR Photo on macOS: pairing, Wi-Fi and distribution
 
-A design for a macOS version of GR Photo. Nothing here is built: the repository has no macOS app. The hard part is pairing, because a Mac that pairs normally can never reconnect to the camera. The design pairs with a macOS debug setting switched on for that one pairing, then puts the Mac back as it was.
+A design for a macOS version of GR Photo. None of it is built: `app/macos` only builds the phone app as it is, for testing (`AGENTS.md`, Builds). The hard part is pairing, because a Mac that pairs normally can never reconnect to the camera. The design pairs with a macOS debug setting switched on for that one pairing, then puts the Mac back as it was.
 
 Status of each statement: **observed** (our own hardware runs, GR IV HDF, fw 1.20, macOS 27, 2026-11-07, in the [results log](hardware-validation.md#4-results-log)), **reported** (measured by [nimbus-ricoh-grabber](https://github.com/njoubert/nimbus-ricoh-grabber), a macOS app built on these notes, on a GR IV, fw 1.21, macOS 27.2.1; its write-up `docs/spikes/2026-12-25-ble-wifi-spike.md`, read 2026-12-26; not reproduced by us), **design** (our choice), **inferred** or **unknown**. That project is GPL-3.0: use its findings, not its code.
 
@@ -141,4 +141,6 @@ GR III and GR IIIx pairing from a Mac is untested.
 
 ## 8. Testing in a virtual machine
 
-A macOS build can be tested in a Tart VM against the virtual camera (`AGENTS.md`, Virtual camera). Pairing, the override and joining the camera's Wi-Fi need a real Mac: in a macOS 27.2 VM under Tart 2.43.0, the Bluetooth controller is an Apple virtual one that is off and has no address, and the only network ports are Ethernet (observed, 2026-12-26). The VM's address was `192.168.64.x` and the host's on that network `192.168.64.1`, so the camera program on the host needs `--bind 0.0.0.0`; a connection from the VM to it has not been tried.
+A macOS build can be tested in a Tart VM against the virtual camera (`AGENTS.md`, Virtual camera). Pairing, the override and joining the camera's Wi-Fi need a real Mac: in a macOS 27.2 VM under Tart 2.43.0, the Bluetooth controller is an Apple virtual one that is off and has no address, and the only network ports are Ethernet (observed, 2026-12-26). The VM's address was `192.168.64.x` and the host's on that network `192.168.64.1`, so the camera program on the host listens there (`--bind 192.168.64.1`). GR Photo in the VM reached it, and macOS showed no local network prompt (observed, 2026-12-26). `tool/virtual_camera_test.sh macos` pairs, downloads and recovers from losses this way.
+
+What macOS showed about building and testing there (observed, same day): a tar streamed through `tart exec` broke off each time, and Tart's shared folder does not keep symbolic links, which every framework in an app has, so `tool/macos_vm.sh` puts a tar in the shared folder. The app Flutter builds is signed ad hoc and runs in the VM.

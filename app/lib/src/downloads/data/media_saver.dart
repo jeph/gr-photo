@@ -17,7 +17,8 @@ import 'package:grphoto/src/downloads/domain/save_destination.dart';
 /// album.
 ///
 /// With `folder` (the id `pickFolder` returned), both write the files into
-/// that folder under their names, never over a file already there.
+/// that folder under their names, never over a file already there. macOS
+/// has no album: `album` is a folder of that name in the user's Pictures.
 final class PlatformMediaSaver implements MediaSaver {
   new({this._channel = const MethodChannel('io.jeph.grphoto/media')});
 

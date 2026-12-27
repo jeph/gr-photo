@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:gr_camera/gr_camera.dart';
 import 'package:grphoto/src/map/domain/map_network.dart';
@@ -17,7 +18,8 @@ import 'package:material_ui/material_ui.dart';
 /// MapLibre draws it from OpenFreeMap's tiles, fetched over the internet:
 /// the only traffic of GR Photo that does not go to a camera
 /// ([MapNetwork]). Without a connection the pin stands on the empty ground
-/// of the theme.
+/// of the theme, and so it does on macOS, which MapLibre's plugin doesn't
+/// support.
 class PhotoMap extends StatefulWidget {
   const new({required this.place, required this.zoom, super.key});
 
@@ -87,7 +89,10 @@ class _PhotoMapState extends State<PhotoMap> {
             future: _template,
             builder: (context, template) {
               final style = template.data;
-              if (style == null) return const SizedBox.shrink();
+              if (style == null ||
+                  defaultTargetPlatform == TargetPlatform.macOS) {
+                return const SizedBox.shrink();
+              }
               return MapLibreMap(
                 styleString: mapStyle(style, colors),
                 initialCameraPosition: CameraPosition(

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Renders the app icon's PNGs for iOS and Android from app/icon/icon.svg.
+# Renders the app icon's PNGs for iOS, macOS and Android from app/icon/icon.svg.
 # Run it after editing the SVG and commit the PNGs it writes.
 #
 # Needs resvg (https://github.com/linebender/resvg) and ImageMagick's
@@ -9,6 +9,7 @@ set -euo pipefail
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 svg="$root/app/icon/icon.svg"
 ios="$root/app/ios/Runner/Assets.xcassets/AppIcon.appiconset"
+mac="$root/app/macos/Runner/Assets.xcassets/AppIcon.appiconset"
 android="$root/app/android/app/src/main/res"
 
 # render <variant id> <width in px> <output>
@@ -32,6 +33,17 @@ for appearance in default:AppIcon default:AppIcon-Dark tinted:AppIcon-Tinted; do
   render "ios-${appearance%%:*}" 1536 "$output"
   magick "$output" -gravity center -crop 1024x1024+0+0 +repage \
     -alpha off -define png:exclude-chunks=date,time "PNG24:$output"
+done
+
+# macOS: the iOS picture on macOS's own icon grid, a rounded square of
+# 824 px on a transparent 1024 px page, at each size the asset catalog lists.
+for size in 16 32 64 128 256 512 1024; do
+  output="$mac/app_icon_$size.png"
+  magick "$ios/AppIcon.png" -resize 824x824 -alpha set \
+    \( -size 824x824 xc:none -draw 'roundrectangle 0,0 823,823 185,185' \) \
+    -compose DstIn -composite -compose Over \
+    -background none -gravity center -extent 1024x1024 -resize "${size}x$size" \
+    -define png:exclude-chunks=date,time "PNG32:$output"
 done
 
 # Android: the adaptive icon's layers, the whole page, which is 108 dp at

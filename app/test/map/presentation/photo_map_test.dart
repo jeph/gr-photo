@@ -36,4 +36,21 @@ void main() {
 
     await app.dispose();
   });
+
+  testWidgets('on macOS, which has no map view, the pin stands alone', (
+    tester,
+  ) async {
+    // Another test's cached style never arrives in this test's zone.
+    rootBundle.clear();
+    final app = (await tester.runAsync(createTestApp))!;
+    await app.pumpWithin(
+      tester,
+      const PhotoMap(place: GrPhotoLocation(35.5, 139.25), zoom: 14),
+    );
+    await pumpRounds(tester, 20);
+    expect(find.byType(MapLibreMap), findsNothing);
+    expect(tester.takeException(), isNull);
+
+    await app.dispose();
+  }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
 }

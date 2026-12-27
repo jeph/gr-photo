@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Code-quality checks for the whole workspace. Every check must pass; see
-# AGENTS.md. `--static` skips the test suites (used by the Android and iOS
+# AGENTS.md. `--static` skips the test suites (used by the Android, iOS and macOS
 # builds, which refuse to build when a static check fails).
 set -euo pipefail
 

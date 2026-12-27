@@ -36,9 +36,10 @@ Future<AppServices> buildDeviceServices({Uri? directHttpUri}) async {
 }
 
 /// The phone's name as the camera lists it under Paired Devices: the
-/// user-set device name on Android, the generic model name on iOS, cleaned
-/// up the way GR WORLD does (printable ASCII, at most 32 characters).
-/// Falls back to 'GR Photo' when the platform gives nothing usable.
+/// user-set device name on Android, the generic model name on iOS, "Mac" on
+/// macOS, cleaned up the way GR WORLD does (printable ASCII, at most 32
+/// characters). Falls back to 'GR Photo' when the platform gives nothing
+/// usable.
 Future<String> deviceClientName({
   MethodChannel channel = const MethodChannel('io.jeph.grphoto/device'),
 }) async {
@@ -56,7 +57,7 @@ Future<String> deviceClientName({
   return clean == 'Unknown' ? fallback : clean;
 }
 
-/// GR Photo's version name: `CFBundleShortVersionString` on iOS,
+/// GR Photo's version name: `CFBundleShortVersionString` on iOS and macOS,
 /// `versionName` on Android, both set from `flutter build --build-name`.
 Future<String> appVersion({
   MethodChannel channel = const MethodChannel('io.jeph.grphoto/device'),

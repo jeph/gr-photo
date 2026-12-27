@@ -1,0 +1,8 @@
+// Settings of the Runner target that both flavors share. The name and the
+// bundle identifier are set for each flavor in its build configurations.
+
+// Xcode would name the module after the product, which differs by flavor.
+PRODUCT_MODULE_NAME = Runner
+
+// The copyright displayed in application information
+PRODUCT_COPYRIGHT = Copyright © 2026 Jeph
