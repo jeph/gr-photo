@@ -14,6 +14,7 @@ import 'package:grphoto/src/library/domain/shot.dart';
 import 'package:grphoto/src/library/domain/shot_selection.dart';
 import 'package:grphoto/src/library/presentation/drag_select.dart';
 import 'package:grphoto/src/library/presentation/library_context.dart';
+import 'package:grphoto/src/library/presentation/library_words.dart';
 import 'package:grphoto/src/library/presentation/shot_cell.dart';
 import 'package:grphoto/src/library/presentation/viewer.dart';
 import 'package:grphoto/src/navigation/presentation/camera_top_bar.dart';
@@ -37,17 +38,7 @@ import 'package:material_ui/material_ui.dart';
 /// opening the viewer, and Back takes it back to the second page before it
 /// leaves the Library.
 class LibraryScreen extends StatefulWidget {
-  const new({
-    required this.downloadBar,
-    super.key,
-    this.onShotWholeWindow,
-    this.notConnected,
-  });
-
-  /// In a window that stays open without the camera: says so, above the
-  /// cached photos or alone, in place of this screen's own words for the
-  /// link.
-  final Widget? notConnected;
+  const new({required this.downloadBar, super.key, this.onShotWholeWindow});
 
   /// The downloads feature's bar, which this feature may not import.
   final Widget downloadBar;
@@ -326,16 +317,14 @@ class _LibraryScreenState extends State<LibraryScreen> {
         ? failure
         : null;
     final camera = _connection.camera;
-    final notConnected = widget.notConnected;
-    final showsFailure =
-        notConnected == null && wifiFailure != null && camera != null;
+    final showsFailure = wifiFailure != null && camera != null;
     final l10n = context.l10n;
     // Cached photos stay up while their camera connects or is read again.
     final progress = showsFailure || all == null
         ? null
         : model.refreshing
         ? l10n.libraryUpdating
-        : model.connected || notConnected != null
+        : model.connected
         ? null
         : l10n.libraryConnecting;
     final c = GrColors.of(context);
@@ -390,8 +379,6 @@ class _LibraryScreenState extends State<LibraryScreen> {
                     ),
                   )
                 else ...[
-                  if (notConnected != null)
-                    SliverToBoxAdapter(child: notConnected),
                   if (all != null && progress == null && model.error != null)
                     SliverToBoxAdapter(
                       child: _UpdateFailedLine(onRetry: model.refresh),
@@ -410,7 +397,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                         tapShowsBeside: book != null,
                       ),
                     )
-                  else if (notConnected == null || all != null)
+                  else
                     SliverFillRemaining(
                       hasScrollBody: false,
                       child: _EmptyState(
@@ -601,12 +588,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
           ? CellMark.selected
           : CellMark.unselected;
     }
-    // A shot downloaded before and queued again shows that it is coming.
-    if (shot.files.any((f) => engine.isFileQueued(serial, f))) {
-      return CellMark.queued;
-    }
-    if (engine.isShotDownloaded(serial, shot)) return CellMark.downloaded;
-    return CellMark.none;
+    return downloadMark(engine, serial, shot);
   }
 }
 
@@ -794,14 +776,6 @@ class _Chips extends StatelessWidget {
   final Map<LibraryFilter, int> counts;
   final ValueChanged<LibraryFilter> onSelect;
 
-  static String _label(AppLocalizations l10n, LibraryFilter f) => switch (f) {
-    LibraryFilter.all => l10n.libraryFilterAll,
-    LibraryFilter.jpeg => l10n.libraryFilterJpeg,
-    LibraryFilter.raw => l10n.libraryFilterRaw,
-    LibraryFilter.video => l10n.libraryFilterVideo,
-    LibraryFilter.notDownloaded => l10n.libraryFilterNotDownloaded,
-  };
-
   @override
   Widget build(BuildContext context) => SingleChildScrollView(
     scrollDirection: Axis.horizontal,
@@ -812,7 +786,7 @@ class _Chips extends StatelessWidget {
           if (f != LibraryFilter.all) const SizedBox(width: 8),
           GrChip(
             key: ValueKey('chip:${f.name}'),
-            label: _label(context.l10n, f),
+            label: filterLabel(context.l10n, f),
             count: counts[f],
             selected: f == filter,
             onTap: () => onSelect(f),
@@ -832,12 +806,6 @@ class _DayLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = GrColors.of(context);
-    final storages = {for (final s in shots) storageLabel(context, s.storage)}
-      ..remove(null);
-    final meta = [
-      formatCount(context, shots.length),
-      if (storages.isNotEmpty) storages.join(' + '),
-    ].join(' · ');
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 9),
       child: Row(
@@ -851,7 +819,7 @@ class _DayLabel extends StatelessWidget {
             ),
           ),
           Text(
-            meta,
+            daySummary(context, shots),
             style: GrFonts.monoStyle(
               context,
               color: c.t3,
@@ -885,15 +853,7 @@ class _EmptyState extends StatelessWidget {
     Widget? action;
     if (model.shots != null) {
       icon = Icons.photo_library_outlined;
-      if (filter == LibraryFilter.all) {
-        title = l10n.libraryEmptyTitle;
-        body = l10n.libraryEmptyBody;
-      } else {
-        title = l10n.libraryFilterEmptyTitle;
-        body = filter == LibraryFilter.notDownloaded
-            ? l10n.libraryFilterEmptyNotDownloaded
-            : l10n.libraryFilterEmptyBody;
-      }
+      (:title, :body) = emptyLibraryText(l10n, filter);
     } else if (model.connected && model.error != null) {
       icon = Icons.error_outline_rounded;
       title = l10n.libraryListFailedTitle;

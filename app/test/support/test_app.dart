@@ -701,3 +701,22 @@ final class RecordingBackgroundDownloads implements BackgroundDownloads {
 final class _Permission {
   bool granted = true;
 }
+
+Iterable<PlatformMenuItem> _menuItems(List<PlatformMenuItem> menus) sync* {
+  for (final menu in menus) {
+    yield menu;
+    if (menu is PlatformMenu) yield* _menuItems(menu.menus);
+    if (menu is PlatformMenuItemGroup) yield* _menuItems(menu.members);
+  }
+}
+
+/// The item called [label] in the Mac's menu bar.
+PlatformMenuItem menuItem(WidgetTester tester, String label) => _menuItems(
+  tester.widget<PlatformMenuBar>(find.byType(PlatformMenuBar)).menus,
+).firstWhere((item) => item is! PlatformMenu && item.label == label);
+
+/// Chooses the item called [label] in the menu bar.
+Future<void> chooseMenuItem(WidgetTester tester, String label) async {
+  menuItem(tester, label).onSelected!();
+  await pumpRounds(tester, 3);
+}

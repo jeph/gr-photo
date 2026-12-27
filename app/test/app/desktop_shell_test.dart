@@ -17,7 +17,7 @@ import 'package:grphoto/src/connection/domain/unused_wifi.dart';
 import 'package:grphoto/src/connection/presentation/connect_failure_view.dart';
 import 'package:grphoto/src/connection/presentation/desktop_not_connected.dart';
 import 'package:grphoto/src/library/presentation/desktop_library_page.dart';
-import 'package:grphoto/src/library/presentation/shot_cell.dart';
+import 'package:grphoto/src/library/presentation/desktop_shot_grid.dart';
 import 'package:grphoto/src/navigation/domain/desktop_navigation.dart';
 import 'package:grphoto/src/settings/domain/settings.dart';
 import 'package:grphoto/src/shared/window/desktop_window.dart';
@@ -85,7 +85,7 @@ void main() {
       'chosen again', (tester) async {
     final app = await _open(tester);
     await _until(tester, app, ConnectionStatus.connected);
-    await pumpUntilFound(tester, find.byType(ShotCell));
+    await pumpUntilFound(tester, find.byType(DesktopShotCell));
     expect(_state(tester, _first), 'Wi-Fi, 82%');
 
     app.camera.inRange = false;
@@ -102,7 +102,7 @@ void main() {
     expect(_library, findsOneWidget);
     expect(app.models.desktopNavigation.page, DesktopPage.library);
     expect(find.byType(ConnectFailureView), findsOneWidget);
-    expect(find.byType(ShotCell), findsWidgets);
+    expect(find.byType(DesktopShotCell), findsWidgets);
     expect(find.text('Connecting…'), findsNothing);
 
     app.camera.inRange = true;
@@ -116,7 +116,7 @@ void main() {
       'Connect joins it again', (tester) async {
     final app = await _open(tester);
     await _until(tester, app, ConnectionStatus.connected);
-    await pumpUntilFound(tester, find.byType(ShotCell));
+    await pumpUntilFound(tester, find.byType(DesktopShotCell));
 
     unawaited(
       app.models.connection.leaveUnusedWifi(
@@ -127,7 +127,7 @@ void main() {
     await pumpRounds(tester, 5);
     expect(find.text("Not connected to the camera's Wi-Fi"), findsOneWidget);
     expect(find.text('Connecting…'), findsNothing);
-    expect(find.byType(ShotCell), findsWidgets);
+    expect(find.byType(DesktopShotCell), findsWidgets);
 
     await _click(tester, 'page-connect');
     await _until(tester, app, ConnectionStatus.connected);
@@ -460,13 +460,13 @@ void main() {
 
   testWidgets('the menu bar opens pages, but not over pairing', (tester) async {
     final app = await _open(tester, connectWhenNearby: false);
-    await _menu(tester, 'Looks');
+    await chooseMenuItem(tester, 'Looks');
     expect(app.models.desktopNavigation.page, DesktopPage.looks);
 
     await _click(tester, 'sidebar-add-camera');
     await pumpRounds(tester, 5);
-    expect(_menuItem(tester, 'Library').onSelected, isNull);
-    expect(_menuItem(tester, 'Settings…').onSelected, isNull);
+    expect(menuItem(tester, 'Library').onSelected, isNull);
+    expect(menuItem(tester, 'Settings…').onSelected, isNull);
     await app.dispose();
   }, variant: onMac);
 
@@ -504,12 +504,12 @@ void main() {
     ).ignore();
     await pumpRounds(tester, 20);
 
-    await _menu(tester, 'Select All');
-    await _menu(tester, 'Cut');
+    await chooseMenuItem(tester, 'Select All');
+    await chooseMenuItem(tester, 'Cut');
     expect(text.text, isEmpty);
     expect(clipboard, 'IV');
     clipboard = 'GR IV';
-    await _menu(tester, 'Paste');
+    await chooseMenuItem(tester, 'Paste');
     expect(text.text, 'GR IV');
     await app.dispose();
   }, variant: onMac);
@@ -554,24 +554,6 @@ Future<void> _addSecond(TestApp app) async {
     ),
   );
   await app.models.cameras.select(_first);
-}
-
-Iterable<PlatformMenuItem> _items(List<PlatformMenuItem> menus) sync* {
-  for (final menu in menus) {
-    yield menu;
-    if (menu is PlatformMenu) yield* _items(menu.menus);
-    if (menu is PlatformMenuItemGroup) yield* _items(menu.members);
-  }
-}
-
-PlatformMenuItem _menuItem(WidgetTester tester, String label) =>
-    _items(tester.widget<PlatformMenuBar>(find.byType(PlatformMenuBar)).menus)
-        .firstWhere((item) => item is! PlatformMenu && item.label == label);
-
-/// Chooses the item called [label] in the menu bar.
-Future<void> _menu(WidgetTester tester, String label) async {
-  _menuItem(tester, label).onSelected!();
-  await pumpRounds(tester, 3);
 }
 
 /// Two cameras in reach, told apart by the second one's device id.

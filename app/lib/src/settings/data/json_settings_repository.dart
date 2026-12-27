@@ -26,6 +26,8 @@ final class JsonSettingsRepository implements SettingsRepository {
   static const _languageKey = 'language';
   static const _albumNameKey = 'albumName';
   static const _saveFolderKey = 'saveFolder';
+  static const _thumbnailSizeKey = 'thumbnailSize';
+  static const _shotDetailsShownKey = 'shotDetailsShown';
 
   @override
   Future<Settings> load() async {
@@ -34,6 +36,8 @@ final class JsonSettingsRepository implements SettingsRepository {
     final connectWhenNearby = json[_connectWhenNearbyKey];
     final debugLogging = json[_debugLoggingKey];
     final albumName = json[_albumNameKey];
+    final thumbnailSize = json[_thumbnailSizeKey];
+    final shotDetailsShown = json[_shotDetailsShownKey];
     return const Settings().copyWith(
       theme: AppTheme.values.asNameMap()[json[_themeKey]],
       autoDisconnect: AutoDisconnect.values
@@ -46,6 +50,12 @@ final class JsonSettingsRepository implements SettingsRepository {
           _languageTags.where((tag) => tag == json[_languageKey]).firstOrNull,
       albumName: () => albumName is String ? usableAlbumName(albumName) : null,
       saveFolder: () => _savedFolder(json[_saveFolderKey]),
+      thumbnailSize: thumbnailSize is num
+          ? thumbnailSize
+                .clamp(thumbnailSizes.min, thumbnailSizes.max)
+                .toDouble()
+          : null,
+      shotDetailsShown: shotDetailsShown is bool ? shotDetailsShown : null,
     );
   }
 
@@ -69,6 +79,8 @@ final class JsonSettingsRepository implements SettingsRepository {
       _albumNameKey: ?settings.albumName,
       if (settings.saveFolder case SaveFolder(:final id, :final name))
         _saveFolderKey: {'id': id, 'name': name},
+      _thumbnailSizeKey: ?settings.thumbnailSize,
+      _shotDetailsShownKey: ?settings.shotDetailsShown,
     };
     return _file.save(() => snapshot);
   }

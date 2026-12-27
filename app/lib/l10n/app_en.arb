@@ -1350,6 +1350,70 @@
   "@libraryDeselectAll": {
     "description": "Button in the selection bar, once every shot the grid shows is selected, that leaves every shot out of the selection."
   },
+  "libraryDesktopBoth": "Both",
+  "@libraryDesktopBoth": {
+    "description": "One of three choices side by side, after JPEG and RAW: download both files of each shot. Short."
+  },
+  "libraryDesktopDownloadCount": "Download {count}",
+  "@libraryDesktopDownloadCount": {
+    "description": "Button in the Library toolbar on the Mac: downloads the shots chosen.",
+    "placeholders": {
+      "count": {
+        "type": "String",
+        "description": "How many shots are chosen, more than one",
+        "example": "8"
+      }
+    }
+  },
+  "libraryDesktopDownloadKind": "Download {kind}",
+  "@libraryDesktopDownloadKind": {
+    "description": "In a shot's right-click menu on the Mac: downloads its files of one kind.",
+    "placeholders": {
+      "kind": {
+        "type": "String",
+        "description": "JPEG, RAW, or JPEG and RAW (viewerDownloadBoth)",
+        "example": "JPEG"
+      }
+    }
+  },
+  "libraryDesktopDownloaded": "Downloaded",
+  "@libraryDesktopDownloaded": {
+    "description": "What a screen reader says after the name of a shot in the Mac Library whose files are all downloaded."
+  },
+  "libraryDesktopOpen": "Open",
+  "@libraryDesktopOpen": {
+    "description": "Opens the photo or video chosen so that it fills the window."
+  },
+  "libraryDesktopPanelEmpty": "Click a photo or video to see its details.",
+  "@libraryDesktopPanelEmpty": {
+    "description": "In the Library's side panel on the Mac while no shot is chosen."
+  },
+  "libraryDesktopPicturesFolder": "Pictures/{folder}",
+  "@libraryDesktopPicturesFolder": {
+    "description": "Where downloads go on the Mac: a folder in the user's Pictures folder, which has the name macOS gives it in that language.",
+    "placeholders": {
+      "folder": {
+        "type": "String",
+        "description": "The name of the folder in Pictures",
+        "example": "GR Photo"
+      }
+    }
+  },
+  "libraryDesktopSavesTo": "Saves to {folder}",
+  "@libraryDesktopSavesTo": {
+    "description": "Under the choice of files to download on the Mac: the folder they are saved to.",
+    "placeholders": {
+      "folder": {
+        "type": "String",
+        "description": "The folder",
+        "example": "Pictures/GR Photo"
+      }
+    }
+  },
+  "libraryDesktopThumbnailSize": "Thumbnail size",
+  "@libraryDesktopThumbnailSize": {
+    "description": "What a screen reader calls the slider in the Library toolbar on the Mac."
+  },
   "libraryDurationHours": "{hours}:{minutes}:{seconds}",
   "@libraryDurationHours": {
     "description": "A video length of an hour or more, e.g. '1:02:03'.",
@@ -1409,9 +1473,15 @@
   "@libraryFilterEmptyBody": {
     "description": "Text shown when no shot matches the selected filter."
   },
-  "libraryFilterEmptyNotDownloaded": "Every photo is on your phone.",
+  "libraryFilterEmptyNotDownloaded": "{device, select, mac{Every photo is on your Mac.} other{Every photo is on your phone.}}",
   "@libraryFilterEmptyNotDownloaded": {
-    "description": "Text shown when the Not downloaded filter matches no shot."
+    "description": "Text shown when the Not downloaded filter matches no shot.",
+    "placeholders": {
+      "device": {
+        "type": "String",
+        "description": "What the app runs on: mac, or phone. Not shown."
+      }
+    }
   },
   "libraryFilterEmptyTitle": "Nothing here",
   "@libraryFilterEmptyTitle": {
@@ -2543,6 +2613,10 @@
   "menuRedo": "Redo",
   "@menuRedo": {
     "description": "Mac menu bar, Edit menu."
+  },
+  "menuRefresh": "Refresh",
+  "@menuRefresh": {
+    "description": "In the Mac's View menu: reads the camera's list of photos again."
   },
   "menuSelectAll": "Select All",
   "@menuSelectAll": {
@@ -3761,6 +3835,14 @@
         "description": "How much is copied, shown as a percentage."
       }
     }
+  },
+  "viewerDesktopNext": "Next",
+  "@viewerDesktopNext": {
+    "description": "Shows the next photo or video in the Mac viewer."
+  },
+  "viewerDesktopPrevious": "Previous",
+  "@viewerDesktopPrevious": {
+    "description": "Shows the previous photo or video in the Mac viewer."
   },
   "viewerDownload": "Download",
   "@viewerDownload": {

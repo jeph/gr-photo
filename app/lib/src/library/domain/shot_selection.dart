@@ -45,6 +45,12 @@ final class ShotSelection extends ChangeNotifier {
     null => null,
   };
 
+  /// The shots last given to [follow].
+  List<Shot> get shots => _shots;
+
+  /// The place of [current] in [shots].
+  int? get currentPlace => _current;
+
   bool contains(Shot shot) => _chosen.contains(shot.key);
 
   /// The chosen ones of [shots], in their order.

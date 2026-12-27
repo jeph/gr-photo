@@ -3,7 +3,8 @@ import 'dart:async';
 import 'package:grphoto/l10n/l10n.dart';
 import 'package:grphoto/src/downloads/domain/download_engine.dart';
 import 'package:grphoto/src/downloads/domain/download_progress.dart';
-import 'package:grphoto/src/downloads/presentation/download_bar.dart';
+import 'package:grphoto/src/downloads/presentation/desktop_download_queue.dart';
+import 'package:grphoto/src/library/presentation/library_screen.dart';
 import 'package:grphoto/src/shared/format/format.dart';
 import 'package:grphoto/src/shared/scope.dart';
 import 'package:grphoto/src/shared/theme/tokens.dart';
@@ -14,12 +15,50 @@ import 'package:material_ui/material_ui.dart';
 
 /// How far the downloads are, at the foot of the desktop sidebar while there
 /// are any; a click opens the queue. In a rail only the bar shows.
-class DesktopDownloadStatus extends StatelessWidget {
+///
+/// The sidebar is there on every page, so this also says when no download can
+/// be saved.
+class DesktopDownloadStatus extends StatefulWidget {
   const new({super.key});
 
   @override
+  State<DesktopDownloadStatus> createState() => _DesktopDownloadStatusState();
+}
+
+class _DesktopDownloadStatusState extends State<DesktopDownloadStatus> {
+  late final DownloadEngine _engine = Provided.of(context);
+  bool _tellsProblem = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _engine.addListener(_tellProblem);
+    _tellProblem();
+  }
+
+  @override
+  void dispose() {
+    _engine.removeListener(_tellProblem);
+    super.dispose();
+  }
+
+  void _tellProblem() {
+    final problem = _engine.saveProblem;
+    if (problem == null || _tellsProblem) return;
+    _tellsProblem = true;
+    WidgetsBinding.instance
+      ..addPostFrameCallback((_) async {
+        if (!mounted) return;
+        await showSaveProblem(context, problem.failure);
+        _engine.dismissSaveProblem();
+        _tellsProblem = false;
+      })
+      ..ensureVisualUpdate();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final engine = Provided.of<DownloadEngine>(context);
+    final engine = _engine;
     return ListenableBuilder(
       listenable: engine,
       builder: (context, _) {
@@ -28,7 +67,7 @@ class DesktopDownloadStatus extends StatelessWidget {
         final narrow = isNarrowDesktop(context);
         return DesktopPressable(
           key: const Key('sidebar-downloads'),
-          onPressed: () => unawaited(showDownloadQueue(context)),
+          onPressed: () => unawaited(showDesktopDownloadQueue(context)),
           radius: DesktopSidebarBox.radius,
           label: narrow ? title : null,
           tooltip: narrow ? title : null,

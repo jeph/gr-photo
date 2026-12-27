@@ -272,50 +272,13 @@ class _JobRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = GrColors.of(context);
     final l10n = context.l10n;
-    final names = job.files.map((f) => f.name).join(' + ');
-    final status = switch (job.state) {
-      DownloadState.running => l10n.downloadStateRunning,
-      DownloadState.queued when engine.paused => l10n.downloadStatePaused,
-      DownloadState.queued => l10n.downloadStateQueued,
-      DownloadState.failed => switch (job.failure) {
-        final failure? => _failureMessage(l10n, failure),
-        null => l10n.downloadStateFailed,
-      },
-    };
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 6, 8, 6),
       child: Row(
         children: [
-          _JobThumb(job: job, size: 44),
-          const SizedBox(width: 12),
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  names,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: GrFonts.monoStyle(context, size: 13, color: c.t1),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  [
-                    formatLabel(context, job.shot.format),
-                    ?storageLabel(context, job.shot.storage),
-                    status,
-                  ].join(' · '),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 12.5,
-                    color: job.state == DownloadState.failed ? c.danger : c.t2,
-                  ),
-                ),
-              ],
-            ),
+            child: DownloadJobSummary(engine: engine, job: job),
           ),
           if (job.state == DownloadState.failed)
             IconButton(
@@ -330,6 +293,63 @@ class _JobRow extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// What a row of the queue says of [job]: its picture, files and state, or
+/// why it failed. For a widget that is built again when [engine] changes.
+class DownloadJobSummary extends StatelessWidget {
+  const new({required this.engine, required this.job, super.key});
+
+  final DownloadEngine engine;
+  final DownloadJob job;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = GrColors.of(context);
+    final l10n = context.l10n;
+    final status = switch (job.state) {
+      DownloadState.running => l10n.downloadStateRunning,
+      DownloadState.queued when engine.paused => l10n.downloadStatePaused,
+      DownloadState.queued => l10n.downloadStateQueued,
+      DownloadState.failed => switch (job.failure) {
+        final failure? => _failureMessage(l10n, failure),
+        null => l10n.downloadStateFailed,
+      },
+    };
+    return Row(
+      children: [
+        _JobThumb(job: job, size: 44),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                job.files.map((f) => f.name).join(' + '),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: GrFonts.monoStyle(context, size: 13, color: c.t1),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                [
+                  formatLabel(context, job.shot.format),
+                  ?storageLabel(context, job.shot.storage),
+                  status,
+                ].join(' · '),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 12.5,
+                  color: job.state == DownloadState.failed ? c.danger : c.t2,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }

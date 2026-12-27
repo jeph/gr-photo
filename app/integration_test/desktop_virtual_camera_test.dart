@@ -1,6 +1,11 @@
+import 'dart:ui' show PointerDeviceKind;
+
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:grphoto/main.dart' as app;
 import 'package:grphoto/src/library/presentation/desktop_library_page.dart';
+import 'package:grphoto/src/library/presentation/desktop_shot_grid.dart';
+import 'package:grphoto/src/library/presentation/desktop_shot_viewer.dart';
 import 'package:grphoto/src/library/presentation/shot_cell.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -27,6 +32,7 @@ void main() {
       await _pair(tester, camera);
       await _libraryOpensByItself(tester);
       await _download(tester);
+      await _viewer(tester);
       await _wifiDrops(tester, camera);
       await _newShot(tester, camera);
       await _cameraOffAndOn(tester, camera);
@@ -37,7 +43,7 @@ void main() {
   );
 }
 
-final Finder _cells = find.byType(ShotCell);
+final Finder _cells = find.byType(DesktopShotCell);
 
 /// What the sidebar says of the camera; on its Wi-Fi with the battery after
 /// it.
@@ -75,19 +81,58 @@ Future<void> _libraryOpensByItself(WidgetTester tester) async {
   );
 }
 
-/// The newest shots are a JPEG and a DNG: each kind has its own action.
+/// The newest shots are a JPEG and a DNG, downloaded one by one; the two after
+/// them together.
 Future<void> _download(WidgetTester tester) async {
-  for (final (index, kind) in [(0, 'jpeg'), (1, 'raw')]) {
-    await tester.longPress(_cells.at(index));
-    await tapWhenShown(tester, ValueKey('selection-download:$kind'));
-    await pumpUntil(
-      tester,
-      () =>
-          tester.widget<ShotCell>(_cells.at(index)).mark == CellMark.downloaded,
-      timeout: const Duration(seconds: 90),
-      reason: 'the $kind shot saved to Pictures',
-    );
+  Future<void> marked(int index) => pumpUntil(
+    tester,
+    () =>
+        tester.widget<DesktopShotCell>(_cells.at(index)).mark ==
+        CellMark.downloaded,
+    timeout: const Duration(seconds: 90),
+    reason: 'shot $index saved to Pictures',
+  );
+  for (final index in [0, 1]) {
+    await _click(tester, index);
+    await tapWhenShown(tester, const Key('library-download'));
+    await marked(index);
   }
+  await _click(tester, 2);
+  await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+  await _click(tester, 3);
+  await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+  await tapWhenShown(tester, const Key('library-download'));
+  await marked(2);
+  await marked(3);
+}
+
+/// A click on a shot of its own, not the second one of a double click.
+Future<void> _click(WidgetTester tester, int index) async {
+  await tester.pump(const Duration(milliseconds: 600));
+  await tester.tap(_cells.at(index), kind: PointerDeviceKind.mouse);
+  await tester.pump();
+}
+
+/// Return opens the shot chosen, the arrow moves on, and Esc comes back to
+/// the one shown last.
+Future<void> _viewer(WidgetTester tester) async {
+  final viewer = find.byType(DesktopShotViewer);
+  await _click(tester, 0);
+  await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+  await pumpUntil(
+    tester,
+    () => viewer.evaluate().isNotEmpty,
+    reason: 'the viewer',
+  );
+  await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+  await tester.pump();
+  await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+  await pumpUntil(
+    tester,
+    () => viewer.evaluate().isEmpty,
+    reason: 'the Library again',
+  );
+  expect(tester.widget<DesktopShotCell>(_cells.at(1)).selected, isTrue);
 }
 
 /// The camera's Wi-Fi drops, and the app gets it back by itself.
@@ -102,7 +147,7 @@ Future<void> _wifiDrops(
 
 /// A shot taken at the camera shows up without a refresh.
 Future<void> _newShot(WidgetTester tester, VirtualCameraControl camera) async {
-  String newest() => tester.widget<ShotCell>(_cells.first).shot.key;
+  String newest() => tester.widget<DesktopShotCell>(_cells.first).shot.key;
   final before = newest();
   await camera.act('add-picture');
   await pumpUntil(

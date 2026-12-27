@@ -16,6 +16,7 @@ class DesktopMenuBar extends StatelessWidget {
   const new({
     required this.navigation,
     required this.pagesShown,
+    required this.onRefreshLibrary,
     required this.child,
     super.key,
   });
@@ -24,6 +25,8 @@ class DesktopMenuBar extends StatelessWidget {
 
   /// The window shows its pages, rather than the welcome screen.
   final bool pagesShown;
+
+  final VoidCallback onRefreshLibrary;
   final Widget child;
 
   @override
@@ -97,6 +100,18 @@ class DesktopMenuBar extends StatelessWidget {
             page(DesktopPage.library, LogicalKeyboardKey.digit1),
             page(DesktopPage.shoot, LogicalKeyboardKey.digit2),
             page(DesktopPage.looks, LogicalKeyboardKey.digit3),
+          ]),
+          _group([
+            PlatformMenuItem(
+              label: l10n.menuRefresh,
+              shortcut: const SingleActivator(
+                LogicalKeyboardKey.keyR,
+                meta: true,
+              ),
+              onSelected: pagesOpen && navigation.page == DesktopPage.library
+                  ? onRefreshLibrary
+                  : null,
+            ),
           ]),
           _group([
             command(

@@ -48,6 +48,9 @@ String? usableAlbumName(String name) {
   return cleaned.isEmpty ? null : cleaned;
 }
 
+/// How wide the thumbnails of the desktop Library can be, in points.
+const ({double min, double max}) thumbnailSizes = (min: 110, max: 300);
+
 /// Every setting at one moment, as [SettingsController] describes them.
 @immutable
 final class Settings {
@@ -60,6 +63,8 @@ final class Settings {
     this.languageTag,
     this.albumName,
     this.saveFolder,
+    this.thumbnailSize,
+    this.shotDetailsShown,
   });
 
   final AppTheme theme;
@@ -70,6 +75,8 @@ final class Settings {
   final String? languageTag;
   final String? albumName;
   final SaveFolder? saveFolder;
+  final double? thumbnailSize;
+  final bool? shotDetailsShown;
 
   /// Settings that can be null are functions, so that they can be set to
   /// null.
@@ -82,6 +89,8 @@ final class Settings {
     String? Function()? languageTag,
     String? Function()? albumName,
     SaveFolder? Function()? saveFolder,
+    double? thumbnailSize,
+    bool? shotDetailsShown,
   }) => Settings(
     theme: theme ?? this.theme,
     autoDisconnect: autoDisconnect ?? this.autoDisconnect,
@@ -91,6 +100,8 @@ final class Settings {
     languageTag: languageTag == null ? this.languageTag : languageTag(),
     albumName: albumName == null ? this.albumName : albumName(),
     saveFolder: saveFolder == null ? this.saveFolder : saveFolder(),
+    thumbnailSize: thumbnailSize ?? this.thumbnailSize,
+    shotDetailsShown: shotDetailsShown ?? this.shotDetailsShown,
   );
 }
 
@@ -147,6 +158,14 @@ final class SettingsController extends ChangeNotifier {
   /// saves to the photo library.
   SaveFolder? get saveFolder => _settings.saveFolder;
 
+  /// The least width of a thumbnail in the desktop Library, within
+  /// [thumbnailSizes].
+  double get thumbnailSize => _settings.thumbnailSize ?? 164;
+
+  /// The desktop Library shows the details of the chosen shots beside the
+  /// grid.
+  bool get shotDetailsShown => _settings.shotDetailsShown ?? true;
+
   set theme(AppTheme v) => _update(_settings.copyWith(theme: v));
   set autoDisconnect(AutoDisconnect v) =>
       _update(_settings.copyWith(autoDisconnect: v));
@@ -164,6 +183,14 @@ final class SettingsController extends ChangeNotifier {
   );
   set saveFolder(SaveFolder? v) =>
       _update(_settings.copyWith(saveFolder: () => v));
+
+  set thumbnailSize(double v) => _update(
+    _settings.copyWith(
+      thumbnailSize: v.clamp(thumbnailSizes.min, thumbnailSizes.max),
+    ),
+  );
+  set shotDetailsShown(bool v) =>
+      _update(_settings.copyWith(shotDetailsShown: v));
 
   /// Applies [changed] at once and saves every setting; a failed write goes
   /// to the debug log, and the next change writes every setting again.

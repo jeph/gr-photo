@@ -11,6 +11,7 @@ import 'package:grphoto/src/home/domain/cameras_scan.dart';
 import 'package:grphoto/src/home/presentation/desktop_camera_page.dart';
 import 'package:grphoto/src/home/presentation/desktop_welcome_page.dart';
 import 'package:grphoto/src/library/presentation/desktop_library_page.dart';
+import 'package:grphoto/src/library/presentation/library_context.dart';
 import 'package:grphoto/src/looks/presentation/desktop_looks_page.dart';
 import 'package:grphoto/src/navigation/domain/desktop_navigation.dart';
 import 'package:grphoto/src/navigation/presentation/desktop_menu_bar.dart';
@@ -143,6 +144,16 @@ class _DesktopShellState extends State<DesktopShell>
     unawaited(connection.disconnectWifi());
   }
 
+  /// Without the camera, that is connecting to it, which reads the listing.
+  void _refreshLibrary() {
+    final model = Provided.of<LibraryContext>(context).model;
+    if (model.connected) {
+      unawaited(model.refresh());
+    } else {
+      _navigation.show(DesktopPage.library);
+    }
+  }
+
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: _cameras,
@@ -151,6 +162,7 @@ class _DesktopShellState extends State<DesktopShell>
       return DesktopMenuBar(
         navigation: _navigation,
         pagesShown: paired,
+        onRefreshLibrary: _refreshLibrary,
         child: paired ? _window(context) : const DesktopWelcomePage(),
       );
     },

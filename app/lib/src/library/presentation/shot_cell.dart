@@ -3,10 +3,11 @@ import 'dart:typed_data';
 
 import 'package:gr_camera/gr_camera.dart';
 import 'package:grphoto/l10n/l10n.dart';
+import 'package:grphoto/src/downloads/domain/download_engine.dart';
 import 'package:grphoto/src/library/domain/shot.dart';
 import 'package:grphoto/src/library/presentation/library_context.dart';
+import 'package:grphoto/src/library/presentation/library_words.dart';
 import 'package:grphoto/src/library/presentation/shot_format_label.dart';
-import 'package:grphoto/src/shared/format/format.dart';
 import 'package:grphoto/src/shared/scope.dart';
 import 'package:grphoto/src/shared/theme/tokens.dart';
 import 'package:grphoto/src/shared/widgets/image_orientation.dart';
@@ -611,8 +612,12 @@ class ShotCell extends StatelessWidget {
                 ),
               ),
             ),
-            Positioned(left: 5, bottom: 5, child: PhotoTag(_tag(context))),
-            if (_badge(c) case final badge?)
+            Positioned(
+              left: 5,
+              bottom: 5,
+              child: PhotoTag(shotTag(context, shot, duration)),
+            ),
+            if (cellBadge(c, mark) case final badge?)
               Positioned(top: 6, right: 6, child: badge),
             if (selected || shown)
               DecoratedBox(
@@ -626,42 +631,43 @@ class ShotCell extends StatelessWidget {
       ),
     );
   }
+}
 
-  String _tag(BuildContext context) => switch (shot.format) {
-    ShotFormat.video => switch (duration) {
-      final d? => formatDuration(context, d),
-      null => context.l10n.libraryTagMovie,
-    },
-    final f => formatLabel(context, f),
-  };
+/// The badge for [mark]; null for a shot without one.
+Widget? cellBadge(GrColors c, CellMark mark) => switch (mark) {
+  CellMark.none => null,
+  CellMark.downloaded => const _Dot(
+    color: GrColors.photoBadgeScrim,
+    child: Icon(Icons.check_rounded, size: 13, color: GrColors.photoBadgeOk),
+  ),
+  CellMark.queued => const _Dot(
+    color: GrColors.photoBadgeScrim,
+    child: Icon(Icons.arrow_downward_rounded, size: 13, color: Colors.white),
+  ),
+  CellMark.selected => _Dot(
+    color: c.accent,
+    child: Icon(Icons.check_rounded, size: 13, color: c.accentInk),
+  ),
+  CellMark.unselected => Container(
+    width: 20,
+    height: 20,
+    decoration: BoxDecoration(
+      shape: BoxShape.circle,
+      color: Colors.black.withValues(alpha: .2),
+      border: Border.all(color: Colors.white.withValues(alpha: .9), width: 1.5),
+    ),
+  ),
+};
 
-  Widget? _badge(GrColors c) => switch (mark) {
-    CellMark.none => null,
-    CellMark.downloaded => const _Dot(
-      color: GrColors.photoBadgeScrim,
-      child: Icon(Icons.check_rounded, size: 13, color: GrColors.photoBadgeOk),
-    ),
-    CellMark.queued => const _Dot(
-      color: GrColors.photoBadgeScrim,
-      child: Icon(Icons.arrow_downward_rounded, size: 13, color: Colors.white),
-    ),
-    CellMark.selected => _Dot(
-      color: c.accent,
-      child: Icon(Icons.check_rounded, size: 13, color: c.accentInk),
-    ),
-    CellMark.unselected => Container(
-      width: 20,
-      height: 20,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: Colors.black.withValues(alpha: .2),
-        border: Border.all(
-          color: Colors.white.withValues(alpha: .9),
-          width: 1.5,
-        ),
-      ),
-    ),
-  };
+/// How far the download of [shot] is. A shot downloaded before and queued
+/// again shows that it is coming.
+CellMark downloadMark(DownloadEngine engine, String serial, Shot shot) {
+  if (shot.files.any((f) => engine.isFileQueued(serial, f))) {
+    return CellMark.queued;
+  }
+  return engine.isShotDownloaded(serial, shot)
+      ? CellMark.downloaded
+      : CellMark.none;
 }
 
 class _Dot extends StatelessWidget {

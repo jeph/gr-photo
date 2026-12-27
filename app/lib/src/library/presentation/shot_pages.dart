@@ -24,10 +24,15 @@ class PhotoPage extends StatefulWidget {
     required this.onHold,
     required this.onTap,
     super.key,
+    this.doubleClickZooms = false,
   });
 
   final String serial;
   final Shot shot;
+
+  /// A double click zooms in on where it is, and out again. With it a tap
+  /// that is part of one is told late, so it isn't for a page with [onTap].
+  final bool doubleClickZooms;
 
   /// 0 with the photo below the header or in a place of its own, 1 with the
   /// whole screen, where it reaches under the header.
@@ -74,6 +79,21 @@ class _PhotoPageState extends State<PhotoPage> {
     if (zoomed != _zoomed) setState(() => _zoomed = zoomed);
     _reportHold();
   }
+
+  /// About the scale at which a photo in a window shows its own pixels
+  /// \[design\].
+  static const _doubleClickScale = 3.0;
+
+  void _zoomAt(Offset point) => _transform.value = _zoomed
+      ? Matrix4.identity()
+      : (Matrix4.identity()
+          ..translateByDouble(
+            point.dx * (1 - _doubleClickScale),
+            point.dy * (1 - _doubleClickScale),
+            0,
+            1,
+          )
+          ..scaleByDouble(_doubleClickScale, _doubleClickScale, 1, 1));
 
   void _reportHold() => widget.onHold(_zoomed || _fingers.length > 1);
 
@@ -141,11 +161,17 @@ class _PhotoPageState extends State<PhotoPage> {
                   Stack(
                     fit: StackFit.expand,
                     children: [
-                      InteractiveViewer(
-                        transformationController: _transform,
-                        minScale: 1,
-                        maxScale: 6,
-                        child: SizedBox.expand(child: image),
+                      GestureDetector(
+                        excludeFromSemantics: true,
+                        onDoubleTapDown: widget.doubleClickZooms
+                            ? (d) => _zoomAt(d.localPosition)
+                            : null,
+                        child: InteractiveViewer(
+                          transformationController: _transform,
+                          minScale: 1,
+                          maxScale: 6,
+                          child: SizedBox.expand(child: image),
+                        ),
                       ),
                       if (sharpening)
                         _Sharpening(
@@ -242,10 +268,14 @@ class VideoPage extends StatefulWidget {
     required this.active,
     required this.immersed,
     super.key,
+    this.playKey,
   });
 
   final String serial;
   final Shot shot;
+
+  /// Tells of each press of a key that plays and pauses the movie.
+  final Listenable? playKey;
 
   /// Only the page on screen plays.
   final bool active;
@@ -276,6 +306,7 @@ class _VideoPageState extends State<VideoPage> {
   void initState() {
     super.initState();
     _idle = Provided.of(context);
+    widget.playKey?.addListener(_playOrPause);
   }
 
   @override
@@ -308,10 +339,14 @@ class _VideoPageState extends State<VideoPage> {
   void didUpdateWidget(VideoPage old) {
     super.didUpdateWidget(old);
     if (!widget.active) unawaited(_video?.pause());
+    if (old.playKey == widget.playKey) return;
+    old.playKey?.removeListener(_playOrPause);
+    widget.playKey?.addListener(_playOrPause);
   }
 
   @override
   void dispose() {
+    widget.playKey?.removeListener(_playOrPause);
     _movieHold?.release();
     _release?.call();
     _download?.cancel();
@@ -395,6 +430,15 @@ class _VideoPageState extends State<VideoPage> {
     }
   }
 
+  void _playOrPause() {
+    final video = _video;
+    if (video == null) {
+      unawaited(_play());
+    } else if (video.value.isInitialized) {
+      unawaited(video.value.isPlaying ? video.pause() : video.play());
+    }
+  }
+
   void _cancel() {
     _download?.cancel();
     setState(() => _download = null);
@@ -405,8 +449,7 @@ class _VideoPageState extends State<VideoPage> {
     final video = _video;
     if (video != null && video.value.isInitialized) {
       return GestureDetector(
-        onTap: () =>
-            unawaited(video.value.isPlaying ? video.pause() : video.play()),
+        onTap: _playOrPause,
         child: Center(
           child: AspectRatio(
             aspectRatio: video.value.aspectRatio,

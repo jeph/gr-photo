@@ -19,6 +19,8 @@ const Map<String, Object?> _all = {
   'language': 'zh-Hant',
   'albumName': 'Tokyo 2026',
   'saveFolder': {'id': 'content://folder/1', 'name': 'Imports'},
+  'thumbnailSize': 220.5,
+  'shotDetailsShown': false,
 };
 
 /// What is written when a setting is changed and the others never were.
@@ -84,6 +86,8 @@ void _expectDefaults(SettingsController settings) {
   expect(settings.language, isNull);
   expect(settings.albumName, isNull);
   expect(settings.saveFolder, isNull);
+  expect(settings.thumbnailSize, 164);
+  expect(settings.shotDetailsShown, isTrue);
 }
 
 void main() {
@@ -107,6 +111,8 @@ void main() {
     expect(settings.albumName, 'Tokyo 2026');
     expect(settings.saveFolder?.id, 'content://folder/1');
     expect(settings.saveFolder?.name, 'Imports');
+    expect(settings.thumbnailSize, 220.5);
+    expect(settings.shotDetailsShown, isFalse);
 
     settings.theme = AppTheme.paper;
     await settings.flush();
@@ -132,10 +138,9 @@ void main() {
       ..debugLogging = false
       ..language = _languages['zh-Hant']
       ..albumName = 'Tokyo 2026'
-      ..saveFolder = const SaveFolder(
-        id: 'content://folder/1',
-        name: 'Imports',
-      );
+      ..saveFolder = const SaveFolder(id: 'content://folder/1', name: 'Imports')
+      ..thumbnailSize = 220.5
+      ..shotDetailsShown = false;
     await settings.flush();
     expect(await saved(), _all);
 
@@ -151,6 +156,8 @@ void main() {
       'autoDisconnect': 'tenMinutes',
       'connectWhenNearby': false,
       'shootMode': 'liveView',
+      'thumbnailSize': 220.5,
+      'shotDetailsShown': false,
     });
   });
 
@@ -183,6 +190,8 @@ void main() {
       'language': 'zh_Hant',
       'albumName': 'Tokyo 2026',
       'saveFolder': 'Imports',
+      'thumbnailSize': 'big',
+      'shotDetailsShown': 1,
       // Written by a version before the first release.
       'backgroundGeotagging': true,
     });
@@ -194,6 +203,12 @@ void main() {
 
     await settings.flush();
     expect(await saved(), _untouched);
+  });
+
+  test('a thumbnail size out of range is the nearest there is', () async {
+    await files.writeJson('data/settings.json', {'thumbnailSize': 9000});
+    final app = await files.start();
+    expect(app.models.settings.thumbnailSize, thumbnailSizes.max);
   });
 
   test('each choice keeps the name it is saved under', () async {

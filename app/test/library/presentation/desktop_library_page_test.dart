@@ -1,0 +1,793 @@
+import 'dart:async';
+import 'dart:ui' show PointerDeviceKind;
+
+import 'package:flutter/gestures.dart' show kSecondaryButton;
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:gr_camera/gr_camera.dart';
+import 'package:gr_fake_camera/gr_fake_camera.dart';
+import 'package:grphoto/src/connection/presentation/desktop_not_connected.dart';
+import 'package:grphoto/src/downloads/domain/media_saver.dart';
+import 'package:grphoto/src/library/presentation/desktop_library_page.dart';
+import 'package:grphoto/src/library/presentation/desktop_shot_grid.dart';
+import 'package:grphoto/src/library/presentation/desktop_shot_viewer.dart';
+import 'package:grphoto/src/library/presentation/shot_cell.dart';
+import 'package:grphoto/src/library/presentation/shot_pages.dart';
+import 'package:grphoto/src/shared/widgets/desktop_button.dart';
+import 'package:grphoto/src/shared/widgets/desktop_sheet.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../support/test_app.dart';
+
+String _name(int n) => 'R${n.toString().padLeft(7, '0')}';
+
+DateTime _taken(int n) => DateTime(2026, 11, 5, 8).add(Duration(minutes: n));
+
+FakePhoto _jpeg(int n) => FakePhoto('100RICOH', '${_name(n)}.JPG', _taken(n));
+
+List<FakePhoto> _pair(int n) => [
+  _jpeg(n),
+  FakePhoto('100RICOH', '${_name(n)}.DNG', _taken(n)),
+];
+
+FakePhoto _movie(int n) => FakePhoto('100RICOH', '${_name(n)}.MOV', _taken(n));
+
+/// The cell of the shot with number [n]; the grid starts with the highest.
+Finder _cell(int n) => find.byWidgetPredicate(
+  (w) => w is DesktopShotCell && w.shot.base == _name(n),
+);
+
+Finder _key(String key) => find.byKey(Key(key));
+
+/// The Library of a camera holding [photos], all their dates known.
+Future<TestApp> _open(
+  WidgetTester tester,
+  List<FakePhoto> photos, {
+  Size size = const Size(1280, 800),
+  int? downloadBytesPerSecond,
+}) async {
+  final app = (await tester.runAsync(
+    () => createTestApp(
+      config: FakeCameraConfig(
+        bonded: true,
+        httpLatency: Duration.zero,
+        photos: photos,
+        downloadBytesPerSecond: downloadBytesPerSecond,
+      ),
+      saveCamera: true,
+    ),
+  ))!;
+  await app.pumpDesktop(tester, size: size);
+  final model = app.models.library.model;
+  await pumpUntil(tester, () => model.shots != null, reason: 'listing');
+  for (final s in model.shots!) {
+    unawaited(model.ensureInfo(s.primary));
+  }
+  await pumpUntil(
+    tester,
+    () => model.shots!.every((s) => model.info(s.primary) != null),
+    reason: 'every date',
+  );
+  await pumpRounds(tester, 3);
+  return app;
+}
+
+/// The numbers of the shots shown as chosen, highest first.
+List<int> _chosen(WidgetTester tester) => [
+  for (final cell in tester.widgetList<DesktopShotCell>(
+    find.byType(DesktopShotCell),
+  ))
+    if (cell.selected) int.parse(cell.shot.base.substring(1)),
+];
+
+Future<void> _click(
+  WidgetTester tester,
+  Finder finder, {
+  LogicalKeyboardKey? holding,
+}) async {
+  // Longer than a double click.
+  await tester.pump(const Duration(milliseconds: 500));
+  if (holding != null) await tester.sendKeyDownEvent(holding);
+  await tester.tap(finder, kind: PointerDeviceKind.mouse);
+  if (holding != null) await tester.sendKeyUpEvent(holding);
+  await tester.pump();
+}
+
+Future<void> _doubleClick(WidgetTester tester, Finder finder) async {
+  await _click(tester, finder);
+  await tester.pump(const Duration(milliseconds: 60));
+  await tester.tap(finder, kind: PointerDeviceKind.mouse);
+  await pumpRounds(tester, 15);
+}
+
+Future<void> _press(
+  WidgetTester tester,
+  LogicalKeyboardKey key, {
+  LogicalKeyboardKey? holding,
+  int times = 1,
+}) async {
+  if (holding != null) await tester.sendKeyDownEvent(holding);
+  for (var i = 0; i < times; i++) {
+    await tester.sendKeyEvent(key);
+    await tester.pump();
+  }
+  if (holding != null) await tester.sendKeyUpEvent(holding);
+  await pumpRounds(tester, 1);
+}
+
+const LogicalKeyboardKey _up = LogicalKeyboardKey.arrowUp;
+const LogicalKeyboardKey _down = LogicalKeyboardKey.arrowDown;
+const LogicalKeyboardKey _left = LogicalKeyboardKey.arrowLeft;
+const LogicalKeyboardKey _right = LogicalKeyboardKey.arrowRight;
+const LogicalKeyboardKey _shift = LogicalKeyboardKey.shiftLeft;
+const LogicalKeyboardKey _cmd = LogicalKeyboardKey.metaLeft;
+const LogicalKeyboardKey _esc = LogicalKeyboardKey.escape;
+
+Finder get _viewer => find.byType(DesktopShotViewer);
+
+/// The number of the shot the viewer shows.
+int _viewed(WidgetTester tester) {
+  final page = tester.widget(
+    find.byWidgetPredicate((w) => w is PhotoPage || w is VideoPage),
+  );
+  final shot = page is PhotoPage ? page.shot : (page as VideoPage).shot;
+  return int.parse(shot.base.substring(1));
+}
+
+Future<void> _saved(WidgetTester tester, TestApp app, int count) => pumpUntil(
+  tester,
+  () =>
+      app.media.shots.length == count && app.models.library.engine.jobs.isEmpty,
+  reason: '$count shots saved',
+);
+
+/// The label of the button with [key].
+String _label(WidgetTester tester, String key) => tester
+    .widget<DesktopButton>(
+      find.descendant(
+        of: _key(key),
+        matching: find.byType(DesktopButton),
+        matchRoot: true,
+      ),
+    )
+    .label;
+
+void main() {
+  testWidgets('clicks and keys choose shots as in any list of files', (
+    tester,
+  ) async {
+    // Four in a line: 12 11 10 9 / 8 7 6 5 / 4 3 2 1.
+    final app = await _open(tester, [for (var n = 1; n <= 12; n++) _jpeg(n)]);
+    expect(_chosen(tester), isEmpty);
+    expect(_label(tester, 'library-download'), 'Download');
+
+    await _click(tester, _cell(10));
+    expect(_chosen(tester), [10]);
+    await _click(tester, _cell(7), holding: _cmd);
+    expect(_chosen(tester), [10, 7]);
+    expect(_label(tester, 'library-download'), 'Download 2');
+    await _click(tester, _cell(5), holding: _shift);
+    expect(_chosen(tester), [10, 7, 6, 5]);
+    await _click(tester, _cell(10), holding: _cmd);
+    expect(_chosen(tester), [7, 6, 5]);
+    await _click(tester, _cell(9));
+    expect(_chosen(tester), [9]);
+
+    await _press(tester, _right);
+    expect(_chosen(tester), [8]);
+    await _press(tester, _down);
+    expect(_chosen(tester), [4]);
+    await _press(tester, _up, times: 2);
+    expect(_chosen(tester), [12]);
+    await _press(tester, _down, holding: _shift);
+    expect(_chosen(tester), [12, 11, 10, 9, 8]);
+    await _press(tester, _left, holding: _shift);
+    expect(_chosen(tester), [12, 11, 10, 9]);
+
+    await _press(tester, LogicalKeyboardKey.keyA, holding: _cmd);
+    expect(_chosen(tester), hasLength(12));
+    await _press(tester, _esc);
+    expect(_chosen(tester), isEmpty);
+    // Also after another page was shown.
+    await tester.tap(_key('sidebar-looks'));
+    await pumpRounds(tester, 2);
+    await tester.tap(_key('sidebar-library'));
+    await pumpRounds(tester, 2);
+    await chooseMenuItem(tester, 'Select All');
+    expect(_chosen(tester), hasLength(12));
+    await _click(tester, _cell(3));
+    // Beside the shots.
+    await tester.tapAt(const Offset(600, 700));
+    await tester.pump();
+    expect(_chosen(tester), isEmpty);
+    await app.dispose();
+  }, variant: onMac);
+
+  testWidgets('the grid scrolls to the shot the keys choose, and not under '
+      'the mouse', (tester) async {
+    final app = await _open(tester, [for (var n = 1; n <= 80; n++) _jpeg(n)]);
+    final list = tester.state<ScrollableState>(
+      find.descendant(
+        of: find.byType(DesktopShotGrid),
+        matching: find.byType(Scrollable),
+      ),
+    );
+    await _press(tester, _down, times: 13);
+    expect(_chosen(tester), [32]);
+    final view = tester.getRect(find.byType(DesktopShotGrid));
+    Rect cell(int n) => tester.getRect(_cell(n));
+    expect(cell(32).bottom, lessThanOrEqualTo(view.bottom));
+    await _press(tester, _up, times: 8);
+    expect(_chosen(tester), [64]);
+    // Clear of the day's label, which stays at the top.
+    expect(cell(64).top, greaterThan(view.top + 30));
+    expect(_cell(64).hitTestable(), findsOneWidget);
+
+    list.position.jumpTo(list.position.pixels + 60);
+    await tester.pump();
+    final before = list.position.pixels;
+    final cut = cell(64);
+    expect(cut.top, lessThan(view.top + 43));
+    await tester.tapAt(cut.bottomCenter - const Offset(0, 20));
+    await pumpRounds(tester, 3);
+    expect(list.position.pixels, before);
+
+    // Bigger thumbnails keep the photos there are to see.
+    app.models.settings.thumbnailSize = 300;
+    await pumpRounds(tester, 3);
+    expect(_cell(64), findsOneWidget);
+    await app.dispose();
+  }, variant: onMac);
+
+  testWidgets('from right to left the left arrow goes on to the next shot', (
+    tester,
+  ) async {
+    final app = (await tester.runAsync(
+      () => createTestApp(
+        config: FakeCameraConfig(
+          bonded: true,
+          photos: [_jpeg(1), _jpeg(2), _jpeg(3)],
+        ),
+        saveCamera: true,
+      ),
+    ))!;
+    setWindowSize(tester, const Size(1056, 748));
+    await app.pumpWithin(
+      tester,
+      const Directionality(
+        textDirection: TextDirection.rtl,
+        child: DesktopLibraryPage(),
+      ),
+    );
+    unawaited(app.models.connection.connectTo('1234567'));
+    await pumpUntilFound(tester, _cell(3));
+    await _click(tester, _cell(3));
+    await _press(tester, _left);
+    expect(_chosen(tester), [2]);
+    expect(
+      tester.getCenter(_cell(2)).dx,
+      lessThan(tester.getCenter(_cell(3)).dx),
+    );
+    await app.dispose();
+  }, variant: onMac);
+
+  testWidgets('a shot opens with a double click, Return or Space; the viewer '
+      'moves with keys, buttons and the strip, and gives back the shot it '
+      'showed', (tester) async {
+    final app = await _open(tester, [for (var n = 1; n <= 60; n++) _jpeg(n)]);
+    await _doubleClick(tester, _cell(59));
+    expect(_viewer, findsOneWidget);
+    expect(_viewed(tester), 59);
+    await _press(tester, _right);
+    expect(_viewed(tester), 58);
+    await _press(tester, _left, times: 3);
+    expect(_viewed(tester), 60, reason: 'stops at the first shot');
+    expect(_key('desktop-viewer-previous').hitTestable(), findsNothing);
+    await tester.tap(_key('desktop-viewer-next'));
+    await tester.pump();
+    expect(_viewed(tester), 59);
+    await tester.tap(
+      find.descendant(
+        of: _viewer,
+        matching: find.bySemanticsLabel('JPEG ${_name(55)}.JPG'),
+      ),
+    );
+    await tester.pump();
+    expect(_viewed(tester), 55);
+
+    await _press(tester, _right, times: 30);
+    await _press(tester, _esc);
+    await pumpRounds(tester, 15);
+    expect(_viewer, findsNothing);
+    expect(_chosen(tester), [25]);
+    expect(_cell(25).hitTestable(), findsOneWidget);
+
+    for (final key in [LogicalKeyboardKey.enter, LogicalKeyboardKey.space]) {
+      await _press(tester, key);
+      await pumpRounds(tester, 15);
+      expect(_viewed(tester), 25);
+      await _press(tester, key);
+      await pumpRounds(tester, 15);
+      expect(_viewer, findsNothing);
+    }
+    await app.dispose();
+  }, variant: onMac);
+
+  testWidgets('a double click in the viewer zooms in where it is, and out '
+      'again', (tester) async {
+    final app = await _open(tester, [_jpeg(1)]);
+    await _doubleClick(tester, _cell(1));
+    final photo = find.byType(InteractiveViewer);
+    double scale() => tester
+        .widget<InteractiveViewer>(photo)
+        .transformationController!
+        .value
+        .getMaxScaleOnAxis();
+    expect(scale(), 1);
+    await _doubleClick(tester, photo);
+    expect(scale(), greaterThan(1));
+    await _doubleClick(tester, photo);
+    expect(scale(), 1);
+    await app.dispose();
+  }, variant: onMac);
+
+  testWidgets('Space plays a movie in the viewer instead of closing it', (
+    tester,
+  ) async {
+    final app = await _open(
+      tester,
+      [_movie(1)],
+      // Slow enough to see that it is being copied.
+      downloadBytesPerSecond: 100000,
+    );
+    await _doubleClick(tester, _cell(1));
+    expect(find.byType(LinearProgressIndicator), findsNothing);
+    await _press(tester, LogicalKeyboardKey.space);
+    expect(_viewer, findsOneWidget);
+    await pumpUntilFound(
+      tester,
+      find.descendant(of: _viewer, matching: find.text('Cancel')),
+    );
+    await _press(tester, _esc);
+    await pumpRounds(tester, 15);
+    expect(_viewer, findsNothing);
+    await app.dispose();
+  }, variant: onMac);
+
+  testWidgets('a shot deleted on the camera leaves the viewer, which closes '
+      'with the last one', (tester) async {
+    final app = await _open(tester, [_jpeg(1), _jpeg(2), _jpeg(3)]);
+    await _click(tester, _cell(2));
+    await _press(tester, LogicalKeyboardKey.enter);
+    await pumpRounds(tester, 15);
+    void delete(int n) =>
+        app.camera.removePhoto(GrPhotoPath('100RICOH', '${_name(n)}.JPG'));
+    delete(2);
+    await pumpUntil(tester, () => _viewed(tester) == 1, reason: 'the next');
+    await _press(tester, _left);
+    expect(_viewed(tester), 3);
+    delete(3);
+    await pumpUntil(tester, () => _viewed(tester) == 1, reason: 'the last');
+    delete(1);
+    await pumpUntil(
+      tester,
+      () => _viewer.evaluate().isEmpty,
+      reason: 'the viewer closed',
+    );
+    await pumpUntilFound(tester, _key('library-empty'));
+    await app.dispose();
+  }, variant: onMac);
+
+  testWidgets('in the viewer a downloaded shot stays although the filter '
+      'leaves it out; the grid then has its neighbour', (tester) async {
+    final app = await _open(tester, [_jpeg(1), _jpeg(2), _jpeg(3)]);
+    await tester.tap(find.text('Not downloaded'));
+    await _doubleClick(tester, _cell(2));
+    await tester.tap(_key('desktop-viewer-download'));
+    await _saved(tester, app, 1);
+    await pumpRounds(tester, 5);
+    expect(_viewed(tester), 2);
+    await _press(tester, _esc);
+    await pumpRounds(tester, 15);
+    expect(_cell(2), findsNothing);
+    expect(_cell(3), findsOneWidget);
+    expect(_chosen(tester), isEmpty);
+    await app.dispose();
+  }, variant: onMac);
+
+  testWidgets('filters leave out what does not match, also from the shots '
+      'chosen', (tester) async {
+    final app = await _open(tester, [_movie(3), ..._pair(2), _jpeg(1)]);
+    await _press(tester, LogicalKeyboardKey.keyA, holding: _cmd);
+    expect(_chosen(tester), [3, 2, 1]);
+    await tester.tap(find.text('Video'));
+    await tester.pump();
+    expect(_chosen(tester), [3]);
+    expect(_cell(1), findsNothing);
+    await tester.tap(find.text('All'));
+    await tester.pump();
+    expect(_chosen(tester), [3]);
+    await app.dispose();
+  }, variant: onMac);
+
+  testWidgets('a narrow window has the filters in a menu', (tester) async {
+    final app = await _open(tester, [
+      _movie(2),
+      _jpeg(1),
+    ], size: const Size(960, 640));
+    expect(find.text('Video'), findsNothing);
+    await tester.tap(_key('library-filter'));
+    await pumpRounds(tester, 10);
+    await tester.tap(find.textContaining('Video'));
+    await pumpRounds(tester, 10);
+    expect(_cell(1), findsNothing);
+    expect(_cell(2), findsOneWidget);
+    await app.dispose();
+  }, variant: onMac);
+
+  testWidgets('a pair asks which of its files to download; the shot is then '
+      'marked', (tester) async {
+    final app = await _open(tester, [..._pair(2), _jpeg(1)]);
+    await _click(tester, _cell(2));
+    await tester.tap(_key('library-download'));
+    await pumpRounds(tester, 10);
+    expect(app.media.shots, isEmpty);
+    await tester.tap(
+      find.descendant(
+        of: find.byType(MenuItemButton),
+        matching: find.textContaining(RegExp(r'^RAW($| ·)')),
+      ),
+    );
+    await _saved(tester, app, 1);
+    expect(app.media.shots.single.names, ['${_name(2)}.DNG']);
+
+    await _click(tester, _cell(1));
+    await tester.tap(_key('library-download'));
+    await _saved(tester, app, 2);
+    await pumpRounds(tester, 2);
+    expect(tester.widget<DesktopShotCell>(_cell(1)).mark, CellMark.downloaded);
+    expect(_label(tester, 'library-download'), 'Download again');
+    await app.dispose();
+  }, variant: onMac);
+
+  testWidgets('several shots download the files chosen in the panel, and '
+      'without it those chosen from the button', (tester) async {
+    final app = await _open(tester, [_movie(3), ..._pair(2), _jpeg(1)]);
+    await _press(tester, LogicalKeyboardKey.keyA, holding: _cmd);
+    await pumpUntilFound(tester, find.textContaining('4 files · '));
+    expect(find.text('Saves to Pictures/GR Photo Dev'), findsOneWidget);
+    await tester.tap(find.text('RAW').last);
+    await pumpRounds(tester, 1);
+    expect(find.textContaining('2 files'), findsOneWidget);
+    await tester.tap(_key('library-download'));
+    await _saved(tester, app, 2);
+    expect(
+      [for (final s in app.media.shots) ...s.names],
+      ['${_name(3)}.MOV', '${_name(2)}.DNG'],
+    );
+
+    await tester.tap(_key('library-info'));
+    await pumpRounds(tester, 2);
+    expect(find.textContaining('Saves to'), findsNothing);
+    await tester.tap(_key('library-download'));
+    await pumpRounds(tester, 10);
+    await tester.tap(find.widgetWithText(MenuItemButton, 'JPEG'));
+    await pumpUntil(
+      tester,
+      () => app.media.shots.any((s) => s.names.contains('${_name(1)}.JPG')),
+      reason: 'the JPEGs saved',
+    );
+    await app.dispose();
+  }, variant: onMac);
+
+  testWidgets('a choice of JPEG for some shots does not leave a RAW out of '
+      'others', (tester) async {
+    final app = await _open(tester, [
+      FakePhoto('100RICOH', '${_name(4)}.DNG', _taken(4)),
+      _movie(3),
+      _jpeg(2),
+      _jpeg(1),
+    ]);
+    await _press(tester, LogicalKeyboardKey.keyA, holding: _cmd);
+    await tester.tap(find.text('JPEG').last);
+    await tester.pump();
+    expect(find.textContaining('3 files'), findsOneWidget);
+
+    await _click(tester, _cell(4));
+    await _click(tester, _cell(3), holding: _shift);
+    expect(find.textContaining('2 files'), findsOneWidget);
+    await tester.tap(_key('library-download'));
+    await _saved(tester, app, 2);
+    expect(
+      [for (final s in app.media.shots) ...s.names],
+      ['${_name(4)}.DNG', '${_name(3)}.MOV'],
+    );
+    await app.dispose();
+  }, variant: onMac);
+
+  testWidgets('Open opens the shot clicked, or one that is chosen', (
+    tester,
+  ) async {
+    final app = await _open(tester, [for (var n = 1; n <= 6; n++) _jpeg(n)]);
+    await _press(tester, LogicalKeyboardKey.keyA, holding: _cmd);
+    await tester.tap(_cell(3), buttons: kSecondaryButton);
+    await pumpRounds(tester, 10);
+    await tester.tap(find.widgetWithText(MenuItemButton, 'Open'));
+    await pumpRounds(tester, 15);
+    expect(_viewed(tester), 3);
+    await _press(tester, _esc);
+    await pumpRounds(tester, 15);
+
+    // The shot clicked last is not chosen any more.
+    await _click(tester, _cell(5));
+    await _click(tester, _cell(4), holding: _cmd);
+    await _click(tester, _cell(4), holding: _cmd);
+    expect(_chosen(tester), [5]);
+    await tester.tap(_key('panel-open'));
+    await pumpRounds(tester, 15);
+    expect(_viewed(tester), 5);
+    await app.dispose();
+  }, variant: onMac);
+
+  testWidgets('the shot the viewer showed is on the screen afterwards, also '
+      'when shots arrived or the window got smaller', (tester) async {
+    final app = await _open(tester, [for (var n = 1; n <= 40; n++) _jpeg(n)]);
+    // In the last line that is all there.
+    await _click(tester, _cell(24));
+    await _press(tester, LogicalKeyboardKey.enter);
+    await pumpRounds(tester, 15);
+    for (var n = 41; n <= 48; n++) {
+      app.camera.addPhoto(_jpeg(n));
+    }
+    await pumpUntil(
+      tester,
+      () => app.models.library.model.shots!.length == 48,
+      reason: 'the new shots',
+    );
+    await _press(tester, _esc);
+    await pumpRounds(tester, 15);
+    expect(_chosen(tester), [24]);
+    expect(_cell(24).hitTestable(), findsOneWidget);
+
+    await _press(tester, LogicalKeyboardKey.enter);
+    await pumpRounds(tester, 15);
+    tester.view.physicalSize = const Size(1060, 640);
+    await pumpRounds(tester, 2);
+    await _press(tester, _esc);
+    await pumpRounds(tester, 15);
+    expect(_cell(24).hitTestable(), findsOneWidget);
+    await app.dispose();
+  }, variant: onMac);
+
+  testWidgets('shots of a new day push the others down without loading them '
+      'again, and nor does a wider window', (tester) async {
+    final app = await _open(tester, [for (var n = 1; n <= 8; n++) _jpeg(n)]);
+    State cell(int n) => tester.state(_cell(n));
+    final before = [for (var n = 1; n <= 8; n++) cell(n)];
+    for (var n = 9; n <= 12; n++) {
+      app.camera.addPhoto(
+        FakePhoto('100RICOH', '${_name(n)}.JPG', DateTime(2026, 11, 7, 8, n)),
+      );
+    }
+    final model = app.models.library.model;
+    await pumpUntil(
+      tester,
+      () =>
+          model.shots!.length == 12 &&
+          model.shots!.every((s) => model.info(s.primary) != null),
+      reason: 'the new day',
+    );
+    await pumpRounds(tester, 3);
+    expect([for (var n = 1; n <= 8; n++) cell(n)], before);
+
+    Size decoded() => tester.widget<DesktopShotCell>(_cell(12)).decodeSize;
+    final size = decoded();
+    final width = tester.getSize(_cell(12)).width;
+    tester.view.physicalSize = const Size(1300, 800);
+    await tester.pump();
+    expect(tester.getSize(_cell(12)).width, greaterThan(width));
+    expect(decoded(), size);
+    expect(size.width, greaterThanOrEqualTo(width));
+    await app.dispose();
+  }, variant: onMac);
+
+  testWidgets('a right click chooses the shot under it, or keeps the ones '
+      'chosen, and offers what can be done', (tester) async {
+    final app = await _open(tester, [_jpeg(3), ..._pair(2), _jpeg(1)]);
+    await _click(tester, _cell(1));
+    await tester.tap(_cell(2), buttons: kSecondaryButton);
+    await pumpRounds(tester, 10);
+    expect(_chosen(tester), [2]);
+    expect(find.text('Download JPEG and RAW'), findsOneWidget);
+    await tester.tap(find.text('Download JPEG'));
+    await _saved(tester, app, 1);
+    expect(app.media.shots.single.names, ['${_name(2)}.JPG']);
+
+    await _click(tester, _cell(3), holding: _shift);
+    expect(_chosen(tester), [3, 2]);
+    await tester.tap(_cell(3), buttons: kSecondaryButton);
+    await pumpRounds(tester, 10);
+    expect(_chosen(tester), [3, 2]);
+    await tester.tap(find.widgetWithText(MenuItemButton, 'Open'));
+    await pumpRounds(tester, 15);
+    expect(_viewed(tester), 3);
+    await app.dispose();
+  }, variant: onMac);
+
+  testWidgets('the panel tells a shot’s facts and saves its look', (
+    tester,
+  ) async {
+    final app = await _open(tester, [
+      for (final p in _pair(1))
+        FakePhoto(
+          p.dir,
+          p.file,
+          p.dateTime,
+          imageControl: FakeLook.presets.first.data,
+        ),
+    ]);
+    expect(
+      find.text('Click a photo or video to see its details.'),
+      findsOneWidget,
+    );
+    await _click(tester, _cell(1));
+    expect(find.text(_name(1)), findsOneWidget);
+    expect(find.text('RAW+JPEG'), findsNWidgets(2));
+    // Both files' together, though the grid needs only the JPEG's.
+    await pumpUntil(
+      tester,
+      () => find.text('…').evaluate().isEmpty,
+      reason: 'the size',
+    );
+    await tapWhenReady(tester, _key('desktop-save-look'));
+    await pumpUntilFound(tester, find.byType(TextField));
+    await tester.tap(find.text('Save').last);
+    await pumpUntil(
+      tester,
+      () => app.models.looks.looks.isNotEmpty,
+      reason: 'the look saved',
+    );
+    await app.dispose();
+  }, variant: onMac);
+
+  testWidgets('the thumbnail size and the panel are remembered', (
+    tester,
+  ) async {
+    final app = await _open(tester, [_jpeg(1), _jpeg(2)]);
+    final settings = app.models.settings;
+    final small = tester.getSize(_cell(1)).width;
+    await tester.drag(_key('library-thumbnail-size'), const Offset(60, 0));
+    await tester.pump();
+    expect(tester.getSize(_cell(1)).width, greaterThan(small));
+    expect(settings.thumbnailSize, greaterThan(164));
+
+    await _press(tester, LogicalKeyboardKey.keyI, holding: _cmd);
+    expect(settings.shotDetailsShown, isFalse);
+    expect(
+      find.text('Click a photo or video to see its details.'),
+      findsNothing,
+    );
+    await app.dispose();
+  }, variant: onMac);
+
+  testWidgets('Refresh in the menu bar reads the listing again, and connects '
+      'when there is no camera', (tester) async {
+    final app = await _open(tester, [_jpeg(1)]);
+    final model = app.models.library.model;
+    VoidCallback? refresh() => menuItem(tester, 'Refresh').onSelected;
+
+    refresh()!();
+    expect(model.refreshing, isTrue);
+    await pumpUntil(tester, () => !model.refreshing, reason: 'the listing');
+
+    unawaited(app.models.connection.disconnect());
+    await pumpUntilFound(tester, find.byType(DesktopNotConnected));
+    // The photos read before stay.
+    expect(_cell(1), findsOneWidget);
+    refresh()!();
+    await pumpUntil(tester, () => model.connected, reason: 'connected');
+    expect(find.byType(DesktopNotConnected), findsNothing);
+
+    await tester.tap(_key('sidebar-looks'));
+    await pumpRounds(tester, 2);
+    expect(refresh(), isNull);
+    await app.dispose();
+  }, variant: onMac);
+
+  testWidgets('without photos yet, joining shows its steps and can be '
+      'cancelled', (tester) async {
+    final app = (await tester.runAsync(
+      () => createTestApp(
+        config: const FakeCameraConfig(
+          bonded: true,
+          joinDelay: Duration(seconds: 20),
+        ),
+        saveCamera: true,
+      ),
+    ))!;
+    await app.pumpDesktop(tester);
+    await pumpUntilFound(tester, _key('library-joining'));
+    await pumpUntilFound(tester, find.text('Connected via Bluetooth'));
+    await tester.tap(_key('library-joining-cancel'));
+    await pumpUntilFound(tester, find.byType(DesktopNotConnected));
+    expect(_key('library-joining'), findsNothing);
+    await app.dispose();
+  }, variant: onMac);
+
+  testWidgets('an empty card and an empty filter say so', (tester) async {
+    final app = await _open(tester, [_jpeg(1)]);
+    await tester.tap(find.text('RAW'));
+    await tester.pump();
+    expect(_key('library-empty'), findsOneWidget);
+    await tester.tap(find.text('Not downloaded'));
+    await tester.pump();
+    await _click(tester, _cell(1));
+    await tester.tap(_key('library-download'));
+    await _saved(tester, app, 1);
+    await pumpUntilFound(tester, find.text('Every photo is on your Mac.'));
+    await app.dispose();
+  }, variant: onMac);
+
+  testWidgets('the sidebar’s download box opens the queue, to pause, go on '
+      'and cancel', (tester) async {
+    final app = await _open(tester, [
+      for (var n = 1; n <= 4; n++) _jpeg(n),
+    ], downloadBytesPerSecond: 40000);
+    final engine = app.models.library.engine;
+    await _press(tester, LogicalKeyboardKey.keyA, holding: _cmd);
+    await tester.tap(_key('library-download'));
+    await tapWhenReady(tester, _key('sidebar-downloads'));
+    final sheet = find.byType(DesktopSheet);
+    Finder inSheet(Finder f) => find.descendant(of: sheet, matching: f);
+    await pumpUntilFound(tester, inSheet(find.text('${_name(4)}.JPG')));
+
+    await tester.tap(inSheet(find.text('Pause')));
+    await tester.pump();
+    expect(engine.paused, isTrue);
+    await tester.tap(inSheet(find.text('Resume')));
+    await tester.pump();
+    expect(engine.paused, isFalse);
+
+    final row = inSheet(find.text('${_name(1)}.JPG'));
+    await tester.tap(inSheet(find.byIcon(Icons.close_rounded)).last);
+    await pumpUntil(tester, () => row.evaluate().isEmpty, reason: 'cancelled');
+    expect(engine.jobs, hasLength(3));
+    await tester.tap(inSheet(find.text('Cancel all')));
+    await pumpUntil(tester, () => engine.jobs.isEmpty, reason: 'none left');
+    expect(inSheet(find.text('Pause')), findsNothing);
+    await tester.tap(inSheet(find.text('Close')));
+    await pumpRounds(tester, 15);
+    expect(sheet, findsNothing);
+    await app.dispose();
+  }, variant: onMac);
+
+  testWidgets('a folder downloads can no longer be saved to is told of on '
+      'any page', (tester) async {
+    final app = await _open(tester, [_jpeg(1)]);
+    app.media.failWith = const MediaSaveException(
+      MediaSaveFailure.folderUnavailable,
+    );
+    await _click(tester, _cell(1));
+    await tester.tap(_key('library-download'));
+    await tester.tap(_key('sidebar-looks'));
+    await pumpUntil(
+      tester,
+      () => find.byType(Dialog).evaluate().isNotEmpty,
+      reason: 'the dialog',
+    );
+    expect(find.text("Can't save to the folder"), findsOneWidget);
+    await app.dispose();
+  }, variant: onMac);
+
+  testWidgets('the viewer keeps clear of the window’s buttons, which a full '
+      'screen does not have', (tester) async {
+    final app = await _open(tester, [_jpeg(1)]);
+    await _doubleClick(tester, _cell(1));
+    double left() => tester.getRect(_key('desktop-viewer-back')).left;
+    expect(left(), greaterThanOrEqualTo(84));
+    app.desktopWindow!.fullScreen.value = true;
+    await tester.pump();
+    expect(left(), lessThan(84));
+    await app.dispose();
+  }, variant: onMac);
+}
