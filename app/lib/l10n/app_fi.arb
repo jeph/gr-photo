@@ -823,6 +823,8 @@
   "shootWbManual": "Manuaalinen",
   "shootWbMultiAuto": "Multi-P Auto",
   "shootWbShade": "Varjo",
+  "sidebarCollapse": "Pienennä sivupalkki",
+  "sidebarExpand": "Laajenna sivupalkki",
   "updateAvailable": "GR Photo {version} on saatavilla",
   "updateCheck": "Tarkista nyt",
   "updateChecking": "Tarkistetaan päivityksiä…",

@@ -823,6 +823,8 @@
   "shootWbManual": "Manual",
   "shootWbMultiAuto": "Auto multipadrão",
   "shootWbShade": "Sombra",
+  "sidebarCollapse": "Recolher barra lateral",
+  "sidebarExpand": "Expandir barra lateral",
   "updateAvailable": "O GR Photo {version} está disponível",
   "updateCheck": "Procurar agora",
   "updateChecking": "A procurar atualizações…",

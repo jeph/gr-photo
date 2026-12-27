@@ -823,6 +823,8 @@
   "shootWbManual": "Χειροκίνητο",
   "shootWbMultiAuto": "Multi-P Auto",
   "shootWbShade": "Σκιά",
+  "sidebarCollapse": "Σύμπτυξη πλαϊνής στήλης",
+  "sidebarExpand": "Ανάπτυξη πλαϊνής στήλης",
   "updateAvailable": "Το GR Photo {version} είναι διαθέσιμο",
   "updateCheck": "Έλεγχος τώρα",
   "updateChecking": "Έλεγχος για ενημερώσεις…",

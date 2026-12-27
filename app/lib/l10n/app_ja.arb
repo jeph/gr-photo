@@ -823,6 +823,8 @@
   "shootWbManual": "マニュアル",
   "shootWbMultiAuto": "マルチパターンオート",
   "shootWbShade": "日陰",
+  "sidebarCollapse": "サイドバーを折りたたむ",
+  "sidebarExpand": "サイドバーを展開",
   "updateAvailable": "GR Photo {version} が利用できます",
   "updateCheck": "今すぐ確認",
   "updateChecking": "更新を確認中…",

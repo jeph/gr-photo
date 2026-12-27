@@ -823,6 +823,8 @@
   "shootWbManual": "Manuel",
   "shootWbMultiAuto": "Multi-P Auto",
   "shootWbShade": "Skygge",
+  "sidebarCollapse": "Fold indholdsoversigt sammen",
+  "sidebarExpand": "Fold indholdsoversigt ud",
   "updateAvailable": "GR Photo {version} er tilgængelig",
   "updateCheck": "Søg nu",
   "updateChecking": "Søger efter opdateringer…",

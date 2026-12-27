@@ -1,10 +1,10 @@
 import 'package:grphoto/src/shared/theme/tokens.dart';
-import 'package:grphoto/src/shared/widgets/desktop_scaffold.dart';
+import 'package:grphoto/src/shared/widgets/desktop_sidebar_mode.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Something the foot of the desktop sidebar says while it goes on, such as a
 /// download. [child] has the width of an icon where the sidebar is a rail
-/// ([isNarrowDesktop]).
+/// ([DesktopSidebarMode.rail]).
 class DesktopSidebarBox extends StatelessWidget {
   const new({required this.child, super.key, this.hovered = false});
 
@@ -18,7 +18,7 @@ class DesktopSidebarBox extends StatelessWidget {
     final c = GrColors.of(context);
     final color = c.brightness == Brightness.light ? c.bg : c.s2;
     return Container(
-      padding: isNarrowDesktop(context)
+      padding: DesktopSidebarMode.of(context).rail
           ? const EdgeInsets.symmetric(horizontal: 8, vertical: 10)
           : const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(

@@ -83,6 +83,7 @@ final class Settings {
     this.galleryHeight,
     this.shotDetailsShown,
     this.shotDetailsWidth,
+    this.sidebarCollapsed,
     this.askBeforeOffline,
   });
 
@@ -99,6 +100,7 @@ final class Settings {
   final double? galleryHeight;
   final bool? shotDetailsShown;
   final double? shotDetailsWidth;
+  final bool? sidebarCollapsed;
   final bool? askBeforeOffline;
 
   /// Settings that can be null are functions, so that they can be set to
@@ -117,6 +119,7 @@ final class Settings {
     double? galleryHeight,
     bool? shotDetailsShown,
     double? shotDetailsWidth,
+    bool? sidebarCollapsed,
     bool? askBeforeOffline,
   }) => Settings(
     theme: theme ?? this.theme,
@@ -132,6 +135,7 @@ final class Settings {
     galleryHeight: galleryHeight ?? this.galleryHeight,
     shotDetailsShown: shotDetailsShown ?? this.shotDetailsShown,
     shotDetailsWidth: shotDetailsWidth ?? this.shotDetailsWidth,
+    sidebarCollapsed: sidebarCollapsed ?? this.sidebarCollapsed,
     askBeforeOffline: askBeforeOffline ?? this.askBeforeOffline,
   );
 }
@@ -207,6 +211,10 @@ final class SettingsController extends ChangeNotifier {
   /// until then. The page may have less room for them.
   double? get shotDetailsWidth => _settings.shotDetailsWidth;
 
+  /// The user made the desktop window's sidebar a rail of icons, which it is
+  /// in a narrow window anyway.
+  bool get sidebarCollapsed => _settings.sidebarCollapsed ?? false;
+
   /// Ask before joining the camera's Wi-Fi takes a computer offline
   /// (`ConnectionController.offlineQuestion`).
   bool get askBeforeOffline => _settings.askBeforeOffline ?? true;
@@ -244,6 +252,8 @@ final class SettingsController extends ChangeNotifier {
       _update(_settings.copyWith(shotDetailsShown: v));
   set shotDetailsWidth(double? v) =>
       _update(_settings.copyWith(shotDetailsWidth: v));
+  set sidebarCollapsed(bool v) =>
+      _update(_settings.copyWith(sidebarCollapsed: v));
   set askBeforeOffline(bool v) =>
       _update(_settings.copyWith(askBeforeOffline: v));
 

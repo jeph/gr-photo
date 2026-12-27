@@ -823,6 +823,8 @@
   "shootWbManual": "Ручной",
   "shootWbMultiAuto": "Мульти-авто",
   "shootWbShade": "Тень",
+  "sidebarCollapse": "Свернуть боковое меню",
+  "sidebarExpand": "Развернуть боковое меню",
   "updateAvailable": "Доступна версия GR Photo {version}",
   "updateCheck": "Проверить сейчас",
   "updateChecking": "Поиск обновлений…",

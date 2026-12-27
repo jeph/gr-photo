@@ -823,6 +823,8 @@
   "shootWbManual": "Manuell",
   "shootWbMultiAuto": "Multi-P-Auto",
   "shootWbShade": "Schatten",
+  "sidebarCollapse": "Seitenleiste einklappen",
+  "sidebarExpand": "Seitenleiste ausklappen",
   "updateAvailable": "GR Photo {version} ist verfügbar",
   "updateCheck": "Jetzt suchen",
   "updateChecking": "Suche nach Updates…",

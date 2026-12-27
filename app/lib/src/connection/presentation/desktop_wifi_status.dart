@@ -4,8 +4,8 @@ import 'package:grphoto/src/connection/domain/connection_controller.dart';
 import 'package:grphoto/src/shared/scope.dart';
 import 'package:grphoto/src/shared/theme/tokens.dart';
 import 'package:grphoto/src/shared/widgets/desktop_pressable.dart';
-import 'package:grphoto/src/shared/widgets/desktop_scaffold.dart';
 import 'package:grphoto/src/shared/widgets/desktop_sidebar_box.dart';
+import 'package:grphoto/src/shared/widgets/desktop_sidebar_mode.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// At the foot of the desktop sidebar while the computer is on the camera's
@@ -71,7 +71,7 @@ class DesktopWifiStatus extends StatelessWidget {
   }) {
     final c = GrColors.of(context);
     final l10n = context.l10n;
-    if (isNarrowDesktop(context)) {
+    if (DesktopSidebarMode.of(context).rail) {
       return DesktopPressable(
         onPressed: onShowCamera,
         radius: DesktopSidebarBox.radius,

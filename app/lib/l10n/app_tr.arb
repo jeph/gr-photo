@@ -823,6 +823,8 @@
   "shootWbManual": "Manuel",
   "shootWbMultiAuto": "Çoklu Otomatik",
   "shootWbShade": "Gölge",
+  "sidebarCollapse": "Kenar çubuğunu daralt",
+  "sidebarExpand": "Kenar çubuğunu genişlet",
   "updateAvailable": "GR Photo {version} kullanıma sunuldu",
   "updateCheck": "Şimdi denetle",
   "updateChecking": "Güncellemeler denetleniyor…",

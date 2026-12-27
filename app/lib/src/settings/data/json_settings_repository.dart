@@ -31,6 +31,7 @@ final class JsonSettingsRepository implements SettingsRepository {
   static const _galleryHeightKey = 'galleryHeight';
   static const _shotDetailsShownKey = 'shotDetailsShown';
   static const _shotDetailsWidthKey = 'shotDetailsWidth';
+  static const _sidebarCollapsedKey = 'sidebarCollapsed';
   static const _askBeforeOfflineKey = 'askBeforeOffline';
 
   @override
@@ -44,6 +45,7 @@ final class JsonSettingsRepository implements SettingsRepository {
     final galleryHeight = json[_galleryHeightKey];
     final shotDetailsShown = json[_shotDetailsShownKey];
     final shotDetailsWidth = json[_shotDetailsWidthKey];
+    final sidebarCollapsed = json[_sidebarCollapsedKey];
     final askBeforeOffline = json[_askBeforeOfflineKey];
     return const Settings().copyWith(
       theme: AppTheme.values.asNameMap()[json[_themeKey]],
@@ -72,6 +74,7 @@ final class JsonSettingsRepository implements SettingsRepository {
       shotDetailsWidth: shotDetailsWidth is num
           ? shotDetailsWidth.toDouble()
           : null,
+      sidebarCollapsed: sidebarCollapsed is bool ? sidebarCollapsed : null,
       askBeforeOffline: askBeforeOffline is bool ? askBeforeOffline : null,
     );
   }
@@ -101,6 +104,7 @@ final class JsonSettingsRepository implements SettingsRepository {
       _galleryHeightKey: ?settings.galleryHeight,
       _shotDetailsShownKey: ?settings.shotDetailsShown,
       _shotDetailsWidthKey: ?settings.shotDetailsWidth,
+      _sidebarCollapsedKey: ?settings.sidebarCollapsed,
       _askBeforeOfflineKey: ?settings.askBeforeOffline,
     };
     return _file.save(() => snapshot);

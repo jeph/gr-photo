@@ -9,14 +9,14 @@ import 'package:grphoto/src/navigation/domain/desktop_navigation.dart';
 import 'package:grphoto/src/shared/scope.dart';
 import 'package:grphoto/src/shared/theme/tokens.dart';
 import 'package:grphoto/src/shared/widgets/desktop_pressable.dart';
-import 'package:grphoto/src/shared/widgets/desktop_scaffold.dart';
+import 'package:grphoto/src/shared/widgets/desktop_sidebar_mode.dart';
 import 'package:grphoto/src/shared/widgets/window_drag_area.dart';
 import 'package:grphoto/src/shared/window/desktop_window.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The desktop window's pages and saved cameras, the active one, which the
-/// pages are for, apart from the others. In a narrow window
-/// ([isNarrowDesktop]) it is a rail of icons.
+/// pages are for, apart from the others. Collapsed or in a narrow window it
+/// is a rail of icons ([DesktopSidebarMode.rail]).
 class DesktopSidebar extends StatelessWidget {
   const new({
     required this.presence,
@@ -43,9 +43,9 @@ class DesktopSidebar extends StatelessWidget {
     final navigation = Provided.of<DesktopNavigation>(context);
     final cameras = Provided.of<CameraStore>(context);
     final connection = Provided.of<ConnectionController>(context);
-    final narrow = isNarrowDesktop(context);
+    final rail = DesktopSidebarMode.of(context).rail;
     return Container(
-      width: narrow ? _railWidth : _width,
+      width: rail ? _railWidth : _width,
       decoration: BoxDecoration(
         color: c.brightness == Brightness.light ? c.s2 : c.s1,
         border: BorderDirectional(end: BorderSide(color: c.line)),
@@ -73,7 +73,7 @@ class DesktopSidebar extends StatelessWidget {
                 navigation: navigation,
                 cameras: cameras,
                 connection: connection,
-                narrow: narrow,
+                rail: rail,
               ),
             ),
           ),
@@ -87,7 +87,7 @@ class DesktopSidebar extends StatelessWidget {
     required DesktopNavigation navigation,
     required CameraStore cameras,
     required ConnectionController connection,
-    required bool narrow,
+    required bool rail,
   }) {
     final l10n = context.l10n;
     _PageItem item(DesktopPage page) => _PageItem(
@@ -121,7 +121,7 @@ class DesktopSidebar extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const _WindowButtonsRoom(),
+        const _TitleBar(),
         item(DesktopPage.library),
         item(DesktopPage.shoot),
         item(DesktopPage.looks),
@@ -186,16 +186,27 @@ String desktopPageName(AppLocalizations l10n, DesktopPage page) =>
     };
 
 /// Above the pages, where the system draws the window's buttons unless the
-/// window fills the screen.
-class _WindowButtonsRoom extends StatelessWidget {
+/// window fills the screen. The rail has no room beside them for the button
+/// that expands it.
+class _TitleBar extends StatelessWidget {
   const new();
 
   @override
-  Widget build(BuildContext context) => ValueListenableBuilder(
-    valueListenable: Provided.of<DesktopWindow>(context).fullScreen,
-    builder: (context, fullScreen, _) =>
-        SizedBox(height: fullScreen ? 10 : WindowDragArea.titleBarHeight),
-  );
+  Widget build(BuildContext context) {
+    final mode = DesktopSidebarMode.of(context);
+    return ValueListenableBuilder(
+      valueListenable: Provided.of<DesktopWindow>(context).fullScreen,
+      builder: (context, fullScreen, _) => mode.rail
+          ? SizedBox(height: fullScreen ? 10 : WindowDragArea.titleBarHeight)
+          : SizedBox(
+              height: WindowDragArea.titleBarHeight,
+              child: Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: DesktopSidebarButton(mode: mode),
+              ),
+            ),
+    );
+  }
 }
 
 /// On the rail, which has no room for [text], a line.
@@ -206,7 +217,7 @@ class _Heading extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (isNarrowDesktop(context)) {
+    if (DesktopSidebarMode.of(context).rail) {
       return Semantics(
         header: true,
         label: text,
@@ -252,22 +263,22 @@ class _PageItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = GrColors.of(context);
-    final narrow = isNarrowDesktop(context);
+    final rail = DesktopSidebarMode.of(context).rail;
     final on = selected ?? false;
     final color = on ? c.invFg : c.t2;
     return DesktopPressable(
       onPressed: onPressed,
       label: label,
-      tooltip: narrow ? label : null,
+      tooltip: rail ? label : null,
       selected: selected,
       builder: (context, press) => Container(
-        height: narrow ? 44 : 34,
-        padding: EdgeInsets.symmetric(horizontal: narrow ? 0 : 10),
+        height: rail ? 44 : 34,
+        padding: EdgeInsets.symmetric(horizontal: rail ? 0 : 10),
         decoration: BoxDecoration(
           color: on ? c.invBg : (press.hovered ? c.line : null),
           borderRadius: BorderRadius.circular(9),
         ),
-        child: narrow
+        child: rail
             ? Icon(icon, size: 19, color: color)
             : Row(
                 spacing: 10,
@@ -316,7 +327,7 @@ class _CameraItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = GrColors.of(context);
-    final narrow = isNarrowDesktop(context);
+    final rail = DesktopSidebarMode.of(context).rail;
     final label = context.l10n.connectionPillSemantics(camera.name, state.text);
     final drawing = SizedBox(
       width: 38,
@@ -326,17 +337,17 @@ class _CameraItem extends StatelessWidget {
       onPressed: onPressed,
       radius: 10,
       label: label,
-      tooltip: narrow ? label : null,
+      tooltip: rail ? label : null,
       selected: selected,
       builder: (context, press) => Container(
-        padding: narrow
+        padding: rail
             ? const EdgeInsets.symmetric(vertical: 8)
             : const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
         decoration: BoxDecoration(
           color: selected || press.hovered ? c.s3 : null,
           borderRadius: BorderRadius.circular(10),
         ),
-        child: narrow
+        child: rail
             ? Center(child: drawing)
             : Row(
                 spacing: 10,

@@ -23,6 +23,7 @@ const Map<String, Object?> _all = {
   'libraryView': 'gallery',
   'galleryHeight': 310.5,
   'shotDetailsShown': false,
+  'sidebarCollapsed': true,
   'askBeforeOffline': false,
 };
 
@@ -93,6 +94,7 @@ void _expectDefaults(SettingsController settings) {
   expect(settings.libraryView, LibraryView.split);
   expect(settings.galleryHeight, 240);
   expect(settings.shotDetailsShown, isTrue);
+  expect(settings.sidebarCollapsed, isFalse);
   expect(settings.askBeforeOffline, isTrue);
 }
 
@@ -121,6 +123,7 @@ void main() {
     expect(settings.libraryView, LibraryView.gallery);
     expect(settings.galleryHeight, 310.5);
     expect(settings.shotDetailsShown, isFalse);
+    expect(settings.sidebarCollapsed, isTrue);
     expect(settings.askBeforeOffline, isFalse);
 
     settings.theme = AppTheme.paper;
@@ -152,6 +155,7 @@ void main() {
       ..libraryView = LibraryView.gallery
       ..galleryHeight = 310.5
       ..shotDetailsShown = false
+      ..sidebarCollapsed = true
       ..askBeforeOffline = false;
     await settings.flush();
     expect(await saved(), _all);
@@ -172,6 +176,7 @@ void main() {
       'libraryView': 'gallery',
       'galleryHeight': 310.5,
       'shotDetailsShown': false,
+      'sidebarCollapsed': true,
       'askBeforeOffline': false,
     });
   });
@@ -209,6 +214,7 @@ void main() {
       'libraryView': 'photo',
       'galleryHeight': 'high',
       'shotDetailsShown': 1,
+      'sidebarCollapsed': 'yes',
       'askBeforeOffline': 'never',
       // Written by a version before the first release.
       'backgroundGeotagging': true,

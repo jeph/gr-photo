@@ -823,6 +823,8 @@
   "shootWbManual": "手動",
   "shootWbMultiAuto": "複合自動",
   "shootWbShade": "陰影",
+  "sidebarCollapse": "收合側邊欄",
+  "sidebarExpand": "展開側邊欄",
   "updateAvailable": "GR Photo {version} 已推出",
   "updateCheck": "立即檢查",
   "updateChecking": "正在檢查更新…",

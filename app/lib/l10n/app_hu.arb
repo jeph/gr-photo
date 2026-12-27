@@ -823,6 +823,8 @@
   "shootWbManual": "Kézi",
   "shootWbMultiAuto": "Multi-P Auto",
   "shootWbShade": "Árnyék",
+  "sidebarCollapse": "Oldalsáv összecsukása",
+  "sidebarExpand": "Oldalsáv kibontása",
   "updateAvailable": "Elérhető a GR Photo {version}",
   "updateCheck": "Keresés most",
   "updateChecking": "Frissítések keresése…",

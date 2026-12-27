@@ -4457,6 +4457,14 @@
   "@shootWbShade": {
     "description": "GR II white balance: Shade."
   },
+  "sidebarCollapse": "Collapse sidebar",
+  "@sidebarCollapse": {
+    "description": "Mac only. Tooltip of the button at the top of the sidebar that makes it narrow, with icons only. It doesn't go away."
+  },
+  "sidebarExpand": "Expand sidebar",
+  "@sidebarExpand": {
+    "description": "Mac only. Tooltip of the button before a page's title that makes the narrow sidebar wide again, with the names of the pages and cameras."
+  },
   "updateAvailable": "GR Photo {version} is available",
   "@updateAvailable": {
     "description": "Announces a newer release of GR Photo.",

@@ -22,8 +22,11 @@ import 'package:grphoto/src/navigation/presentation/desktop_menu_bar.dart';
 import 'package:grphoto/src/navigation/presentation/desktop_sidebar.dart';
 import 'package:grphoto/src/pairing/presentation/desktop_leftover_setting.dart';
 import 'package:grphoto/src/pairing/presentation/desktop_pairing_sheet.dart';
+import 'package:grphoto/src/settings/domain/settings.dart';
 import 'package:grphoto/src/settings/presentation/desktop_settings_page.dart';
 import 'package:grphoto/src/shared/scope.dart';
+import 'package:grphoto/src/shared/widgets/desktop_scaffold.dart';
+import 'package:grphoto/src/shared/widgets/desktop_sidebar_mode.dart';
 import 'package:grphoto/src/shared/widgets/gr_dialog.dart';
 import 'package:grphoto/src/shared/window/desktop_window.dart';
 import 'package:grphoto/src/shoot/presentation/desktop_shoot_page.dart';
@@ -43,6 +46,7 @@ class _DesktopShellState extends State<DesktopShell>
     with RouteAware, ConnectionRoot<DesktopShell> {
   late final DesktopNavigation _navigation = Provided.of(context);
   late final CameraStore _cameras = Provided.of(context);
+  late final SettingsController _settings = Provided.of(context);
   late final RouteObserver<ModalRoute<void>> _routes = Provided.of(context);
 
   /// Made when first asked for: [ConnectionRoot] can tell of a change before
@@ -231,7 +235,22 @@ class _DesktopShellState extends State<DesktopShell>
     },
   );
 
-  Widget _pages(BuildContext context) => Row(
+  Widget _pages(BuildContext context) => ListenableBuilder(
+    listenable: _settings,
+    builder: (context, child) {
+      final narrow = isNarrowDesktop(context);
+      return DesktopSidebarMode(
+        rail: narrow || _settings.sidebarCollapsed,
+        onToggle: narrow
+            ? null
+            : () => _settings.sidebarCollapsed = !_settings.sidebarCollapsed,
+        child: child!,
+      );
+    },
+    child: _sidebarAndPage(),
+  );
+
+  Widget _sidebarAndPage() => Row(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       // Tab goes through one before the other, and not across by height.

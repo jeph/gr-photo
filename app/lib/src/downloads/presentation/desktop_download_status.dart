@@ -9,8 +9,8 @@ import 'package:grphoto/src/shared/format/format.dart';
 import 'package:grphoto/src/shared/scope.dart';
 import 'package:grphoto/src/shared/theme/tokens.dart';
 import 'package:grphoto/src/shared/widgets/desktop_pressable.dart';
-import 'package:grphoto/src/shared/widgets/desktop_scaffold.dart';
 import 'package:grphoto/src/shared/widgets/desktop_sidebar_box.dart';
+import 'package:grphoto/src/shared/widgets/desktop_sidebar_mode.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// How far the downloads are, at the foot of the desktop sidebar while there
@@ -64,18 +64,18 @@ class _DesktopDownloadStatusState extends State<DesktopDownloadStatus> {
       builder: (context, _) {
         if (engine.jobs.isEmpty) return const SizedBox.shrink();
         final title = _title(context.l10n, engine);
-        final narrow = isNarrowDesktop(context);
+        final rail = DesktopSidebarMode.of(context).rail;
         return DesktopPressable(
           key: const Key('sidebar-downloads'),
           onPressed: () => unawaited(showDesktopDownloadQueue(context)),
           radius: DesktopSidebarBox.radius,
-          label: narrow ? title : null,
-          tooltip: narrow ? title : null,
+          label: rail ? title : null,
+          tooltip: rail ? title : null,
           builder: (context, press) => DesktopSidebarBox(
             hovered: press.hovered,
             child: ValueListenableBuilder(
               valueListenable: engine.progress,
-              builder: (context, progress, _) => narrow
+              builder: (context, progress, _) => rail
                   ? _bar(context, engine, progress)
                   : _status(context, engine, progress, title),
             ),

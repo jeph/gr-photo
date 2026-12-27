@@ -823,6 +823,8 @@
   "shootWbManual": "กำหนดเอง",
   "shootWbMultiAuto": "ออโต้หลายจุด",
   "shootWbShade": "ในร่ม",
+  "sidebarCollapse": "ยุบแถบด้านข้าง",
+  "sidebarExpand": "ขยายแถบด้านข้าง",
   "updateAvailable": "มี GR Photo เวอร์ชัน {version} ให้ใช้งานแล้ว",
   "updateCheck": "ตรวจหาตอนนี้",
   "updateChecking": "กำลังตรวจหาการอัปเดต…",

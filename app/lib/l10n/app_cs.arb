@@ -823,6 +823,8 @@
   "shootWbManual": "Ruční",
   "shootWbMultiAuto": "Multi-P Auto",
   "shootWbShade": "Stín",
+  "sidebarCollapse": "Sbalit boční panel",
+  "sidebarExpand": "Rozbalit boční panel",
   "updateAvailable": "Je k dispozici GR Photo {version}",
   "updateCheck": "Vyhledat nyní",
   "updateChecking": "Vyhledávají se aktualizace…",

@@ -2,12 +2,13 @@ import 'dart:math' as math;
 
 import 'package:flutter/gestures.dart' show DragStartBehavior;
 import 'package:grphoto/src/shared/theme/tokens.dart';
+import 'package:grphoto/src/shared/widgets/desktop_sidebar_mode.dart';
 import 'package:grphoto/src/shared/widgets/window_drag_area.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Whether the desktop window is too narrow for everything: the sidebar is a
-/// rail of icons, side panels are narrower, and a page's toolbar puts its
-/// filters in a menu. Every window is at least 960 x 640.
+/// Whether the desktop window is too narrow for everything: the sidebar is
+/// always a rail of icons, side panels are narrower, and a page's toolbar puts
+/// its filters in a menu. Every window is at least 960 x 640.
 bool isNarrowDesktop(BuildContext context) =>
     MediaQuery.sizeOf(context).width <= 1040;
 
@@ -80,7 +81,9 @@ class DesktopScaffold extends StatelessWidget {
             ),
             child: SizedBox(
               height: WindowDragArea.titleBarHeight,
-              child: WindowDragArea(child: _toolbar()),
+              child: WindowDragArea(
+                child: _toolbar(DesktopSidebarMode.maybeOf(context)),
+              ),
             ),
           ),
           AnimatedSize(
@@ -141,10 +144,14 @@ class DesktopScaffold extends StatelessWidget {
     );
   }
 
-  Widget _toolbar() => Padding(
+  Widget _toolbar(DesktopSidebarMode? sidebar) => Padding(
     padding: const EdgeInsetsDirectional.fromSTEB(18, 0, 14, 0),
     child: Row(
       children: [
+        if (sidebar != null && sidebar.rail && sidebar.onToggle != null) ...[
+          DesktopSidebarButton(mode: sidebar),
+          const SizedBox(width: 8),
+        ],
         if (leading case final leading?) ...[leading, const SizedBox(width: 8)],
         ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 280),

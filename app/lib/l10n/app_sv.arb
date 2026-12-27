@@ -823,6 +823,8 @@
   "shootWbManual": "Manuell",
   "shootWbMultiAuto": "Multi-P Auto",
   "shootWbShade": "Skugga",
+  "sidebarCollapse": "Fäll ihop sidofältet",
+  "sidebarExpand": "Fäll ut sidofältet",
   "updateAvailable": "GR Photo {version} finns tillgänglig",
   "updateCheck": "Sök nu",
   "updateChecking": "Söker efter uppdateringar…",

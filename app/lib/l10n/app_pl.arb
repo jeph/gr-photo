@@ -823,6 +823,8 @@
   "shootWbManual": "Ręczny",
   "shootWbMultiAuto": "Multi-P Auto",
   "shootWbShade": "Cień",
+  "sidebarCollapse": "Zwiń pasek boczny",
+  "sidebarExpand": "Rozwiń pasek boczny",
   "updateAvailable": "Dostępna jest wersja GR Photo {version}",
   "updateCheck": "Sprawdź teraz",
   "updateChecking": "Sprawdzanie dostępności aktualizacji…",

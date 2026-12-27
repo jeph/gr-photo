@@ -823,6 +823,8 @@
   "shootWbManual": "Handmatig",
   "shootWbMultiAuto": "Multi-P Auto",
   "shootWbShade": "Schaduw",
+  "sidebarCollapse": "Klap navigatiekolom in",
+  "sidebarExpand": "Klap navigatiekolom uit",
   "updateAvailable": "GR Photo {version} is beschikbaar",
   "updateCheck": "Nu zoeken",
   "updateChecking": "Zoeken naar updates…",
