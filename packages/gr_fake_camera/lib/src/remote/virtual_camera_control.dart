@@ -47,6 +47,13 @@ final class VirtualCameraControl {
         : _camera.executePairingOpen
         ? 'open'
         : 'closed',
+    // `held` by the app while it pairs, `left-on` after an app or a root
+    // process that was killed.
+    'pairingSetting': _camera.holdsPairingSetting
+        ? 'held'
+        : _camera.pairingSettingValue == PairingSetting.on
+        ? 'left-on'
+        : 'off',
     'bluetoothLinks': _camera.linkCount,
     'wifiOn': _camera.wlanOn,
     'wifiJoined': _camera.wifiJoined,
@@ -135,6 +142,7 @@ final class VirtualCameraControl {
     'range': {'on'},
     'drop-bluetooth': {},
     'pairing': {'do'},
+    'pairing-setting': {'do'},
     'add-picture': {},
     'delete-picture': {'path'},
     'battery': {'level'},
@@ -177,6 +185,8 @@ final class VirtualCameraControl {
         _camera.dropBluetooth();
       case 'pairing':
         return _pairing(argument('do'));
+      case 'pairing-setting':
+        return _pairingSetting(argument('do'));
       case 'add-picture':
         return _camera.takePicture() != null;
       case 'delete-picture':
@@ -235,6 +245,34 @@ final class VirtualCameraControl {
     }
     return true;
   }
+
+  /// What comes of a Mac's administrator prompts from now on, or the end of
+  /// the root process that holds the setting on.
+  bool _pairingSetting(String step) {
+    final outcome = _settingOutcomes[step];
+    if (outcome != null) {
+      if (_camera.pairingSettingOutcome == outcome) return false;
+      _camera.pairingSettingOutcome = outcome;
+      return true;
+    }
+    if (step != 'expire' && step != 'kill') {
+      throw FormatException(
+        'do must be ${_settingOutcomes.keys.join(', ')}, expire or kill',
+      );
+    }
+    if (!_camera.holdsPairingSetting) return false;
+    _camera.endPairingSettingHold(restores: step == 'expire');
+    return true;
+  }
+
+  static const _settingOutcomes = <String, FakePairingSettingOutcome>{
+    'allow': FakePairingSettingOutcome.allow,
+    'decline': FakePairingSettingOutcome.decline,
+    'in-use': FakePairingSettingOutcome.inUse,
+    'not-in-effect': FakePairingSettingOutcome.notInEffect,
+    'bluetooth-stays-off': FakePairingSettingOutcome.bluetoothStaysOff,
+    'not-restored': FakePairingSettingOutcome.notRestored,
+  };
 
   /// The mode dial's positions, as `/v1/props` names them. Which mode a
   /// user mode holds is ours \[design\].

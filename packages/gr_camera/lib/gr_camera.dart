@@ -70,6 +70,13 @@ export 'src/camera_features.dart' show CameraBody, CameraFeature;
 export 'src/environment.dart' show GrCameraEnvironment, devicePhoneLocation;
 export 'src/geotag/geotagging.dart'
     show CameraGeotagging, GeotagSettings, GeotagStatus;
+export 'src/guarded_pairing.dart'
+    show
+        GuardedPairingException,
+        GuardedPairingFailure,
+        GuardedPairingRun,
+        GuardedPairingStage,
+        LeftoverPairingSetting;
 export 'src/library/camera_file.dart' show CameraFile, FileInfo;
 export 'src/library/camera_images.dart'
     show CameraImages, ImageRequest, NotAnImageException;

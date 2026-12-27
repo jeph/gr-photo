@@ -16,12 +16,14 @@ void main() {
       late FakeGrCamera camera;
       late BleTransport transport;
       late WifiNetworkControl wifi;
+      late PairingSetting setting;
 
       Future<void> start(FakeCameraConfig config) async {
         if (!remote) {
           camera = await startCamera(config);
           transport = camera.transport;
           wifi = camera.wifi;
+          setting = camera.pairingSetting;
           addTearDown(camera.close);
           return;
         }
@@ -32,6 +34,7 @@ void main() {
         camera = program.camera;
         transport = phone.transport;
         wifi = phone.wifi;
+        setting = phone.pairingSetting;
       }
 
       Future<BleConnection> connect() => transport.connect(
@@ -347,6 +350,112 @@ void main() {
         expect(await wifi.currentSsid(), isNull);
         expect(losses, 1);
         await lost.cancel();
+      });
+
+      group('the setting a Mac pairs with', () {
+        Matcher settingFails(PairingSettingFailure failure) => throwsA(
+          isA<PairingSettingException>().having(
+            (e) => e.failure,
+            'failure',
+            failure,
+          ),
+        );
+
+        test('goes on and back with a restart of Bluetooth each', () async {
+          await start(fastConfig());
+          camera.pairingSettingValue = 3;
+          final link = await connect();
+          final hold = await setting.turnOn();
+          expect(await setting.value(), PairingSetting.on);
+          expect(await transport.adapterState(), BleAdapterState.resetting);
+          expect((await link.disconnected).requested, isFalse);
+          await hold.inEffect;
+          expect(await transport.adapterState(), BleAdapterState.poweredOn);
+
+          await hold.release();
+          await hold.ended;
+          expect(await setting.value(), 3);
+          expect(await transport.adapterState(), BleAdapterState.resetting);
+          await until(() => camera.adapterState == BleAdapterState.poweredOn);
+        });
+
+        test('keeps the note of the app', () async {
+          await start(fastConfig());
+          expect(await setting.record(), isNull);
+          for (final note in const [
+            PairingSettingRecord(previous: 3),
+            PairingSettingRecord(previous: null),
+            null,
+          ]) {
+            await setting.setRecord(note);
+            expect(await setting.record(), note);
+          }
+        });
+
+        test('is left on by a root process that was killed, until it is put '
+            'back', () async {
+          await start(fastConfig());
+          final hold = await setting.turnOn();
+          await hold.inEffect;
+          camera.endPairingSettingHold(restores: false);
+          await hold.ended;
+          await expectLater(
+            hold.release(),
+            settingFails(PairingSettingFailure.notRestored),
+          );
+          expect(await setting.value(), PairingSetting.on);
+          await setting.putBack(const PairingSettingRecord(previous: null));
+          expect(await setting.value(), isNull);
+        });
+
+        test('fails as the Mac is told to', () async {
+          await start(fastConfig());
+          camera.pairingSettingOutcome = FakePairingSettingOutcome.decline;
+          await expectLater(
+            setting.turnOn(),
+            settingFails(PairingSettingFailure.declined),
+          );
+          expect(await setting.value(), isNull);
+
+          camera.pairingSettingOutcome = FakePairingSettingOutcome.inUse;
+          expect(await setting.isHeld(), isTrue);
+          final refused = await setting.turnOn();
+          await expectLater(
+            refused.inEffect,
+            settingFails(PairingSettingFailure.inUse),
+          );
+          await expectLater(
+            refused.release(),
+            settingFails(PairingSettingFailure.inUse),
+          );
+          expect(await setting.value(), isNull);
+
+          camera.pairingSettingOutcome = FakePairingSettingOutcome.notInEffect;
+          expect(await setting.isHeld(), isFalse);
+          final hold = await setting.turnOn();
+          await expectLater(
+            hold.inEffect,
+            settingFails(PairingSettingFailure.notInEffect),
+          );
+          await hold.release();
+          expect(await setting.value(), isNull);
+
+          camera.pairingSettingOutcome =
+              FakePairingSettingOutcome.bluetoothStaysOff;
+          final off = await setting.turnOn();
+          await off.inEffect;
+          expect(await transport.adapterState(), BleAdapterState.poweredOff);
+          await off.release();
+          await until(() => camera.adapterState == BleAdapterState.poweredOn);
+
+          camera.pairingSettingOutcome = FakePairingSettingOutcome.notRestored;
+          final stuck = await setting.turnOn();
+          await expectLater(
+            stuck.release(),
+            settingFails(PairingSettingFailure.notRestored),
+          );
+          expect(await setting.value(), PairingSetting.on);
+        });
       });
     });
   }

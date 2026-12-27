@@ -22,6 +22,10 @@ const _linkLost = BleException(
   BleErrorCode.notConnected,
   'the link to the virtual camera was lost',
 );
+const _settingGone = PairingSettingException(
+  PairingSettingFailure.unavailable,
+  'no link to the virtual camera',
+);
 const _wifiGone = FakeWifiException('no link to the virtual camera');
 
 /// The link to a camera program could not be used, or the camera failed in
@@ -62,6 +66,9 @@ final class RemoteFakeCamera {
   /// Joins the remote camera's access point.
   late final WifiNetworkControl wifi = _RemoteWifi(this);
 
+  /// The pairing setting of the Mac the camera program simulates.
+  late final PairingSetting pairingSetting = _RemotePairingSetting(this);
+
   /// Null while the link is down.
   WebSocket? _socket;
   int _httpPort = 0;
@@ -74,6 +81,7 @@ final class RemoteFakeCamera {
   final Map<int, _Request> _requests = {};
   final Map<int, _RemoteStream> _streams = {};
   final Map<int, _RemoteConnection> _connections = {};
+  final Map<int, _RemoteSettingHold> _holds = {};
   final _wifiLost = StreamController<void>.broadcast();
   bool _joined = false;
 
@@ -176,6 +184,8 @@ final class RemoteFakeCamera {
     _requests.clear();
     _streams.clear();
     _connections.clear();
+    final holds = _holds.values.toList();
+    _holds.clear();
     for (final request in requests) {
       request.answer.completeError(request.lost);
     }
@@ -186,6 +196,9 @@ final class RemoteFakeCamera {
       connection._down.complete(
         BleDisconnect(requested: false, reason: _linkLost.message),
       );
+    }
+    for (final hold in holds) {
+      hold._ended.complete();
     }
     _wifiGoes();
   }
@@ -285,6 +298,8 @@ final class RemoteFakeCamera {
             .complete(decodeDisconnect(message['disconnect']));
       case {'event': 'wifiLost'}:
         _wifiGoes();
+      case {'event': 'settingEnded', 'hold': final int id}:
+        _holds.remove(id)?._ended.complete();
     }
   }
 }
@@ -502,4 +517,93 @@ final class _RemoteWifi implements WifiNetworkControl {
 
   @override
   Stream<void> get lost => _camera._wifiLost.stream;
+}
+
+final class _RemotePairingSetting implements PairingSetting {
+  new(this._camera);
+
+  final RemoteFakeCamera _camera;
+
+  @override
+  Future<int?> value() => _camera._request(
+    'setting.value',
+    const {},
+    (result) => result as int?,
+    lost: _settingGone,
+  );
+
+  @override
+  Future<bool> isHeld() => _camera._request(
+    'setting.isHeld',
+    const {},
+    (result) => result! as bool,
+    lost: _settingGone,
+  );
+
+  @override
+  Future<PairingSettingRecord?> record() => _camera._request(
+    'setting.record',
+    const {},
+    decodeSettingRecord,
+    lost: _settingGone,
+  );
+
+  @override
+  Future<void> setRecord(PairingSettingRecord? record) => _camera._request(
+    'setting.setRecord',
+    {'record': encodeSettingRecord(record)},
+    (_) {},
+    lost: _settingGone,
+  );
+
+  @override
+  Future<PairingSettingHold> turnOn({PairingSettingRecord? leftover}) {
+    final id = ++_camera._lastId;
+    return _camera._request(
+      'setting.turnOn',
+      {'leftover': encodeSettingRecord(leftover)},
+      (_) => _camera._holds[id] = _RemoteSettingHold(_camera, id),
+      lost: _settingGone,
+      id: id,
+    );
+  }
+
+  @override
+  Future<void> putBack(PairingSettingRecord leftover) => _camera._request(
+    'setting.putBack',
+    {'leftover': encodeSettingRecord(leftover)},
+    (_) {},
+    lost: _settingGone,
+  );
+}
+
+final class _RemoteSettingHold implements PairingSettingHold {
+  new(this._camera, this._id);
+
+  final RemoteFakeCamera _camera;
+  final int _id;
+  final Completer<void> _ended = Completer();
+
+  @override
+  Future<void> get inEffect =>
+      _camera._request('setting.inEffect', {'hold': _id}, (_) {}, lost: _gone);
+
+  @override
+  Future<void> get ended => _ended.future;
+
+  @override
+  Future<void> release() => _camera._request(
+    'setting.release',
+    {'hold': _id},
+    (_) {},
+    lost: const PairingSettingException(
+      PairingSettingFailure.notRestored,
+      'no link to the virtual camera',
+    ),
+  );
+
+  static const _gone = PairingSettingException(
+    PairingSettingFailure.notInEffect,
+    'no link to the virtual camera',
+  );
 }

@@ -81,6 +81,7 @@ void main() {
       'inRange': true,
       'bonded': true,
       'pairing': 'closed',
+      'pairingSetting': 'off',
       'bluetoothLinks': 0,
       'wifiOn': false,
       'wifiJoined': false,
@@ -378,6 +379,30 @@ void main() {
     expect(await camera.transport.adapterState(), BleAdapterState.poweredOn);
   });
 
+  test("pairing-setting answers a Mac's prompts and ends what holds the "
+      'setting on', () async {
+    await start();
+    final setting = camera.pairingSetting;
+    await expectAction('pairing-setting', {'do': 'allow'}, accepted: false);
+    await expectAction('pairing-setting', {'do': 'decline'}, accepted: true);
+    await expectLater(
+      setting.turnOn(),
+      throwsA(isA<PairingSettingException>()),
+    );
+    await expectAction('pairing-setting', {'do': 'allow'}, accepted: true);
+    await expectAction('pairing-setting', {'do': 'expire'}, accepted: false);
+    for (final (step, after) in [('expire', 'off'), ('kill', 'left-on')]) {
+      await setting.turnOn();
+      expect((await send('GET', '/state')).$2['pairingSetting'], 'held');
+      await expectAction(
+        'pairing-setting',
+        {'do': step},
+        accepted: true,
+        state: {'pairingSetting': after},
+      );
+    }
+  });
+
   group('refuses', () {
     for (final (name, body) in [
       ('battery', '{"level":101}'),
@@ -387,6 +412,7 @@ void main() {
       ('wifi', '{}'),
       ('range', '{"on":1}'),
       ('pairing', '{"do":"ok"}'),
+      ('pairing-setting', '{"do":"ok"}'),
       ('delete-picture', '{"path":"R0000231.JPG"}'),
       ('power-on', '{"on":true}'),
       ('power-off', '{"bluetooth":0}'),

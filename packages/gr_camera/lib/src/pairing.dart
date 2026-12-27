@@ -8,6 +8,10 @@ import 'package:gr_protocol/gr_protocol.dart';
 /// One attempt to pair [target], a camera on Execute Pairing picked from a
 /// [NearbyScanner].
 ///
+/// Where `GrCameraEnvironment.pairsWithSetting` is true, a camera paired
+/// this way can never be reconnected to: use a `GuardedPairingRun` there,
+/// which wraps this.
+///
 /// Pairing never retries by itself: camera firmware deletes the entry of a
 /// device that requests pairing outside Execute Pairing
 /// (research/protocol/firmware-bonding.md §2). A new run waits until
@@ -33,7 +37,7 @@ final class PairingRun {
   /// rules"; GR IV HDF fw 1.20, 2026-11-07).
   static const bondInterval = Duration(seconds: 15);
 
-  /// When each camera, by device id, last had a bond attempt from this
+  /// When each camera, by its key, last had a bond attempt from this
   /// phone: the confirmation stage starting, and again when the run that
   /// reached it ended.
   static final _bondAttempts = Expando<Map<String, DateTime>>();
@@ -45,7 +49,7 @@ final class PairingRun {
     GrCameraEnvironment camera,
     NearbyCamera target,
   ) {
-    final last = _bondAttempts[camera]?[target.deviceId];
+    final last = _bondAttempts[camera]?[target.key];
     if (last == null) return null;
     final next = last.add(bondInterval);
     return next.isAfter(clock.now()) ? next : null;
@@ -107,7 +111,7 @@ final class PairingRun {
   Future<void> cancel() => _transport.cancel();
 
   void _recordBondAttempt() {
-    (_bondAttempts[_camera] ??= {})[target.deviceId] = clock.now();
+    (_bondAttempts[_camera] ??= {})[target.key] = clock.now();
   }
 
   /// Waits until [nextAttemptAt]; [cancel] ends the wait and the run.

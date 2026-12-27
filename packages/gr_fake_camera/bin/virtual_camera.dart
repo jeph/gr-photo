@@ -132,6 +132,13 @@ ArgParser _parser() {
       help: 'The phone is already paired with the camera.',
     )
     ..addFlag(
+      'setting-left-on',
+      negatable: false,
+      help:
+          'On a Mac: the Bluetooth setting for pairing is still on, as after '
+          'an app that was killed.',
+    )
+    ..addFlag(
       'auto-pair',
       negatable: false,
       help: 'Open Execute Pairing when the app scans, and confirm by itself.',
@@ -252,6 +259,7 @@ final class _Options {
       ssid: 'GR_H0053${hex(wifiByte)}',
       poweredOn: !args.flag('off'),
       bonded: args.flag('bonded'),
+      pairingSettingLeftOn: args.flag('setting-left-on'),
       openExecutePairingOnScan: autoPair,
       autoConfirmPairing: autoPair ? delay(const Duration(seconds: 2)) : null,
       httpNeedsWifi: true,
@@ -261,6 +269,8 @@ final class _Options {
               videoLengths: const [demoClipLength],
             )
           : FakePhoto.defaultCard(lastDay: yesterday),
+      approvalDelay: delay(const Duration(seconds: 2)),
+      bluetoothRestart: delay(const Duration(seconds: 2)),
       connectDelay: delay(normal.connectDelay),
       bleLatency: delay(normal.bleLatency),
       wakeDelay: delay(normal.wakeDelay),

@@ -4,8 +4,10 @@ import 'dart:io';
 import 'package:gr_camera/src/platform/background_time.dart';
 import 'package:gr_camera/src/platform/ble_transport.dart';
 import 'package:gr_camera/src/platform/inert.dart';
+import 'package:gr_camera/src/platform/pairing_setting.dart';
 import 'package:gr_camera/src/platform/permissions.dart';
 import 'package:gr_camera/src/platform/phone_location.dart';
+import 'package:gr_camera/src/platform/tracing_pairing_setting.dart';
 import 'package:gr_camera/src/platform/tracing_phone_location.dart';
 import 'package:gr_camera/src/platform/tracing_wifi_control.dart';
 import 'package:gr_camera/src/platform/wifi_control.dart';
@@ -16,8 +18,10 @@ import 'package:gr_protocol/gr_protocol.dart';
 /// build one from a simulated camera's transport, Wi-Fi control and HTTP
 /// client.
 final class GrCameraEnvironment {
-  /// [ble], [wifi] and [location] are wrapped so that every exchange reaches
-  /// [trace]. Without [location] the app may never locate the phone.
+  /// [ble], [wifi], [location] and [pairingSetting] are wrapped so that
+  /// every exchange reaches [trace]. Without [location] the app may never
+  /// locate the phone, and without [pairingSetting] cameras are paired as
+  /// this computer's Bluetooth is ([pairsWithSetting]).
   /// [httpFactory] overrides the HTTP client a session builds.
   /// [ensureBluetoothPermission] asks for the Bluetooth permission where the
   /// OS requires one; without it permission is assumed. `beginBackgroundTime`
@@ -29,6 +33,7 @@ final class GrCameraEnvironment {
     required WifiNetworkControl wifi,
     required this.trace,
     PhoneLocation? location,
+    PairingSetting? pairingSetting,
     this.cameraHost = grCameraHost,
     this._httpFactory,
     this.sessionOptions = const GrSessionOptions(),
@@ -44,6 +49,9 @@ final class GrCameraEnvironment {
          location ?? const InertPhoneLocation(),
          trace,
        ),
+       _pairingSetting = pairingSetting == null
+           ? null
+           : TracingPairingSetting(pairingSetting, trace),
        _nativeLocation = location is PlatformPhoneLocation ? location : null;
 
   /// The real device, through `universal_ble` and this package's native
@@ -55,6 +63,9 @@ final class GrCameraEnvironment {
       wifi: wifi,
       trace: trace,
       location: PlatformPhoneLocation(trace: trace),
+      pairingSetting: Platform.isMacOS
+          ? PlatformPairingSetting(trace: trace)
+          : null,
       wifiApprovalShown: wifi.approvalShown,
       ensureBluetoothPermission: ensureBluetoothPermission,
       setNativeLogging: wifi.setLogging,
@@ -115,8 +126,16 @@ final class GrCameraEnvironment {
   /// (research/protocol/connection-lifecycle.md §9, "What GR Photo does")
   final bool wifiOutlivesApp;
 
+  /// This computer can only pair with a camera while a setting of its
+  /// Bluetooth is on: a Mac. Cameras are then paired with a
+  /// `GuardedPairingRun`, and `LeftoverPairingSetting` looks at launch for a
+  /// setting an earlier run could not turn off. False on a phone, where a
+  /// `PairingRun` is all it takes.
+  bool get pairsWithSetting => _pairingSetting != null;
+
   final BleTransport _ble;
   final WifiNetworkControl _wifi;
+  final PairingSetting? _pairingSetting;
 
   /// Set when the location service is this package's native one, whose
   /// logging [setNativeLogging] switches.
@@ -239,6 +258,10 @@ PhoneLocation devicePhoneLocation({required TraceSink trace}) =>
 extension EnvironmentInternals on GrCameraEnvironment {
   /// The traced transport.
   BleTransport get ble => _ble;
+
+  /// The traced setting pairing needs; null where [pairsWithSetting] is
+  /// false.
+  PairingSetting? get pairingSetting => _pairingSetting;
 
   /// The traced phone Wi-Fi control.
   WifiNetworkControl get wifi => _wifi;

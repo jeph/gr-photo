@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/services.dart';
 import 'package:gr_camera/gr_camera.dart';
 import 'package:gr_fake_camera/gr_fake_camera.dart';
@@ -29,6 +31,8 @@ Future<AppServices> buildDemoServices() async {
       bonded: bonded,
       openExecutePairingOnScan: true,
       autoConfirmPairing: const Duration(seconds: 2),
+      approvalDelay: const Duration(seconds: 2),
+      bluetoothRestart: const Duration(seconds: 2),
       photos: FakePhoto.defaultCard(
         lastDay: DateTime(now.year, now.month, now.day - 1),
         videoLengths: const [demoClipLength],
@@ -52,6 +56,7 @@ Future<AppServices> buildDemoServices() async {
       wifi: camera.wifi,
       trace: trace,
       httpFactory: camera.httpClient,
+      pairingSetting: Platform.isMacOS ? camera.pairingSetting : null,
       location: devicePhoneLocation(trace: trace),
     ),
     dirs: dirs,

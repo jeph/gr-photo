@@ -274,6 +274,33 @@ void main() {
     },
   );
 
+  test("a Mac's setting is put back when the app goes, and stays on with its "
+      'note when the root process was killed first', () async {
+    final program = await startProgram(fastConfig());
+    final camera = program.camera;
+    Future<PairingSettingHold> turnOn(RemoteFakeCamera mac) async {
+      await mac.pairingSetting.setRecord(
+        const PairingSettingRecord(previous: null),
+      );
+      return await mac.pairingSetting.turnOn();
+    }
+
+    final first = await link(program.address);
+    final hold = await turnOn(first);
+    await first.close();
+    await hold.ended;
+    await until(() => !camera.holdsPairingSetting);
+    expect(camera.pairingSettingValue, isNull);
+
+    final second = await link(program.address);
+    await turnOn(second);
+    camera.endPairingSettingHold(restores: false);
+    await second.close();
+    final third = (await link(program.address)).pairingSetting;
+    expect(await third.value(), PairingSetting.on);
+    expect(await third.record(), const PairingSettingRecord(previous: null));
+  });
+
   test('a connect and a join that finish after their phone has gone are '
       'undone', () async {
     final program = await startProgram(
@@ -364,7 +391,7 @@ void main() {
     }
 
     const hello = {
-      'hello': {'version': 1, 'httpPort': 8091},
+      'hello': {'version': 2, 'httpPort': 8091},
     };
 
     test('the camera greets with its version and HTTP port', () async {
@@ -372,13 +399,13 @@ void main() {
       final socket = await WebSocket.connect('${program.address}');
       addTearDown(socket.close);
       expect(jsonDecode(await socket.first as String), {
-        'hello': {'version': 1, 'httpPort': program.camera.httpPort},
+        'hello': {'version': 2, 'httpPort': program.camera.httpPort},
       });
     });
 
     test('a greeting of another version is refused by name', () async {
       final address = await scripted({
-        'hello': {'version': 2, 'httpPort': 8091},
+        'hello': {'version': 1, 'httpPort': 8091},
       });
       await expectLater(
         RemoteFakeCamera.connect(address),
@@ -386,7 +413,7 @@ void main() {
           isA<RemoteCameraException>().having(
             (e) => e.message,
             'message',
-            contains('version 2'),
+            contains('version 1'),
           ),
         ),
       );

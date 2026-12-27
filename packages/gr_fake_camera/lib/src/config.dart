@@ -379,6 +379,9 @@ final class FakeCameraConfig {
     this.bonded = false,
     this.openExecutePairingOnScan = false,
     this.autoConfirmPairing,
+    this.pairingSettingLeftOn = false,
+    this.approvalDelay = const Duration(milliseconds: 100),
+    this.bluetoothRestart = const Duration(milliseconds: 500),
     this.battery = 82,
     this.sdCard = true,
     this.photos,
@@ -464,6 +467,16 @@ final class FakeCameraConfig {
   /// [FakeGrCamera.confirmPairing], [FakeGrCamera.enterPairingCode] and
   /// [FakeGrCamera.rejectPairing].
   final Duration? autoConfirmPairing;
+
+  /// The app was ended while it paired on a Mac, and the Bluetooth setting
+  /// it had turned on is still on ([FakeGrCamera.pairingSetting]).
+  final bool pairingSettingLeftOn;
+
+  /// How long the simulated Mac's user takes for an administrator prompt.
+  final Duration approvalDelay;
+
+  /// How long the simulated Mac's Bluetooth takes to restart.
+  final Duration bluetoothRestart;
 
   /// Battery percentage (`/v1/props` `battery`, BLE Battery Level).
   final int battery;

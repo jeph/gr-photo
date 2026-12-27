@@ -1,8 +1,8 @@
 # GR Photo on macOS: pairing, Wi-Fi and distribution
 
-A design for a macOS version of GR Photo. None of it is built yet: `app/macos` has the desktop layout (`AGENTS.md`, Desktop layout), but it pairs with no real camera. The hard part is pairing, because a Mac that pairs normally can never reconnect to the camera. The design pairs with a macOS debug setting switched on for that one pairing, then puts the Mac back as it was.
+A design for a macOS version of GR Photo. `app/macos` has the desktop layout (`AGENTS.md`, Desktop layout), and the camera layer's part of pairing (§3) is built and tried in a virtual machine, not yet on a real Mac with a camera. The hard part is pairing, because a Mac that pairs normally can never reconnect to the camera. The design pairs with a macOS debug setting switched on for that one pairing, then puts the Mac back as it was.
 
-Status of each statement: **observed** (our own hardware runs, GR IV HDF, fw 1.20, macOS 27, 2026-11-07, in the [results log](hardware-validation.md#4-results-log)), **reported** (measured by [nimbus-ricoh-grabber](https://github.com/njoubert/nimbus-ricoh-grabber), a macOS app built on these notes, on a GR IV, fw 1.21, macOS 27.2.1; its write-up `docs/spikes/2026-12-25-ble-wifi-spike.md`, read 2026-12-26; not reproduced by us), **design** (our choice), **inferred** or **unknown**. That project is GPL-3.0: use its findings, not its code.
+Status of each statement: **observed** (our own hardware runs, GR IV HDF, fw 1.20, macOS 27, 2026-11-07, in the [results log](hardware-validation.md#4-results-log)), **observed in the VM** (macOS 27.2 under Tart, which has no Bluetooth radio, 2026-12-26; §8), **found in code** (disassembly of that macOS's `bluetoothd`), **reported** (measured by [nimbus-ricoh-grabber](https://github.com/njoubert/nimbus-ricoh-grabber), a macOS app built on these notes, on a GR IV, fw 1.21, macOS 27.2.1; its write-up `docs/spikes/2026-12-25-ble-wifi-spike.md`, read 2026-12-26; not reproduced by us), **design** (our choice), **inferred** or **unknown**. That project is GPL-3.0: use its findings, not its code.
 
 ## Decisions
 
@@ -33,6 +33,8 @@ sudo killall bluetoothd
 - With it set, pairing works and so do later reconnects (observed; also reported).
 - **It is needed only while pairing.** With the setting removed and `bluetoothd` restarted, three more reconnects worked, two of them to the camera while off (reported).
 - Writing it needs root, and `bluetoothd` reads it when it starts, so turning it on and turning it off each need a restart of `bluetoothd`.
+- `bluetoothd` reads it once, as an integer, while it sets up LE pairing, and takes only a value above 0; 0 is the same as no setting. It then logs `Warning: Overriding initiator keys to 0x1` at the default level, which the log keeps, and uses the lowest 8 bits (found in code; the log line was observed). Without a radio that code never runs, so nothing is logged in a VM (observed in the VM).
+- It asks for the file through CFPreferences (found in code), so `cfprefsd` answers. Written with `defaults`, the value is on disk and visible to every other process at once, without root as well; a write straight to the file was picked up too (observed in the VM). `defaults write <domain> LE -dict-add` changes one key of the `LE` section and leaves the others, while the `-dict` above replaces the section.
 
 ## 2. Effect on other Bluetooth devices
 
@@ -44,7 +46,9 @@ The setting covers the whole Mac; it cannot be limited to the camera.
 
 No other device has been tested with the setting on, by us or in the reported runs.
 
-## 3. Pairing flow (design)
+## 3. Pairing flow
+
+A design, built in the camera layer: `GuardedPairingRun` does the steps and `LeftoverPairingSetting` the check at launch (`packages/gr_camera/lib/src/guarded_pairing.dart`). How the root process works is below.
 
 The app asks for administrator rights when the user pairs a camera, not when GR Photo is installed: the setting must be on only while the camera shows Execute Pairing. Most users pair one camera once and see one prompt.
 
@@ -61,6 +65,44 @@ Rules:
 - **Step 6 always runs**: after success, failure, cancelling, and when the app quits or crashes. The root process therefore does not rely on the app to tell it: it restores when the app exits, and after a time limit.
 - **Check at every launch.** If the root process was itself killed, or the Mac lost power, the setting is still there. GR Photo records that it turned the setting on, and offers to remove it if it finds that record. It leaves a setting it did not make alone.
 - **Never pair without the override.** That leaves a pairing which cannot reconnect and has to be deleted by hand on both sides.
+
+### The root process
+
+`RootStep.swift` starts it and `PairingSettingScript.swift` is what it runs, in `packages/gr_camera/macos`. All of this was observed in the VM unless marked.
+
+- **Starting it.** `AuthorizationCopyRights` for `system.privilege.admin` shows the prompt, and `AuthorizationExecuteWithPrivileges` starts the process and gives the app a two-way socket to it. The second call has been deprecated since macOS 10.7 and Swift hides it, so it is looked up by name; if it is ever gone the app reports the setting as unavailable. Every other way either installs a helper or loses the connection.
+- **The prompt** on macOS 27.2 reads "Allow administrator access for “GR Photo”?" with a password field, Allow Access and Don't Allow. macOS ignores a text the app gives with it. For an app signed ad hoc it adds that Apple could not verify it. It comes back for every approval, also in the same build. Cancelling gives `errAuthorizationCanceled` (-60006), and nothing has changed by then.
+- **What runs** is `/bin/zsh -f` with a program that is a constant in the app, started through `env -i` so that nothing comes from the environment. The app passes `pair` or `remove`, and for a leftover the value to put back, checked to be a number from 0 to 255 other than 1. Anything the app sends later only ends the wait.
+- **Root in full.** The process starts with root as its effective user only, and any program of the user could kill it. zsh takes on root as the real user too (`UID=0`; bash can't), after which a signal from the user is refused. The thread that starts it must not block signals, since the process inherits that and would then miss the system's request to end.
+- **One at a time.** It holds a lock on `/var/run/io.jeph.grphoto.pairing-setting` until it ends, however that happens; a second one, of another copy of the app or another user, says so and changes nothing. Otherwise the first to finish would turn the setting off under the other's pairing. The app can ask without root whether the lock is held (`F_GETLK`). The lock is zsh's `zsystem flock`: it worked between two processes in zsh 5.9 and in 5.8.1, built from source as the stand-in for the one of macOS 12.
+- **Finishing.** It waits on the socket, which also closes when the app quits, crashes or is killed. It puts the value back after any of these, after SIGTERM and after 10 minutes. Only root can still kill it with the setting on. It writes to the app with `syswrite`: zsh's `print` keeps what it could not write to an app that has gone, and the script then ended with the setting still on when the app was killed before the setting was confirmed.
+- **Confirming.** It looks for the log line of the new `bluetoothd` process for up to 20 s, about 1 to 3 s when the line is there. A `log` that is stuck is killed then, and it gets nothing of the app's socket, which would otherwise stay open. Without the line it puts the value back at once, so the app never gets to pair.
+- **Restoring** writes the value the key had, or removes the key, and the `LE` section with it when nothing else is in it. Dates, data and nested values in the section came through unchanged. An empty settings file stays behind where there was none. It leaves the key alone when something else has changed it meanwhile. Settings that can't be read are never taken for "not set": nothing is changed then, and at the end the setting is reported as left on.
+- **Restarting.** launchd holds `bluetoothd` back when it had only just started; it took up to 8 s to come back. The script waits up to 15 s.
+
+| What ended it, with the setting on | Setting before | While on | After |
+|---|---|---|---|
+| The app finished, and the user cancelled the run | none | 1 | none |
+| The prompt cancelled | none | never on | none |
+| The app quit, crashed (`abort`) or killed (`SIGKILL`) | none | 1 | none |
+| The app killed 0 to 3 s after the setting went on, before it was confirmed | none | 1 | none |
+| A second copy of the app that pairs or looks for a leftover meanwhile | none | 1 | 1 until the first copy is done, then none |
+| `defaults` failing at the end | none | 1 | **1**, found at the next launch; none after an approval |
+| The time limit | none | 1 | none |
+| `SIGTERM` from root | none | 1 | none |
+| The root process killed by root | 3 | 1 | **1**, found at the next launch; 3 after an approval |
+| A restart that quits the app first, as the Apple menu's | none | 1 | none |
+| `shutdown -r now` | none | 1 | **1** after the restart |
+
+These runs used a stand-in for `bluetoothd` that reads the setting the same way and logs the same line; with the VM's own `bluetoothd` the run ended as "not in effect" after 20 s with the setting put back, also with a stuck `log`.
+
+### Decisions in the app \[design\]
+
+- One approval is one attempt: a failed or cancelled pairing turns the setting off, so the next one asks again. The camera has left Execute Pairing by then as well.
+- A restart of Bluetooth is watched from before it starts, because CoreBluetooth can still report the old state for a moment.
+- The note that the setting is GR Photo's is written before the setting changes and holds the earlier value. It is dropped with the setting, and at launch when the setting is not on. Without a note, a setting that is on is someone else's: it stays on through a pairing and after it.
+- While another copy of the app holds the setting, no pairing starts, before any prompt, and its setting is no leftover. The copies share the note, so none drops it while the lock is held.
+- A leftover found when pairing starts is put back by that run, without a second approval.
 
 The flow is needed again for a second camera, after the pairing is deleted on either side or the camera is reset, and when the camera drops the Mac because it keeps only six devices. Reconnecting, waking the camera and downloading need no administrator rights (reported).
 
@@ -123,13 +165,17 @@ What GR Photo does about it (design):
 
 The main risk is that the setting is undocumented and Apple can remove it in any release. It was present in macOS 27.0.1 and 27.2.1. If it went, existing pairings would probably keep working and new ones could not be made (inferred), so the app should stop before pairing when the override does not take effect.
 
-Prototype the root step before anything else, since both our run and the reported ones set it by hand with `sudo`:
+The root step works in a VM: one approval sets the override, stays while the user pairs and restores it, also after a cancel, a timeout and an app that is killed, and the launch check finds what a killed root process left (§3).
 
-1. Can one administrator approval set the override, stay alive while the user pairs, and restore it afterwards?
-2. Is it restored after cancelling, a failed pairing, a timeout and a killed app, and does the launch check catch a killed root process?
+Still to settle on a real Mac with a camera:
+
+1. Does the root process find the log line of the real `bluetoothd`, and how long does that take on a Mac with a large log?
+2. How long is Bluetooth away at each restart, does CoreBluetooth report it as `resetting`, and does the app hear the camera again afterwards under the same identifier?
 3. Do headphones, a keyboard and a mouse paired beforehand all come back after both restarts and keep working?
-4. How can the app tell that the override took effect before it pairs? `bluetoothd` logs "Overriding initiator keys to 0x1" when it starts (observed).
+4. Does the whole run pair a GR IV, and does the reconnect that proves it work as soon as Bluetooth is back?
 5. Does our own GR IV HDF still reconnect after the override is removed and after the Mac restarts? The first is reported on another body and firmware; the second is unknown.
+6. Does the root process work with System Integrity Protection on, which the VM has off, for a user who isn't an administrator and types another one's name, and with Touch ID?
+7. What does the prompt look like for a build with a Developer ID, and on macOS versions before 27?
 
 For the network (§5), once a Mac can join the camera:
 
@@ -141,6 +187,6 @@ GR III and GR IIIx pairing from a Mac is untested.
 
 ## 8. Testing in a virtual machine
 
-A macOS build can be tested in a Tart VM against the virtual camera (`AGENTS.md`, Virtual camera). Pairing, the override and joining the camera's Wi-Fi need a real Mac: in a macOS 27.2 VM under Tart 2.43.0, the Bluetooth controller is an Apple virtual one that is off and has no address, and the only network ports are Ethernet (observed, 2026-12-26). The VM's address was `192.168.64.x` and the host's on that network `192.168.64.1`, so the camera program on the host listens there (`--bind 192.168.64.1`). GR Photo in the VM reached it, and macOS showed no local network prompt (observed, 2026-12-26). `tool/virtual_camera_test.sh macos` pairs, downloads and recovers from losses this way.
+A macOS build can be tested in a Tart VM against the virtual camera (`AGENTS.md`, Virtual camera). Pairing with a camera and joining its Wi-Fi need a real Mac: in a macOS 27.2 VM under Tart 2.43.0, the Bluetooth controller is an Apple virtual one that is off and has no address, and the only network ports are Ethernet (observed, 2026-12-26). The VM's address was `192.168.64.x` and the host's on that network `192.168.64.1`, so the camera program on the host listens there (`--bind 192.168.64.1`). GR Photo in the VM reached it, and macOS showed no local network prompt (observed, 2026-12-26). `tool/virtual_camera_test.sh macos` pairs, downloads and recovers from losses this way.
 
 What macOS showed about building and testing there (observed, same day): a tar streamed through `tart exec` broke off each time, and Tart's shared folder does not keep symbolic links, which every framework in an app has, so `tool/macos_vm.sh` puts a tar in the shared folder. The app Flutter builds is signed ad hoc and runs in the VM.

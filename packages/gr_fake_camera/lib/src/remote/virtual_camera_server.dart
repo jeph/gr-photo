@@ -12,8 +12,8 @@ import 'package:gr_protocol/gr_protocol.dart';
 /// through a WebSocket (`link_codec.dart` describes the messages).
 ///
 /// One client at a time: a new one replaces the last, as an app that was
-/// restarted does. When a client goes, its Bluetooth links close and the
-/// phone is off the camera's Wi-Fi.
+/// restarted does. When a client goes, its Bluetooth links close, the
+/// phone is off the camera's Wi-Fi, and a Mac's pairing setting is put back.
 final class VirtualCameraServer {
   /// Serves [camera], which the caller owns. [log] gets a line for every
   /// client that comes or goes and for what it asks of the camera.
@@ -91,6 +91,7 @@ final class _Client {
   /// By the id of the request that opened them.
   final Map<int, BleConnection> _connections = {};
   final Map<int, StreamSubscription<Object?>> _streams = {};
+  final Map<int, PairingSettingHold> _holds = {};
   late final StreamSubscription<void> _wifiLost;
   bool _gone = false;
 
@@ -123,6 +124,7 @@ final class _Client {
       unawaited(connection.disconnect());
     }
     unawaited(_camera.wifi.leave());
+    _camera.endPairingSettingHold(restores: true);
     unawaited(_socket.close(closeCode));
   }
 
@@ -160,6 +162,7 @@ final class _Client {
   Future<void> _run(int id, String op, LinkMessage request) async {
     final transport = _camera.transport;
     final wifi = _camera.wifi;
+    final setting = _camera.pairingSetting;
     void answer([Object? result]) => _send({'id': id, 'result': result});
     String text(String key) => request[key]! as String;
     Duration timeout() => decodeTimeout(request['timeoutMs'])!;
@@ -251,6 +254,33 @@ final class _Client {
         answer(await wifi.currentSsid());
       case 'leave':
         await wifi.leave();
+        answer();
+      case 'setting.value':
+        answer(await setting.value());
+      case 'setting.isHeld':
+        answer(await setting.isHeld());
+      case 'setting.record':
+        answer(encodeSettingRecord(await setting.record()));
+      case 'setting.setRecord':
+        await setting.setRecord(decodeSettingRecord(request['record']));
+        answer();
+      case 'setting.turnOn':
+        final hold = await setting.turnOn(
+          leftover: decodeSettingRecord(request['leftover']),
+        );
+        if (_gone) return _camera.endPairingSettingHold(restores: true);
+        _holds[id] = hold;
+        answer();
+        await hold.ended;
+        _send({'event': 'settingEnded', 'hold': id});
+      case 'setting.inEffect':
+        await _holds[request['hold']]!.inEffect;
+        answer();
+      case 'setting.release':
+        await _holds[request['hold']]!.release();
+        answer();
+      case 'setting.putBack':
+        await setting.putBack(decodeSettingRecord(request['leftover'])!);
         answer();
       default:
         throw UnsupportedError('unknown operation $op');

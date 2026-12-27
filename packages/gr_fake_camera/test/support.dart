@@ -47,6 +47,8 @@ FakeCameraConfig fastConfig({
   bonded: bonded,
   openExecutePairingOnScan: openExecutePairingOnScan,
   autoConfirmPairing: autoConfirmPairing,
+  approvalDelay: Duration.zero,
+  bluetoothRestart: ms(20),
   refusePairing: refusePairing,
   dropWifiAfter: dropWifiAfter,
   unreachable: unreachable,

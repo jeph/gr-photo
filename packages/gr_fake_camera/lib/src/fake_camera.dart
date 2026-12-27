@@ -12,6 +12,7 @@ import 'package:gr_protocol/gr_protocol.dart';
 part 'ble_side.dart';
 part 'http_side.dart';
 part 'location_side.dart';
+part 'pairing_setting_side.dart';
 part 'shoot_side.dart';
 part 'wifi_side.dart';
 
@@ -76,6 +77,12 @@ final class FakeGrCamera {
       _battery = config.battery,
       _exposureMode = config.exposureMode,
       _remaining = config.remainingPictures,
+      pairingSettingValue = config.pairingSettingLeftOn
+          ? PairingSetting.on
+          : null,
+      pairingSettingRecord = config.pairingSettingLeftOn
+          ? const PairingSettingRecord(previous: null)
+          : null,
       _clockOffset = config.clockOffset,
       _photos = List.of(config.photos ?? FakePhoto.defaultCard()) {
     _initValues();
@@ -95,6 +102,20 @@ final class FakeGrCamera {
 
   /// Joins this camera's access point.
   late final WifiNetworkControl wifi = _FakeWifi(this);
+
+  /// The Bluetooth setting a Mac needs to pair with this camera, on a
+  /// simulated Mac.
+  late final PairingSetting pairingSetting = _FakePairingSetting(this);
+
+  /// The value of [pairingSetting]; null without one.
+  int? pairingSettingValue;
+
+  /// The app's note about [pairingSetting], which outlives the app.
+  PairingSettingRecord? pairingSettingRecord;
+
+  /// What comes of the Mac's next administrator prompts.
+  FakePairingSettingOutcome pairingSettingOutcome =
+      FakePairingSettingOutcome.allow;
 
   /// What [BleTransport.adapterState] reports; anything but poweredOn makes
   /// scans fail and connects throw.
@@ -133,6 +154,10 @@ final class FakeGrCamera {
   Completer<bool>? _pairing;
   bool _closed = false;
   bool _bluetoothOff = false;
+
+  // The Mac's setting (pairing_setting_side.dart).
+  _FakeSettingHold? _settingHold;
+  Timer? _bluetoothRestart;
 
   // Remote shooting (shoot_side.dart).
   int _driveMode = BleDriveMode.single.wire;
@@ -430,6 +455,15 @@ final class FakeGrCamera {
   /// The user deletes this phone from the camera's Paired Devices list:
   /// encrypted access now fails as unauthorized (needs pairing).
   void forgetPairing() => _bonded = false;
+
+  /// A root process of the simulated Mac holds [pairingSetting] on.
+  bool get holdsPairingSetting => _settingHold != null;
+
+  /// Ends the root process that holds [pairingSetting] on, without the
+  /// app's word: its time limit ran out or the app went away, and it
+  /// [restores] the setting, or it was killed and leaves it on.
+  void endPairingSettingHold({required bool restores}) =>
+      _settingHold?._end(restores: restores);
 
   /// The access point goes down (HTTP and the WebSocket stop answering).
   /// With [recoverable] a WLAN-on write brings it back; without, WLAN-on

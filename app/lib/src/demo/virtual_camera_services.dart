@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:gr_camera/gr_camera.dart';
 import 'package:gr_fake_camera/gr_fake_camera.dart';
 import 'package:grphoto/src/app/app_services.dart';
@@ -16,6 +18,7 @@ Future<AppServices> buildVirtualCameraServices(Uri link) async {
       wifi: camera.wifi,
       trace: trace,
       httpFactory: camera.httpClient,
+      pairingSetting: Platform.isMacOS ? camera.pairingSetting : null,
       location: devicePhoneLocation(trace: trace),
     ),
     dirs: await simulatedCameraDirectories('virtual-camera'),

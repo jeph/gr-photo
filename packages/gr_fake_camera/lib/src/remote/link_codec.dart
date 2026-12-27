@@ -8,20 +8,22 @@ import 'package:gr_protocol/gr_protocol.dart';
 // The link between RemoteFakeCamera and VirtualCameraServer: JSON objects,
 // each in one WebSocket text message.
 //
-// The camera greets with `{"hello":{"version":1,"httpPort":8091}}`. Then the
+// The camera greets with `{"hello":{"version":2,"httpPort":8091}}`. Then the
 // phone sends requests, `{"id":7,"op":"read",…}`, and each gets one answer:
 // `{"id":7,"result":…}` or `{"id":7,"error":{…}}`. Several can be open at
-// once. A `connect` names its connection, and a `scan` or `subscribe` its
-// stream, by the id of the request. The camera sends events by itself:
+// once. A `connect` names its connection, a `scan` or `subscribe` its
+// stream, and a `setting.turnOn` its hold, by the id of the request. The
+// camera sends events by itself:
 //
 //   {"event":"value","stream":7,"value":…}   an advertisement or notification
 //   {"event":"error","stream":7,"error":{…}}
 //   {"event":"end","stream":7}
 //   {"event":"linkDown","connection":4,"disconnect":{…}}
 //   {"event":"wifiLost"}
+//   {"event":"settingEnded","hold":9}
 
 /// Version of the link's messages, which the camera's greeting carries.
-const linkVersion = 1;
+const linkVersion = 2;
 
 /// WebSocket close code for a client that another one replaced.
 const linkReplacedCode = 4001;
@@ -140,6 +142,15 @@ BleDisconnect decodeDisconnect(Object? json) {
   );
 }
 
+/// The app's note about the Mac's pairing setting.
+LinkMessage? encodeSettingRecord(PairingSettingRecord? record) =>
+    record == null ? null : {'previous': record.previous};
+
+/// Reads [encodeSettingRecord].
+PairingSettingRecord? decodeSettingRecord(Object? json) => json == null
+    ? null
+    : PairingSettingRecord(previous: (json as LinkMessage)['previous'] as int?);
+
 /// A failed operation.
 LinkMessage encodeError(Object error) => switch (error) {
   BleException(:final code, :final message) => {
@@ -148,6 +159,11 @@ LinkMessage encodeError(Object error) => switch (error) {
     'message': message,
   },
   FakeWifiException(:final message) => {'type': 'wifi', 'message': message},
+  PairingSettingException(:final failure, :final message) => {
+    'type': 'setting',
+    'failure': failure.name,
+    'message': message,
+  },
   _ => {'type': 'other', 'message': '$error'},
 };
 
@@ -159,6 +175,15 @@ Exception decodeError(Object? json) => switch (json) {
   {'type': 'wifi', 'message': final String message} => FakeWifiException(
     message,
   ),
+  {
+    'type': 'setting',
+    'failure': final String failure,
+    'message': final String message,
+  } =>
+    PairingSettingException(
+      PairingSettingFailure.values.byName(failure),
+      message,
+    ),
   {'message': final String message} => RemoteCameraException(message),
   _ => RemoteCameraException('unreadable error: $json'),
 };

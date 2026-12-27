@@ -3,6 +3,7 @@
 library;
 
 export 'src/ble/ble.dart';
+export 'src/ble/pairing_setting.dart';
 export 'src/ble/transport.dart';
 export 'src/camera_address.dart';
 export 'src/http/http.dart';
