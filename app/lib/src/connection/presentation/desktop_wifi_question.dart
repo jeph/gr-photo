@@ -6,6 +6,7 @@ import 'package:grphoto/src/settings/domain/settings.dart';
 import 'package:grphoto/src/shared/scope.dart';
 import 'package:grphoto/src/shared/theme/tokens.dart';
 import 'package:grphoto/src/shared/widgets/desktop_button.dart';
+import 'package:grphoto/src/shared/widgets/desktop_card.dart';
 import 'package:grphoto/src/shared/widgets/desktop_pressable.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -40,13 +41,20 @@ class _DesktopWifiQuestionState extends State<DesktopWifiQuestion> {
         key: const Key('wifi-question'),
         padding: const EdgeInsets.all(24),
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 500),
+          constraints: const BoxConstraints(maxWidth: 560),
           child: ValueListenableBuilder(
             valueListenable: connection.environment.computerNetwork,
-            builder: (context, network, _) => _content(
-              context,
-              connection,
-              online: network?.staysOnline ?? false,
+            builder: (context, network, _) => DesktopCard(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(24, 24, 24, 18),
+                  child: _content(
+                    context,
+                    connection,
+                    online: network?.staysOnline ?? false,
+                  ),
+                ),
+              ],
             ),
           ),
         ),

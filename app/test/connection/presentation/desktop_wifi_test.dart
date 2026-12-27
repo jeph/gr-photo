@@ -114,6 +114,11 @@ void main() {
     await pumpUntilFound(tester, _question);
     expect(find.text("Join GR IV's Wi-Fi?"), findsOneWidget);
     expect(find.textContaining('no internet until you'), findsOneWidget);
+    // Readable over the photos: on a card, not on them.
+    expect(
+      find.descendant(of: _question, matching: find.byType(DesktopCard)),
+      findsOneWidget,
+    );
     await _expectNoJoin(tester, app);
     expect(app.camera.poweredOn, isFalse);
 
