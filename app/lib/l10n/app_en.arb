@@ -1039,6 +1039,16 @@
   "@connectionStepWifi": {
     "description": "Step of the connection progress shown in the Library and live view: joining the camera's Wi-Fi."
   },
+  "connectionWifiApprovalHint": "Choose \"{ssid}\" to connect your camera",
+  "@connectionWifiApprovalHint": {
+    "description": "Android: short message shown over Android's own network list while GR Photo joins the camera's Wi-Fi, naming the network to choose there.",
+    "placeholders": {
+      "ssid": {
+        "type": "String",
+        "description": "The camera's Wi-Fi network name as the camera reports it."
+      }
+    }
+  },
   "connectionWifiConsentAgainBody": "Android needs you to choose the camera's network in its list again. It asks after that network was disconnected in Wi-Fi settings. Choose \"{ssid}\" once and GR Photo joins it by itself again.",
   "@connectionWifiConsentAgainBody": {
     "description": "Body of the dialog shown before Android's network list appears again for a camera network it had approved.",

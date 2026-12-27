@@ -179,6 +179,7 @@
   "connectionStepBluetoothConnected": "Bluetooth ile bağlandı",
   "connectionStepBluetoothConnecting": "Bluetooth ile bağlanıyor",
   "connectionStepWifi": "Wi-Fi’ye bağlanıyor",
+  "connectionWifiApprovalHint": "Kameraya bağlanmak için “{ssid}” ağını seçin",
   "connectionWifiConsentAgainBody": "Android, kameranın ağını listesinden yeniden seçmenizi istiyor. Bunu, ağın bağlantısı Wi-Fi ayarlarından kesildikten sonra sorar. “{ssid}” ağını bir kez seçin; GR Photo ona yeniden kendiliğinden bağlanır.",
   "connectionWifiConsentAgainTitle": "“{ssid}” ağını seçin",
   "connectionWifiConsentBody": "Fotoğraflar kameranın kendi Wi-Fi ağı “{ssid}” üzerinden gelir. Android bu ağı bir kez onaylamanızı ister; sonrasında GR Photo ona kendiliğinden bağlanır.",

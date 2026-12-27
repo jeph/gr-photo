@@ -39,7 +39,7 @@ import io.flutter.plugin.common.MethodChannel
  * approval after the network was disconnected by hand in Wi-Fi settings
  * (`WifiNetworkFactory`: user-disabled networks skip the bypass), so the
  * app is told whenever the screen covers a join (`approvalShown`) and a
- * toast names the network to choose.
+ * toast, worded by the app (`approvalHint`), names the network to choose.
  *
  * For a camera approved before, Android connects as soon as one of its
  * scans sees the camera network, but it scans when a request arrives and
@@ -76,6 +76,9 @@ class WifiChannel(private val context: Context, messenger: BinaryMessenger) :
     private var pending: MethodChannel.Result? = null
     private var timeout: Runnable? = null
     private var requestedSsid: String? = null
+
+    /** What the toast over Android's network screen says, in the app's language. */
+    private var approvalHint: String? = null
     private var network: Network? = null
     private var timeoutMs = 0L
 
@@ -125,11 +128,7 @@ class WifiChannel(private val context: Context, messenger: BinaryMessenger) :
         if (callback != null && pending != null && ssid != null) {
             log("Android's network screen covers the join of \"$ssid\"")
             channel.invokeMethod("approvalShown", null)
-            Toast.makeText(
-                context,
-                "Choose \"$ssid\" to connect your camera",
-                Toast.LENGTH_LONG,
-            ).show()
+            approvalHint?.let { Toast.makeText(context, it, Toast.LENGTH_LONG).show() }
         }
     }
 
@@ -217,6 +216,7 @@ class WifiChannel(private val context: Context, messenger: BinaryMessenger) :
         this.request = request
         pending = result
         requestedSsid = ssid
+        approvalHint = call.argument<String>("approvalHint")
         this.timeoutMs = timeoutMs
         requests = 0
         val wifi = context.getSystemService(WifiManager::class.java)
@@ -439,6 +439,7 @@ class WifiChannel(private val context: Context, messenger: BinaryMessenger) :
         }
         network = null
         requestedSsid = null
+        approvalHint = null
     }
 }
 

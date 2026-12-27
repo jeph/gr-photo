@@ -179,6 +179,7 @@
   "connectionStepBluetoothConnected": "Συνδέθηκε μέσω Bluetooth",
   "connectionStepBluetoothConnecting": "Σύνδεση μέσω Bluetooth",
   "connectionStepWifi": "Σύνδεση στο Wi-Fi",
+  "connectionWifiApprovalHint": "Επιλέξτε «{ssid}» για να συνδέσετε την κάμερα",
   "connectionWifiConsentAgainBody": "Το Android χρειάζεται να επιλέξετε ξανά το δίκτυο της κάμερας στη λίστα του. Το ζητά όταν το δίκτυο αυτό έχει αποσυνδεθεί από τις ρυθμίσεις Wi-Fi. Επιλέξτε «{ssid}» μία φορά και το GR Photo θα συνδέεται ξανά μόνο του.",
   "connectionWifiConsentAgainTitle": "Επιλέξτε «{ssid}»",
   "connectionWifiConsentBody": "Οι φωτογραφίες μεταφέρονται μέσω του δικτύου Wi-Fi της ίδιας της κάμερας, «{ssid}». Το Android ζητά να το εγκρίνετε μία φορά· έπειτα το GR Photo συνδέεται μόνο του.",

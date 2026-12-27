@@ -179,6 +179,7 @@
   "connectionStepBluetoothConnected": "Yhdistetty Bluetoothilla",
   "connectionStepBluetoothConnecting": "Yhdistetään Bluetoothilla",
   "connectionStepWifi": "Yhdistetään Wi-Fiin",
+  "connectionWifiApprovalHint": "Yhdistä kamera valitsemalla ”{ssid}”",
   "connectionWifiConsentAgainBody": "Androidissa kameran verkko on valittava luettelosta uudelleen. Android pyytää tätä, kun verkon yhteys on katkaistu Wi-Fi-asetuksissa. Valitse ”{ssid}” kerran, niin GR Photo liittyy siihen taas itsestään.",
   "connectionWifiConsentAgainTitle": "Valitse ”{ssid}”",
   "connectionWifiConsentBody": "Kuvat siirtyvät kameran oman Wi-Fi-verkon ”{ssid}” kautta. Android pyytää hyväksymään verkon kerran; sen jälkeen GR Photo liittyy siihen itsestään.",

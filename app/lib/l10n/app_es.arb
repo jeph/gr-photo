@@ -179,6 +179,7 @@
   "connectionStepBluetoothConnected": "Conectada por Bluetooth",
   "connectionStepBluetoothConnecting": "Conectando por Bluetooth",
   "connectionStepWifi": "Conectando a Wi-Fi",
+  "connectionWifiApprovalHint": "Elige «{ssid}» para conectar la cámara",
   "connectionWifiConsentAgainBody": "Android necesita que vuelvas a elegir la red de la cámara en su lista. Lo pide cuando esa red se ha desconectado desde los ajustes de Wi-Fi. Elige «{ssid}» una vez y GR Photo volverá a conectarse a ella por sí solo.",
   "connectionWifiConsentAgainTitle": "Elige «{ssid}»",
   "connectionWifiConsentBody": "Las fotos llegan por la red Wi-Fi propia de la cámara, «{ssid}». Android te pide aprobarla una vez; después GR Photo se conecta a ella por sí solo.",

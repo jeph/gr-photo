@@ -80,6 +80,10 @@ final class PlatformWifiControl implements WifiNetworkControl {
   /// is in progress (passed on as `GrCameraEnvironment.wifiApprovalShown`).
   Stream<void> get approvalShown => _approvalShown.stream;
 
+  /// Words the hint that Android shows over that screen, naming the network
+  /// to choose; without it none is shown.
+  String Function(String ssid)? approvalHint;
+
   @override
   Future<void> join({
     required String ssid,
@@ -97,6 +101,7 @@ final class PlatformWifiControl implements WifiNetworkControl {
       'security': security.name,
       'timeoutMs': ms,
       'approved': approved,
+      'approvalHint': ?approvalHint?.call(ssid),
     };
     try {
       await _channel.invokeMethod<void>('join', arguments);

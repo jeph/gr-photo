@@ -179,6 +179,7 @@
   "connectionStepBluetoothConnected": "Připojeno přes Bluetooth",
   "connectionStepBluetoothConnecting": "Připojování přes Bluetooth",
   "connectionStepWifi": "Připojování k Wi-Fi",
+  "connectionWifiApprovalHint": "Vyberte síť „{ssid}“ a připojte se k fotoaparátu",
   "connectionWifiConsentAgainBody": "Android vyžaduje, abyste síť fotoaparátu v jeho seznamu vybrali znovu. Ptá se na to poté, co byla tato síť odpojena v nastavení Wi-Fi. Vyberte jednou síť „{ssid}“ a GR Photo se k ní bude zase připojovat samo.",
   "connectionWifiConsentAgainTitle": "Vyberte síť „{ssid}“",
   "connectionWifiConsentBody": "Fotky se přenášejí přes vlastní Wi-Fi síť fotoaparátu „{ssid}“. Android vás jednou požádá o její schválení, potom se k ní GR Photo připojuje samo.",

@@ -179,6 +179,7 @@
   "connectionStepBluetoothConnected": "Forbundet via Bluetooth",
   "connectionStepBluetoothConnecting": "Forbinder via Bluetooth",
   "connectionStepWifi": "Forbinder til Wi-Fi",
+  "connectionWifiApprovalHint": "Vælg »{ssid}« for at oprette forbindelse til kameraet",
   "connectionWifiConsentAgainBody": "Android kræver, at du vælger kameraets netværk på listen igen. Det sker, når netværket er blevet afbrudt i Wi-Fi-indstillingerne. Vælg »{ssid}« én gang, så opretter GR Photo igen selv forbindelse.",
   "connectionWifiConsentAgainTitle": "Vælg »{ssid}«",
   "connectionWifiConsentBody": "Billederne overføres via kameraets eget Wi-Fi-netværk, »{ssid}«. Android beder dig godkende det én gang; derefter opretter GR Photo selv forbindelse.",

@@ -179,6 +179,7 @@
   "connectionStepBluetoothConnected": "เชื่อมต่อผ่านบลูทูธแล้ว",
   "connectionStepBluetoothConnecting": "กำลังเชื่อมต่อผ่านบลูทูธ",
   "connectionStepWifi": "กำลังเชื่อมต่อ Wi-Fi",
+  "connectionWifiApprovalHint": "เลือก “{ssid}” เพื่อเชื่อมต่อกล้อง",
   "connectionWifiConsentAgainBody": "Android ต้องให้คุณเลือกเครือข่ายของกล้องจากรายการอีกครั้ง ซึ่งจะถามเมื่อเครือข่ายนั้นเคยถูกตัดการเชื่อมต่อในการตั้งค่า Wi-Fi เลือก “{ssid}” หนึ่งครั้ง แล้ว GR Photo จะเข้าร่วมเองได้เหมือนเดิม",
   "connectionWifiConsentAgainTitle": "เลือก “{ssid}”",
   "connectionWifiConsentBody": "ภาพจะส่งผ่านเครือข่าย Wi-Fi ของกล้องเอง ชื่อ “{ssid}” Android จะขอให้คุณอนุมัติหนึ่งครั้ง หลังจากนั้น GR Photo จะเข้าร่วมเอง",

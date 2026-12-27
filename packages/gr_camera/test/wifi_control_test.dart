@@ -62,6 +62,16 @@ void main() {
     );
   });
 
+  test("a join carries the app's hint for Android's network screen", () async {
+    final wifi = PlatformWifiControl(trace: trace.add)
+      ..approvalHint = (ssid) => '„$ssid“ auswählen';
+    await join(wifi);
+    expect(
+      calls.single.arguments,
+      containsPair('approvalHint', '„GR_1234567“ auswählen'),
+    );
+  });
+
   test('an exhausted join window still makes one native attempt', () async {
     await join(
       PlatformWifiControl(trace: trace.add),

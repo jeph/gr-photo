@@ -179,6 +179,7 @@
   "connectionStepBluetoothConnected": "Bluetoothで接続済み",
   "connectionStepBluetoothConnecting": "Bluetoothで接続中",
   "connectionStepWifi": "Wi-Fiに接続中",
+  "connectionWifiApprovalHint": "「{ssid}」を選択してカメラに接続してください",
   "connectionWifiConsentAgainBody": "Androidのネットワーク一覧で、カメラのネットワークをもう一度選ぶ必要があります。Wi-Fi設定でそのネットワークを切断すると、この確認が表示されます。「{ssid}」を一度選べば、以降はGR Photoが自動で接続します。",
   "connectionWifiConsentAgainTitle": "「{ssid}」を選択",
   "connectionWifiConsentBody": "写真の読み込みには、カメラ自身のWi-Fiネットワーク「{ssid}」を使います。Androidで一度だけ承認が必要で、以降はGR Photoが自動で接続します。",

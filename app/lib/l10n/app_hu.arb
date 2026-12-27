@@ -179,6 +179,7 @@
   "connectionStepBluetoothConnected": "Bluetooth-kapcsolat létrejött",
   "connectionStepBluetoothConnecting": "Bluetooth-kapcsolat létrehozása",
   "connectionStepWifi": "Csatlakozás a Wi-Fi-hálózathoz",
+  "connectionWifiApprovalHint": "A kamera csatlakoztatásához válassza ezt: „{ssid}”",
   "connectionWifiConsentAgainBody": "Az Android azt kéri, hogy válassza ki újra a kamera hálózatát a listájából. Ezt akkor kéri, ha a hálózatot leválasztották a Wi-Fi-beállításokban. Válassza ki egyszer ezt a hálózatot: „{ssid}”, és a GR Photo ezután ismét magától csatlakozik hozzá.",
   "connectionWifiConsentAgainTitle": "Válassza ezt: „{ssid}”",
   "connectionWifiConsentBody": "A fotók a kamera saját Wi-Fi-hálózatán („{ssid}”) érkeznek. Az Android egyszer a jóváhagyását kéri; ezután a GR Photo magától csatlakozik hozzá.",

@@ -179,6 +179,7 @@
   "connectionStepBluetoothConnected": "Połączono przez Bluetooth",
   "connectionStepBluetoothConnecting": "Łączenie przez Bluetooth",
   "connectionStepWifi": "Łączenie z Wi-Fi",
+  "connectionWifiApprovalHint": "Wybierz „{ssid}”, aby połączyć się z aparatem",
   "connectionWifiConsentAgainBody": "Android wymaga ponownego wybrania sieci aparatu na liście. Pyta o to, gdy sieć została rozłączona w ustawieniach Wi-Fi. Wybierz „{ssid}” jeden raz, a GR Photo znów będzie łączyć się z nią samodzielnie.",
   "connectionWifiConsentAgainTitle": "Wybierz „{ssid}”",
   "connectionWifiConsentBody": "Zdjęcia są przesyłane przez własną sieć Wi-Fi aparatu, „{ssid}”. Android poprosi o jej jednorazowe zatwierdzenie; potem GR Photo będzie łączyć się z nią samodzielnie.",

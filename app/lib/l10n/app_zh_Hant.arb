@@ -179,6 +179,7 @@
   "connectionStepBluetoothConnected": "已透過 Bluetooth 連線",
   "connectionStepBluetoothConnecting": "正在透過 Bluetooth 連線",
   "connectionStepWifi": "正在連接 Wi-Fi",
+  "connectionWifiApprovalHint": "選擇「{ssid}」以連接相機",
   "connectionWifiConsentAgainBody": "Android 需要你在網路列表中再選一次相機的網路。在 Wi-Fi 設定中中斷這個網路的連線後，系統就會這樣詢問。只要選一次「{ssid}」，之後 GR Photo 又會自動加入。",
   "connectionWifiConsentAgainTitle": "請選擇「{ssid}」",
   "connectionWifiConsentBody": "照片會透過相機自己的 Wi-Fi 網路「{ssid}」傳輸。Android 會請你核准一次，之後 GR Photo 就會自動加入。",

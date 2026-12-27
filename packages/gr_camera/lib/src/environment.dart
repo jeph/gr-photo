@@ -43,6 +43,7 @@ final class GrCameraEnvironment {
     this.wifiApprovalShown = const Stream.empty(),
     this._ensureBluetoothPermission,
     this._setNativeLogging,
+    this._setWifiApprovalHint,
     this.wifiOutlivesApp = false,
     this._beginBackgroundTime,
     this._forgetLeftoverWifi,
@@ -99,6 +100,7 @@ final class GrCameraEnvironment {
       wifiApprovalShown: wifi.approvalShown,
       ensureBluetoothPermission: ensureBluetoothPermission,
       setNativeLogging: wifi.setLogging,
+      setWifiApprovalHint: (hint) => wifi.approvalHint = hint,
       wifiOutlivesApp: Platform.isIOS,
       beginBackgroundTime: wifi.beginBackgroundTime,
       forgetLeftoverWifi: switch (mac) {
@@ -186,6 +188,7 @@ final class GrCameraEnvironment {
   final GrHttpClient Function(String host, TraceSink? trace)? _httpFactory;
   final Future<bool> Function()? _ensureBluetoothPermission;
   final Future<void> Function({required bool enabled})? _setNativeLogging;
+  final void Function(String Function(String ssid) hint)? _setWifiApprovalHint;
   final Future<BackgroundTime> Function()? _beginBackgroundTime;
   final Future<List<String>> Function()? _forgetLeftoverWifi;
 
@@ -230,6 +233,13 @@ final class GrCameraEnvironment {
     await _setNativeLogging?.call(enabled: enabled);
     await _nativeLocation?.setLogging(enabled: enabled);
   }
+
+  /// Words the hint shown over the OS's own network screen
+  /// ([wifiApprovalShown]), which names the network to choose there. [hint]
+  /// is asked each time, so it can follow the app's language. Environments
+  /// without such a screen ignore it.
+  void setWifiApprovalHint(String Function(String ssid) hint) =>
+      _setWifiApprovalHint?.call(hint);
 
   /// Asks for Bluetooth scan/connect permission where the OS requires it
   /// (Android 12+ Nearby devices, iOS's first-use prompt). False when the

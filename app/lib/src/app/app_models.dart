@@ -78,6 +78,9 @@ final class AppModels {
       nativeLogging = debugLog.enabled;
       unawaited(services.camera.setNativeLogging(enabled: nativeLogging));
     });
+    services.camera.setWifiApprovalHint(
+      (ssid) => settingsL10n(settings).connectionWifiApprovalHint(ssid),
+    );
     // A run that iOS ended while on a camera's Wi-Fi left the phone on it.
     await services.camera.forgetLeftoverWifi();
     final connection = ConnectionController(
