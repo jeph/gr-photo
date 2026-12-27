@@ -74,7 +74,7 @@ In the viewer, which a shot in the Library opens and so does the last shot in li
 
 So that the photo keeps the screen, only the top of the map shows under the details, enough to tell that it is a map and that there is more of it. Scrolling the viewer up brings the whole map into view. The map is a picture to look at: it is not dragged, zoomed or turned, so a drag over it scrolls the viewer. Info again, or a tap on the photo, puts the details and the map away. While a photo is zoomed the viewer does not scroll.
 
-The map is drawn by MapLibre from OpenFreeMap's tiles, which are OpenStreetMap data, in the colours of the app's theme. The tiles are fetched over the internet, the only thing GR Photo fetches from anywhere but a camera (see the [privacy policy](../app/assets/privacy.md)). On Android, where everything else GR Photo sends goes to the camera's Wi-Fi while that is joined, the map's requests go over the phone's own internet connection instead, usually mobile data. Without an internet connection the pin stands on empty ground in the theme's colour.
+The map is drawn by MapLibre from OpenFreeMap's tiles, which are OpenStreetMap data, in the colours of the app's theme. The tiles are fetched over the internet, the only thing GR Photo fetches from anywhere but a camera (see the [privacy policy](../app/assets/privacy.md)). On Android, where everything else GR Photo sends goes to the camera's Wi-Fi while that is joined, the map's requests go over the phone's own internet connection instead, usually mobile data. On a Mac the same map is in the details beside the Library's photos, over whatever connection the Mac has. Without an internet connection the pin stands on empty ground in the theme's colour.
 
 ## Foldable phones
 

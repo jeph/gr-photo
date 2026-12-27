@@ -1,8 +1,7 @@
 The map in GR Photo
 
-The map of where a photo was taken is drawn by MapLibre Native, whose license
-is in this list under maplibre_gl, and those of its libraries under MapLibre
-Native.
+The map of where a photo was taken is drawn by MapLibre, whose licenses are in
+this list under maplibre and the names that begin with it.
 
 Its tiles and the fonts of its labels are not part of GR Photo: they are
 fetched from OpenFreeMap (https://openfreemap.org), which serves

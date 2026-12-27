@@ -1,14 +1,13 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
 import 'package:gr_camera/gr_camera.dart';
 import 'package:grphoto/src/map/domain/map_network.dart';
 import 'package:grphoto/src/map/presentation/map_style.dart';
 import 'package:grphoto/src/shared/scope.dart';
 import 'package:grphoto/src/shared/theme/tokens.dart';
-import 'package:maplibre_gl/maplibre_gl.dart';
+import 'package:maplibre/maplibre.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 /// A map with a pin on [place], where a photo was taken.
 ///
@@ -18,8 +17,7 @@ import 'package:material_ui/material_ui.dart';
 /// MapLibre draws it from OpenFreeMap's tiles, fetched over the internet:
 /// the only traffic of GR Photo that does not go to a camera
 /// ([MapNetwork]). Without a connection the pin stands on the empty ground
-/// of the theme, and so it does on macOS, which MapLibre's plugin doesn't
-/// support.
+/// of the theme.
 class PhotoMap extends StatefulWidget {
   const new({required this.place, required this.zoom, super.key});
 
@@ -41,41 +39,6 @@ class _PhotoMapState extends State<PhotoMap> {
     return await loadMapStyleTemplate();
   }();
 
-  /// Where the map was created: its camera is moved to a later
-  /// [PhotoMap.place].
-  late final GrPhotoLocation _createdAt = widget.place;
-  late final double _createdZoom = widget.zoom;
-  MapLibreMapController? _map;
-
-  CameraUpdate get _view => CameraUpdate.newLatLngZoom(
-    LatLng(widget.place.latitude, widget.place.longitude),
-    widget.zoom,
-  );
-
-  @override
-  void didUpdateWidget(PhotoMap old) {
-    super.didUpdateWidget(old);
-    if (old.place != widget.place || old.zoom != widget.zoom) {
-      unawaited(_show());
-    }
-  }
-
-  void _onMapCreated(MapLibreMapController map) {
-    _map = map;
-    // Another photo may have been shown while the map was being created.
-    if (widget.place != _createdAt || widget.zoom != _createdZoom) {
-      unawaited(_show());
-    }
-  }
-
-  Future<void> _show() async {
-    try {
-      await _map?.moveCamera(_view);
-    } on PlatformException catch (e) {
-      debugPrint('Moving the map failed: ${e.code}');
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final colors = GrColors.of(context);
@@ -89,29 +52,9 @@ class _PhotoMapState extends State<PhotoMap> {
             future: _template,
             builder: (context, template) {
               final style = template.data;
-              if (style == null ||
-                  defaultTargetPlatform == TargetPlatform.macOS) {
-                return const SizedBox.shrink();
-              }
-              return MapLibreMap(
-                styleString: mapStyle(style, colors),
-                initialCameraPosition: CameraPosition(
-                  target: LatLng(_createdAt.latitude, _createdAt.longitude),
-                  zoom: _createdZoom,
-                ),
-                onMapCreated: _onMapCreated,
-                foregroundLoadColor: colors.s2,
-                attributionButtonColor: colors.t3,
-                compassEnabled: false,
-                rotateGesturesEnabled: false,
-                scrollGesturesEnabled: false,
-                zoomGesturesEnabled: false,
-                tiltGesturesEnabled: false,
-                doubleClickZoomEnabled: false,
-                dragEnabled: false,
-                // The pin is drawn here, not by the map.
-                annotationOrder: const [],
-              );
+              return style == null
+                  ? const SizedBox.shrink()
+                  : _map(colors, style);
             },
           ),
           IgnorePointer(
@@ -131,7 +74,66 @@ class _PhotoMapState extends State<PhotoMap> {
               ),
             ),
           ),
+          const Align(alignment: Alignment.bottomRight, child: _Credits()),
         ],
+      ),
+    );
+  }
+
+  Widget _map(GrColors colors, String style) => MapLibreMap.withCamera(
+    camera: CameraPosition(
+      center: Geographic(
+        lon: widget.place.longitude,
+        lat: widget.place.latitude,
+      ),
+      zoom: widget.zoom,
+      bearing: 0,
+      pitch: 0,
+    ),
+    options: MapOptions(
+      style: MapStyle.json(mapStyle(style, colors)),
+      gestures: const MapGestures.none(),
+      loadColor: colors.s2,
+    ),
+  );
+}
+
+/// Whose map it is, which the licenses of the data want read on the map.
+class _Credits extends StatelessWidget {
+  const new();
+
+  static const _links = [
+    ('OpenFreeMap', 'https://openfreemap.org'),
+    ('© OpenMapTiles', 'https://www.openmaptiles.org'),
+    ('© OpenStreetMap', 'https://www.openstreetmap.org/copyright'),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = GrColors.of(context);
+    return ColoredBox(
+      color: colors.s1.withValues(alpha: 0.75),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+        child: Wrap(
+          spacing: 4,
+          children: [
+            for (final (name, url) in _links)
+              Semantics(
+                link: true,
+                child: MouseRegion(
+                  cursor: SystemMouseCursors.click,
+                  child: GestureDetector(
+                    onTap: () => unawaited(launchUrl(Uri.parse(url))),
+                    child: Text(
+                      name,
+                      style: TextStyle(fontSize: 9, color: colors.t2),
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }

@@ -1,1 +1,4 @@
 #include "Generated.xcconfig"
+
+// The map engine (maplibre_native_ffi) has no build for Intel simulators.
+EXCLUDED_ARCHS[sdk=iphonesimulator*]=i386 x86_64

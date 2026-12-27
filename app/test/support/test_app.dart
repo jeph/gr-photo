@@ -34,7 +34,7 @@ import 'package:grphoto/src/shared/widgets/window_layout.dart';
 import 'package:grphoto/src/shared/window/desktop_layout.dart';
 import 'package:grphoto/src/shared/window/desktop_window.dart';
 import 'package:grphoto/src/shared/window/window_pose.dart';
-import 'package:maplibre_gl/maplibre_gl.dart';
+import 'package:maplibre_platform_interface/maplibre_platform_interface.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The app wired to a [FakeGrCamera], with its data in a temporary
@@ -250,7 +250,7 @@ Future<TestApp> createTestApp({
   // flutter_test answers every dart:io HttpClient request with 400; the
   // fake camera serves real HTTP on loopback.
   HttpOverrides.global = null;
-  MapLibrePlatform.createInstance = _NoMap.new;
+  MapLibrePlatform.instance = _NoMap();
   final root = await Directory.systemTemp.createTemp('grphoto_test_');
   final data = await Directory('${root.path}/data').create();
   final cache = await Directory('${root.path}/cache').create();
@@ -397,11 +397,12 @@ final class FakePhoneOs {
 /// and over one.
 class _NoMap extends MapLibrePlatform {
   @override
-  Widget buildView(
-    Map<String, dynamic> creationParams,
-    OnPlatformViewCreatedCallback onPlatformViewCreated,
-    Set<Factory<OneSequenceGestureRecognizer>>? gestureRecognizers,
-  ) => const SizedBox.expand();
+  MapLibreMapState createWidgetState() => _NoMapState();
+}
+
+class _NoMapState extends MapLibreMapState {
+  @override
+  Widget build(BuildContext context) => const SizedBox.expand();
 
   @override
   Never noSuchMethod(Invocation invocation) =>

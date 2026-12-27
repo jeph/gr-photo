@@ -2,51 +2,61 @@ package io.jeph.grphoto
 
 import android.content.Context
 import android.net.ConnectivityManager
+import android.os.Handler
+import android.os.Looper
 import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodChannel
+import java.io.File
+import java.io.IOException
 import java.net.InetAddress
 import java.net.Socket
 import java.net.SocketException
 import java.net.UnknownHostException
 import javax.net.SocketFactory
+import okhttp3.Cache
+import okhttp3.Call
+import okhttp3.Callback
 import okhttp3.Dispatcher
 import okhttp3.OkHttpClient
-import org.maplibre.android.MapLibre
-import org.maplibre.android.module.http.HttpRequestUtil
+import okhttp3.Request
+import okhttp3.Response
 
 /**
- * `io.jeph.grphoto/map`: sends the map's requests over the phone's internet
- * connection.
+ * `io.jeph.grphoto/map`: fetches what the map draws over the phone's
+ * internet connection.
  *
  * While GR Photo is on a camera's Wi-Fi its whole process is bound to that
  * network (`WifiChannel` in gr_camera), which leads to the camera and
- * nowhere else, so MapLibre's requests for its tiles would go there and
- * fail. `useInternet`, which Dart calls before it shows a map, gives
- * MapLibre an HTTP client that opens every connection and looks every name
- * up on the phone's default network instead: mobile data, or a Wi-Fi the
- * phone keeps beside the camera's. A socket made by a network's own factory
- * is on that network whatever the process is bound to. Android does not
- * make the camera's network the default one, as GR Photo asks for it
- * without internet. With no default network a request fails at once and the
- * map stays empty.
- *
- * The client is MapLibre's for as long as the process lives, so it is made
- * once. MapLibre is started for it, which loads its native library: the
- * reason this waits for the first map instead of running with the app.
+ * nowhere else, so MapLibre's own requests for its tiles would go there and
+ * fail. Dart therefore answers them itself, with what `fetch` gets here: its
+ * client opens every connection and looks every name up on the phone's
+ * default network instead: mobile data, or a Wi-Fi the phone keeps beside
+ * the camera's. A socket made by a network's own factory is on that network
+ * whatever the process is bound to. Android does not make the camera's
+ * network the default one, as GR Photo asks for it without internet. With
+ * no default network a request fails at once and the map stays empty.
  */
 object MapNetwork {
-    /** MapLibre's own limit of requests to one host at a time. */
+    /** So that a map's tiles load side by side. */
     private const val REQUESTS_PER_HOST = 20
 
-    private var installed = false
+    /** MapLibre keeps nothing it did not fetch itself; the privacy policy names this size. */
+    private const val CACHE_BYTES = 50L * 1024 * 1024
+
+    private val main = Handler(Looper.getMainLooper())
+
+    private var client: OkHttpClient? = null
 
     /** The channel on [messenger], which answers as long as its engine lives. */
     fun register(context: Context, messenger: BinaryMessenger): MethodChannel {
         val channel = MethodChannel(messenger, "io.jeph.grphoto/map")
         channel.setMethodCallHandler { call, result ->
-            if (call.method == "useInternet") {
-                useInternet(context)
-                result.success(null)
+            if (call.method == "fetch") {
+                val request = Request.Builder()
+                    .url(call.argument<String>("url")!!)
+                    .header("User-Agent", call.argument<String>("userAgent")!!)
+                    .build()
+                fetch(context.applicationContext, request, result)
             } else {
                 result.notImplemented()
             }
@@ -54,25 +64,47 @@ object MapNetwork {
         return channel
     }
 
-    private fun useInternet(context: Context) {
-        if (installed) return
-        val connectivity = context.getSystemService(ConnectivityManager::class.java)
-        // Setting MapLibre's HTTP client needs MapLibre started.
-        MapLibre.getInstance(context)
-        HttpRequestUtil.setOkHttpClient(
-            OkHttpClient.Builder()
-                .dispatcher(Dispatcher().apply { maxRequestsPerHost = REQUESTS_PER_HOST })
-                .socketFactory(DefaultNetworkSockets(connectivity))
-                .dns { host ->
-                    val network = connectivity.activeNetwork ?: throw UnknownHostException(NO_INTERNET)
-                    network.getAllByName(host).toList()
+    /** Answers [result] with the bytes [request] gets, or null when the server has none there. */
+    private fun fetch(context: Context, request: Request, result: MethodChannel.Result) {
+        val client = client ?: newClient(context).also { client = it }
+        client.newCall(request).enqueue(
+            object : Callback {
+                override fun onFailure(call: Call, e: IOException) = fail(e.toString())
+
+                override fun onResponse(call: Call, response: Response) {
+                    try {
+                        response.use {
+                            if (!it.isSuccessful && it.code != HTTP_NOT_FOUND) return fail("HTTP ${it.code}")
+                            val bytes = if (it.isSuccessful) it.body.bytes() else null
+                            main.post { result.success(bytes) }
+                        }
+                    } catch (e: IOException) {
+                        fail(e.toString())
+                    }
                 }
-                .build(),
+
+                private fun fail(message: String) {
+                    main.post { result.error("fetch", message, null) }
+                }
+            },
         )
-        installed = true
+    }
+
+    private fun newClient(context: Context): OkHttpClient {
+        val connectivity = context.getSystemService(ConnectivityManager::class.java)
+        return OkHttpClient.Builder()
+            .cache(Cache(File(context.cacheDir, "map"), CACHE_BYTES))
+            .dispatcher(Dispatcher().apply { maxRequestsPerHost = REQUESTS_PER_HOST })
+            .socketFactory(DefaultNetworkSockets(connectivity))
+            .dns { host ->
+                val network = connectivity.activeNetwork ?: throw UnknownHostException(NO_INTERNET)
+                network.getAllByName(host).toList()
+            }
+            .build()
     }
 }
 
+private const val HTTP_NOT_FOUND = 404
 private const val NO_INTERNET = "The phone has no internet connection"
 
 /** Sockets on the phone's default network as it is when each is made. */

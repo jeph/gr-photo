@@ -9,6 +9,7 @@ import 'package:grphoto/src/debug_log/data/file_debug_log.dart';
 import 'package:grphoto/src/debug_log/domain/trace_relay.dart';
 import 'package:grphoto/src/downloads/data/background_downloads.dart';
 import 'package:grphoto/src/downloads/data/media_saver.dart';
+import 'package:grphoto/src/map/data/old_map_cache.dart';
 import 'package:grphoto/src/shared/window/desktop_layout.dart';
 import 'package:grphoto/src/shared/window/desktop_window.dart';
 import 'package:grphoto/src/shared/window/window_pose.dart';
@@ -17,6 +18,7 @@ import 'package:grphoto/src/shared/window/window_pose.dart';
 /// HTTP endpoint without platform Wi-Fi or BLE.
 Future<AppServices> buildDeviceServices({Uri? directHttpUri}) async {
   final dirs = await appDirectories();
+  await deleteOldMapCache(dirs.data);
   final trace = TraceRelay();
   final camera = directHttpUri != null
       ? GrCameraEnvironment.directHttp(uri: directHttpUri, trace: trace.call)

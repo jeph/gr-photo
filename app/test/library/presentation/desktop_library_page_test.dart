@@ -14,6 +14,7 @@ import 'package:grphoto/src/library/presentation/desktop_shot_grid.dart';
 import 'package:grphoto/src/library/presentation/desktop_shot_viewer.dart';
 import 'package:grphoto/src/library/presentation/shot_cell.dart';
 import 'package:grphoto/src/library/presentation/shot_pages.dart';
+import 'package:grphoto/src/map/presentation/photo_map.dart';
 import 'package:grphoto/src/shared/widgets/desktop_button.dart';
 import 'package:grphoto/src/shared/widgets/desktop_scaffold.dart';
 import 'package:grphoto/src/shared/widgets/desktop_sheet.dart';
@@ -770,8 +771,8 @@ void main() {
     await app.dispose();
   }, variant: onMac);
 
-  testWidgets('the panel tells where a shot was taken, or that the camera '
-      'saved no location', (tester) async {
+  testWidgets('the panel shows where a shot was taken on a map, or tells that '
+      'the camera saved no location', (tester) async {
     final app = await _open(tester, [
       FakePhoto(
         '100RICOH',
@@ -783,10 +784,17 @@ void main() {
     ]);
     await _click(tester, _cell(2));
     await pumpUntilFound(tester, find.text('38.70750, -9.13640'));
+    await pumpUntilFound(tester, _key('panel-map'));
+    final map = tester.widget<PhotoMap>(
+      find.descendant(of: _key('panel-map'), matching: find.byType(PhotoMap)),
+    );
+    expect(map.place, const GrPhotoLocation(38.7075, -9.1364));
+    expect(map.zoom, 14);
 
     await _click(tester, _cell(1));
     await pumpUntilFound(tester, find.text('None'));
     expect(find.text('38.70750, -9.13640'), findsNothing);
+    expect(_key('panel-map'), findsNothing);
     await app.dispose();
   }, variant: onMac);
 

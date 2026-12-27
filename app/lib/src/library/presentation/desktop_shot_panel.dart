@@ -14,6 +14,7 @@ import 'package:grphoto/src/library/presentation/shot_image_control.dart';
 import 'package:grphoto/src/library/presentation/shot_pages.dart';
 import 'package:grphoto/src/library/presentation/shot_place.dart';
 import 'package:grphoto/src/looks/presentation/look_spec.dart';
+import 'package:grphoto/src/map/presentation/photo_map.dart';
 import 'package:grphoto/src/shared/format/format.dart';
 import 'package:grphoto/src/shared/scope.dart';
 import 'package:grphoto/src/shared/theme/tokens.dart';
@@ -296,7 +297,7 @@ class _DesktopShotDetailsState extends State<DesktopShotDetails> {
               _Fact(l10n.viewerLength, length),
             if (storageLabel(context, shot.storage) case final storage?)
               _Fact(l10n.connectionSheetStorage, storage),
-            _Place(shot: shot, model: library.model),
+            _Place(shot: shot, model: library.model, mapped: _stayed),
             if (_stayed &&
                 library.model.connected &&
                 canReadImageControl(context, shot))
@@ -308,20 +309,37 @@ class _DesktopShotDetailsState extends State<DesktopShotDetails> {
   }
 }
 
-/// Where the shot was taken, as coordinates: the Mac has no map yet.
+/// Where the shot was taken, on a map once [mapped].
 class _Place extends StatelessWidget {
-  const new({required this.shot, required this.model});
+  const new({required this.shot, required this.model, required this.mapped});
 
   final Shot shot;
   final LibraryModel model;
+  final bool mapped;
 
   @override
   Widget build(BuildContext context) => ShotPlace(
     serial: model.serial,
     shot: shot,
     model: model,
-    builder: (context, place) =>
+    builder: (context, place) => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
         _Fact(context.l10n.geotagSection, _where(context, place?.location)),
+        if (mapped && place != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 5, bottom: 7),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(10),
+              child: AspectRatio(
+                key: const Key('panel-map'),
+                aspectRatio: 8 / 5,
+                child: PhotoMap(place: place.location, zoom: place.zoom),
+              ),
+            ),
+          ),
+      ],
+    ),
   );
 
   String _where(BuildContext context, GrPhotoLocation? location) {

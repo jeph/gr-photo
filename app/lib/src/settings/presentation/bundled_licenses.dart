@@ -1,11 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
-const Set<TargetPlatform> _phones = {
-  TargetPlatform.android,
-  TargetPlatform.iOS,
-};
-
 /// The licenses of what GR Photo ships besides its Dart and Flutter packages,
 /// which Flutter lists by itself. Each is the names Settings › About ›
 /// Licenses shows, the bundled file that holds their text and, for what only
@@ -18,30 +13,20 @@ const List<(List<String>, String, {Set<TargetPlatform>? only})> licenseFiles = [
   (
     [
       'AndroidX',
-      'Gson',
       'Guava',
       'JetBrains annotations',
       'JSpecify',
       'Kotlin',
       'Kotlin coroutines',
-      'MapLibre Gestures',
-      'MapLibre Java',
       'Media3',
       'OkHttp',
       'Okio',
       'ReLinker',
-      'Timber',
     ],
     'assets/android-libraries.txt',
     only: {TargetPlatform.android},
   ),
-  (['MapLibre Native'], 'assets/map/maplibre-native.txt', only: _phones),
-  (
-    ['MapLibre Native'],
-    'assets/map/maplibre-ios.txt',
-    only: {TargetPlatform.iOS},
-  ),
-  (['OpenFreeMap'], 'assets/map/map-credits.txt', only: _phones),
+  (['OpenFreeMap'], 'assets/map/map-credits.txt', only: null),
   (['Unsplash'], 'assets/photo-credits.txt', only: null),
 ];
 
