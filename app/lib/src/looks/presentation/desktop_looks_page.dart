@@ -1,13 +1,14 @@
 import 'dart:async';
 
+import 'package:gr_camera/gr_camera.dart';
 import 'package:grphoto/l10n/l10n.dart';
 import 'package:grphoto/src/connection/domain/camera_tab.dart';
 import 'package:grphoto/src/connection/domain/connection_controller.dart';
-import 'package:grphoto/src/connection/presentation/desktop_not_connected.dart';
 import 'package:grphoto/src/looks/domain/look_draft.dart';
 import 'package:grphoto/src/looks/domain/looks_model.dart';
 import 'package:grphoto/src/looks/presentation/desktop_look_cards.dart';
 import 'package:grphoto/src/looks/presentation/desktop_look_editor.dart';
+import 'package:grphoto/src/looks/presentation/desktop_look_load.dart';
 import 'package:grphoto/src/looks/presentation/look_slots.dart';
 import 'package:grphoto/src/looks/presentation/look_widgets.dart';
 import 'package:grphoto/src/looks/presentation/looks_filter.dart';
@@ -55,8 +56,14 @@ class _DesktopLooksPageState extends State<DesktopLooksPage> {
     _onNavigation();
   }
 
+  /// The saved looks are what the page is for: only what the user presses
+  /// turns the camera on.
   LooksModel _createModel() => _hasSlots
-      ? LooksModel.camera(connection: _connection, store: Provided.of(context))
+      ? LooksModel.camera(
+          connection: _connection,
+          store: Provided.of(context),
+          turnsOn: false,
+        )
       : LooksModel.phone(store: Provided.of(context));
 
   StreamSubscription<LoadRefusal> _listenForRefusals() =>
@@ -64,8 +71,11 @@ class _DesktopLooksPageState extends State<DesktopLooksPage> {
         if (mounted) showLoadRefusal(context, refusal);
       });
 
-  void _onNavigation() =>
-      _model.visible = _navigation.page == DesktopPage.looks;
+  void _onNavigation() {
+    final shown = _navigation.page == DesktopPage.looks;
+    if (_hasSlots) _model.turnsOn = shown && _navigation.cameraAsked;
+    _model.visible = shown;
+  }
 
   /// A camera of another kind was chosen.
   void _onConnection() {
@@ -108,7 +118,7 @@ class _DesktopLooksPageState extends State<DesktopLooksPage> {
     }
     final l10n = context.l10n;
     return ListenableBuilder(
-      listenable: Listenable.merge([_model, _connection]),
+      listenable: Listenable.merge([_model, _connection, _navigation]),
       builder: (context, _) => DesktopScaffold(
         title: l10n.looksTitle,
         tools: _filters(context),
@@ -157,34 +167,37 @@ class _DesktopLooksPageState extends State<DesktopLooksPage> {
 
   /// The slots stay above the looks, which scroll, so there is always one to
   /// drag onto.
-  Widget _body(BuildContext context) {
-    final connected = !_connection.needsConnect(wifi: false);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (_hasSlots && connected)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(_margin, _margin, _margin, 0),
-            child: _slots(context),
-          ),
-        Expanded(
-          child: CustomScrollView(
-            // Where it was when the editor closes.
-            key: const PageStorageKey('desktop-looks'),
-            slivers: [
-              if (_hasSlots && !connected)
-                SliverToBoxAdapter(
-                  child: DesktopNotConnected(
-                    onConnect: () => _navigation.show(DesktopPage.looks),
-                  ),
-                ),
-              ..._savedLooks(context, canDrag: _hasSlots && connected),
-            ],
-          ),
+  Widget _body(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      if (_hasSlots)
+        Padding(
+          padding: const EdgeInsets.fromLTRB(_margin, _margin, _margin, 0),
+          child: _camera(context),
         ),
-      ],
-    );
-  }
+      Expanded(
+        child: CustomScrollView(
+          // Where it was when the editor closes.
+          key: const PageStorageKey('desktop-looks'),
+          slivers: _savedLooks(context, canDrag: _model.slots != null),
+        ),
+      ),
+    ],
+  );
+
+  Widget _camera(BuildContext context) =>
+      _model.slots != null || _model.state != SlotsState.idle
+      ? _slots(context)
+      : DesktopLooksCameraBar(
+          model: _model,
+          connection: _connection,
+          onDrop: _loadDropped,
+        );
+
+  /// With the page's own context: the slots take the bar's place meanwhile.
+  void _loadDropped(String name, Look look) => unawaited(
+    loadLookByAsking(context, _model, name: name, look: look, connect: true),
+  );
 
   Widget _slots(BuildContext context) {
     final l10n = context.l10n;
@@ -202,6 +215,15 @@ class _DesktopLooksPageState extends State<DesktopLooksPage> {
                   label: l10n.looksTryAgain,
                   onPressed: _model.retry,
                 ),
+              // It may have been updated since.
+              if (_model.state == SlotsState.needsFirmware &&
+                  _connection.needsConnect(wifi: false))
+                DesktopButton(
+                  key: const Key('looks-connect'),
+                  size: DesktopButtonSize.small,
+                  label: l10n.camerasConnect,
+                  onPressed: _navigation.connect,
+                ),
             ],
           ),
         ],
@@ -210,7 +232,19 @@ class _DesktopLooksPageState extends State<DesktopLooksPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        DesktopLabel(l10n.looksOnCamera),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          spacing: 16,
+          children: [
+            Flexible(child: DesktopLabel(l10n.looksOnCamera)),
+            DesktopTextButton(
+              key: const Key('looks-disconnect'),
+              label: l10n.connectionSheetDisconnect,
+              onPressed: _navigation.disconnect,
+            ),
+          ],
+        ),
         Row(
           spacing: _gap,
           children: [

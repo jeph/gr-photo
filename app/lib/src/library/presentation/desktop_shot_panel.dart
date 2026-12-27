@@ -26,8 +26,8 @@ import 'package:grphoto/src/shared/widgets/desktop_segmented.dart';
 import 'package:grphoto/src/shared/widgets/image_orientation.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Beside the desktop grid: what the chosen shots are and what can be done
-/// with them.
+/// Beside the desktop grid: the chosen shot, large ([photoShown]), its details
+/// ([detailsShown]), or what can be done with several.
 class DesktopShotPanel extends StatelessWidget {
   const new({
     required this.serial,
@@ -35,6 +35,9 @@ class DesktopShotPanel extends StatelessWidget {
     required this.files,
     required this.onFiles,
     required this.onOpen,
+    required this.onCompare,
+    required this.photoShown,
+    required this.detailsShown,
     required this.playable,
     super.key,
   });
@@ -50,6 +53,12 @@ class DesktopShotPanel extends StatelessWidget {
   /// Fills the window with the one shot chosen.
   final VoidCallback onOpen;
 
+  /// Null while the shots chosen can't be compared.
+  final VoidCallback? onCompare;
+
+  final bool photoShown;
+  final bool detailsShown;
+
   /// A movie may play here; one that plays is paused when this ends.
   final bool playable;
 
@@ -63,19 +72,21 @@ class DesktopShotPanel extends StatelessWidget {
         shots: chosen,
         files: files,
         onFiles: onFiles,
+        onCompare: onCompare,
       );
     }
     final shot = chosen.single;
     return DesktopSidePanel(
       key: ValueKey(shot.key),
       children: [
-        _Preview(
-          serial: serial,
-          shot: shot,
-          playable: playable,
-          onOpen: onOpen,
-        ),
-        DesktopShotDetails(shot: shot),
+        if (photoShown)
+          _Preview(
+            serial: serial,
+            shot: shot,
+            playable: playable,
+            onOpen: onOpen,
+          ),
+        if (detailsShown) DesktopShotDetails(shot: shot),
       ],
     );
   }
@@ -169,6 +180,8 @@ class _Preview extends StatelessWidget {
         size: shot.gridSize,
         fit: BoxFit.contain,
         decodeSize: _decodeSize(box.biggest),
+        // Only a JPEG's full file decodes.
+        sharper: shot.jpeg != null ? GrImageSize.full : null,
       ),
     ),
   );
@@ -443,12 +456,14 @@ class _SeveralShots extends StatefulWidget {
     required this.shots,
     required this.files,
     required this.onFiles,
+    required this.onCompare,
   });
 
   final String serial;
   final List<Shot> shots;
   final ShotFiles files;
   final ValueChanged<ShotFiles> onFiles;
+  final VoidCallback? onCompare;
 
   @override
   State<_SeveralShots> createState() => _SeveralShotsState();
@@ -532,6 +547,12 @@ class _SeveralShotsState extends State<_SeveralShots> {
                 ),
               ],
             ),
+            if (widget.onCompare case final onCompare?)
+              DesktopButton(
+                key: const Key('panel-compare'),
+                label: l10n.libraryDesktopCompare,
+                onPressed: onCompare,
+              ),
             if (hasBothKinds(shots))
               DesktopSegmented<ShotFiles>(
                 fill: true,

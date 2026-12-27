@@ -27,6 +27,8 @@ final class JsonSettingsRepository implements SettingsRepository {
   static const _albumNameKey = 'albumName';
   static const _saveFolderKey = 'saveFolder';
   static const _thumbnailSizeKey = 'thumbnailSize';
+  static const _libraryViewKey = 'libraryView';
+  static const _galleryHeightKey = 'galleryHeight';
   static const _shotDetailsShownKey = 'shotDetailsShown';
   static const _shotDetailsWidthKey = 'shotDetailsWidth';
   static const _askBeforeOfflineKey = 'askBeforeOffline';
@@ -39,6 +41,7 @@ final class JsonSettingsRepository implements SettingsRepository {
     final debugLogging = json[_debugLoggingKey];
     final albumName = json[_albumNameKey];
     final thumbnailSize = json[_thumbnailSizeKey];
+    final galleryHeight = json[_galleryHeightKey];
     final shotDetailsShown = json[_shotDetailsShownKey];
     final shotDetailsWidth = json[_shotDetailsWidthKey];
     final askBeforeOffline = json[_askBeforeOfflineKey];
@@ -57,6 +60,12 @@ final class JsonSettingsRepository implements SettingsRepository {
       thumbnailSize: thumbnailSize is num
           ? thumbnailSize
                 .clamp(thumbnailSizes.min, thumbnailSizes.max)
+                .toDouble()
+          : null,
+      libraryView: LibraryView.values.asNameMap()[json[_libraryViewKey]],
+      galleryHeight: galleryHeight is num
+          ? galleryHeight
+                .clamp(galleryHeights.min, galleryHeights.max)
                 .toDouble()
           : null,
       shotDetailsShown: shotDetailsShown is bool ? shotDetailsShown : null,
@@ -88,6 +97,8 @@ final class JsonSettingsRepository implements SettingsRepository {
       if (settings.saveFolder case SaveFolder(:final id, :final name))
         _saveFolderKey: {'id': id, 'name': name},
       _thumbnailSizeKey: ?settings.thumbnailSize,
+      _libraryViewKey: ?settings.libraryView?.name,
+      _galleryHeightKey: ?settings.galleryHeight,
       _shotDetailsShownKey: ?settings.shotDetailsShown,
       _shotDetailsWidthKey: ?settings.shotDetailsWidth,
       _askBeforeOfflineKey: ?settings.askBeforeOffline,

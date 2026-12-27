@@ -16,17 +16,23 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../support/test_app.dart';
 
-/// The desktop window on Looks, with the camera linked and one saved look,
-/// Plain, which no slot holds.
+/// The desktop window on Looks, with the camera linked ([connect]) and one
+/// saved look, Plain, which no slot holds.
 Future<TestApp> _open(
   WidgetTester tester, {
   String model = 'RICOH GR IV',
   Size size = const Size(1280, 800),
   String? language,
+  bool connect = true,
+  bool poweredOn = true,
 }) async {
   final app = (await tester.runAsync(() async {
     final app = await createTestApp(
-      config: FakeCameraConfig(bonded: true, model: model),
+      config: FakeCameraConfig(
+        bonded: true,
+        model: model,
+        poweredOn: poweredOn,
+      ),
       saveCamera: true,
     );
     app.models.settings
@@ -43,8 +49,13 @@ Future<TestApp> _open(
   await app.pumpDesktop(tester, size: size);
   app.models.desktopNavigation.show(DesktopPage.looks);
   await pumpUntilFound(tester, find.byKey(const Key('looks-new')));
+  if (connect && find.byKey(_connect).evaluate().isNotEmpty) {
+    await tapWhenReady(tester, find.byKey(_connect));
+  }
   return app;
 }
+
+const _connect = Key('looks-connect');
 
 Future<void> _slotsRead(WidgetTester tester, TestApp app) => pumpUntilFound(
   tester,
@@ -229,25 +240,107 @@ void main() {
     await app.dispose();
   }, variant: onMac);
 
-  testWidgets('without the camera the page says so in place of the slots, '
-      'keeps the saved looks, and connects when asked', (tester) async {
-    final app = await _open(tester);
-    await _slotsRead(tester, app);
-    unawaited(app.models.connection.disconnect());
-    await pumpUntilFound(tester, find.byKey(const Key('page-connect')));
+  testWidgets('Looks leaves the camera alone until asked, with the saved looks '
+      'to edit, and lets go of it again', (tester) async {
+    final app = await _open(tester, connect: false);
+    final connection = app.models.connection;
+    await pumpRounds(tester, 10);
+    expect(connection.status, ConnectionStatus.offline);
     expect(find.byKey(const Key('looks-slot-1')), findsNothing);
-    expect(_card(app), findsOneWidget);
-
-    // It can still be edited, only not loaded.
     await _openPlain(tester, app);
-    await _click(tester, 'look-load');
+    await _click(tester, 'look-base-next');
+    await _click(tester, 'look-save');
+    await pumpUntil(
+      tester,
+      () => _plain(app).look!.base != LookBase.vivid,
+      reason: 'the look saved',
+    );
     await pumpRounds(tester, 5);
-    expect(find.byKey(const Key('look-load-1')), findsNothing);
     await _click(tester, 'look-editor-back');
+    expect(connection.status, ConnectionStatus.offline);
 
-    await _click(tester, 'page-connect');
+    await _click(tester, 'looks-connect');
     await _slotsRead(tester, app);
-    expect(app.models.connection.status, ConnectionStatus.bluetooth);
+    expect(connection.status, ConnectionStatus.bluetooth);
+    await _click(tester, 'looks-disconnect');
+    await pumpUntilFound(tester, find.byKey(_connect));
+    expect(connection.status, ConnectionStatus.offline);
+    expect(_card(app), findsOneWidget);
+    await app.dispose();
+  }, variant: onMac);
+
+  testWidgets('a linked camera that is off is turned on for its slots only '
+      'when asked', (tester) async {
+    final app = await _open(tester, connect: false, poweredOn: false);
+    final connection = app.models.connection;
+    unawaited(connection.connectTo('1234567'));
+    await pumpUntil(
+      tester,
+      () => connection.status == ConnectionStatus.bluetooth,
+      reason: 'linked',
+    );
+    await pumpRounds(tester, 10);
+    expect(connection.cameraOff, isTrue);
+    await _click(tester, 'looks-connect');
+    await _slotsRead(tester, app);
+    expect(connection.cameraOff, isFalse);
+    await app.dispose();
+  }, variant: onMac);
+
+  testWidgets('loading a look without the camera connects first and then asks '
+      'for the slot', (tester) async {
+    final app = await _open(tester, connect: false);
+    await _click(tester, 'look-menu:${_plain(app).id}');
+    await _click(tester, 'look-load-ask');
+    await _click(tester, 'look-load-connect');
+    await _click(tester, 'look-load-slot-2');
+    await _click(tester, 'looks-load-confirm');
+    await pumpUntil(
+      tester,
+      () => app.camera.lookSlot(2).name == 'Plain',
+      reason: 'the look on the camera',
+    );
+    await app.dispose();
+  }, variant: onMac);
+
+  Future<void> dropOnBar(WidgetTester tester, TestApp app) async {
+    final pointer = await tester.startGesture(
+      tester.getCenter(_card(app)),
+      kind: PointerDeviceKind.mouse,
+    );
+    await pointer.moveBy(const Offset(0, -20));
+    await tester.pump();
+    await pointer.moveTo(
+      tester.getCenter(find.byKey(const Key('looks-camera'))),
+    );
+    await tester.pump();
+    await pointer.up();
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(app.models.connection.status, ConnectionStatus.connecting);
+  }
+
+  testWidgets('a look dropped on the camera’s bar connects at once, and is '
+      'loaded into the slot chosen', (tester) async {
+    final app = await _open(tester, connect: false);
+    await dropOnBar(tester, app);
+    await _click(tester, 'look-load-slot-2');
+    await _click(tester, 'looks-load-confirm');
+    await pumpUntil(
+      tester,
+      () => app.camera.lookSlot(2).name == 'Plain',
+      reason: 'the look on the camera',
+    );
+    await app.dispose();
+  }, variant: onMac);
+
+  testWidgets('cancelling a look dropped on the camera’s bar stops '
+      'connecting', (tester) async {
+    final app = await _open(tester, connect: false);
+    await dropOnBar(tester, app);
+    await tapWhenReady(tester, find.text('Cancel').last);
+    await pumpRounds(tester, 10);
+    expect(app.models.connection.status, ConnectionStatus.offline);
+    expect(find.byKey(_connect).hitTestable(), findsOneWidget);
     await app.dispose();
   }, variant: onMac);
 
@@ -441,6 +534,10 @@ void main() {
         size: const Size(960, 640),
         language: language,
       );
+      await _slotsRead(tester, app);
+      unawaited(app.models.connection.disconnect());
+      await pumpUntilFound(tester, find.byKey(_connect));
+      await _click(tester, 'looks-connect');
       await _slotsRead(tester, app);
       await tester.runAsync(
         () => app.models.looks.update(

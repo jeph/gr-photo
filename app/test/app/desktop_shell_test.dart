@@ -167,17 +167,16 @@ void main() {
     expect(find.text('Connecting…'), findsNothing);
     expect(find.byType(DesktopShotCell), findsWidgets);
 
-    await _click(tester, 'library-connect');
+    await _click(tester, 'banner-connect');
     await _until(tester, app, ConnectionStatus.connected);
     await pumpRounds(tester, 5);
-    expect(find.byKey(const Key('library-connect')), findsNothing);
+    expect(find.byKey(const Key('banner-connect')), findsNothing);
     await app.dispose();
   }, variant: onMac);
 
   for (final (page, status) in [
     (DesktopPage.library, ConnectionStatus.connected),
     (DesktopPage.shoot, ConnectionStatus.bluetooth),
-    (DesktopPage.looks, ConnectionStatus.bluetooth),
   ]) {
     testWidgets('disconnected, ${page.name} says so and Connect links what it '
         'needs', (tester) async {
@@ -250,6 +249,7 @@ void main() {
       config: const FakeCameraConfig(bonded: true, firmware: '1.03'),
     );
     await _click(tester, 'sidebar-looks');
+    await _click(tester, 'looks-connect');
     await _until(tester, app, ConnectionStatus.bluetooth);
     await pumpUntilFound(tester, find.textContaining('firmware 1.04 or later'));
     await app.dispose();

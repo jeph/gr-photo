@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/gestures.dart';
 import 'package:flutter/semantics.dart' show CustomSemanticsAction;
 import 'package:flutter/services.dart';
@@ -16,14 +18,17 @@ import 'package:grphoto/src/shared/widgets/desktop_menu.dart';
 import 'package:grphoto/src/shared/widgets/desktop_shortcuts.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The shots of the desktop Library by day, chosen in [selection] with the
-/// mouse and the arrow keys as in any list of files.
+/// The shots of the desktop Library by day, as thumbnails of one size or, as a
+/// [gallery], whole and side by side in lines as wide as the page. They are
+/// chosen in [selection] with the mouse and the arrow keys as in any list of
+/// files, and with the circle in a shot's corner.
 class DesktopShotGrid extends StatefulWidget {
   const new({
     required this.serial,
     required this.shots,
     required this.selection,
-    required this.thumbnailSize,
+    required this.size,
+    required this.gallery,
     required this.viewing,
     required this.onOpen,
     required this.onPointer,
@@ -37,12 +42,13 @@ class DesktopShotGrid extends StatefulWidget {
   final List<Shot> shots;
   final ShotSelection selection;
 
-  /// The least width of a thumbnail; as many fit beside each other share the
-  /// width there is.
-  final double thumbnailSize;
+  /// The least width of a thumbnail, where as many as fit beside each other
+  /// share the width there is; in a [gallery] about how high a line is.
+  final double size;
+  final bool gallery;
 
-  /// The viewer covers the grid. The shot it leaves current is on the screen
-  /// afterwards, wherever that is by then.
+  /// One shot is shown instead of the grid. The one current after that is on
+  /// the screen again, wherever it is by then.
   final bool viewing;
 
   final ValueChanged<Shot> onOpen;
@@ -146,51 +152,58 @@ class _DesktopShotGridState extends State<DesktopShotGrid> {
   }
 
   /// Another size of the thumbnails, or of the page, keeps the first line
-  /// there is to see.
+  /// there is to see. A gallery's lines also change when a photo above turns
+  /// out to be upright: that line then stays exactly where it is.
   void _keepPlace(_Layout old, _Layout now) {
     if (_revealsNext || !_scroll.hasClients) return;
     final pixels = _scroll.position.pixels;
     if (pixels <= 0) return;
-    final seen = old.shotAt(pixels + old.dayHeight);
-    final line = seen == null ? null : now.lineOf(seen);
+    final before = old.lineAt(pixels + old.dayHeight);
+    if (before == null) return;
+    final line = now.lineOf((old.lines[before] as GridShotsLine).first);
     if (line == null) return;
+    final target = old.sameShape(now)
+        ? pixels + now.offsets[line] - old.offsets[before]
+        : now.offsets[line] - now.dayHeight;
+    if (target == pixels) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || !_scroll.hasClients) return;
       final position = _scroll.position;
       position.jumpTo(
-        (now.offsets[line] - now.dayHeight).clamp(
-          position.minScrollExtent,
-          position.maxScrollExtent,
-        ),
+        target.clamp(position.minScrollExtent, position.maxScrollExtent),
       );
     });
   }
 
   _Layout _layOut(double width) {
     final inner = width - 2 * _side;
-    final columns = ((inner + _gap) / (widget.thumbnailSize + _gap))
-        .floor()
-        .clamp(1, 100);
-    final cellWidth = (inner - (columns - 1) * _gap) / columns;
     final dayHeight = MediaQuery.textScalerOf(context).scale(19) + 24;
-    final (:lines, :indexOf) = _library.grid.lines(widget.shots, columns);
-    final old = _layout;
-    if (old != null &&
-        identical(old.lines, lines) &&
-        old.cellWidth == cellWidth &&
-        old.dayHeight == dayHeight) {
-      return old;
+    final size = widget.size;
+    final double thumbnail;
+    final GridLines grid;
+    if (widget.gallery) {
+      thumbnail = size;
+      grid = _library.grid.linesOfGallery(widget.shots, inner / size);
+    } else {
+      final columns = ((inner + _gap) / (size + _gap)).floor().clamp(1, 100);
+      thumbnail = (inner - (columns - 1) * _gap) / columns;
+      grid = _library.grid.lines(widget.shots, columns);
     }
     final now = _Layout(
       shots: widget.shots,
-      lines: lines,
-      indexOf: indexOf,
-      cellWidth: cellWidth,
+      grid: grid,
+      width: inner,
+      thumbnail: thumbnail,
       dayHeight: dayHeight,
+      ratioOf: widget.gallery ? _library.grid.ratioOf : null,
     );
+    final old = _layout;
+    if (old != null && old.sameShape(now) && identical(old.lines, now.lines)) {
+      return old;
+    }
     if (old != null &&
         identical(old.shots, now.shots) &&
-        old.cellWidth != cellWidth) {
+        (now.gallery || !old.sameShape(now))) {
       _keepPlace(old, now);
     }
     return _layout = now;
@@ -209,6 +222,13 @@ class _DesktopShotGridState extends State<DesktopShotGrid> {
     } else {
       widget.selection.select(shot.key);
     }
+  }
+
+  void _pick(Shot shot) {
+    if (_menuShown) return;
+    widget.onPointer();
+    _shownKey = shot.key;
+    widget.selection.toggle(shot.key);
   }
 
   void _pressAgain(Shot shot) {
@@ -314,10 +334,9 @@ class _DesktopShotGridState extends State<DesktopShotGrid> {
               spacing: _gap,
               children: [
                 for (final shot in shots)
-                  SizedBox(
-                    width: layout.cellWidth,
-                    height: layout.cellHeight,
-                    child: _cell(layout, shot, open),
+                  SizedBox.fromSize(
+                    size: layout.sizeOf(shot, i),
+                    child: _cell(layout, shot, i, open),
                   ),
               ],
             ),
@@ -327,12 +346,13 @@ class _DesktopShotGridState extends State<DesktopShotGrid> {
     );
   }
 
-  Widget _cell(_Layout layout, Shot shot, DesktopMenuOpener open) =>
+  Widget _cell(_Layout layout, Shot shot, int line, DesktopMenuOpener open) =>
       DesktopShotCell(
         key: ValueKey(shot.key),
         serial: widget.serial,
         shot: shot,
-        decodeSize: layout.decodeSize,
+        decodeSize: layout.decodeSizeOf(shot, line),
+        whole: layout.gallery,
         mark: downloadMark(_library.engine, widget.serial, shot),
         duration: shot.isVideo
             ? _library.model.info(shot.primary)?.duration
@@ -340,20 +360,23 @@ class _DesktopShotGridState extends State<DesktopShotGrid> {
         selected: widget.selection.contains(shot),
         onPress: () => _press(shot),
         onPressAgain: () => _pressAgain(shot),
+        onPick: () => _pick(shot),
         onOpen: () => widget.onOpen(shot),
         onMenu: (at) => _openMenu(shot, at, open),
       );
 }
 
-/// The grid's lines and where each starts.
+/// The grid's lines, where each starts and how large its shots are.
 final class _Layout {
   new({
     required this.shots,
-    required this.lines,
-    required this.indexOf,
-    required this.cellWidth,
+    required GridLines grid,
+    required this.width,
+    required this.thumbnail,
     required this.dayHeight,
-  }) : cellHeight = cellWidth * 2 / 3 {
+    required this._ratioOf,
+  }) : lines = grid.lines,
+       indexOf = grid.indexOf {
     var at = lines.firstOrNull is GridShotsLine
         ? _DesktopShotGridState._top
         : 0.0;
@@ -362,28 +385,67 @@ final class _Layout {
       at += switch (line) {
         GridDayLine(:final section) =>
           section.day == null ? _DesktopShotGridState._top : dayHeight,
-        GridShotsLine() => cellHeight + _DesktopShotGridState._gap,
+        GridShotsLine(:final shots) =>
+          _heightOf(shots) + _DesktopShotGridState._gap,
       };
       offsets.add(at);
     }
   }
 
+  /// How much higher than asked for a gallery's line may be: one with too few
+  /// photos to fill it stays short \[design\].
+  static const _highest = 1.6;
+
   final List<Shot> shots;
   final List<GridLine> lines;
   final Map<String, int> indexOf;
-  final double cellWidth;
-  final double cellHeight;
+
+  /// What a line has for its shots.
+  final double width;
+
+  /// The width of a thumbnail; in a gallery the height asked for.
+  final double thumbnail;
   final double dayHeight;
+
+  /// Null for thumbnails, which all are 3:2.
+  final double Function(Shot shot)? _ratioOf;
 
   /// One more than [lines]: the last is where they end.
   late final List<double> offsets;
 
+  bool get gallery => _ratioOf != null;
+
+  bool sameShape(_Layout other) =>
+      gallery == other.gallery &&
+      width == other.width &&
+      thumbnail == other.thumbnail &&
+      dayHeight == other.dayHeight;
+
+  double _heightOf(List<Shot> shots) {
+    final ratioOf = _ratioOf;
+    if (ratioOf == null) return thumbnail * 2 / 3;
+    final across = shots.fold<double>(0, (sum, shot) => sum + ratioOf(shot));
+    final room = width - (shots.length - 1) * _DesktopShotGridState._gap;
+    return math.min(room / across, thumbnail * _highest);
+  }
+
+  /// Of [shot] on [line].
+  Size sizeOf(Shot shot, int line) {
+    final height =
+        offsets[line + 1] - offsets[line] - _DesktopShotGridState._gap;
+    // A line's shots together must not be wider than it by a rounding error.
+    final width = height * _ratio(shot);
+    return Size((width * 100).floorToDouble() / 100, height);
+  }
+
+  double _ratio(Shot shot) => _ratioOf?.call(shot) ?? 3 / 2;
+
   /// In coarse steps, so that resizing the window doesn't decode every
   /// picture again at each width \[design\].
-  Size get decodeSize {
+  Size decodeSizeOf(Shot shot, int line) {
     const step = 120.0;
-    final width = (cellWidth / step).ceil() * step;
-    return Size(width, width * 2 / 3);
+    final width = (sizeOf(shot, line).width / step).ceil() * step;
+    return Size(width, width / _ratio(shot));
   }
 
   /// The line of the shot at [place].
@@ -396,10 +458,10 @@ final class _Layout {
     return null;
   }
 
-  /// The first shot of the line at [offset], or of the next.
-  int? shotAt(double offset) {
+  /// The line of shots at [offset], or the next.
+  int? lineAt(double offset) {
     for (final (i, line) in lines.indexed) {
-      if (line is GridShotsLine && offsets[i + 1] > offset) return line.first;
+      if (line is GridShotsLine && offsets[i + 1] > offset) return i;
     }
     return null;
   }
@@ -516,10 +578,12 @@ class DesktopShotCell extends StatefulWidget {
     required this.selected,
     required this.onPress,
     required this.onPressAgain,
+    required this.onPick,
     required this.onOpen,
     required this.onMenu,
     super.key,
     this.duration,
+    this.whole = false,
   });
 
   final String serial;
@@ -535,23 +599,45 @@ class DesktopShotCell extends StatefulWidget {
   final VoidCallback onPress;
   final VoidCallback onPressAgain;
 
+  /// The mouse button went down on the circle that adds the shot to those
+  /// chosen, or leaves it out.
+  final VoidCallback onPick;
+
   /// For assistive technologies, which press with [onPress].
   final VoidCallback onOpen;
 
   /// A right click or one with Ctrl, at the pointer's place in the window.
   final ValueChanged<Offset> onMenu;
 
+  /// Shows the whole photo, without its format.
+  final bool whole;
+
   @override
   State<DesktopShotCell> createState() => _DesktopShotCellState();
 }
 
 class _DesktopShotCellState extends State<DesktopShotCell> {
+  static const double _circleInset = 6;
+
+  /// Of the corner in which a click is one on the circle, which is smaller.
+  static const double _circleArea = 32;
+
   bool _hovered = false;
+
+  /// Told from where the button goes down: a control of its own would leave
+  /// the shot waiting to see whose click it is.
+  bool _onCircle(Offset at) {
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    final x = rtl ? context.size!.width - at.dx : at.dx;
+    return x < _circleArea && at.dy < _circleArea;
+  }
 
   void _onDown(SerialTapDownDetails details) {
     if (details.buttons == kSecondaryButton ||
         HardwareKeyboard.instance.isControlPressed) {
       if (details.count == 1) widget.onMenu(details.globalPosition);
+    } else if (_onCircle(details.localPosition)) {
+      widget.onPick();
     } else if (details.count == 2) {
       widget.onPressAgain();
     } else {
@@ -564,7 +650,12 @@ class _DesktopShotCellState extends State<DesktopShotCell> {
     final c = GrColors.of(context);
     final l10n = context.l10n;
     final shot = widget.shot;
-    final radius = BorderRadius.circular(6);
+    final radius = BorderRadius.circular(widget.whole ? 3 : 6);
+    final pick = widget.selected
+        ? CellMark.selected
+        : _hovered
+        ? CellMark.unselected
+        : CellMark.none;
     return Semantics(
       label: l10n.libraryShotSemantics(
         formatLabel(context, shot.format),
@@ -580,6 +671,11 @@ class _DesktopShotCellState extends State<DesktopShotCell> {
       onTap: widget.onPress,
       customSemanticsActions: {
         CustomSemanticsAction(label: l10n.libraryDesktopOpen): widget.onOpen,
+        CustomSemanticsAction(
+          label: widget.selected
+              ? l10n.libraryDesktopDeselect
+              : l10n.libraryDesktopSelect,
+        ): widget.onPick,
       },
       child: MouseRegion(
         onEnter: (_) => setState(() => _hovered = true),
@@ -612,6 +708,10 @@ class _DesktopShotCellState extends State<DesktopShotCell> {
                     file: shot.primary,
                     size: shot.gridSize,
                     decodeSize: widget.decodeSize,
+                    // A movie's still has another shape than its line gives it.
+                    fit: widget.whole && !shot.isVideo
+                        ? BoxFit.contain
+                        : BoxFit.cover,
                     placeholder: Center(
                       child: Icon(
                         shot.isVideo
@@ -625,11 +725,12 @@ class _DesktopShotCellState extends State<DesktopShotCell> {
                 ),
                 if (_hovered && !widget.selected)
                   ColoredBox(color: Colors.white.withValues(alpha: .08)),
-                PositionedDirectional(
-                  start: 6,
-                  bottom: 6,
-                  child: PhotoTag(shotTag(context, shot, widget.duration)),
-                ),
+                if (!widget.whole || shot.isVideo)
+                  PositionedDirectional(
+                    start: 6,
+                    bottom: 6,
+                    child: PhotoTag(shotTag(context, shot, widget.duration)),
+                  ),
                 if (cellBadge(c, widget.mark) case final badge?)
                   PositionedDirectional(end: 6, bottom: 6, child: badge),
                 if (widget.selected) ...[
@@ -650,6 +751,12 @@ class _DesktopShotCellState extends State<DesktopShotCell> {
                     ),
                   ),
                 ],
+                if (cellBadge(c, pick) case final circle?)
+                  PositionedDirectional(
+                    start: _circleInset,
+                    top: _circleInset,
+                    child: circle,
+                  ),
               ],
             ),
           ),

@@ -7,6 +7,7 @@ import 'package:grphoto/l10n/l10n.dart';
 import 'package:grphoto/src/looks/domain/look_draft.dart';
 import 'package:grphoto/src/looks/domain/looks_model.dart';
 import 'package:grphoto/src/looks/domain/saved_look.dart';
+import 'package:grphoto/src/looks/presentation/desktop_look_load.dart';
 import 'package:grphoto/src/looks/presentation/look_slots.dart';
 import 'package:grphoto/src/looks/presentation/look_spec.dart';
 import 'package:grphoto/src/looks/presentation/look_widgets.dart';
@@ -311,22 +312,7 @@ class DesktopLookCard extends StatelessWidget {
           onSelected: () => onEdit(LookToEdit.saved(saved, look)),
         ),
         if (model.onCamera)
-          for (var n = 1; n <= 3; n++)
-            DesktopMenuAction(
-              key: Key('look-load-$n'),
-              label: l10n.looksLoadInto(n),
-              onSelected: model.canLoad(look)
-                  ? () => unawaited(
-                      confirmAndLoad(
-                        context,
-                        model,
-                        name: saved.name,
-                        look: look,
-                        number: n,
-                      ),
-                    )
-                  : null,
-            ),
+          ...loadLookActions(context, model, name: saved.name, look: look),
       ],
       DesktopMenuAction(
         key: const Key('look-rename'),

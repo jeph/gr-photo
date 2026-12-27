@@ -63,7 +63,11 @@ class DesktopSegmented<T> extends StatelessWidget {
     key: ValueKey(segment.value),
     segment: segment,
     selected: segment.value == selected,
-    padding: fill ? 4 : 13,
+    padding: fill
+        ? 4
+        : segment.named
+        ? 13
+        : 8,
     onPressed: switch (onSelect) {
       null => null,
       final onSelect => () => onSelect(segment.value),

@@ -127,6 +127,51 @@ class DesktopButton extends StatelessWidget {
   }
 }
 
+/// Words to press, for something beside what a page or card is about.
+class DesktopTextButton extends StatelessWidget {
+  const new({
+    required this.label,
+    required this.onPressed,
+    super.key,
+    this.tooltip,
+    this.icon,
+  });
+
+  final String label;
+  final VoidCallback? onPressed;
+  final String? tooltip;
+  final IconData? icon;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = GrColors.of(context);
+    return DesktopPressable(
+      onPressed: onPressed,
+      radius: 5,
+      tooltip: tooltip,
+      builder: (context, press) => Row(
+        mainAxisSize: MainAxisSize.min,
+        spacing: 3,
+        children: [
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 12,
+                color: press.hovered ? c.t1 : c.t2,
+              ),
+            ),
+          ),
+          if (icon != null)
+            Icon(icon, size: 13, color: press.hovered ? c.t1 : c.t2),
+        ],
+      ),
+    );
+  }
+}
+
 /// A button with only an icon, for the toolbar and beside values.
 class DesktopIconButton extends StatelessWidget {
   const new({

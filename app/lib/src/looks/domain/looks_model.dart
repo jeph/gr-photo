@@ -41,23 +41,25 @@ final class LoadRefusal {
 /// camera's page, the camera's Custom slots C1–C3 for this visit, matched
 /// against them.
 ///
-/// Showing a camera's page turns the camera on when it is off, because a
-/// camera that is off does not serve its slots \[inferred\], and leaves one
-/// that is on in the mode it is in (`CameraLooks.wake`); then C1–C3 are
-/// read, once per visit.
+/// Showing a camera's page turns the camera on when it is off ([turnsOn]),
+/// because a camera that is off does not serve its slots \[inferred\], and
+/// leaves one that is on in the mode it is in (`CameraLooks.wake`); then
+/// C1–C3 are read, once per visit.
 final class LooksModel extends ChangeNotifier {
   /// The Looks page of [connection]'s camera, which has Custom slots
   /// ([CameraFeature.lookSlots], `ConnectionController.tabs`).
   factory camera({
     required ConnectionController connection,
     required LooksStore store,
-  }) => LooksModel._(connection, store);
+    bool turnsOn = true,
+  }) => LooksModel._(connection, store, turnsOn: turnsOn);
 
   /// The looks saved on the phone, away from any camera: nothing to load
   /// them into.
-  factory phone({required LooksStore store}) => LooksModel._(null, store);
+  factory phone({required LooksStore store}) =>
+      LooksModel._(null, store, turnsOn: false);
 
-  new _(this.connection, this.store) {
+  new _(this.connection, this.store, {required this._turnsOn}) {
     connection?.addListener(_sync);
     store.addListener(_onChange);
     _sync();
@@ -71,6 +73,7 @@ final class LooksModel extends ChangeNotifier {
 
   CameraSession? _session;
   CameraLooks? _looks;
+  bool _turnsOn;
   bool _visible = false;
   bool _disposed = false;
   int _run = 0;
@@ -85,9 +88,14 @@ final class LooksModel extends ChangeNotifier {
   /// A camera's page is shown only for a model with Custom slots
   /// (`ConnectionController.tabs`); one on a firmware without them waits
   /// for an update.
-  SlotsState get state => !onCamera || body.supports(CameraFeature.lookSlots)
+  SlotsState get state =>
+      !onCamera || body.supports(CameraFeature.lookSlots) || _firmwareToCome
       ? _state
       : SlotsState.needsFirmware;
+
+  /// A saved camera's firmware may be known only once it is linked.
+  bool get _firmwareToCome =>
+      body.firmware == null && !(connection?.canWake ?? false);
 
   /// The firmware version the camera needs for its slots; null when no
   /// version of its model has them.
@@ -140,8 +148,17 @@ final class LooksModel extends ChangeNotifier {
       state == SlotsState.ready &&
       _loading == null;
 
-  /// Whether the Looks tab is showing. Showing it turns the camera on and
-  /// reads C1–C3 (once per visit).
+  /// Turns a camera that is off on to read its slots. Without it only those
+  /// of a camera that is on are read.
+  bool get turnsOn => _turnsOn;
+  set turnsOn(bool value) {
+    if (_turnsOn == value) return;
+    _turnsOn = value;
+    _sync();
+  }
+
+  /// Whether the Looks tab is showing. Showing it reads C1–C3 (once per
+  /// visit).
   bool get visible => _visible;
   set visible(bool value) {
     if (_visible == value) return;
@@ -227,6 +244,7 @@ final class LooksModel extends ChangeNotifier {
     if (_visible &&
         looks != null &&
         connection.canWake &&
+        (_turnsOn || connection.isAwake) &&
         state == SlotsState.idle) {
       unawaited(_read(looks));
     }

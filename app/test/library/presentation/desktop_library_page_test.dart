@@ -9,12 +9,19 @@ import 'package:gr_fake_camera/gr_fake_camera.dart';
 import 'package:grphoto/src/connection/domain/connection_status.dart';
 import 'package:grphoto/src/connection/presentation/desktop_not_connected.dart';
 import 'package:grphoto/src/downloads/domain/media_saver.dart';
+import 'package:grphoto/src/library/domain/shot_selection.dart';
 import 'package:grphoto/src/library/presentation/desktop_library_page.dart';
+import 'package:grphoto/src/library/presentation/desktop_photo_view.dart';
+import 'package:grphoto/src/library/presentation/desktop_shot_compare.dart';
 import 'package:grphoto/src/library/presentation/desktop_shot_grid.dart';
+import 'package:grphoto/src/library/presentation/desktop_shot_panel.dart';
 import 'package:grphoto/src/library/presentation/desktop_shot_viewer.dart';
+import 'package:grphoto/src/library/presentation/desktop_whole_photo.dart';
 import 'package:grphoto/src/library/presentation/shot_cell.dart';
 import 'package:grphoto/src/library/presentation/shot_pages.dart';
 import 'package:grphoto/src/map/presentation/photo_map.dart';
+import 'package:grphoto/src/navigation/domain/desktop_navigation.dart';
+import 'package:grphoto/src/settings/domain/settings.dart';
 import 'package:grphoto/src/shared/widgets/desktop_button.dart';
 import 'package:grphoto/src/shared/widgets/desktop_scaffold.dart';
 import 'package:grphoto/src/shared/widgets/desktop_sheet.dart';
@@ -126,7 +133,7 @@ const LogicalKeyboardKey _shift = LogicalKeyboardKey.shiftLeft;
 const LogicalKeyboardKey _cmd = LogicalKeyboardKey.metaLeft;
 const LogicalKeyboardKey _esc = LogicalKeyboardKey.escape;
 
-Finder get _viewer => find.byType(DesktopShotViewer);
+Finder get _viewer => find.byType(DesktopPhotoView);
 
 /// The number of the shot the viewer shows.
 int _viewed(WidgetTester tester) {
@@ -143,6 +150,14 @@ Future<void> _saved(WidgetTester tester, TestApp app, int count) => pumpUntil(
       app.media.shots.length == count && app.models.library.engine.jobs.isEmpty,
   reason: '$count shots saved',
 );
+
+/// Clicks the filter [name], which the toolbar may have to be scrolled to.
+Future<void> _filter(WidgetTester tester, String name) async {
+  final chip = find.text(name).first;
+  await tester.ensureVisible(chip);
+  await tester.pump();
+  await tester.tap(chip);
+}
 
 /// The label of the button with [key].
 String _label(WidgetTester tester, String key) => tester
@@ -161,8 +176,11 @@ void main() {
   ) async {
     // Four in a line: 12 11 10 9 / 8 7 6 5 / 4 3 2 1.
     final app = await _open(tester, [for (var n = 1; n <= 12; n++) _jpeg(n)]);
+    app.models.settings.shotDetailsWidth = 296;
+    await pumpRounds(tester, 2);
     expect(_chosen(tester), isEmpty);
     expect(_label(tester, 'library-download'), 'Download');
+    expect(find.bySemanticsLabel(RegExp('Download 99')), findsNothing);
 
     await _click(tester, _cell(10));
     expect(_chosen(tester), [10]);
@@ -209,6 +227,8 @@ void main() {
   testWidgets('the grid scrolls to the shot the keys choose, and not under '
       'the mouse', (tester) async {
     final app = await _open(tester, [for (var n = 1; n <= 80; n++) _jpeg(n)]);
+    app.models.settings.shotDetailsWidth = 296;
+    await pumpRounds(tester, 2);
     final list = tester.state<ScrollableState>(
       find.descendant(
         of: find.byType(DesktopShotGrid),
@@ -292,23 +312,23 @@ void main() {
     await tester.tap(
       find.descendant(
         of: _viewer,
-        matching: find.bySemanticsLabel('JPEG ${_name(55)}.JPG'),
+        matching: find.bySemanticsLabel('JPEG ${_name(57)}.JPG'),
       ),
     );
     await tester.pump();
-    expect(_viewed(tester), 55);
+    expect(_viewed(tester), 57);
 
     await _press(tester, _right, times: 30);
     await _press(tester, _esc);
     await pumpRounds(tester, 15);
     expect(_viewer, findsNothing);
-    expect(_chosen(tester), [25]);
-    expect(_cell(25).hitTestable(), findsOneWidget);
+    expect(_chosen(tester), [27]);
+    expect(_cell(27).hitTestable(), findsOneWidget);
 
     for (final key in [LogicalKeyboardKey.enter, LogicalKeyboardKey.space]) {
       await _press(tester, key);
       await pumpRounds(tester, 15);
-      expect(_viewed(tester), 25);
+      expect(_viewed(tester), 27);
       await _press(tester, key);
       await pumpRounds(tester, 15);
       expect(_viewer, findsNothing);
@@ -357,8 +377,8 @@ void main() {
     await app.dispose();
   }, variant: onMac);
 
-  testWidgets('a shot deleted on the camera leaves the viewer, which closes '
-      'with the last one', (tester) async {
+  testWidgets('a shot deleted on the camera gives way to the next, until none '
+      'is left', (tester) async {
     final app = await _open(tester, [_jpeg(1), _jpeg(2), _jpeg(3)]);
     await _click(tester, _cell(2));
     await _press(tester, LogicalKeyboardKey.enter);
@@ -372,21 +392,17 @@ void main() {
     delete(3);
     await pumpUntil(tester, () => _viewed(tester) == 1, reason: 'the last');
     delete(1);
-    await pumpUntil(
-      tester,
-      () => _viewer.evaluate().isEmpty,
-      reason: 'the viewer closed',
-    );
     await pumpUntilFound(tester, _key('library-empty'));
+    expect(_viewer, findsNothing);
     await app.dispose();
   }, variant: onMac);
 
   testWidgets('in the viewer a downloaded shot stays although the filter '
       'leaves it out; the grid then has its neighbour', (tester) async {
     final app = await _open(tester, [_jpeg(1), _jpeg(2), _jpeg(3)]);
-    await tester.tap(find.text('Not downloaded'));
+    await _filter(tester, 'Not downloaded');
     await _doubleClick(tester, _cell(2));
-    await tester.tap(_key('desktop-viewer-download'));
+    await tester.tap(_key('library-download'));
     await _saved(tester, app, 1);
     await pumpRounds(tester, 5);
     expect(_viewed(tester), 2);
@@ -469,8 +485,7 @@ void main() {
       ['${_name(3)}.MOV', '${_name(2)}.DNG'],
     );
 
-    await tester.tap(_key('library-info'));
-    await pumpRounds(tester, 2);
+    await _press(tester, LogicalKeyboardKey.keyG);
     expect(find.textContaining('Saves to'), findsNothing);
     await tester.tap(_key('library-download'));
     await pumpRounds(tester, 10);
@@ -678,7 +693,8 @@ void main() {
     final panel = find.byType(DesktopSidePanel);
     final picture = _key('panel-open');
     double width() => tester.getSize(panel).width;
-    expect(width(), 296);
+    expect(width(), closeTo(461, 1));
+    final before = width();
     final photo = tester.getTopRight(picture).dy;
 
     final drag = await tester.startGesture(
@@ -687,7 +703,7 @@ void main() {
     );
     await drag.moveBy(const Offset(-60, 0));
     await tester.pump();
-    expect(width(), 356);
+    expect(width(), before + 60);
     expect(tester.getTopRight(picture).dy, photo);
     // Past what the photos need, and back: the line waits for the pointer.
     await drag.moveBy(const Offset(-900, 0));
@@ -698,10 +714,10 @@ void main() {
     expect(widest, greaterThan(2 * photos));
     await drag.moveBy(const Offset(900, 0));
     await tester.pump();
-    expect(width(), 356);
+    expect(width(), before + 60);
     await drag.up();
     await tester.pump();
-    expect(settings.shotDetailsWidth, 356);
+    expect(settings.shotDetailsWidth, before + 60);
 
     await tester.drag(_key('desktop-panel-resize'), const Offset(500, 0));
     await tester.pump();
@@ -749,16 +765,23 @@ void main() {
       find.descendant(of: panel, matching: find.byType(VideoPage)),
     );
     expect(page().active, isTrue);
+    app.models.desktopNavigation.show(DesktopPage.settings);
+    await pumpRounds(tester, 2);
+    expect(
+      tester
+          .widget<VideoPage>(find.byType(VideoPage, skipOffstage: false))
+          .active,
+      isFalse,
+    );
+    app.models.desktopNavigation.show(DesktopPage.library);
+    await pumpRounds(tester, 2);
     await tester.tap(_key('panel-open'));
     await pumpRounds(tester, 15);
     expect(_viewed(tester), 2);
     expect(
-      tester
-          .widgetList<VideoPage>(find.byType(VideoPage, skipOffstage: false))
-          .where((p) => p.compact)
-          .single
-          .active,
+      tester.widget<VideoPage>(find.byType(VideoPage)).compact,
       isFalse,
+      reason: 'only the large one is left',
     );
     await _press(tester, _esc);
     await pumpRounds(tester, 15);
@@ -803,15 +826,16 @@ void main() {
       'can be closed', (tester) async {
     final app = await _open(tester, [for (var n = 1; n <= 6; n++) _jpeg(n)]);
     final connection = app.models.connection;
-    final before = tester.getRect(_cell(6));
     app.camera.refusesWifi = true;
     unawaited(connection.disconnectWifi());
     await pumpUntil(tester, () => !app.camera.wlanOn, reason: 'Wi-Fi off');
     await pumpRounds(tester, 3);
     // The user's own doing: nothing over the photos.
     expect(find.byType(DesktopNotConnected), findsNothing);
+    await pumpRounds(tester, 5);
+    final before = tester.getRect(_cell(6));
 
-    await tapWhenReady(tester, _key('library-connect'));
+    await tapWhenReady(tester, _key('banner-connect'));
     final refused = _key('connect-failed-wifiRefused');
     await pumpUntilFound(tester, refused);
     expect(find.textContaining('turn the camera off and on'), findsOneWidget);
@@ -834,14 +858,14 @@ void main() {
     app.camera
       ..movieMode = false
       ..refusesWifi = false;
-    await tapWhenReady(tester, _key('library-connect'));
+    await tapWhenReady(tester, _key('banner-connect'));
     await pumpUntil(
       tester,
       () => connection.status == ConnectionStatus.connected,
       reason: 'joined',
     );
     await pumpRounds(tester, 2);
-    expect(_key('library-connect'), findsNothing);
+    expect(_key('banner-connect'), findsNothing);
     await app.dispose();
   }, variant: onMac);
 
@@ -901,23 +925,23 @@ void main() {
     await app.dispose();
   }, variant: onMac);
 
-  testWidgets('the thumbnail size and the panel are remembered', (
+  testWidgets('the thumbnail size and the details are remembered', (
     tester,
   ) async {
     final app = await _open(tester, [_jpeg(1), _jpeg(2)]);
     final settings = app.models.settings;
+    await _click(tester, _cell(1));
     final small = tester.getSize(_cell(1)).width;
     await tester.drag(_key('library-thumbnail-size'), const Offset(60, 0));
     await tester.pump();
     expect(tester.getSize(_cell(1)).width, greaterThan(small));
     expect(settings.thumbnailSize, greaterThan(164));
 
+    expect(find.byType(DesktopShotDetails), findsOneWidget);
     await _press(tester, LogicalKeyboardKey.keyI, holding: _cmd);
     expect(settings.shotDetailsShown, isFalse);
-    expect(
-      find.text('Click a photo or video to see its details.'),
-      findsNothing,
-    );
+    expect(find.byType(DesktopShotDetails), findsNothing);
+    expect(_key('panel-open'), findsOneWidget, reason: 'the photo stays');
     await app.dispose();
   }, variant: onMac);
 
@@ -932,12 +956,12 @@ void main() {
     await pumpUntil(tester, () => !model.refreshing, reason: 'the listing');
 
     unawaited(app.models.connection.disconnect());
-    await pumpUntilFound(tester, _key('library-connect'));
+    await pumpUntilFound(tester, _key('banner-connect'));
     // The photos read before stay.
     expect(_cell(1), findsOneWidget);
     refresh()!();
     await pumpUntil(tester, () => model.connected, reason: 'connected');
-    expect(_key('library-connect'), findsNothing);
+    expect(_key('banner-connect'), findsNothing);
 
     await tester.tap(_key('sidebar-looks'));
     await pumpRounds(tester, 2);
@@ -1004,7 +1028,7 @@ void main() {
     await tester.tap(find.text('RAW'));
     await tester.pump();
     expect(_key('library-empty'), findsOneWidget);
-    await tester.tap(find.text('Not downloaded'));
+    await _filter(tester, 'Not downloaded');
     await tester.pump();
     await _click(tester, _cell(1));
     await tester.tap(_key('library-download'));
@@ -1067,7 +1091,17 @@ void main() {
   testWidgets('the viewer keeps clear of the window’s buttons, which a full '
       'screen does not have', (tester) async {
     final app = await _open(tester, [_jpeg(1)]);
-    await _doubleClick(tester, _cell(1));
+    final selection = ShotSelection()
+      ..follow(app.models.library.model.shots!)
+      ..showBy(0);
+    addTearDown(selection.dispose);
+    unawaited(
+      DesktopShotViewer.open(
+        tester.element(find.byType(DesktopLibraryPage)),
+        selection,
+      ),
+    );
+    await pumpRounds(tester, 15);
     double left() => tester.getRect(_key('desktop-viewer-back')).left;
     expect(left(), greaterThanOrEqualTo(84));
     app.desktopWindow!.fullScreen.value = true;
@@ -1075,4 +1109,326 @@ void main() {
     expect(left(), lessThan(84));
     await app.dispose();
   }, variant: onMac);
+
+  testWidgets('the filters and the buttons stay where they are from view to '
+      'view, and the view is remembered', (tester) async {
+    final app = await _open(tester, [for (var n = 1; n <= 9; n++) _jpeg(n)]);
+    await _click(tester, _cell(5));
+    List<Rect> places() => [
+      for (final text in ['All', 'JPEG', 'RAW', 'Video', 'Not downloaded'])
+        tester.getRect(find.text(text).first),
+      for (final key in ['library-view', 'library-info', 'library-download'])
+        tester.getRect(_key(key)),
+    ];
+    final before = places();
+    for (final (key, view) in [
+      (LogicalKeyboardKey.keyA, LibraryView.gallery),
+      (LogicalKeyboardKey.space, LibraryView.gallery),
+      (LogicalKeyboardKey.keyG, LibraryView.grid),
+      (LogicalKeyboardKey.space, LibraryView.grid),
+      (LogicalKeyboardKey.keyL, LibraryView.split),
+    ]) {
+      await _press(tester, key);
+      await pumpRounds(tester, 3);
+      expect(places(), before);
+      expect(
+        _key('panel-open'),
+        view == LibraryView.split ? findsOneWidget : findsNothing,
+      );
+      expect(app.models.settings.libraryView, view);
+      expect(
+        _viewer,
+        key == LogicalKeyboardKey.space ? findsOneWidget : findsNothing,
+      );
+    }
+    await app.dispose();
+  }, variant: onMac);
+
+  testWidgets('a filter works on the large photo as on the grid', (
+    tester,
+  ) async {
+    final app = await _open(tester, [
+      _movie(5),
+      _jpeg(4),
+      ..._pair(3),
+      _jpeg(2),
+      _movie(1),
+    ]);
+    await _doubleClick(tester, _cell(4));
+    await _filter(tester, 'RAW');
+    await tester.pump();
+    expect(_viewed(tester), 3);
+    await _filter(tester, 'Video');
+    await tester.pump();
+    expect(_viewed(tester), anyOf(5, 1));
+    await _press(tester, _right);
+    expect(_viewed(tester), 1);
+    await _filter(tester, 'Not downloaded');
+    await tester.pump();
+    expect(_viewed(tester), 1);
+    await _press(tester, _left);
+    expect(_viewed(tester), 2);
+
+    // A new photo joins those shown.
+    app.camera.addPhoto(_jpeg(6));
+    await pumpUntil(
+      tester,
+      () => app.models.library.model.shots!.length == 6,
+      reason: 'the new photo',
+    );
+    await _press(tester, _left, times: 9);
+    expect(_viewed(tester), 6);
+
+    await _press(tester, _esc);
+    await pumpRounds(tester, 3);
+    await _filter(tester, 'JPEG');
+    await tester.pump();
+    await _press(tester, LogicalKeyboardKey.space);
+    for (final n in [2, 3, 4, 6]) {
+      app.camera.removePhoto(GrPhotoPath('100RICOH', '${_name(n)}.JPG'));
+    }
+    app.camera.removePhoto(GrPhotoPath('100RICOH', '${_name(3)}.DNG'));
+    await pumpUntilFound(tester, _key('library-empty'));
+    await _filter(tester, 'All');
+    await tester.pump();
+    expect(_viewed(tester), 5);
+    await app.dispose();
+  }, variant: onMac);
+
+  testWidgets('shots picked in the grid stay picked while others are looked '
+      'at, where more are picked or left out', (tester) async {
+    final app = await _open(tester, [for (var n = 1; n <= 9; n++) _jpeg(n)]);
+    await _click(tester, _cell(9));
+    await _click(tester, _cell(7), holding: _cmd);
+    await _press(tester, LogicalKeyboardKey.space);
+    expect(_viewed(tester), 7);
+    await _press(tester, _right);
+    expect(_viewed(tester), 6);
+    expect(_label(tester, 'library-download'), 'Download 2');
+    expect(find.text('2 selected'), findsOneWidget);
+    await _press(tester, LogicalKeyboardKey.keyS);
+    expect(find.text('3 selected'), findsOneWidget);
+    await _press(tester, _esc);
+    expect(_chosen(tester), [9, 7, 6]);
+
+    // Without picks the shot looked at is the one chosen.
+    await _press(tester, LogicalKeyboardKey.space);
+    await tester.tap(_key('photo-drop-picks'));
+    await tester.pump();
+    expect(_label(tester, 'library-download'), 'Download');
+    await _press(tester, _right);
+    await _press(tester, _esc);
+    expect(_chosen(tester), [5]);
+
+    // One picked shot is not taken for the one shown.
+    await _press(tester, LogicalKeyboardKey.space);
+    await tester.tap(_key('photo-pick'));
+    await _press(tester, _right);
+    expect(_viewed(tester), 4);
+    expect(_label(tester, 'library-download'), 'Download 1');
+    await tester.tap(_key('library-download'));
+    await _saved(tester, app, 1);
+    expect(app.media.shots.single.names, ['${_name(5)}.JPG']);
+    await app.dispose();
+  }, variant: onMac);
+
+  testWidgets('the circle in a corner of a shot adds it or leaves it out', (
+    tester,
+  ) async {
+    final app = await _open(tester, [for (var n = 1; n <= 6; n++) _jpeg(n)]);
+    Future<void> circle(int n) async {
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.tapAt(
+        tester.getTopLeft(_cell(n)) + const Offset(16, 16),
+        kind: PointerDeviceKind.mouse,
+      );
+      await tester.pump();
+    }
+
+    await circle(5);
+    await circle(3);
+    expect(_chosen(tester), [5, 3]);
+    await circle(5);
+    expect(_chosen(tester), [3]);
+    await _press(tester, LogicalKeyboardKey.keyA);
+    await circle(6);
+    expect(_chosen(tester), [6, 3]);
+    await app.dispose();
+  }, variant: onMac);
+
+  testWidgets('the gallery shows whole photos in full lines, upright ones '
+      'narrower, and moves with the arrow keys', (tester) async {
+    final app = await _open(tester, [
+      for (var n = 1; n <= 20; n++)
+        FakePhoto(
+          '100RICOH',
+          '${_name(n)}.JPG',
+          _taken(n),
+          orientation: n.isEven ? 6 : 1,
+        ),
+    ]);
+    await _press(tester, LogicalKeyboardKey.keyA);
+    await pumpRounds(tester, 3);
+    Rect cell(int n) => tester.getRect(_cell(n));
+    expect(cell(20).size.aspectRatio, closeTo(2 / 3, .01));
+    expect(cell(19).size.aspectRatio, closeTo(3 / 2, .01));
+    expect(cell(20).height, cell(19).height);
+    final grid = tester.getRect(find.byType(DesktopShotGrid));
+    final line = [
+      for (var n = 20; n > 0; n--)
+        if (_cell(n).evaluate().isNotEmpty && cell(n).top == cell(20).top) n,
+    ];
+    expect(cell(20).left, grid.left + 18);
+    expect(cell(line.last).right, closeTo(grid.right - 18, .1));
+
+    await _click(tester, _cell(20));
+    await _press(tester, _down);
+    expect(_chosen(tester), [line.last - 1]);
+    await app.dispose();
+  }, variant: onMac);
+
+  testWidgets('the photo fills the window, where it can be picked, and its '
+      'controls go when the mouse rests', (tester) async {
+    final app = await _open(tester, [for (var n = 1; n <= 4; n++) _jpeg(n)]);
+    await _doubleClick(tester, _cell(3));
+    await _press(tester, LogicalKeyboardKey.keyF);
+    await pumpRounds(tester, 15);
+    final whole = find.byType(DesktopWholePhoto);
+    expect(tester.getSize(whole), const Size(1280, 800));
+    expect(_viewed(tester), 3);
+    double opacity() => tester
+        .widget<AnimatedOpacity>(
+          find.ancestor(
+            of: _key('whole-photo-close'),
+            matching: find.byType(AnimatedOpacity),
+          ),
+        )
+        .opacity;
+    final mouse = TestPointer(9, PointerDeviceKind.mouse);
+    Future<void> moveTo(double x) =>
+        tester.sendEventToBinding(mouse.hover(Offset(x, 300)));
+    await moveTo(320);
+    await tester.pump();
+    expect(opacity(), 1);
+    await tester.pump(const Duration(seconds: 3));
+    expect(opacity(), 0);
+    await moveTo(340);
+    await tester.pump();
+    expect(opacity(), 1);
+
+    await _press(tester, LogicalKeyboardKey.keyS);
+    await _press(tester, _right);
+    expect(_viewed(tester), 2);
+    await _press(tester, LogicalKeyboardKey.keyS);
+    await _press(tester, _esc);
+    await pumpRounds(tester, 15);
+    expect(whole, findsNothing);
+    expect(_viewed(tester), 2);
+    await _press(tester, _esc);
+    expect(_chosen(tester), [3, 2]);
+    await app.dispose();
+  }, variant: onMac);
+
+  testWidgets('photos are compared at the same zoom, until fewer than two '
+      'are left', (tester) async {
+    final app = await _open(tester, [_movie(4), _jpeg(3), _jpeg(2), _jpeg(1)]);
+    await _press(tester, LogicalKeyboardKey.keyA, holding: _cmd);
+    await pumpRounds(tester, 2);
+    expect(_key('panel-compare'), findsNothing, reason: 'one is a movie');
+    await _click(tester, _cell(4), holding: _cmd);
+    await tapWhenReady(tester, _key('panel-compare'));
+    await pumpRounds(tester, 15);
+    final compare = find.byType(DesktopShotCompare);
+    expect(find.text('Not downloaded'), findsOneWidget);
+    await _press(tester, LogicalKeyboardKey.keyL);
+    expect(compare, findsNothing);
+    await _press(tester, LogicalKeyboardKey.keyC);
+    final photos = find.descendant(
+      of: compare,
+      matching: find.byType(InteractiveViewer),
+    );
+    expect(photos, findsNWidgets(3));
+    await _doubleClick(tester, photos.first);
+    for (final photo in tester.widgetList<InteractiveViewer>(photos)) {
+      expect(
+        photo.transformationController!.value.getMaxScaleOnAxis(),
+        greaterThan(1),
+      );
+    }
+
+    await tester.tap(find.text('Remove from selection').first);
+    await pumpRounds(tester, 2);
+    expect(photos, findsNWidgets(2));
+    await tester.tap(find.text('Remove from selection').last);
+    await pumpRounds(tester, 15);
+    expect(compare, findsNothing);
+    expect(_chosen(tester), [2]);
+    expect(tester.takeException(), isNull);
+    await app.dispose();
+  }, variant: onMac);
+
+  testWidgets('a banner tells in every view that the photos are saved ones, '
+      'and connecting from it can be cancelled', (tester) async {
+    final app = await _open(tester, [_jpeg(1), _jpeg(2)]);
+    final connection = app.models.connection;
+    final banner = find.textContaining('Showing saved previews');
+    expect(banner, findsNothing);
+    unawaited(connection.disconnect());
+    await pumpUntilFound(tester, _key('banner-connect'));
+    for (final key in [
+      LogicalKeyboardKey.keyG,
+      LogicalKeyboardKey.keyA,
+      LogicalKeyboardKey.space,
+    ]) {
+      await _press(tester, key);
+      expect(
+        find.textContaining("Not connected to the camera's Wi-Fi"),
+        findsOneWidget,
+      );
+      expect(banner, findsOneWidget);
+    }
+
+    await tapWhenReady(tester, _key('banner-connect'));
+    await pumpUntilFound(tester, _key('banner-cancel'));
+    expect(find.textContaining('Connecting'), findsWidgets);
+    expect(banner, findsOneWidget);
+    await tapWhenReady(tester, _key('banner-cancel'));
+    await tapWhenReady(tester, _key('banner-connect'));
+    await pumpUntil(
+      tester,
+      () => connection.status == ConnectionStatus.connected,
+      reason: 'connected',
+    );
+    await pumpRounds(tester, 5);
+    expect(banner, findsNothing);
+    await app.dispose();
+  }, variant: onMac);
+
+  for (final language in ['de', 'el', 'ru']) {
+    testWidgets('every view fits the smallest window in $language', (
+      tester,
+    ) async {
+      final app = await _open(tester, [
+        for (var n = 1; n <= 8; n++) _jpeg(n),
+      ], size: const Size(960, 640));
+      app.models.settings.languageTag = language;
+      await pumpRounds(tester, 3);
+      unawaited(app.models.connection.disconnect());
+      await pumpUntilFound(tester, _key('banner-connect'));
+      await _click(tester, _cell(8));
+      await _click(tester, _cell(6), holding: _shift);
+      await _press(tester, LogicalKeyboardKey.keyA);
+      await _press(tester, LogicalKeyboardKey.space);
+      expect(_key('photo-compare').hitTestable(), findsOneWidget);
+      await _press(tester, LogicalKeyboardKey.keyI, holding: _cmd);
+      await _press(tester, LogicalKeyboardKey.keyC);
+      await pumpRounds(tester, 15);
+      await _press(tester, _esc);
+      await _press(tester, LogicalKeyboardKey.keyF);
+      await pumpRounds(tester, 15);
+      expect(find.byType(DesktopWholePhoto), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await app.dispose();
+    }, variant: onMac);
+  }
 }

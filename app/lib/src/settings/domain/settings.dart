@@ -51,6 +51,21 @@ String? usableAlbumName(String name) {
 /// How wide the thumbnails of the desktop Library can be, in points.
 const ({double min, double max}) thumbnailSizes = (min: 110, max: 300);
 
+/// How high the rows of the desktop Library's gallery can be, in points.
+const ({double min, double max}) galleryHeights = (min: 140, max: 400);
+
+/// How the desktop Library shows its shots when it does not show one of them.
+enum LibraryView {
+  /// The thumbnails of [grid] beside the shot chosen.
+  split,
+
+  /// Thumbnails of one size, with their labels.
+  grid,
+
+  /// Whole photos, side by side.
+  gallery,
+}
+
 /// Every setting at one moment, as [SettingsController] describes them.
 @immutable
 final class Settings {
@@ -64,6 +79,8 @@ final class Settings {
     this.albumName,
     this.saveFolder,
     this.thumbnailSize,
+    this.libraryView,
+    this.galleryHeight,
     this.shotDetailsShown,
     this.shotDetailsWidth,
     this.askBeforeOffline,
@@ -78,6 +95,8 @@ final class Settings {
   final String? albumName;
   final SaveFolder? saveFolder;
   final double? thumbnailSize;
+  final LibraryView? libraryView;
+  final double? galleryHeight;
   final bool? shotDetailsShown;
   final double? shotDetailsWidth;
   final bool? askBeforeOffline;
@@ -94,6 +113,8 @@ final class Settings {
     String? Function()? albumName,
     SaveFolder? Function()? saveFolder,
     double? thumbnailSize,
+    LibraryView? libraryView,
+    double? galleryHeight,
     bool? shotDetailsShown,
     double? shotDetailsWidth,
     bool? askBeforeOffline,
@@ -107,6 +128,8 @@ final class Settings {
     albumName: albumName == null ? this.albumName : albumName(),
     saveFolder: saveFolder == null ? this.saveFolder : saveFolder(),
     thumbnailSize: thumbnailSize ?? this.thumbnailSize,
+    libraryView: libraryView ?? this.libraryView,
+    galleryHeight: galleryHeight ?? this.galleryHeight,
     shotDetailsShown: shotDetailsShown ?? this.shotDetailsShown,
     shotDetailsWidth: shotDetailsWidth ?? this.shotDetailsWidth,
     askBeforeOffline: askBeforeOffline ?? this.askBeforeOffline,
@@ -170,6 +193,12 @@ final class SettingsController extends ChangeNotifier {
   /// [thumbnailSizes].
   double get thumbnailSize => _settings.thumbnailSize ?? 164;
 
+  LibraryView get libraryView => _settings.libraryView ?? LibraryView.split;
+
+  /// About how high a row of the desktop Library's gallery is, within
+  /// [galleryHeights].
+  double get galleryHeight => _settings.galleryHeight ?? 240;
+
   /// The desktop Library shows the details of the chosen shots beside the
   /// grid.
   bool get shotDetailsShown => _settings.shotDetailsShown ?? true;
@@ -203,6 +232,12 @@ final class SettingsController extends ChangeNotifier {
   set thumbnailSize(double v) => _update(
     _settings.copyWith(
       thumbnailSize: v.clamp(thumbnailSizes.min, thumbnailSizes.max),
+    ),
+  );
+  set libraryView(LibraryView v) => _update(_settings.copyWith(libraryView: v));
+  set galleryHeight(double v) => _update(
+    _settings.copyWith(
+      galleryHeight: v.clamp(galleryHeights.min, galleryHeights.max),
     ),
   );
   set shotDetailsShown(bool v) =>

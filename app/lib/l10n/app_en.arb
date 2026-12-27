@@ -1565,6 +1565,14 @@
   "@libraryDesktopBoth": {
     "description": "One of three choices side by side, after JPEG and RAW: download both files of each shot. Short."
   },
+  "libraryDesktopCompare": "Compare",
+  "@libraryDesktopCompare": {
+    "description": "Mac only. Button and menu command that shows the two to four selected photos beside each other."
+  },
+  "libraryDesktopDeselect": "Remove from selection",
+  "@libraryDesktopDeselect": {
+    "description": "Mac only. Button under a photo that is compared with others: takes it out of the selected photos. It stays on the camera."
+  },
   "libraryDesktopDownloadCount": "Download {count}",
   "@libraryDesktopDownloadCount": {
     "description": "Button in the Library toolbar on the Mac: downloads the shots chosen.",
@@ -1603,6 +1611,10 @@
   "@libraryDesktopPanelEmpty": {
     "description": "In the Library's side panel on the Mac while no shot is chosen."
   },
+  "libraryDesktopSavedPreviews": "Showing saved previews",
+  "@libraryDesktopSavedPreviews": {
+    "description": "Mac only. In the banner over the photos after connectionDesktopNotOnWifi: what is seen are the small copies kept on the Mac, not read from the camera now. As short as possible."
+  },
   "libraryDesktopSavesTo": "Saves to {folder}",
   "@libraryDesktopSavesTo": {
     "description": "Under the choice of files to download on the Mac: the folder they are saved to.",
@@ -1614,9 +1626,37 @@
       }
     }
   },
+  "libraryDesktopSelect": "Select",
+  "@libraryDesktopSelect": {
+    "description": "Mac only. Button beside the photo shown large that adds it to the selected photos. Next to it is the key S. As short as possible."
+  },
+  "libraryDesktopSelected": "Selected",
+  "@libraryDesktopSelected": {
+    "description": "Mac only. What libraryDesktopSelect says instead while the photo shown is one of the selected ones; pressing it takes the photo out. As short as possible."
+  },
   "libraryDesktopThumbnailSize": "Thumbnail size",
   "@libraryDesktopThumbnailSize": {
     "description": "What a screen reader calls the slider in the Library toolbar on the Mac."
+  },
+  "libraryDesktopViewGallery": "Gallery",
+  "@libraryDesktopViewGallery": {
+    "description": "Mac only. Tooltip of the button in the Library toolbar that shows whole photos side by side, without labels. The key A follows it in parentheses."
+  },
+  "libraryDesktopViewGrid": "Grid",
+  "@libraryDesktopViewGrid": {
+    "description": "Mac only. Tooltip of the button in the Library toolbar that shows the photos as small pictures of one size. The key G follows it in parentheses."
+  },
+  "libraryDesktopViewPhoto": "Photo",
+  "@libraryDesktopViewPhoto": {
+    "description": "Mac only. Tooltip of the button in the Library toolbar that shows one photo as large as fits, with the others in a strip below."
+  },
+  "libraryDesktopViewSplit": "Grid and photo",
+  "@libraryDesktopViewSplit": {
+    "description": "Mac only. Tooltip of the button in the Library toolbar that shows the small pictures of libraryDesktopViewGrid with the photo clicked large beside them. The key L follows it in parentheses."
+  },
+  "libraryDesktopWholeWindow": "Fill the window",
+  "@libraryDesktopWholeWindow": {
+    "description": "Mac only. Tooltip of the button on the photo shown large that makes it as large as the window, with nothing around it. The key F follows it in parentheses."
   },
   "libraryDurationHours": "{hours}:{minutes}:{seconds}",
   "@libraryDurationHours": {
@@ -2221,6 +2261,34 @@
       "name": {
         "type": "String",
         "description": "The look's name, as the user or the camera named it."
+      }
+    }
+  },
+  "looksDesktopConnectHint": "Connect to see and change C1, C2 and C3.",
+  "@looksDesktopConnectHint": {
+    "description": "Mac only. Under the name of a camera that is not connected or is off, over the saved looks. C1 to C3 are its Custom slots."
+  },
+  "looksDesktopLoadChoose": "Choose which one the look replaces.",
+  "@looksDesktopLoadChoose": {
+    "description": "Mac only. In the sheet under looksDesktopLoadTitle, over cards of what the Custom slots C1, C2 and C3 hold."
+  },
+  "looksDesktopLoadConnect": "{cameraName} isn't connected. Connect to choose C1, C2 or C3.",
+  "@looksDesktopLoadConnect": {
+    "description": "Mac only. In the sheet under looksDesktopLoadTitle while there is no camera to load the look into.",
+    "placeholders": {
+      "cameraName": {
+        "type": "String",
+        "description": "Name the user gave the camera."
+      }
+    }
+  },
+  "looksDesktopLoadTitle": "Load {name} into the camera",
+  "@looksDesktopLoadTitle": {
+    "description": "Mac only. Title of the sheet that loads a saved look into one of the camera's Custom slots.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "description": "Name of the look."
       }
     }
   },

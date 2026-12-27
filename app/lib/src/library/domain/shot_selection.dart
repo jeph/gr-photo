@@ -15,10 +15,12 @@ enum BulkSelect { notDownloaded, all, none }
 ///
 /// With a mouse and a keyboard there is no mode. The grid passes its shots to
 /// [follow], and [select], [toggle], [extendTo], [selectAll] and the two moves
-/// choose among those only.
+/// choose among those only. Where one shot is looked at, [showBy] and [show] go
+/// through them, and [pick] puts together those to keep ([picked]).
 final class ShotSelection extends ChangeNotifier {
   Set<String> _chosen = {};
   bool _selecting = false;
+  bool _picked = false;
   _Drag? _drag;
 
   /// The shots last given to [follow], and the place of each by key.
@@ -37,6 +39,10 @@ final class ShotSelection extends ChangeNotifier {
 
   /// The phone is choosing shots, possibly with none chosen yet.
   bool get selecting => _selecting;
+
+  /// The shots chosen were put together by the user, rather than being the one
+  /// clicked or shown last. Showing another shot leaves them as they are.
+  bool get picked => _picked;
 
   /// The followed shot last clicked or moved to, chosen or not. After it left
   /// the grid, the one that took its place.
@@ -71,6 +77,7 @@ final class ShotSelection extends ChangeNotifier {
   void toggle(String key) {
     if (!_chosen.remove(key)) _chosen.add(key);
     if (_chosen.isEmpty) _selecting = false;
+    _picked = _chosen.isNotEmpty;
     if (_places[key] case final place?) {
       _anchor = _current = place;
       _beforeRange = {..._chosen};
@@ -81,6 +88,7 @@ final class ShotSelection extends ChangeNotifier {
   /// Leaves every shot out, which ends the phone's choosing.
   void clear() {
     _selecting = false;
+    _picked = false;
     _chosen = {};
     _drag = null;
     notifyListeners();
@@ -176,6 +184,7 @@ final class ShotSelection extends ChangeNotifier {
     _current = now(_current);
     _chosen = _chosen.where(places.containsKey).toSet();
     _beforeRange = _beforeRange.where(places.containsKey).toSet();
+    _picked = _picked && _chosen.isNotEmpty;
     _shots = shots;
     _places = places;
     notifyListeners();
@@ -197,6 +206,7 @@ final class ShotSelection extends ChangeNotifier {
   void selectAll() {
     if (_shots.isEmpty) return;
     _chosen = {..._places.keys};
+    _picked = true;
     _beforeRange = {..._chosen};
     _anchor ??= 0;
     _current ??= 0;
@@ -225,6 +235,51 @@ final class ShotSelection extends ChangeNotifier {
     return rows[to].first + min(column, rows[to].shots.length - 1);
   }, extend: extend);
 
+  /// Makes the shot [key] the [current] one, and the only one chosen unless
+  /// others were [picked].
+  void show(String key) {
+    if (_places[key] case final place?) _show(place);
+  }
+
+  /// As [show], for the shot [by] places from [current], as far as there are
+  /// any; without a current one, for the first.
+  void showBy(int by) {
+    if (_shots.isEmpty) return;
+    final current = _current;
+    _show(current == null ? 0 : (current + by).clamp(0, _shots.length - 1));
+  }
+
+  void _show(int place) {
+    if (!_picked) return _selectOnly(place);
+    _anchor = _current = place;
+    _beforeRange = {..._chosen};
+    notifyListeners();
+  }
+
+  /// Adds [current] to the shots [picked], or leaves it out. The first pick
+  /// begins them, and without the last one [current] is only shown again.
+  void pick() {
+    final place = _current;
+    if (place == null) return;
+    final key = _shots[place].key;
+    if (!_picked) {
+      _selectOnly(place, picked: true);
+    } else if (_chosen.length == 1 && _chosen.contains(key)) {
+      _selectOnly(place);
+    } else {
+      toggle(key);
+    }
+  }
+
+  /// Ends [picked]: only [current] is chosen.
+  void dropPicks() {
+    if (_current case final place?) {
+      _selectOnly(place);
+    } else {
+      clear();
+    }
+  }
+
   void _move(int Function(int from) step, {required bool extend}) {
     if (_shots.isEmpty) return;
     final from = _current;
@@ -237,8 +292,9 @@ final class ShotSelection extends ChangeNotifier {
     }
   }
 
-  void _selectOnly(int place) {
+  void _selectOnly(int place, {bool picked = false}) {
     _chosen = {_shots[place].key};
+    _picked = picked;
     _beforeRange = const {};
     _anchor = _current = place;
     notifyListeners();
@@ -248,6 +304,7 @@ final class ShotSelection extends ChangeNotifier {
     final anchor = _anchor;
     if (anchor == null || _chosen.isEmpty) return _selectOnly(place);
     _chosen = {..._beforeRange, ..._keysBetween(_shots, anchor, place)};
+    _picked = _chosen.length > 1;
     _current = place;
     notifyListeners();
   }

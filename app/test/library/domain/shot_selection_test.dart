@@ -282,6 +282,64 @@ void main() {
     });
   });
 
+  group('looking at one shot', () {
+    setUp(() => selection.follow(_nine));
+
+    test('chooses the one shown, until shots are picked', () {
+      selection.showBy(0);
+      expect(_current(selection), 9);
+      selection.showBy(2);
+      expect(_chosen(selection), [7]);
+      expect(selection.picked, isFalse);
+
+      selection.pick();
+      expect(selection.picked, isTrue);
+      expect(_chosen(selection), [7]);
+      selection.showBy(1);
+      expect(_current(selection), 6);
+      expect(_chosen(selection), [7]);
+      selection
+        ..showBy(1)
+        ..pick();
+      expect(_chosen(selection), [7, 5]);
+      selection.showBy(-99);
+      expect(_current(selection), 9);
+    });
+
+    test('ends picking with the last pick, or when told to', () {
+      selection
+        ..show(_key(4))
+        ..pick()
+        ..pick();
+      expect(selection.picked, isFalse);
+      expect(_chosen(selection), [4]);
+
+      selection
+        ..toggle(_key(8))
+        ..show(_key(2))
+        ..dropPicks();
+      expect(selection.picked, isFalse);
+      expect(_chosen(selection), [2]);
+    });
+
+    test('knows shots chosen in the grid as picked, but not a plain click', () {
+      selection
+        ..select(_key(8))
+        ..toggle(_key(6));
+      expect(selection.picked, isTrue);
+      selection.select(_key(5));
+      expect(selection.picked, isFalse);
+      selection.selectAll();
+      expect(selection.picked, isTrue);
+      selection.clear();
+      expect(selection.picked, isFalse);
+      selection
+        ..toggle(_key(8))
+        ..follow(_shots([7, 6]));
+      expect(selection.picked, isFalse);
+    });
+  });
+
   group('when the shots shown change', () {
     setUp(() => selection.follow(_nine));
 

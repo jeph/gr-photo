@@ -25,6 +25,7 @@ class PhotoPage extends StatefulWidget {
     required this.onTap,
     super.key,
     this.doubleClickZooms = false,
+    this.transform,
   });
 
   final String serial;
@@ -33,6 +34,10 @@ class PhotoPage extends StatefulWidget {
   /// A double click zooms in on where it is, and out again. With it a tap
   /// that is part of one is told late, so it isn't for a page with [onTap].
   final bool doubleClickZooms;
+
+  /// How far the photo is zoomed in and moved, for pages that share it; null
+  /// keeps it to this page.
+  final TransformationController? transform;
 
   /// 0 with the photo below the header or in a place of its own, 1 with the
   /// whole screen, where it reaches under the header.
@@ -53,7 +58,8 @@ class PhotoPage extends StatefulWidget {
 }
 
 class _PhotoPageState extends State<PhotoPage> {
-  final _transform = TransformationController();
+  late final TransformationController _transform =
+      widget.transform ?? TransformationController();
   bool _zoomed = false;
 
   final _fingers = <int>{};
@@ -70,7 +76,8 @@ class _PhotoPageState extends State<PhotoPage> {
 
   @override
   void dispose() {
-    _transform.dispose();
+    _transform.removeListener(_onTransform);
+    if (widget.transform == null) _transform.dispose();
     super.dispose();
   }
 

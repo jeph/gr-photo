@@ -188,7 +188,7 @@ What GR Photo does about it:
   - With such a route nothing is asked: at worst the Mac loses a Wi-Fi network that did reach the internet, until it disconnects. A Mac still on a camera's Wi-Fi is not asked either, as it is offline already. Before `computerNetwork` has its first value the app asks.
   - Connect for the camera's Wi-Fi, on the camera's page or beside "Not connected to the camera's Wi-Fi", and Try again are the answer themselves.
   - After Join Wi-Fi nothing asks again until the user or auto-disconnect leaves the Wi-Fi or the Bluetooth session ends: getting a lost Wi-Fi back, or a camera switched off and on, joins by itself.
-  - Not now leaves the photos seen before, with Connect above them. Nothing joins by itself until the user opens a page again. A page that needs no Wi-Fi withdraws the question.
+  - Not now leaves the photos seen before, under a banner that says so and has Connect. Nothing joins by itself until the user opens a page again. A page that needs no Wi-Fi withdraws the question.
   - "Don't ask again" counts with Join Wi-Fi only: with Not now it would mean joining without a question from then on.
 - **Say why a join failed** where it is known: Wi-Fi off, no Wi-Fi, or another connection with an address in `192.168.0.x`, which may not be the reason but is worth ruling out first.
 - **Quitting during a download asks first** (design), as it leaves the camera's Wi-Fi. The queue is kept for the next run.
@@ -217,6 +217,7 @@ The app is complete and its flows pass against the virtual camera. What is left 
 - **Wi-Fi** (step 16): four joins, each 20 to 24 s after the Wi-Fi-on write. The photos were listed and live view ran.
 - **Staying online over Ethernet** (step 25): the app saw it and asked nothing.
 - **Turning the camera off and on over Bluetooth** (step 13): the first connection to the off camera failed each time with "Failed to encrypt the connection", and the second held after about 7 s.
+- **Looks** (step 15): with the camera nearby, off and not linked, opening the page sent it nothing: the log had only advertisements for the 15 s watched. Connect linked it, turned it on and read the three Custom slots, within the 20 s until the page was looked at. No look has been loaded from a Mac.
 - **Quitting** (step 20) turned the camera off or its Wi-Fi off, as it should.
 - **A new build is a new app to macOS** when it is signed ad hoc: it asks for Bluetooth again, and the app waits at "Connecting…" until it is allowed.
 - **The camera refused to turn its Wi-Fi on** from one start until the next, for a reason not known: [connection lifecycle](protocol/connection-lifecycle.md#when-the-camera-refuses).
@@ -275,7 +276,7 @@ What this writes to the camera: its clock and its list of paired devices; the dr
 12. Restart the Mac and do the same. Nobody has tried this yet.
 13. Switch the camera off with the button on its page, then on again. The first connection to an off camera may fail and the second hold (§4).
 14. Shoot › Remote: take a picture with a click and with Space, with and without the self-timer, and cancel one. Set the self-timer back.
-15. Looks: the three Custom slots appear with their names. Load a look into a slot only if its content may be replaced.
+15. Looks: without a link to the camera nothing connects until Connect is pressed; then the three Custom slots appear with their names. Load a look into a slot only if its content may be replaced.
 
 **E. The camera's Wi-Fi.** The Mac goes offline from here until it disconnects.
 

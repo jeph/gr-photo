@@ -22,6 +22,7 @@ class DesktopScaffold extends StatelessWidget {
     this.tools = const [],
     this.middle,
     this.actions = const [],
+    this.banner,
     this.sidePanel,
     this.sidePanelSizing,
   });
@@ -40,6 +41,10 @@ class DesktopScaffold extends StatelessWidget {
 
   /// At the end of the toolbar, the main one last.
   final List<Widget> actions;
+
+  /// Between the toolbar and everything else, for what holds for the whole
+  /// page.
+  final Widget? banner;
 
   final Widget body;
   final Widget? sidePanel;
@@ -73,6 +78,12 @@ class DesktopScaffold extends StatelessWidget {
               height: WindowDragArea.titleBarHeight,
               child: WindowDragArea(child: _toolbar()),
             ),
+          ),
+          AnimatedSize(
+            duration: const Duration(milliseconds: 160),
+            curve: Curves.easeOut,
+            alignment: Alignment.topCenter,
+            child: banner ?? const SizedBox(width: double.infinity),
           ),
           Expanded(
             child: LayoutBuilder(

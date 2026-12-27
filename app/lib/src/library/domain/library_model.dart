@@ -119,7 +119,7 @@ final class LibraryModel extends ChangeNotifier {
   /// Background `/info` checks on [_confirmedOn].
   final List<RequestTicket<FileInfo>> _checks = [];
   final Map<String, int> _revisions = {};
-  int _datesRevision = 0;
+  int _gridRevision = 0;
 
   /// The camera whose listing this is. Lags behind [CameraStore.current]
   /// while the previous camera's listing is saved.
@@ -156,10 +156,11 @@ final class LibraryModel extends ChangeNotifier {
   /// one cached, so an image of it shown is loaded again.
   int revision(CameraFile f) => _revisions[f.key] ?? 0;
 
-  /// Changes each time the capture date known for a file of [shots]
-  /// ([FileInfo.taken]) does, so the grid's days are worked out again only
-  /// then. A new listing is another [shots] and leaves this as it is.
-  int get datesRevision => _datesRevision;
+  /// Changes each time the capture date or the orientation known for a file of
+  /// [shots] ([FileInfo.taken], [FileInfo.orientation]) does, so the grid's
+  /// lines are worked out again only then. A new listing is another [shots]
+  /// and leaves this as it is.
+  int get gridRevision => _gridRevision;
 
   /// Completes when the model has switched to the current camera's
   /// library: its cached listing is read and, when it is connected, its
@@ -359,7 +360,9 @@ final class LibraryModel extends ChangeNotifier {
     if (identical(_confirming(), from)) _confirmed.add(f.key);
     copies?.checked(from.serial, f, info, vouched: same);
     if (known == info) return;
-    if (known?.taken != info.taken) _datesRevision++;
+    if (known?.taken != info.taken || known?.orientation != info.orientation) {
+      _gridRevision++;
+    }
     _scheduleSave();
     _notify();
   }
@@ -604,25 +607,85 @@ final class GridShotsLine extends GridLine {
 
 /// [sections] as the lines of a grid [columns] wide. Leading shots without
 /// a date get no line over them while they are all there is.
-List<GridLine> gridLines(List<DaySection> sections, int columns) {
+List<GridLine> gridLines(List<DaySection> sections, int columns) =>
+    _linesOf(sections, (shots) => _rowsOf(shots, columns));
+
+/// [sections] as the lines of a gallery, which shows whole photos side by
+/// side, each line as wide as the page. [ratioOf] is a shot's width over its
+/// height, and [perLine] how much of that fits in a line of the height asked
+/// for.
+List<GridLine> galleryLines(
+  List<DaySection> sections, {
+  required double Function(Shot shot) ratioOf,
+  required double perLine,
+}) => _linesOf(sections, (shots) => _galleryRows(shots, ratioOf, perLine));
+
+List<GridLine> _linesOf(
+  List<DaySection> sections,
+  List<List<Shot>> Function(List<Shot> shots) rowsOf,
+) {
   final lines = <GridLine>[];
   var first = 0;
   for (final section in sections) {
     if (section.day != null || sections.length > 1) {
       lines.add(GridDayLine(section));
     }
-    final shots = section.shots;
-    for (var i = 0; i < shots.length; i += columns) {
-      final end = min(i + columns, shots.length);
-      lines.add(
-        GridShotsLine(
-          first + i,
-          shots.sublist(i, end),
-          endsDay: end == shots.length,
-        ),
-      );
+    final rows = rowsOf(section.shots);
+    for (final (i, row) in rows.indexed) {
+      lines.add(GridShotsLine(first, row, endsDay: i == rows.length - 1));
+      first += row.length;
     }
-    first += shots.length;
   }
   return lines;
+}
+
+List<List<Shot>> _rowsOf(List<Shot> shots, int columns) => [
+  for (var i = 0; i < shots.length; i += columns)
+    shots.sublist(i, min(i + columns, shots.length)),
+];
+
+/// Fills one row after the other, so that a photo found to be upright moves
+/// only those after it.
+List<List<Shot>> _galleryRows(
+  List<Shot> shots,
+  double Function(Shot shot) ratioOf,
+  double perLine,
+) {
+  final rows = <List<Shot>>[];
+  var row = <Shot>[];
+  var filled = 0.0;
+  for (final shot in shots) {
+    final ratio = ratioOf(shot);
+    // The row ends where it comes closest to being full.
+    if (row.isNotEmpty && filled + ratio - perLine > perLine - filled) {
+      rows.add(row);
+      row = [];
+      filled = 0;
+    }
+    row.add(shot);
+    filled += ratio;
+  }
+  if (row.isEmpty) return rows;
+  if (rows.isEmpty || filled >= perLine * _leastFilled) return rows..add(row);
+  return rows..addAll(_even(rows.removeLast() + row, ratioOf, perLine));
+}
+
+/// A day's last row that is less full than this is shared out with the one
+/// above it, instead of being left short or blown up \[design\].
+const _leastFilled = .6;
+
+/// [shots] in one row or two, whichever comes closer to full rows.
+List<List<Shot>> _even(
+  List<Shot> shots,
+  double Function(Shot shot) ratioOf,
+  double perLine,
+) {
+  final total = shots.fold<double>(0, (sum, s) => sum + ratioOf(s));
+  if (total / perLine < 2 * perLine / total) return [shots];
+  double filled = 0;
+  var end = 0;
+  while (filled + ratioOf(shots[end]) / 2 < total / 2) {
+    filled += ratioOf(shots[end++]);
+  }
+  return [shots.sublist(0, end), shots.sublist(end)];
 }

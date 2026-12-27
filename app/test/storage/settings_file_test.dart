@@ -20,6 +20,8 @@ const Map<String, Object?> _all = {
   'albumName': 'Tokyo 2026',
   'saveFolder': {'id': 'content://folder/1', 'name': 'Imports'},
   'thumbnailSize': 220.5,
+  'libraryView': 'gallery',
+  'galleryHeight': 310.5,
   'shotDetailsShown': false,
   'askBeforeOffline': false,
 };
@@ -88,6 +90,8 @@ void _expectDefaults(SettingsController settings) {
   expect(settings.albumName, isNull);
   expect(settings.saveFolder, isNull);
   expect(settings.thumbnailSize, 164);
+  expect(settings.libraryView, LibraryView.split);
+  expect(settings.galleryHeight, 240);
   expect(settings.shotDetailsShown, isTrue);
   expect(settings.askBeforeOffline, isTrue);
 }
@@ -114,6 +118,8 @@ void main() {
     expect(settings.saveFolder?.id, 'content://folder/1');
     expect(settings.saveFolder?.name, 'Imports');
     expect(settings.thumbnailSize, 220.5);
+    expect(settings.libraryView, LibraryView.gallery);
+    expect(settings.galleryHeight, 310.5);
     expect(settings.shotDetailsShown, isFalse);
     expect(settings.askBeforeOffline, isFalse);
 
@@ -143,6 +149,8 @@ void main() {
       ..albumName = 'Tokyo 2026'
       ..saveFolder = const SaveFolder(id: 'content://folder/1', name: 'Imports')
       ..thumbnailSize = 220.5
+      ..libraryView = LibraryView.gallery
+      ..galleryHeight = 310.5
       ..shotDetailsShown = false
       ..askBeforeOffline = false;
     await settings.flush();
@@ -161,6 +169,8 @@ void main() {
       'connectWhenNearby': false,
       'shootMode': 'liveView',
       'thumbnailSize': 220.5,
+      'libraryView': 'gallery',
+      'galleryHeight': 310.5,
       'shotDetailsShown': false,
       'askBeforeOffline': false,
     });
@@ -196,6 +206,8 @@ void main() {
       'albumName': 'Tokyo 2026',
       'saveFolder': 'Imports',
       'thumbnailSize': 'big',
+      'libraryView': 'photo',
+      'galleryHeight': 'high',
       'shotDetailsShown': 1,
       'askBeforeOffline': 'never',
       // Written by a version before the first release.
@@ -211,10 +223,14 @@ void main() {
     expect(await saved(), _untouched);
   });
 
-  test('a thumbnail size out of range is the nearest there is', () async {
-    await files.writeJson('data/settings.json', {'thumbnailSize': 9000});
+  test('a size out of range is the nearest there is', () async {
+    await files.writeJson('data/settings.json', {
+      'thumbnailSize': 9000,
+      'galleryHeight': 1,
+    });
     final app = await files.start();
     expect(app.models.settings.thumbnailSize, thumbnailSizes.max);
+    expect(app.models.settings.galleryHeight, galleryHeights.min);
   });
 
   test('each choice keeps the name it is saved under', () async {

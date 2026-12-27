@@ -138,7 +138,7 @@ void main() {
     await _expectNoJoin(tester, app);
     expect(app.models.desktopNavigation.page, DesktopPage.library);
     expect(find.byType(DesktopShotCell), findsWidgets);
-    expect(_key('library-connect'), findsOneWidget);
+    expect(_key('banner-connect'), findsOneWidget);
 
     await _click(tester, 'sidebar-library');
     await pumpUntilFound(tester, _question);
@@ -162,9 +162,9 @@ void main() {
     expect(find.byType(DesktopShotCell), findsWidgets);
     expect(app.models.settings.askBeforeOffline, isTrue);
 
-    await _click(tester, 'library-connect');
+    await _click(tester, 'banner-connect');
     await _until(tester, app, ConnectionStatus.connected);
-    expect(_key('library-connect'), findsNothing);
+    expect(_key('banner-connect'), findsNothing);
     await app.dispose();
   }, variant: onMac);
 

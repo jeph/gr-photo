@@ -7,6 +7,7 @@ import 'package:grphoto/src/connection/domain/idle_disconnect.dart';
 import 'package:grphoto/src/downloads/domain/download_engine.dart';
 import 'package:grphoto/src/library/domain/library_model.dart';
 import 'package:grphoto/src/library/domain/shot.dart';
+import 'package:grphoto/src/shared/widgets/image_orientation.dart';
 
 /// The library's models for the current camera, kept for the app's lifetime:
 /// the Library and the Cameras screen's card show the same listing and images.
@@ -78,6 +79,7 @@ final class LibraryGrid {
   final _filtered =
       _Kept<(List<Shot>, LibraryFilter, String?, int), FilteredShots>();
   final _lines = _Kept<(List<Shot>, int, int), GridLines>();
+  final _galleryLines = _Kept<(List<Shot>, int, double), GridLines>();
 
   /// Null without a listing.
   FilteredShots? filtered(LibraryFilter filter) {
@@ -95,17 +97,35 @@ final class LibraryGrid {
   }
 
   /// [shots] are from [filtered].
-  GridLines lines(List<Shot> shots, int columns) =>
-      _lines.of((shots, _model.datesRevision, columns), () {
-        final lines = gridLines(
-          daySections(shots, (s) => _model.info(s.primary)?.taken),
-          columns,
-        );
-        return (
-          lines: lines,
-          indexOf: {for (final (i, line) in lines.indexed) line.id: i},
-        );
-      });
+  GridLines lines(List<Shot> shots, int columns) => _lines.of((
+    shots,
+    _model.gridRevision,
+    columns,
+  ), () => _indexed(gridLines(_days(shots), columns)));
+
+  /// As [lines], for a gallery (`galleryLines`).
+  GridLines linesOfGallery(List<Shot> shots, double perLine) =>
+      _galleryLines.of(
+        (shots, _model.gridRevision, perLine),
+        () => _indexed(
+          galleryLines(_days(shots), ratioOf: ratioOf, perLine: perLine),
+        ),
+      );
+
+  /// The width of [shot] over its height. The camera tells only which way up
+  /// it was held, so a photo it cropped to another shape counts as 3:2.
+  double ratioOf(Shot shot) => switch (_model.info(shot.primary)?.orientation) {
+    final o? when orientationSwapsAxes(o) => 2 / 3,
+    _ => 3 / 2,
+  };
+
+  List<DaySection> _days(List<Shot> shots) =>
+      daySections(shots, (s) => _model.info(s.primary)?.taken);
+
+  static GridLines _indexed(List<GridLine> lines) => (
+    lines: lines,
+    indexOf: {for (final (i, line) in lines.indexed) line.id: i},
+  );
 }
 
 /// The grid's lines top to bottom, and where each is by its [GridLine.id].

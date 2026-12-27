@@ -42,3 +42,29 @@ class WindowDragArea extends StatelessWidget {
     );
   }
 }
+
+/// The title bar of a page that covers the whole window: [child] beside the
+/// window's buttons, which are on the left in every language.
+class DesktopTitleBar extends StatelessWidget {
+  const new({required this.child, super.key});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder(
+    valueListenable: Provided.of<DesktopWindow>(context).fullScreen,
+    builder: (context, full, child) => SizedBox(
+      height: WindowDragArea.titleBarHeight,
+      child: WindowDragArea(
+        child: Padding(
+          padding: EdgeInsets.only(
+            left: full ? 14 : WindowDragArea.windowButtonsWidth,
+            right: 14,
+          ),
+          child: child,
+        ),
+      ),
+    ),
+    child: child,
+  );
+}

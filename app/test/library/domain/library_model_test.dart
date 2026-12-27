@@ -257,7 +257,7 @@ void main() {
     for (final f in files) {
       await m.ensureInfo(f);
     }
-    final dates = m.datesRevision;
+    final dates = m.gridRevision;
 
     // What the model announces once a refresh has ended: the answers to
     // the checks the refresh started.
@@ -284,7 +284,7 @@ void main() {
     link.value = connected();
     await checked();
     expect(announced, 0);
-    expect(m.datesRevision, dates);
+    expect(m.gridRevision, dates);
 
     final replaced = files.firstWhere((f) => f.storage == GrStorageId.sd);
     expect(camera.removePhoto(replaced.path), isTrue);
@@ -295,7 +295,7 @@ void main() {
     await checked();
     expect(m.info(replaced)?.taken, _day3);
     expect(announced, 1);
-    expect(m.datesRevision, dates + 1);
+    expect(m.gridRevision, dates + 1);
   });
 
   test('refreshes when /v1/changes reports a storage change', () async {

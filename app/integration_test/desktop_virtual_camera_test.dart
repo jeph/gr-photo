@@ -8,6 +8,7 @@ import 'package:grphoto/src/app/desktop_shell.dart';
 import 'package:grphoto/src/downloads/domain/media_saver.dart';
 import 'package:grphoto/src/downloads/domain/save_destination.dart';
 import 'package:grphoto/src/library/presentation/desktop_library_page.dart';
+import 'package:grphoto/src/library/presentation/desktop_photo_view.dart';
 import 'package:grphoto/src/library/presentation/desktop_shot_grid.dart';
 import 'package:grphoto/src/library/presentation/desktop_shot_viewer.dart';
 import 'package:grphoto/src/library/presentation/shot_cell.dart';
@@ -195,7 +196,7 @@ Future<void> _click(WidgetTester tester, int index) async {
 /// Return opens the shot chosen, the arrow moves on, and Esc comes back to
 /// the one shown last.
 Future<void> _viewer(WidgetTester tester) async {
-  final viewer = find.byType(DesktopShotViewer);
+  final viewer = find.byType(DesktopPhotoView);
   await _click(tester, 0);
   await _press(tester, LogicalKeyboardKey.enter, PhysicalKeyboardKey.enter);
   await pumpUntil(
@@ -315,6 +316,16 @@ Future<void> _shootInLiveView(
 /// that are not saved asks first, and Cancel keeps the app.
 Future<void> _looks(WidgetTester tester) async {
   await tapWhenShown(tester, const Key('sidebar-looks'));
+  // The slots of a camera that is linked and on are read without it.
+  final connect = find.byKey(const Key('looks-connect'));
+  await pumpUntil(
+    tester,
+    () =>
+        connect.evaluate().isNotEmpty ||
+        find.text('Tokyo Night').evaluate().isNotEmpty,
+    reason: 'Looks',
+  );
+  if (connect.evaluate().isNotEmpty) await tester.tap(connect);
   await pumpUntil(
     tester,
     () => find.text('Tokyo Night').evaluate().isNotEmpty,

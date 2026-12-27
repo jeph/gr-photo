@@ -6,6 +6,7 @@ import 'package:grphoto/l10n/l10n.dart';
 import 'package:grphoto/src/looks/domain/look_draft.dart';
 import 'package:grphoto/src/looks/domain/looks_model.dart';
 import 'package:grphoto/src/looks/presentation/desktop_look_controls.dart';
+import 'package:grphoto/src/looks/presentation/desktop_look_load.dart';
 import 'package:grphoto/src/looks/presentation/look_compare.dart';
 import 'package:grphoto/src/looks/presentation/look_preview_photos.dart';
 import 'package:grphoto/src/looks/presentation/look_spec.dart';
@@ -129,16 +130,6 @@ class _DesktopLookEditorState extends State<DesktopLookEditor> {
     if (name != null) _draft.rename(name);
   }
 
-  void _load(int number) => unawaited(
-    confirmAndLoad(
-      context,
-      widget.model,
-      name: _draft.name,
-      look: _draft.look,
-      number: number,
-    ),
-  );
-
   @override
   Widget build(BuildContext context) => DesktopShortcuts(
     bindings: {
@@ -209,21 +200,28 @@ class _DesktopLookEditorState extends State<DesktopLookEditor> {
         ],
       );
 
-  Widget _loadMenu(AppLocalizations l10n) => DesktopActionMenu(
-    actions: [
-      for (var n = 1; n <= 3; n++)
-        DesktopMenuAction(
-          key: Key('look-load-$n'),
-          label: l10n.looksLoadInto(n),
-          onSelected: () => _load(n),
-        ),
-    ],
-    builder: (context, open) => DesktopButton(
-      key: const Key('look-load'),
-      label: l10n.looksLoadIntoMenu,
-      onPressed: _draft.canLoad ? open : null,
-    ),
-  );
+  Widget _loadMenu(AppLocalizations l10n) {
+    final model = widget.model;
+    final actions = loadLookActions(
+      context,
+      model,
+      name: _draft.name,
+      look: _draft.look,
+    );
+    return DesktopActionMenu(
+      actions: actions,
+      builder: (context, open) => DesktopButton(
+        key: const Key('look-load'),
+        label: l10n.looksLoadIntoMenu,
+        // A single command needs no menu.
+        onPressed: actions.length == 1
+            ? actions.single.onSelected
+            : _draft.canLoad
+            ? open
+            : null,
+      ),
+    );
+  }
 
   Widget _preview(BuildContext context) {
     final c = GrColors.of(context);

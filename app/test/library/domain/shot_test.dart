@@ -202,6 +202,46 @@ void main() {
       ]);
     });
 
+    test('of a gallery are filled, with a short last row shared out', () {
+      List<String> rows(
+        int count,
+        double perLine, {
+        Set<int> upright = const {},
+      }) {
+        final all = [
+          for (var n = 1; n <= count; n++)
+            Shot(
+              jpeg: CameraFile(
+                'sd1',
+                GrPhotoPath.parse('100RICOH/R000000$n.JPG'),
+              ),
+            ),
+        ];
+        return [
+          for (final line in galleryLines(
+            daySections(all, (_) => null),
+            ratioOf: (s) =>
+                upright.contains(int.parse(s.base.substring(1))) ? 2 / 3 : 1.5,
+            perLine: perLine,
+          ))
+            describe(line).replaceAll('R000000', ''),
+        ];
+      }
+
+      expect(rows(6, 4.5), ['0: 1,2,3', '3: 4,5,6 end']);
+      expect(rows(5, 4.5), ['0: 1,2,3', '3: 4,5 end']);
+      // One left over would be alone.
+      expect(rows(4, 4.5), ['0: 1,2,3,4 end']);
+      expect(rows(5, 6), ['0: 1,2,3,4,5 end']);
+      expect(rows(7, 9), ['0: 1,2,3,4,5,6,7 end']);
+      expect(rows(9, 4.5, upright: {1, 2, 3}), [
+        '0: 1,2,3,4,5',
+        '5: 6,7,8,9 end',
+      ]);
+      expect(rows(1, 4.5), ['0: 1 end']);
+      expect(rows(0, 4.5), isEmpty);
+    });
+
     test('shots without dates get no line over them while they are all '
         'there is', () {
       final lines = gridLines(daySections(shots, (_) => null), 5);

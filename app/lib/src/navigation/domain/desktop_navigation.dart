@@ -25,7 +25,8 @@ enum DesktopPage {
 /// camera that went away once more. A page open while the camera is away
 /// gets what it needs when the camera is linked again, whoever starts that.
 final class DesktopNavigation extends ChangeNotifier {
-  new({required this._connection, required this._cameras}) {
+  new({required this._connection, required this._cameras})
+    : _status = _connection.status {
     _connection.addListener(_onConnection);
     _cameras.addListener(_onCameras);
   }
@@ -36,10 +37,11 @@ final class DesktopNavigation extends ChangeNotifier {
   DesktopPage _page = DesktopPage.library;
   String? _cameraSerial;
   bool _covered = false;
-  bool _connecting = false;
+  ConnectionStatus _status;
   bool _disposed = false;
   final List<Future<bool> Function()> _questions = [];
   bool _asking = false;
+  bool _cameraAsked = false;
 
   /// A link was started while the window was [covered].
   bool _linkedWhileCovered = false;
@@ -48,6 +50,10 @@ final class DesktopNavigation extends ChangeNotifier {
 
   /// The camera shown while [page] is [DesktopPage.camera].
   String? get cameraSerial => _cameraSerial;
+
+  /// The user asked for the camera on [page] ([connect]) since it was shown,
+  /// and did not let go of it since.
+  bool get cameraAsked => _cameraAsked;
 
   /// Something lies over the page, such as pairing. A camera linked
   /// meanwhile is asked for what the page needs only once that is gone.
@@ -71,12 +77,19 @@ final class DesktopNavigation extends ChangeNotifier {
   /// Connects what the page shown needs, asked for with a button on it. Where
   /// that is only the camera's Wi-Fi, pressing it is a yes to joining it
   /// (`ConnectionController.joinWifi`'s `byUser`).
-  void connect() => unawaited(
-    _connection.require(
-      _needed,
-      byUser: _connection.status == ConnectionStatus.bluetooth,
-    ),
-  );
+  void connect() {
+    _cameraAsked = true;
+    notifyListeners();
+    unawaited(
+      _connection.require(
+        _needed,
+        byUser: _connection.status == ConnectionStatus.bluetooth,
+      ),
+    );
+  }
+
+  /// Lets go of the camera, which [page] then does without.
+  void disconnect() => unawaited(_connection.disconnect());
 
   /// Shows the page of the saved camera [serial], without connecting to it.
   /// Returns false when the user is asked and stays ([askBeforeLeaving]).
@@ -117,6 +130,7 @@ final class DesktopNavigation extends ChangeNotifier {
   }
 
   void _open(DesktopPage page, {String? serial}) {
+    if (page != _page || serial != _cameraSerial) _cameraAsked = false;
     _page = page;
     _cameraSerial = serial;
     notifyListeners();
@@ -124,20 +138,29 @@ final class DesktopNavigation extends ChangeNotifier {
   }
 
   /// Live view asks for the camera's Wi-Fi itself. The saved looks are there
-  /// without a camera, and for a camera that takes none.
+  /// without a camera, so Looks needs one only that is on anyway, or once the
+  /// user asks for it.
   CameraTab? get _needed => switch (_page) {
     DesktopPage.library => CameraTab.library,
     DesktopPage.shoot => CameraTab.shoot,
-    DesktopPage.looks when _connection.tabs.contains(CameraTab.looks) =>
+    DesktopPage.looks
+        when _connection.tabs.contains(CameraTab.looks) &&
+            (_cameraAsked || _connection.isAwake) =>
       CameraTab.looks,
     DesktopPage.looks || DesktopPage.camera || DesktopPage.settings => null,
   };
 
   void _onConnection() {
-    final connecting = _connection.status == ConnectionStatus.connecting;
-    final started = connecting && !_connecting;
-    _connecting = connecting;
-    if (!started || _connection.tab != null) return;
+    final before = _status;
+    final status = _status = _connection.status;
+    if (status == before) return;
+    if (status == ConnectionStatus.offline && _cameraAsked) {
+      _cameraAsked = false;
+      notifyListeners();
+    }
+    if (status != ConnectionStatus.connecting || _connection.tab != null) {
+      return;
+    }
     if (_covered) {
       _linkedWhileCovered = true;
       return;

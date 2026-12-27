@@ -250,6 +250,10 @@ final class ConnectionController extends ChangeNotifier {
   /// The camera is off with only Bluetooth on, or reported turning off.
   bool get cameraOff => _session?.cameraOff ?? false;
 
+  /// The camera is linked over Bluetooth and on, so what it has can be asked
+  /// for without turning it on.
+  bool get isAwake => bleLinked && !cameraOff;
+
   /// The camera is being turned on or off, until it has settled: by
   /// [powerOn] or [powerOff], by the session (until the camera is linked
   /// again in its off state), or woken over Bluetooth alone for Shoot or
