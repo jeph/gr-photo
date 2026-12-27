@@ -123,6 +123,24 @@ int compareShots(Shot a, Shot b) {
   return a.primary.name.compareTo(b.primary.name);
 }
 
+/// The place of each of [shots] by its key.
+Map<String, int> placesByKey(List<Shot> shots) => {
+  for (final (i, s) in shots.indexed) s.key: i,
+};
+
+/// Where the shot at [index] of [before] is by [places], those of the shots
+/// there are now. A shot that left gives way to the next one that stayed, or
+/// else to the last one before it; null when none stayed.
+int? nearestPlace(List<Shot> before, int index, Map<String, int> places) {
+  for (var i = index; i < before.length; i++) {
+    if (places[before[i].key] case final place?) return place;
+  }
+  for (var i = index - 1; i >= 0; i--) {
+    if (places[before[i].key] case final place?) return place;
+  }
+  return null;
+}
+
 final _digits = RegExp(r'\d+');
 
 /// Compares the first number in each name (`100RICOH`, `R0001234`), then the

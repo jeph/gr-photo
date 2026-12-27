@@ -2,40 +2,30 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:gr_camera/gr_camera.dart';
 import 'package:grphoto/l10n/l10n.dart';
-import 'package:grphoto/src/connection/domain/connection_controller.dart';
-import 'package:grphoto/src/connection/domain/idle_disconnect.dart';
 import 'package:grphoto/src/downloads/domain/download_engine.dart';
-import 'package:grphoto/src/downloads/domain/download_job.dart';
 import 'package:grphoto/src/geotag/domain/geotag_controller.dart';
 import 'package:grphoto/src/library/domain/library_model.dart';
 import 'package:grphoto/src/library/domain/shot.dart';
 import 'package:grphoto/src/library/presentation/library_context.dart';
-import 'package:grphoto/src/library/presentation/movie_scrubber.dart';
-import 'package:grphoto/src/library/presentation/shot_cell.dart';
-import 'package:grphoto/src/library/presentation/shot_format_label.dart';
+import 'package:grphoto/src/library/presentation/shot_download.dart';
+import 'package:grphoto/src/library/presentation/shot_facts.dart';
+import 'package:grphoto/src/library/presentation/shot_image_control.dart';
 import 'package:grphoto/src/library/presentation/shot_over_details.dart';
-import 'package:grphoto/src/looks/domain/look_save_exception.dart';
-import 'package:grphoto/src/looks/domain/looks_store.dart';
-import 'package:grphoto/src/looks/presentation/look_photo.dart';
+import 'package:grphoto/src/library/presentation/shot_pages.dart';
 import 'package:grphoto/src/looks/presentation/look_spec.dart';
-import 'package:grphoto/src/looks/presentation/look_widgets.dart';
 import 'package:grphoto/src/map/presentation/photo_map.dart';
 import 'package:grphoto/src/navigation/presentation/camera_top_bar.dart';
 import 'package:grphoto/src/shared/format/format.dart';
 import 'package:grphoto/src/shared/scope.dart';
 import 'package:grphoto/src/shared/theme/tokens.dart';
 import 'package:grphoto/src/shared/widgets/group.dart';
-import 'package:grphoto/src/shared/widgets/image_orientation.dart';
 import 'package:grphoto/src/shared/widgets/skeleton.dart';
-import 'package:grphoto/src/shared/widgets/toast.dart';
 import 'package:grphoto/src/shared/widgets/window_layout.dart';
 import 'package:grphoto/src/shared/window/window_pose.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:video_player/video_player.dart';
 
 /// Full-screen viewer of [shots], which opens without their details. On the
 /// closed foldable iPhone they show from the start \[design\]: a photo is as
@@ -516,7 +506,7 @@ mixin _ShotPages<W extends StatefulWidget> on State<W> {
 
   late int _index;
 
-  /// The photo shown keeps drags to itself ([_PhotoPage.onHold]) instead of
+  /// The photo shown keeps drags to itself ([PhotoPage.onHold]) instead of
   /// letting them swipe to another shot.
   bool _photoHeld = false;
 
@@ -581,14 +571,14 @@ mixin _ShotPages<W extends StatefulWidget> on State<W> {
     itemBuilder: (context, i) {
       final s = _shots[i];
       return s.isVideo
-          ? _VideoPage(
+          ? VideoPage(
               key: ValueKey(s),
               serial: serial,
               shot: s,
               active: i == _index,
               immersed: immersed,
             )
-          : _PhotoPage(
+          : PhotoPage(
               key: ValueKey(s),
               serial: serial,
               shot: s,
@@ -665,12 +655,7 @@ final class ShotPaneController extends ChangeNotifier {
   /// before it; the pane closes when none is left.
   void follow(List<Shot> shots) {
     if (!_open || identical(shots, _shots)) return;
-    final places = {for (final (i, s) in shots.indexed) s.key: i};
-    final nearestFirst = [
-      ..._shots.skip(_index),
-      ..._shots.take(_index).toList().reversed,
-    ];
-    final place = nearestFirst.map((s) => places[s.key]).nonNulls.firstOrNull;
+    final place = nearestPlace(_shots, _index, placesByKey(shots));
     if (place == null) {
       _open = false;
       _fullScreen = false;
@@ -1399,562 +1384,6 @@ class _ShotMapState extends State<_ShotMap> {
   }
 }
 
-class _PhotoPage extends StatefulWidget {
-  const new({
-    required this.serial,
-    required this.shot,
-    required this.immersed,
-    required this.headerVisibility,
-    required this.onHold,
-    required this.onTap,
-    super.key,
-  });
-
-  final String serial;
-  final Shot shot;
-
-  final Animation<double> immersed;
-
-  final Animation<double> headerVisibility;
-
-  /// Whether the photo keeps drags to itself: it is zoomed in, where a
-  /// drag moves it, or two fingers are on it for a pinch.
-  final ValueChanged<bool> onHold;
-
-  /// Null where a tap does nothing.
-  final VoidCallback? onTap;
-
-  @override
-  State<_PhotoPage> createState() => _PhotoPageState();
-}
-
-class _PhotoPageState extends State<_PhotoPage> {
-  final _transform = TransformationController();
-  bool _zoomed = false;
-
-  final _fingers = <int>{};
-
-  /// The finger that may be tapping, as it went down; null once it moved
-  /// away or another finger joined it.
-  PointerDownEvent? _tapping;
-
-  @override
-  void initState() {
-    super.initState();
-    _transform.addListener(_onTransform);
-  }
-
-  @override
-  void dispose() {
-    _transform.dispose();
-    super.dispose();
-  }
-
-  void _onTransform() {
-    final zoomed = _transform.value.getMaxScaleOnAxis() > 1.01;
-    if (zoomed != _zoomed) setState(() => _zoomed = zoomed);
-    _reportHold();
-  }
-
-  void _reportHold() => widget.onHold(_zoomed || _fingers.length > 1);
-
-  void _onFingerDown(PointerDownEvent event) {
-    _fingers.add(event.pointer);
-    _tapping = _fingers.length == 1 ? event : null;
-    _reportHold();
-  }
-
-  void _onFingerMove(PointerMoveEvent event) {
-    final down = _tapping;
-    if (down == null) return;
-    if ((event.position - down.position).distance > kTouchSlop) {
-      _tapping = null;
-    }
-  }
-
-  void _onFingerUp(PointerUpEvent event) {
-    final down = _tapping;
-    _onFingerGone(event);
-    if (down != null && event.timeStamp - down.timeStamp < kLongPressTimeout) {
-      widget.onTap?.call();
-    }
-  }
-
-  void _onFingerGone(PointerEvent event) {
-    _fingers.remove(event.pointer);
-    _tapping = null;
-    _reportHold();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final shot = widget.shot;
-    return Semantics(
-      onTap: widget.onTap,
-      // Taps are told from pinches and drags here, not by a tap
-      // recogniser: that one would contend with every pinch and drag for
-      // its first movements, which the photo would then not follow.
-      child: Listener(
-        behavior: HitTestBehavior.opaque,
-        onPointerDown: _onFingerDown,
-        onPointerMove: _onFingerMove,
-        onPointerUp: _onFingerUp,
-        onPointerCancel: _onFingerGone,
-        child: CameraImage(
-          serial: widget.serial,
-          file: shot.primary,
-          size: GrImageSize.view,
-          fit: BoxFit.contain,
-          // Only a JPEG's full file decodes; a DNG stays at its preview.
-          sharper: shot.jpeg != null ? GrImageSize.full : null,
-          wantSharper: _zoomed,
-          // For the whole screen, which the photo gets in full screen,
-          // rather than once more for each size on the way there.
-          decodeSize: MediaQuery.sizeOf(context),
-          // Detail for zooming in, without decoding all 26 megapixels.
-          zoomHeadroom: 3,
-          // The grid already loaded this `view`; no smaller stand-in that
-          // would be swapped out.
-          showProgress: true,
-          // The mark is outside the zoomed picture, so it keeps its corner.
-          builder:
-              (context, image, {required aspectRatio, required sharpening}) =>
-                  Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      InteractiveViewer(
-                        transformationController: _transform,
-                        minScale: 1,
-                        maxScale: 6,
-                        child: SizedBox.expand(child: image),
-                      ),
-                      if (sharpening)
-                        _Sharpening(
-                          aspectRatio: aspectRatio,
-                          immersed: widget.immersed,
-                          headerVisibility: widget.headerVisibility,
-                        ),
-                    ],
-                  ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Marks the picture shown as a stand-in for the sharper copy on its way, in
-/// the corner of the photo as fitted to its page. [aspectRatio] is its width
-/// over its height; null takes the page's corner.
-class _Sharpening extends StatelessWidget {
-  const new({
-    required this.aspectRatio,
-    required this.immersed,
-    required this.headerVisibility,
-  });
-
-  final double? aspectRatio;
-
-  final Animation<double> immersed;
-
-  final Animation<double> headerVisibility;
-
-  @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, constraints) {
-      final page = constraints.biggest;
-      final ratio = aspectRatio;
-      final photo = ratio == null
-          ? page
-          : applyBoxFit(BoxFit.contain, Size(ratio, 1), page).destination;
-      final safe = MediaQuery.paddingOf(context);
-      return AnimatedBuilder(
-        animation: Listenable.merge([immersed, headerVisibility]),
-        builder: (context, mark) => Stack(
-          children: [
-            PositionedDirectional(
-              // With the whole screen the page reaches under the status bar,
-              // the camera cut-out and the header.
-              top:
-                  max(
-                    (page.height - photo.height) / 2,
-                    (safe.top + kToolbarHeight * headerVisibility.value) *
-                        immersed.value,
-                  ) +
-                  12,
-              end:
-                  max(
-                    (page.width - photo.width) / 2,
-                    max(safe.left, safe.right),
-                  ) +
-                  12,
-              child: mark!,
-            ),
-          ],
-        ),
-        child: IgnorePointer(
-          child: Semantics(
-            label: context.l10n.viewerSharpening,
-            child: Container(
-              key: const Key('viewer-sharpening'),
-              width: 30,
-              height: 30,
-              padding: const EdgeInsets.all(8),
-              decoration: const BoxDecoration(
-                color: GrColors.photoBadgeScrim,
-                shape: BoxShape.circle,
-              ),
-              child: const CircularProgressIndicator(
-                strokeWidth: 2,
-                color: Colors.white,
-              ),
-            ),
-          ),
-        ),
-      );
-    },
-  );
-}
-
-class _VideoPage extends StatefulWidget {
-  const new({
-    required this.serial,
-    required this.shot,
-    required this.active,
-    required this.immersed,
-    super.key,
-  });
-
-  final String serial;
-  final Shot shot;
-
-  /// Only the page on screen plays.
-  final bool active;
-
-  final Animation<double> immersed;
-
-  @override
-  State<_VideoPage> createState() => _VideoPageState();
-}
-
-class _VideoPageState extends State<_VideoPage> {
-  late final LibraryContext _library = Provided.of(context);
-  late final IdleDisconnect _idle;
-  VideoPlayerController? _video;
-  MovieDownload? _download;
-  _MovieProblem? _problem;
-
-  /// Set while Play waits for the camera to confirm the movie, so a
-  /// second tap can't start a second copy or player.
-  bool _checking = false;
-
-  /// Keeps the movie's copy on disk while the page shows: the player
-  /// reads the file without asking the cache again.
-  CacheHold? _movieHold;
-
-  @override
-  void initState() {
-    super.initState();
-    _idle = Provided.of(context);
-  }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _movieHold ??= _library.movies.hold(widget.serial, widget.shot.primary);
-  }
-
-  /// Set while a movie copy or playback keeps the camera's Wi-Fi up.
-  VoidCallback? _release;
-
-  void _holdWhileBusy() {
-    final busy = _download != null || (_video?.value.isPlaying ?? false);
-    if (busy && _release == null) {
-      _release = _idle.hold();
-    } else if (!busy && _release != null) {
-      _release!();
-      _release = null;
-    }
-  }
-
-  /// Every change of [_download] or [_video] goes through here.
-  @override
-  void setState(VoidCallback fn) {
-    super.setState(fn);
-    _holdWhileBusy();
-  }
-
-  @override
-  void didUpdateWidget(_VideoPage old) {
-    super.didUpdateWidget(old);
-    if (!widget.active) unawaited(_video?.pause());
-  }
-
-  @override
-  void dispose() {
-    _movieHold?.release();
-    _release?.call();
-    _download?.cancel();
-    final video = _video;
-    if (video != null) {
-      video.removeListener(_holdWhileBusy);
-      unawaited(_disposePlayer(video));
-    }
-    super.dispose();
-  }
-
-  /// Plays the cached copy, copying the movie from the camera first. While
-  /// connected, the camera first confirms the cached copy is of the movie
-  /// now at its path (the library drops it otherwise).
-  Future<void> _play() async {
-    if (_checking || _download != null || _video != null) return;
-    final file = widget.shot.primary;
-    setState(() {
-      _checking = true;
-      _problem = null;
-    });
-    await _library.model.ensureInfo(file);
-    if (!mounted) return;
-    setState(() => _checking = false);
-    var local = _library.movies.cached(widget.serial, file);
-    if (local == null) {
-      final link = _library.link.value;
-      if (link == null || link.serial != widget.serial) return;
-      final download = _library.movies.download(link, file);
-      setState(() {
-        _download = download;
-        _problem = null;
-      });
-      // Only the attempt still on screen may change the page: a cancelled
-      // one settles later, possibly after Play started a new attempt.
-      bool current() => mounted && identical(_download, download);
-      try {
-        local = await download.done;
-      } on MovieDownloadCancelled {
-        if (current()) setState(() => _download = null);
-        return;
-      } on Object {
-        if (!current()) return;
-        setState(() {
-          _download = null;
-          _problem = _MovieProblem.copyFailed;
-        });
-        return;
-      }
-      if (!current()) return;
-    }
-    final controller = VideoPlayerController.file(local)
-      ..addListener(_holdWhileBusy);
-    setState(() {
-      _download = null;
-      _video = controller;
-      _problem = null;
-    });
-    try {
-      await controller.initialize();
-      if (!mounted || !widget.active) return;
-      await controller.play();
-      if (mounted) setState(() {});
-    } on Object {
-      unawaited(_disposePlayer(controller));
-      if (!mounted) return;
-      setState(() {
-        _video = null;
-        _problem = _MovieProblem.unplayable;
-      });
-    }
-  }
-
-  /// A player that failed to initialise may fail to dispose too; there is
-  /// nothing left to release then.
-  Future<void> _disposePlayer(VideoPlayerController controller) async {
-    try {
-      await controller.dispose();
-    } on Object {
-      return;
-    }
-  }
-
-  void _cancel() {
-    _download?.cancel();
-    setState(() => _download = null);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final video = _video;
-    if (video != null && video.value.isInitialized) {
-      return GestureDetector(
-        onTap: () =>
-            unawaited(video.value.isPlaying ? video.pause() : video.play()),
-        child: Center(
-          child: AspectRatio(
-            aspectRatio: video.value.aspectRatio,
-            child: Stack(
-              alignment: Alignment.bottomCenter,
-              children: [VideoPlayer(video), MovieScrubber(video)],
-            ),
-          ),
-        ),
-      );
-    }
-    final download = _download;
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        CameraImage(
-          serial: widget.serial,
-          file: widget.shot.primary,
-          size: GrImageSize.thumb,
-          fit: BoxFit.contain,
-        ),
-        Center(
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: download != null
-                ? _Copying(download: download, onCancel: _cancel)
-                : video != null || _checking
-                ? const _OverPhoto(
-                    child: CircularProgressIndicator(color: Colors.white),
-                  )
-                : ValueListenableBuilder(
-                    valueListenable: _library.link,
-                    builder: (context, link, _) => _PlayPrompt(
-                      immersed: widget.immersed,
-                      canPlay:
-                          link?.serial == widget.serial ||
-                          _library.movies.cached(
-                                widget.serial,
-                                widget.shot.primary,
-                              ) !=
-                              null,
-                      problem: _problem,
-                      onPlay: () => unawaited(_play()),
-                    ),
-                  ),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-enum _MovieProblem { copyFailed, unplayable }
-
-/// Play, over the movie's still, and why it can't play. The reason turns
-/// white as the movie takes the whole screen ([immersed] at 1), where black
-/// surrounds it in every theme.
-class _PlayPrompt extends StatelessWidget {
-  const new({
-    required this.canPlay,
-    required this.problem,
-    required this.immersed,
-    required this.onPlay,
-  });
-
-  final bool canPlay;
-  final _MovieProblem? problem;
-  final Animation<double> immersed;
-  final VoidCallback onPlay;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = GrColors.of(context);
-    final l10n = context.l10n;
-    final note = switch (problem) {
-      _MovieProblem.copyFailed => l10n.viewerMovieCopyFailed,
-      _MovieProblem.unplayable => l10n.viewerMovieUnplayable,
-      null when !canPlay => l10n.viewerConnectToPlay,
-      null => null,
-    };
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        IconButton.filled(
-          key: const ValueKey('viewer-play'),
-          iconSize: 36,
-          tooltip: l10n.viewerPlay,
-          onPressed: canPlay ? onPlay : null,
-          icon: const Icon(Icons.play_arrow_rounded),
-        ),
-        if (note != null) ...[
-          const SizedBox(height: 10),
-          AnimatedBuilder(
-            animation: immersed,
-            builder: (context, _) => Text(
-              note,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                color: Color.lerp(c.t2, Colors.white70, immersed.value),
-              ),
-            ),
-          ),
-        ],
-      ],
-    );
-  }
-}
-
-/// A panel over the movie's still, on a scrim that lets its white content
-/// read on a bright frame and a dark one.
-class _OverPhoto extends StatelessWidget {
-  const new({required this.child});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => DecoratedBox(
-    decoration: BoxDecoration(
-      color: GrColors.photoBadgeScrim,
-      borderRadius: BorderRadius.circular(20),
-    ),
-    child: Padding(padding: const EdgeInsets.all(20), child: child),
-  );
-}
-
-/// Progress while the movie is copied from the camera, with Cancel.
-class _Copying extends StatelessWidget {
-  const new({required this.download, required this.onCancel});
-
-  final MovieDownload download;
-  final VoidCallback onCancel;
-
-  @override
-  Widget build(BuildContext context) => _OverPhoto(
-    child: ValueListenableBuilder(
-      valueListenable: download.progress,
-      builder: (context, fraction, _) => Column(
-        key: const ValueKey('viewer-movie-copy'),
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          SizedBox(
-            width: 48,
-            height: 48,
-            child: CircularProgressIndicator(
-              value: fraction,
-              color: Colors.white,
-              backgroundColor: Colors.white24,
-            ),
-          ),
-          const SizedBox(height: 12),
-          Text(
-            fraction == null
-                ? context.l10n.viewerCopying
-                : context.l10n.viewerCopyingProgress(fraction),
-            textAlign: TextAlign.center,
-            style: const TextStyle(color: Colors.white),
-          ),
-          const SizedBox(height: 4),
-          TextButton(
-            style: TextButton.styleFrom(foregroundColor: Colors.white),
-            onPressed: onCancel,
-            child: Text(context.l10n.viewerCancel),
-          ),
-        ],
-      ),
-    ),
-  );
-}
-
 class _Details extends StatelessWidget {
   const new({required this.shot, required this.model});
 
@@ -1965,13 +1394,7 @@ class _Details extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = GrColors.of(context);
     final l10n = context.l10n;
-    final infos = [for (final f in shot.files) model.info(f)];
-    final sizes = [for (final i in infos) i?.size];
-    final size = sizes.contains(null)
-        ? '…'
-        : formatBytes(context, sizes.fold(0, (a, b) => a + b!));
-    final taken = model.info(shot.primary)?.taken;
-    final duration = model.info(shot.primary)?.duration;
+    final facts = ShotFacts.of(context, shot, model);
     final label = TextStyle(fontSize: 11.5, color: c.t3);
     final value = GrFonts.monoStyle(context, size: 13.5, color: c.t1);
     Widget cell(String title, String text) => Column(
@@ -1996,21 +1419,12 @@ class _Details extends StatelessWidget {
               spacing: 24,
               runSpacing: 10,
               children: [
-                cell(l10n.viewerFormat, formatLabel(context, shot.format)),
-                cell(
-                  shot.isVideo ? l10n.viewerLength : l10n.viewerSize,
-                  shot.isVideo
-                      ? (duration == null
-                            ? '…'
-                            : formatDuration(context, duration))
-                      : size,
-                ),
-                cell(
-                  l10n.viewerTaken,
-                  taken == null
-                      ? '…'
-                      : formatDayTime(context, taken, DateTime.now()),
-                ),
+                cell(l10n.viewerFormat, facts.format),
+                if (facts.length case final length?)
+                  cell(l10n.viewerLength, length)
+                else
+                  cell(l10n.viewerSize, facts.size),
+                cell(l10n.viewerTaken, facts.taken),
               ],
             ),
           ),
@@ -2025,131 +1439,36 @@ class _Details extends StatelessWidget {
                   style: GrFonts.monoStyle(context),
                 ),
               ),
-              if (shot.isVideo) Text(size, style: GrFonts.monoStyle(context)),
+              if (shot.isVideo)
+                Text(facts.size, style: GrFonts.monoStyle(context)),
             ],
           ),
         ),
-        if (!shot.isVideo &&
-            Provided.of<ConnectionController>(context).body
-                .supports(CameraFeature.imageControlRead))
+        if (canReadImageControl(context, shot))
           // Read again when the primary changes: a pair whose JPEG left
           // the camera shows its RAW.
-          _ImageControlRow(key: ValueKey(shot.primary.key), shot: shot),
+          ShotImageControl(
+            key: ValueKey(shot.primary.key),
+            shot: shot,
+            loading: const _ImageControlSkeleton(),
+            builder: (context, look, onSaveLook) =>
+                _ImageControlRow(look: look, onSaveLook: onSaveLook),
+          ),
       ],
     );
   }
 }
 
-/// The Image Control the photo was shot with, read from the camera, and Save
-/// look (GR WORLD's "save image control from images"). Hidden while the
-/// camera is not connected or has none for the photo.
-class _ImageControlRow extends StatefulWidget {
-  const new({required this.shot, super.key});
+/// The Image Control the photo was shot with, and Save look.
+class _ImageControlRow extends StatelessWidget {
+  const new({required this.look, required this.onSaveLook});
 
-  final Shot shot;
+  final Look look;
 
-  @override
-  State<_ImageControlRow> createState() => _ImageControlRowState();
-}
-
-class _ImageControlRowState extends State<_ImageControlRow> {
-  late final LibraryContext _library = Provided.of(context);
-  Look? _look;
-
-  bool _reading = false;
-  bool _saving = false;
-  bool _started = false;
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (_started) return;
-    _started = true;
-    final link = _library.link.value;
-    if (link == null) return;
-    _reading = true;
-    unawaited(_read(link));
-  }
-
-  Future<void> _read(CameraLibrary link) async {
-    Look? look;
-    try {
-      look = await link.imageControl(widget.shot.primary);
-    } on Object {
-      // No Image Control for this file, or the camera did not answer: the
-      // row hides; the camera layer traced the exchange.
-    }
-    if (!mounted) return;
-    setState(() {
-      _look = look;
-      _reading = false;
-    });
-  }
-
-  /// The picture to keep with a look saved from the shot, and the layout of
-  /// the JPEG it shows as: the full JPEG reduced to [longSide] pixels on its
-  /// long side, or else the camera's own preview, which is small and in the
-  /// sensor's layout. Nulls when the camera sends neither.
-  Future<(Uint8List?, JpegLayout?)> _photoToKeep(int longSide) async {
-    final serial = _library.model.serial;
-    if (serial == null) return (null, null);
-    Future<Uint8List?> load(CameraFile file, GrImageSize size) => _library
-        .images
-        .load(serial, file, size)
-        .future
-        .then<Uint8List?>((b) => b, onError: (Object _) => null);
-
-    final jpeg = widget.shot.jpeg;
-    final full = jpeg == null ? null : await load(jpeg, GrImageSize.full);
-    final smaller = full == null
-        ? null
-        : await lookPhotoOf(full, longSide: longSide);
-    if (smaller != null) return (smaller, readJpegLayout(full!));
-    final view = await load(widget.shot.primary, GrImageSize.view);
-    return (view, view == null ? null : readJpegLayout(view));
-  }
-
-  Future<void> _save(Look look) async {
-    final l10n = context.l10n;
-    final store = Provided.of<LooksStore>(context);
-    final connection = Provided.of<ConnectionController>(context);
-    final toasts = Toasts.of(context);
-    final name = await askLookName(context, initial: lookBaseLabel(l10n, look));
-    if (name == null || !mounted) return;
-    setState(() => _saving = true);
-    final file = widget.shot.primary;
-    final (photo, layout) = await _photoToKeep(
-      lookRendererFor(connection.body).pictureLongSide,
-    );
-    // How the camera was held is in the shot's info.
-    final info = photo == null
-        ? null
-        : _library.model.info(file) ?? await _library.model.ensureInfo(file);
-    try {
-      await store.add(
-        name: name,
-        data: look.toBytes(),
-        source: file.name,
-        photo: photo,
-        photoOrientation: photo == null
-            ? null
-            : orientationToApply(layout, info?.orientation),
-      );
-      toasts.done(l10n.looksSaved(name));
-    } on LookConflict catch (conflict) {
-      if (mounted) unawaited(showLookConflict(context, conflict));
-    } on LookSaveException {
-      toasts.failed(l10n.looksSaveFailed(name));
-    }
-    if (mounted) setState(() => _saving = false);
-  }
+  final VoidCallback? onSaveLook;
 
   @override
   Widget build(BuildContext context) {
-    final look = _look;
-    if (look == null) {
-      return _reading ? const _ImageControlSkeleton() : const SizedBox.shrink();
-    }
     final c = GrColors.of(context);
     final l10n = context.l10n;
     return Padding(
@@ -2199,7 +1518,7 @@ class _ImageControlRowState extends State<_ImageControlRow> {
                 fontWeight: FontWeight.w600,
               ),
             ),
-            onPressed: _saving ? null : () => unawaited(_save(look)),
+            onPressed: onSaveLook,
             child: Text(l10n.viewerSaveLook),
           ),
         ],
@@ -2274,10 +1593,7 @@ enum _DownloadLook {
   labelled,
 }
 
-/// Downloads the shot. A RAW+JPEG pair asks which of its files, also after a
-/// failed download, so a failed JPEG never keeps its RAW from being chosen.
-/// Saved files can always be downloaded again: the app cannot see whether
-/// they are still on the phone.
+/// Downloads the shot, as [ShotDownload] says.
 class _DownloadAction extends StatelessWidget {
   const new({
     required this.serial,
@@ -2295,39 +1611,14 @@ class _DownloadAction extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final files = shot.files;
-    final jobs = [
-      for (final j in engine.jobs)
-        if (j.serial == serial && j.files.any(files.contains)) j,
-    ];
-    final running = jobs.any((j) => j.state == DownloadState.running);
-    final queued = jobs.any((j) => j.state == DownloadState.queued);
-    final failed = jobs
-        .where((j) => j.state == DownloadState.failed)
-        .firstOrNull;
-    final addable = [
-      for (final f in files)
-        if (!engine.isFileQueued(serial, f)) f,
-    ];
-    final (IconData icon, String text) = running
-        ? (Icons.downloading_rounded, l10n.viewerDownloading)
-        : queued
-        ? (Icons.schedule_rounded, l10n.viewerQueued)
-        : failed != null
-        ? (Icons.refresh_rounded, l10n.viewerRetryDownload)
-        : engine.areFilesDownloaded(serial, files)
-        ? (Icons.check_rounded, l10n.viewerDownloadAgain)
-        : (Icons.download_rounded, l10n.viewerDownload);
-    final VoidCallback? onTap;
-    if (addable.isEmpty) {
-      onTap = null;
-    } else if (shot.isPair) {
-      onTap = () => unawaited(_choose(context));
-    } else if (failed != null) {
-      onTap = () => engine.retry(failed);
-    } else {
-      onTap = () => unawaited(engine.enqueueFiles(serial, shot, addable));
-    }
+    final download = ShotDownload.of(
+      l10n,
+      engine: engine,
+      serial: serial,
+      shot: shot,
+    );
+    final ShotDownload(:running, :icon, :label) = download;
+    final onTap = download.starter(choose: () => _choose(context));
     Widget ring(Color? color) => ValueListenableBuilder(
       valueListenable: engine.progress,
       builder: (context, p, _) => CircularProgressIndicator(
@@ -2341,7 +1632,7 @@ class _DownloadAction extends StatelessWidget {
       case _DownloadLook.header:
         final color = IconTheme.of(context).color;
         return IconButton(
-          tooltip: text,
+          tooltip: label,
           // The header's colour: the app's own is dark over a photo in
           // the light theme. Fainter, except while downloading: the ring
           // is to be read, though nothing is left to tap for.
@@ -2365,7 +1656,7 @@ class _DownloadAction extends StatelessWidget {
             RoundIconButton(
               icon: running ? Icons.arrow_downward_rounded : icon,
               iconSize: running ? 14 : 18,
-              label: text,
+              label: label,
               onTap: onTap,
               iconColor: onTap == null && !running ? c.t3 : null,
             ),
@@ -2393,12 +1684,11 @@ class _DownloadAction extends StatelessWidget {
                   ),
                 )
               : Icon(icon, size: 18),
-          label: Text(text),
+          label: Text(label),
         );
     }
   }
 
-  /// A choice whose files are all queued already is disabled.
   Future<void> _choose(BuildContext context) async {
     final model = Provided.of<LibraryContext>(context).model;
     final picked = await showModalBottomSheet<List<CameraFile>>(
@@ -2406,36 +1696,13 @@ class _DownloadAction extends StatelessWidget {
       showDragHandle: true,
       builder: (context) {
         final l10n = context.l10n;
-        Widget option(
-          String name,
-          IconData icon,
-          String label,
-          List<CameraFile> files,
-        ) {
-          final wanted = [
-            for (final f in files)
-              if (!engine.isFileQueued(serial, f)) f,
-          ];
-          int? bytes = 0;
-          for (final f in files) {
-            final size = model.info(f)?.size;
-            bytes = size == null || bytes == null ? null : bytes + size;
-          }
-          final detail = wanted.isEmpty
-              ? l10n.viewerQueued
-              : bytes == null
-              ? null
-              : formatBytes(context, bytes);
-          return ListTile(
-            key: Key('viewer-download-choice:$name'),
-            leading: Icon(icon),
-            title: Text(label),
-            subtitle: detail == null ? null : Text(detail),
-            enabled: wanted.isNotEmpty,
-            onTap: () => Navigator.of(context).pop(wanted),
-          );
-        }
-
+        final choices = downloadChoices(
+          context,
+          engine: engine,
+          model: model,
+          serial: serial,
+          shot: shot,
+        );
         return SafeArea(
           child: ListView(
             key: const Key('viewer-download-sheet'),
@@ -2451,18 +1718,18 @@ class _DownloadAction extends StatelessWidget {
                   ),
                 ),
               ),
-              option('jpeg', Icons.image_outlined, l10n.libraryFormatJpeg, [
-                shot.jpeg!,
-              ]),
-              option('raw', Icons.raw_on_outlined, l10n.libraryFormatRaw, [
-                shot.raw!,
-              ]),
-              option(
-                'both',
-                Icons.collections_outlined,
-                l10n.viewerDownloadBoth,
-                shot.files,
-              ),
+              for (final choice in choices)
+                ListTile(
+                  key: Key('viewer-download-choice:${choice.name}'),
+                  leading: Icon(choice.icon),
+                  title: Text(choice.label),
+                  subtitle: switch (choice.detail) {
+                    final detail? => Text(detail),
+                    null => null,
+                  },
+                  enabled: choice.wanted.isNotEmpty,
+                  onTap: () => Navigator.of(context).pop(choice.wanted),
+                ),
             ],
           ),
         );

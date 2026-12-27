@@ -11,6 +11,7 @@ import 'package:grphoto/src/downloads/domain/download_engine.dart';
 import 'package:grphoto/src/downloads/domain/media_saver.dart';
 import 'package:grphoto/src/library/domain/library_model.dart';
 import 'package:grphoto/src/library/domain/shot.dart';
+import 'package:grphoto/src/library/domain/shot_selection.dart';
 import 'package:grphoto/src/library/presentation/drag_select.dart';
 import 'package:grphoto/src/library/presentation/library_context.dart';
 import 'package:grphoto/src/library/presentation/shot_cell.dart';
@@ -53,23 +54,9 @@ class _LibraryScreenState extends State<LibraryScreen> {
   late final ConnectionController _connection = Provided.of(context);
   late final LibraryContext _library = Provided.of(context);
   LibraryFilter _filter = LibraryFilter.all;
-  final Set<String> _selected = {};
-  bool _selecting = false;
+  final _selection = ShotSelection();
   bool _saveProblemDialogOpen = false;
   bool _listening = false;
-
-  /// The selection before the drag under way began.
-  Set<String>? _beforeDrag;
-
-  /// The grid's shots when the drag began, and the place of each by key.
-  List<Shot> _dragShots = const [];
-  Map<String, int> _dragOrder = const {};
-
-  int _dragAnchor = 0;
-
-  /// Whether the drag chooses the shots it passes over, or leaves them
-  /// out: the shot it began on was not chosen yet, or was.
-  bool _dragChooses = true;
 
   final _pane = ShotPaneController();
 
@@ -118,6 +105,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
     _library.engine.removeListener(_followGrid);
     _library.model.removeListener(_followGrid);
     _pane.dispose();
+    _selection.dispose();
     super.dispose();
   }
 
@@ -130,105 +118,6 @@ class _LibraryScreenState extends State<LibraryScreen> {
       await showSaveProblem(context, problem.failure);
       _library.engine.dismissSaveProblem();
       _saveProblemDialogOpen = false;
-    });
-  }
-
-  void _startSelecting(Shot shot) => setState(() {
-    _selecting = true;
-    _selected.add(shot.key);
-  });
-
-  void _toggle(Shot shot) => setState(() {
-    if (!_selected.remove(shot.key)) _selected.add(shot.key);
-    if (_selected.isEmpty) _selecting = false;
-  });
-
-  void _endSelecting() => setState(() {
-    _selecting = false;
-    _selected.clear();
-    _beforeDrag = null;
-  });
-
-  /// What the selection bar's button does next to [shown]: chooses those not
-  /// downloaded yet, then all, then none. Not downloaded is a step only while
-  /// it is some of the shots shown, not all or none of them.
-  _BulkSelect _nextBulkSelect(String serial, List<Shot> shown) {
-    bool chosen(Shot s) => _selected.contains(s.key);
-    if (shown.every(chosen)) return _BulkSelect.none;
-    final notDownloaded = _notDownloaded(serial, shown);
-    if (notDownloaded.isEmpty || notDownloaded.length == shown.length) {
-      return _BulkSelect.all;
-    }
-    return notDownloaded.every(chosen)
-        ? _BulkSelect.all
-        : _BulkSelect.notDownloaded;
-  }
-
-  List<Shot> _notDownloaded(String serial, List<Shot> shots) => [
-    for (final s in shots)
-      if (!_library.engine.isShotDownloaded(serial, s)) s,
-  ];
-
-  /// Adds to the shots chosen, except that none leaves every shot out, still
-  /// choosing \[design\]: the bar's close button stops choosing.
-  void _bulkSelect(String serial, List<Shot> shown, _BulkSelect step) =>
-      setState(() {
-        switch (step) {
-          case _BulkSelect.notDownloaded:
-            _selected.addAll(_notDownloaded(serial, shown).map((s) => s.key));
-          case _BulkSelect.all:
-            _selected.addAll(shown.map((s) => s.key));
-          case _BulkSelect.none:
-            _selected.clear();
-        }
-      });
-
-  void _startDrag(List<Shot> shots, String key) {
-    final order = {for (final (i, s) in shots.indexed) s.key: i};
-    final anchor = order[key];
-    if (anchor == null) return;
-    setState(() {
-      _selecting = true;
-      _dragShots = shots;
-      _dragOrder = order;
-      _dragAnchor = anchor;
-      _dragChooses = !_selected.contains(key);
-      _beforeDrag = {..._selected};
-      _dragTo(anchor);
-    });
-  }
-
-  /// Every shot from the one the drag began on to [key] is chosen, or left
-  /// out, and every other shot is as it was before the drag.
-  void _updateDrag(String key) {
-    final to = _dragOrder[key];
-    if (_beforeDrag == null || to == null) return;
-    setState(() => _dragTo(to));
-  }
-
-  void _dragTo(int to) {
-    final before = _beforeDrag;
-    if (before == null) return;
-    _selected
-      ..clear()
-      ..addAll(before);
-    for (var i = min(_dragAnchor, to); i <= max(_dragAnchor, to); i++) {
-      final key = _dragShots[i].key;
-      if (_dragChooses) {
-        _selected.add(key);
-      } else {
-        _selected.remove(key);
-      }
-    }
-  }
-
-  /// With no shot left chosen, choosing ends, as when the last chosen shot is
-  /// tapped.
-  void _endDrag() {
-    if (_beforeDrag == null) return;
-    setState(() {
-      _beforeDrag = null;
-      if (_selected.isEmpty) _selecting = false;
     });
   }
 
@@ -255,7 +144,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
   }
 
   Future<void> _download(String serial, List<Shot> shots, FileKind kind) async {
-    _endSelecting();
+    _selection.clear();
     await _library.engine.enqueue(serial, shots, kinds: {kind});
   }
 
@@ -407,6 +296,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
       _library.engine,
       _connection,
       _pane,
+      _selection,
     ]),
     builder: (context, _) => _build(context),
   );
@@ -417,11 +307,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
     final all = model.shots;
     final filtered = _library.grid.filtered(_filter);
     final shots = filtered?.shots;
-    final selectedShots = [
-      if (_selecting && all != null)
-        for (final s in all)
-          if (_selected.contains(s.key)) s,
-    ];
+    final selecting = _selection.selecting;
     final bottomInset = MediaQuery.paddingOf(context).bottom;
     // Without the camera's Wi-Fi the failure replaces the (cached) photos;
     // its Try again joins again.
@@ -463,14 +349,14 @@ class _LibraryScreenState extends State<LibraryScreen> {
           onRefresh: model.refresh,
           notificationPredicate: (n) => model.connected && n.depth == 0,
           child: DragSelect(
-            selecting: _selecting,
+            selecting: selecting,
             scrollable: _gridScrollable,
             coveredEdges: _coveredEdges,
             onStart: (key) {
-              if (shots != null) _startDrag(shots, key);
+              if (shots != null) _selection.startDrag(shots, key);
             },
-            onUpdate: _updateDrag,
-            onEnd: _endDrag,
+            onUpdate: _selection.updateDrag,
+            onEnd: _selection.endDrag,
             child: CustomScrollView(
               physics: const AlwaysScrollableScrollPhysics(),
               slivers: [
@@ -533,17 +419,8 @@ class _LibraryScreenState extends State<LibraryScreen> {
           bottom: 12 + bottomInset,
           child: ToastFloor(
             key: _bottomBarKey,
-            child: _selecting && serial != null
-                ? _SelectionBar(
-                    serial: serial,
-                    shots: selectedShots,
-                    bulkSelect: _nextBulkSelect(serial, shots ?? const []),
-                    onBulkSelect: (step) =>
-                        _bulkSelect(serial, shots ?? const [], step),
-                    onDownload: (kind) =>
-                        _download(serial, selectedShots, kind),
-                    onClose: _endSelecting,
-                  )
+            child: selecting && serial != null
+                ? _selectionBar(serial, all ?? const [], shots ?? const [])
                 : widget.downloadBar,
           ),
         ),
@@ -551,13 +428,13 @@ class _LibraryScreenState extends State<LibraryScreen> {
     );
 
     return PopScope(
-      canPop: !_selecting && !_pane.isFullScreen,
+      canPop: !selecting && !_pane.isFullScreen,
       onPopInvokedWithResult: (didPop, _) {
         if (didPop) return;
         if (_pane.isFullScreen) {
           _pane.exitFullScreen();
         } else {
-          _endSelecting();
+          _selection.clear();
         }
       },
       child: CameraBarColumn(
@@ -609,6 +486,21 @@ class _LibraryScreenState extends State<LibraryScreen> {
     );
   }
 
+  /// The bar over [shown], the shots of [all] that the filter leaves.
+  Widget _selectionBar(String serial, List<Shot> all, List<Shot> shown) {
+    bool isDownloaded(Shot s) => _library.engine.isShotDownloaded(serial, s);
+    final chosen = _selection.chosenOf(all);
+    return _SelectionBar(
+      serial: serial,
+      shots: chosen,
+      bulkSelect: _selection.nextBulkSelect(shown, isDownloaded: isDownloaded),
+      onBulkSelect: (step) =>
+          _selection.bulkSelect(step, shown, isDownloaded: isDownloaded),
+      onDownload: (kind) => _download(serial, chosen, kind),
+      onClose: _selection.clear,
+    );
+  }
+
   /// [shots] by day in a grid [width] wide: five to a line from 600 wide and
   /// three in a narrower one \[design\]. A tap opens the viewer, or shows the
   /// shot beside the grid when [tapShowsBeside].
@@ -629,8 +521,8 @@ class _LibraryScreenState extends State<LibraryScreen> {
     final now = DateTime.now();
     final (:lines, :indexOf) = _library.grid.lines(shots, columns);
     void onTap(Shot shot, int index) {
-      if (_selecting) {
-        _toggle(shot);
+      if (_selection.selecting) {
+        _selection.toggle(shot.key);
       } else if (tapShowsBeside) {
         // The shot is where it was tapped: the grid stays where it is.
         _revealedShotKey = shot.key;
@@ -650,7 +542,9 @@ class _LibraryScreenState extends State<LibraryScreen> {
         duration: model.info(shot.primary)?.duration,
         shown: shot.key == shownKey,
         onTap: () => onTap(shot, index),
-        onLongPress: () => _selecting ? _toggle(shot) : _startSelecting(shot),
+        onLongPress: () => _selection.selecting
+            ? _selection.toggle(shot.key)
+            : _selection.start(shot.key),
       ),
     );
     // [first] is where [row] starts among the shots.
@@ -688,8 +582,8 @@ class _LibraryScreenState extends State<LibraryScreen> {
   }
 
   CellMark _markFor(DownloadEngine engine, String serial, Shot shot) {
-    if (_selecting) {
-      return _selected.contains(shot.key)
+    if (_selection.selecting) {
+      return _selection.contains(shot)
           ? CellMark.selected
           : CellMark.unselected;
     }
@@ -701,8 +595,6 @@ class _LibraryScreenState extends State<LibraryScreen> {
     return CellMark.none;
   }
 }
-
-enum _BulkSelect { notDownloaded, all, none }
 
 const double _cellGap = 2;
 
@@ -1068,8 +960,8 @@ class _SelectionBar extends StatelessWidget {
 
   final String serial;
   final List<Shot> shots;
-  final _BulkSelect bulkSelect;
-  final ValueChanged<_BulkSelect> onBulkSelect;
+  final BulkSelect bulkSelect;
+  final ValueChanged<BulkSelect> onBulkSelect;
   final ValueChanged<FileKind> onDownload;
   final VoidCallback onClose;
 
@@ -1125,10 +1017,10 @@ class _SelectionBar extends StatelessWidget {
                           style: TextButton.styleFrom(foregroundColor: c.invFg),
                           child: Text(
                             switch (bulkSelect) {
-                              _BulkSelect.notDownloaded =>
+                              BulkSelect.notDownloaded =>
                                 l10n.librarySelectNotDownloaded,
-                              _BulkSelect.all => l10n.librarySelectAll,
-                              _BulkSelect.none => l10n.libraryDeselectAll,
+                              BulkSelect.all => l10n.librarySelectAll,
+                              BulkSelect.none => l10n.libraryDeselectAll,
                             },
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
@@ -1192,22 +1084,17 @@ class _KindAction extends StatelessWidget {
     final files = [
       for (final s in shots) ...library.engine.filesToDownload(serial, s, kind),
     ];
-    var bytes = 0;
-    var sizeKnown = true;
+    final bytes = library.model.sizeOf(files);
     for (final f in files) {
-      final size = library.model.info(f)?.size;
-      if (size == null) {
-        sizeKnown = false;
+      if (library.model.info(f)?.size == null) {
         unawaited(library.model.ensureInfo(f));
-      } else {
-        bytes += size;
       }
     }
     final String detail;
     if (files.isNotEmpty) {
       detail = [
         l10n.libraryFileCount(files.length),
-        if (sizeKnown) formatBytes(context, bytes),
+        if (bytes != null) formatBytes(context, bytes),
       ].join(' · ');
     } else if (shots.any((s) => s.filesOf(kind).isNotEmpty)) {
       detail = l10n.libraryKindQueued;

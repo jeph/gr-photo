@@ -141,6 +141,17 @@ final class LibraryModel extends ChangeNotifier {
 
   FileInfo? info(CameraFile f) => _info[f.key];
 
+  /// The size of [files] together in bytes; null until it is known of each.
+  int? sizeOf(Iterable<CameraFile> files) {
+    var bytes = 0;
+    for (final f in files) {
+      final size = info(f)?.size;
+      if (size == null) return null;
+      bytes += size;
+    }
+    return bytes;
+  }
+
   /// Changes each time [f]'s path turns out to hold another file than the
   /// one cached, so an image of it shown is loaded again.
   int revision(CameraFile f) => _revisions[f.key] ?? 0;
