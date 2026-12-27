@@ -1,4 +1,5 @@
 import 'package:grphoto/l10n/l10n.dart';
+import 'package:grphoto/src/connection/domain/connect_failure.dart';
 import 'package:grphoto/src/connection/domain/connection_controller.dart';
 import 'package:grphoto/src/connection/domain/connection_status.dart';
 import 'package:grphoto/src/connection/presentation/connect_failure_view.dart';
@@ -14,8 +15,7 @@ import 'package:material_ui/material_ui.dart';
 class DesktopNotConnected extends StatelessWidget {
   const new({required this.onConnect, super.key});
 
-  /// Shows the page again (`DesktopNavigation.show`), which connects what it
-  /// needs.
+  /// Connects what the page needs (`DesktopNavigation.connect`).
   final VoidCallback onConnect;
 
   @override
@@ -39,7 +39,10 @@ class DesktopNotConnected extends StatelessWidget {
   Widget _content(BuildContext context, ConnectionController connection) {
     final failure = connection.failure;
     final camera = connection.camera;
-    if (failure != null && camera != null) {
+    // Not joining is what the user chose, and no failure to explain.
+    if (failure != null &&
+        camera != null &&
+        failure.kind != ConnectFailureKind.wifiDeclined) {
       return Padding(
         padding: const EdgeInsets.fromLTRB(16, 2, 16, 16),
         child: ConnectFailureView(

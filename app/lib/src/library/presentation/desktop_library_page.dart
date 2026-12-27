@@ -6,6 +6,7 @@ import 'package:grphoto/src/connection/domain/connection_controller.dart';
 import 'package:grphoto/src/connection/domain/connection_status.dart';
 import 'package:grphoto/src/connection/presentation/connect_steps.dart';
 import 'package:grphoto/src/connection/presentation/desktop_not_connected.dart';
+import 'package:grphoto/src/connection/presentation/desktop_wifi_question.dart';
 import 'package:grphoto/src/library/domain/library_model.dart';
 import 'package:grphoto/src/library/domain/shot.dart';
 import 'package:grphoto/src/library/domain/shot_selection.dart';
@@ -347,14 +348,13 @@ class _DesktopLibraryPageState extends State<DesktopLibraryPage> {
   }
 
   Widget _body(BuildContext context, FilteredShots? filtered) {
+    if (_connection.offlineQuestion) return const DesktopWifiQuestion();
     final l10n = context.l10n;
     final model = _library.model;
     final serial = model.serial;
     final notConnected = _connection.needsConnect(wifi: true)
         ? SingleChildScrollView(
-            child: DesktopNotConnected(
-              onConnect: () => _navigation.show(DesktopPage.library),
-            ),
+            child: DesktopNotConnected(onConnect: _navigation.connect),
           )
         : null;
     if (filtered == null || serial == null) {

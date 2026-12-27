@@ -40,7 +40,7 @@ void main() {
       await app.main();
 
       await _pair(tester, camera);
-      await _libraryOpensByItself(tester);
+      await _libraryAsksToJoin(tester);
       await _download(tester);
       await _viewer(tester);
       await _shootWithRemote(tester, camera);
@@ -49,6 +49,7 @@ void main() {
       await _wifiDrops(tester, camera);
       await _newShot(tester, camera);
       await _cameraOffAndOn(tester, camera);
+      await _staysOnline(tester, camera);
       await _outOfRangeAndBack(tester, camera);
       await _cameraPage(tester, camera);
       await _folderInFinder(tester);
@@ -86,8 +87,10 @@ Future<void> _pair(WidgetTester tester, VirtualCameraControl camera) async {
   await tapWhenShown(tester, const Key('pairing-done-button'));
 }
 
-/// The window opens on the Library, which joins the camera's Wi-Fi.
-Future<void> _libraryOpensByItself(WidgetTester tester) async {
+/// The window opens on the Library, which asks before the camera's Wi-Fi takes
+/// the Mac offline. The steps after this one join again without a question.
+Future<void> _libraryAsksToJoin(WidgetTester tester) async {
+  await tapWhenShown(tester, const Key('wifi-question-join'));
   await _waitForState(tester, _onWifi);
   await pumpUntil(
     tester,
@@ -308,6 +311,21 @@ Future<void> _cameraOffAndOn(
   await _waitForState(tester, 'Camera off');
   await camera.act('power-on');
   await _waitForState(tester, _onWifi);
+}
+
+/// Ethernet is plugged in. The next step is a new connection, which would ask
+/// again without it.
+Future<void> _staysOnline(
+  WidgetTester tester,
+  VirtualCameraControl camera,
+) async {
+  await camera.act('computer-network', {'staysOnline': true});
+  await pumpUntil(
+    tester,
+    () =>
+        find.text('Still online over another connection').evaluate().isNotEmpty,
+    reason: 'the sidebar to say that the Mac is online',
+  );
 }
 
 /// Out of range the Library stays open; back in range, choosing it again

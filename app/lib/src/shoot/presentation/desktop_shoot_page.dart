@@ -3,11 +3,13 @@ import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
 import 'package:grphoto/l10n/l10n.dart';
+import 'package:grphoto/src/connection/domain/connect_failure.dart';
 import 'package:grphoto/src/connection/domain/connection_controller.dart';
 import 'package:grphoto/src/connection/domain/connection_status.dart';
 import 'package:grphoto/src/connection/presentation/camera_pill.dart'
     show formatBattery;
 import 'package:grphoto/src/connection/presentation/desktop_not_connected.dart';
+import 'package:grphoto/src/connection/presentation/desktop_wifi_question.dart';
 import 'package:grphoto/src/connection/presentation/storage_counts.dart';
 import 'package:grphoto/src/library/domain/shot.dart';
 import 'package:grphoto/src/library/presentation/library_context.dart';
@@ -92,11 +94,22 @@ class _DesktopShootPageState extends State<DesktopShootPage> {
 
   /// Live view says itself that joining the Wi-Fi failed.
   bool get _notConnected {
+    final failure = _connection.failure;
     if (_connection.status == ConnectionStatus.bluetooth &&
-        _connection.failure != null) {
+        failure != null &&
+        failure.kind != ConnectFailureKind.wifiDeclined) {
       return false;
     }
     return _connection.needsConnect(wifi: _model.liveView.wanted);
+  }
+
+  void _setMode(ShootMode mode) {
+    _model.mode = mode;
+    // As choosing the page does, after its Wi-Fi was left.
+    if (mode == ShootMode.liveView &&
+        _connection.status == ConnectionStatus.bluetooth) {
+      _navigation.show(DesktopPage.shoot);
+    }
   }
 
   void _connect() {
@@ -130,9 +143,12 @@ class _DesktopShootPageState extends State<DesktopShootPage> {
   Widget _page(BuildContext context) {
     final l10n = context.l10n;
     final live = _model.mode == ShootMode.liveView;
-    final notConnected = _notConnected;
+    final asking = _connection.offlineQuestion;
+    final notConnected = asking || _notConnected;
     final Widget body;
-    if (notConnected) {
+    if (asking) {
+      body = const DesktopWifiQuestion();
+    } else if (notConnected) {
       body = SingleChildScrollView(
         child: DesktopNotConnected(onConnect: _connect),
       );
@@ -157,7 +173,7 @@ class _DesktopShootPageState extends State<DesktopShootPage> {
           ),
         ],
         selected: _model.mode,
-        onSelect: (mode) => _model.mode = mode,
+        onSelect: _setMode,
       ),
       actions: [
         if (_model.exposure case final exposure? when !notConnected)

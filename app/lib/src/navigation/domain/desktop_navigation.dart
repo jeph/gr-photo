@@ -68,6 +68,16 @@ final class DesktopNavigation extends ChangeNotifier {
     unawaited(_leaveFor(page));
   }
 
+  /// Connects what the page shown needs, asked for with a button on it. Where
+  /// that is only the camera's Wi-Fi, pressing it is a yes to joining it
+  /// (`ConnectionController.joinWifi`'s `byUser`).
+  void connect() => unawaited(
+    _connection.require(
+      _needed,
+      byUser: _connection.status == ConnectionStatus.bluetooth,
+    ),
+  );
+
   /// Shows the page of the saved camera [serial], without connecting to it.
   /// Returns false when the user is asked and stays ([askBeforeLeaving]).
   Future<bool> showCamera(String serial) =>

@@ -28,6 +28,7 @@ final class JsonSettingsRepository implements SettingsRepository {
   static const _saveFolderKey = 'saveFolder';
   static const _thumbnailSizeKey = 'thumbnailSize';
   static const _shotDetailsShownKey = 'shotDetailsShown';
+  static const _askBeforeOfflineKey = 'askBeforeOffline';
 
   @override
   Future<Settings> load() async {
@@ -38,6 +39,7 @@ final class JsonSettingsRepository implements SettingsRepository {
     final albumName = json[_albumNameKey];
     final thumbnailSize = json[_thumbnailSizeKey];
     final shotDetailsShown = json[_shotDetailsShownKey];
+    final askBeforeOffline = json[_askBeforeOfflineKey];
     return const Settings().copyWith(
       theme: AppTheme.values.asNameMap()[json[_themeKey]],
       autoDisconnect: AutoDisconnect.values
@@ -56,6 +58,7 @@ final class JsonSettingsRepository implements SettingsRepository {
                 .toDouble()
           : null,
       shotDetailsShown: shotDetailsShown is bool ? shotDetailsShown : null,
+      askBeforeOffline: askBeforeOffline is bool ? askBeforeOffline : null,
     );
   }
 
@@ -81,6 +84,7 @@ final class JsonSettingsRepository implements SettingsRepository {
         _saveFolderKey: {'id': id, 'name': name},
       _thumbnailSizeKey: ?settings.thumbnailSize,
       _shotDetailsShownKey: ?settings.shotDetailsShown,
+      _askBeforeOfflineKey: ?settings.askBeforeOffline,
     };
     return _file.save(() => snapshot);
   }

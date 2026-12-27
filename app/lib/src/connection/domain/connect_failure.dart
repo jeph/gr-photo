@@ -16,7 +16,8 @@ enum ConnectFailureKind {
   /// The camera's Wi-Fi could not be joined or verified, or it was lost.
   wifi,
 
-  /// The user declined GR Photo's explanation or the OS prompt. Only the
+  /// The user declined GR Photo's explanation or question
+  /// (`ConnectionController.offlineQuestion`), or the OS prompt. Only the
   /// user asking again continues.
   wifiDeclined,
 
@@ -25,9 +26,25 @@ enum ConnectFailureKind {
   /// Retried like [wifi].
   wifiVpn,
 
+  /// Like [wifi], while another connection of this computer uses the camera's
+  /// addresses (`ComputerNetwork.addressConflict`), which can be why.
+  wifiAddressConflict,
+
+  /// This device's Wi-Fi is off. Trying again changes nothing until the user
+  /// turns it on.
+  wifiOff,
+
+  /// This computer has no Wi-Fi the camera's network could be joined with.
+  wifiMissing,
+
   /// The camera turned off while its Wi-Fi was in use. It is left off: only
   /// the user asking turns it on and joins again.
-  cameraOff,
+  cameraOff;
+
+  /// The camera's Wi-Fi could not be joined or kept for a reason that can be
+  /// gone on the next try.
+  bool get passingWifi =>
+      this == wifi || this == wifiVpn || this == wifiAddressConflict;
 }
 
 /// The link a [ConnectFailure] lost after it had been up.
@@ -57,14 +74,6 @@ final class ConnectFailure {
   final ConnectLoss? loss;
 
   bool get lost => loss != null;
-
-  /// Set when this device's own Wi-Fi can't join any network. Trying again
-  /// changes nothing until the user does something about it.
-  WifiUnavailable? get wifiUnavailable => switch (cause) {
-    GrSessionException(:final wifiUnavailable) => wifiUnavailable,
-    final WifiUnavailable why => why,
-    _ => null,
-  };
 
   /// Untranslated technical detail: the step the session reports as failed,
   /// or the text of [cause].

@@ -58,7 +58,12 @@ class DesktopCameraPage extends StatelessWidget {
     final cameras = Provided.of<CameraStore>(context);
     final connection = Provided.of<ConnectionController>(context);
     return ListenableBuilder(
-      listenable: Listenable.merge([cameras, connection, presence]),
+      listenable: Listenable.merge([
+        cameras,
+        connection,
+        connection.environment.computerNetwork,
+        presence,
+      ]),
       builder: (context, _) {
         final camera = cameras.cameras
             .where((c) => c.serial == serial)
@@ -356,6 +361,18 @@ class _Links extends StatelessWidget {
     );
   }
 
+  /// Joining the camera's Wi-Fi takes the Mac from a network it is online by.
+  /// Whether its Wi-Fi is on shows only when a join fails.
+  bool get _onOwnNetwork {
+    final failure = connection.failure?.kind;
+    if (failure == ConnectFailureKind.wifiOff ||
+        failure == ConnectFailureKind.wifiMissing) {
+      return false;
+    }
+    final network = connection.environment.computerNetwork.value;
+    return network != null && !network.staysOnline && !network.stillOnCamera;
+  }
+
   LinkControl _wifi(AppLocalizations l10n) {
     final link = current
         ? LinkControl.wifi(l10n, connection)
@@ -366,7 +383,11 @@ class _Links extends StatelessWidget {
     if (link.action != LinkAction.connect) return link;
     final unused = current ? connection.unusedWifiLeft : null;
     return LinkControl(
-      unused == null ? link.state : unusedWifiText(l10n, unused),
+      unused != null
+          ? unusedWifiText(l10n, unused)
+          : _onOwnNetwork
+          ? l10n.connectionDesktopOnOwnNetwork
+          : link.state,
       action: LinkAction.connect,
       run: () => unawaited(_connect(connection.joinWifi)),
     );

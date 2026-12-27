@@ -1,11 +1,13 @@
 import 'dart:async';
 
+import 'package:grphoto/l10n/l10n.dart';
 import 'package:grphoto/src/app/connection_root.dart';
 import 'package:grphoto/src/cameras/domain/camera_presence.dart';
 import 'package:grphoto/src/cameras/domain/camera_store.dart';
 import 'package:grphoto/src/cameras/domain/saved_camera.dart';
 import 'package:grphoto/src/connection/domain/connection_status.dart';
 import 'package:grphoto/src/connection/presentation/desktop_wifi_status.dart';
+import 'package:grphoto/src/downloads/domain/download_engine.dart';
 import 'package:grphoto/src/downloads/presentation/desktop_download_status.dart';
 import 'package:grphoto/src/home/domain/cameras_scan.dart';
 import 'package:grphoto/src/home/presentation/desktop_camera_page.dart';
@@ -19,6 +21,7 @@ import 'package:grphoto/src/navigation/presentation/desktop_sidebar.dart';
 import 'package:grphoto/src/pairing/presentation/pairing_flow.dart';
 import 'package:grphoto/src/settings/presentation/desktop_settings_page.dart';
 import 'package:grphoto/src/shared/scope.dart';
+import 'package:grphoto/src/shared/widgets/gr_dialog.dart';
 import 'package:grphoto/src/shared/window/desktop_window.dart';
 import 'package:grphoto/src/shoot/presentation/desktop_shoot_page.dart';
 import 'package:material_ui/material_ui.dart';
@@ -114,10 +117,39 @@ class _DesktopShellState extends State<DesktopShell>
   Future<bool> mayQuit() async {
     _quitting = true;
     try {
-      return await _navigation.mayLeave();
+      return await _navigation.mayLeave() && await _mayStopDownload();
     } finally {
       _quitting = false;
     }
+  }
+
+  /// Quitting leaves the camera's Wi-Fi. The queue is kept and goes on in the
+  /// app's next run.
+  Future<bool> _mayStopDownload() async {
+    final downloads = Provided.of<DownloadEngine>(context);
+    if (!mounted || downloads.current == null) return true;
+    final l10n = context.l10n;
+    final quit = await showDialog<bool>(
+      context: context,
+      builder: (context) => GrDialog(
+        key: const Key('download-quit'),
+        title: l10n.downloadDesktopQuitTitle,
+        message: l10n.downloadDesktopQuitBody,
+        actions: [
+          GrDialogAction(
+            key: const Key('download-quit-confirm'),
+            label: l10n.downloadDesktopQuit,
+            onPressed: () => Navigator.pop(context, true),
+          ),
+          GrDialogAction.answer(
+            key: const Key('download-quit-stay'),
+            label: l10n.downloadDesktopQuitStay,
+            onPressed: () => Navigator.pop(context, false),
+          ),
+        ],
+      ),
+    );
+    return quit ?? false;
   }
 
   @override
@@ -161,11 +193,6 @@ class _DesktopShellState extends State<DesktopShell>
     final current => await _navigation.showCamera(current.serial),
   };
 
-  Future<void> _disconnectWifi() async {
-    // First, as the Library would show the Wi-Fi it needs as lost.
-    if (await _showCurrentCamera()) await connection.disconnectWifi();
-  }
-
   /// Without the camera, that is connecting to it, which reads the listing.
   void _refreshLibrary() {
     final model = Provided.of<LibraryContext>(context).model;
@@ -203,7 +230,7 @@ class _DesktopShellState extends State<DesktopShell>
             const DesktopDownloadStatus(),
             DesktopWifiStatus(
               onShowCamera: () => unawaited(_showCurrentCamera()),
-              onDisconnect: () => unawaited(_disconnectWifi()),
+              onDisconnect: () => unawaited(connection.leaveWifi()),
             ),
           ],
         ),

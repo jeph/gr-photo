@@ -2,6 +2,7 @@ import 'package:grphoto/l10n/l10n.dart';
 import 'package:grphoto/src/connection/domain/connection_controller.dart';
 import 'package:grphoto/src/connection/domain/connection_status.dart';
 import 'package:grphoto/src/shared/widgets/gr_step_list.dart';
+import 'package:grphoto/src/shared/window/desktop_layout.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Bluetooth, then Wi-Fi, where the Library and live view wait for the
@@ -49,7 +50,13 @@ class ConnectSteps extends StatelessWidget {
               : l10n.connectionStepBluetoothConnecting,
           linked ? GrStepState.done : GrStepState.now,
         ),
-        GrStep(l10n.connectionStepWifi, wifiState),
+        GrStep(
+          l10n.connectionStepWifi,
+          wifiState,
+          detail: usesDesktopLayout && joining
+              ? l10n.connectionDesktopWifiStart
+              : null,
+        ),
       ],
     );
   }

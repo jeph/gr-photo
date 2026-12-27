@@ -61,6 +61,11 @@ String connectFailureTitle(
     cameraName,
   ),
   ConnectFailureKind.wifiVpn => l10n.connectionFailureWifiVpnTitle(cameraName),
+  ConnectFailureKind.wifiAddressConflict => l10n.connectionFailureWifiTitle(
+    cameraName,
+  ),
+  ConnectFailureKind.wifiOff => l10n.connectionFailureWifiOffTitle,
+  ConnectFailureKind.wifiMissing => l10n.connectionFailureWifiMissingTitle,
   ConnectFailureKind.cameraOff => l10n.connectionFailureCameraOffTitle(
     cameraName,
   ),
@@ -122,6 +127,10 @@ class ConnectFailureView extends StatelessWidget {
       ConnectFailureKind.wifiVpn => l10n.connectionFailureWifiVpnBody(
         thisDevice,
       ),
+      ConnectFailureKind.wifiAddressConflict =>
+        l10n.connectionFailureWifiAddressesBody,
+      ConnectFailureKind.wifiOff => l10n.connectionFailureWifiOffBody,
+      ConnectFailureKind.wifiMissing => l10n.connectionFailureWifiMissingBody,
       ConnectFailureKind.cameraOff => l10n.connectionFailureCameraOffBody,
     };
     final pairAgain = onPairAgain ?? () => unawaited(PairingFlow.push(context));
@@ -234,6 +243,9 @@ class ConnectFailureView extends StatelessWidget {
             ConnectFailureKind.bluetoothOff ||
             ConnectFailureKind.bluetoothDenied ||
             ConnectFailureKind.wifiDeclined ||
+            ConnectFailureKind.wifiAddressConflict ||
+            ConnectFailureKind.wifiOff ||
+            ConnectFailureKind.wifiMissing ||
             ConnectFailureKind.cameraOff => const <Widget>[],
           };
     final detail = _detail(l10n);

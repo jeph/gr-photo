@@ -166,6 +166,14 @@ class _Settings extends StatelessWidget {
               value: settings.connectWhenNearby,
               onChanged: (on) => settings.connectWhenNearby = on,
             ),
+            DesktopSwitchRow(
+              key: const Key('setting-ask-before-offline'),
+              icon: Icons.public_off_rounded,
+              title: l10n.settingsAskBeforeOffline,
+              subtitle: l10n.settingsAskBeforeOfflineSubtitle,
+              value: settings.askBeforeOffline,
+              onChanged: (on) => settings.askBeforeOffline = on,
+            ),
             DesktopRow(
               icon: Icons.timer_outlined,
               title: l10n.settingsAutoDisconnect,

@@ -208,19 +208,29 @@ final class LiveViewController extends ChangeNotifier {
       return;
     }
     switch (connection.status) {
+      case ConnectionStatus.bluetooth when connection.tab == null:
+        // The user left the Wi-Fi under a page that stayed open: only
+        // choosing the page again joins.
+        _askedToJoin = false;
+        live?.stop();
       case ConnectionStatus.bluetooth when !_askedToJoin:
         // A failed join is not repeated by itself; [retryJoin] does.
         _askedToJoin = true;
-        if (connection.failure == null) unawaited(connection.joinWifi());
+        if (connection.failure == null) {
+          unawaited(connection.joinWifi(byUser: false));
+        }
       case ConnectionStatus.offline when connection.isWifiOnly && !_askedToJoin:
         _askedToJoin = true;
-        if (connection.failure == null) unawaited(connection.joinWifi());
-      case ConnectionStatus.connected when !_covered:
-        live?.start();
+        if (connection.failure == null) {
+          unawaited(connection.joinWifi(byUser: false));
+        }
+      case ConnectionStatus.connected:
+        // Wi-Fi the user leaves from here is not joined again by itself.
+        _askedToJoin = true;
+        _covered ? live?.stop() : live?.start();
       case ConnectionStatus.offline ||
           ConnectionStatus.connecting ||
           ConnectionStatus.bluetooth ||
-          ConnectionStatus.connected ||
           ConnectionStatus.failed:
         live?.stop();
     }

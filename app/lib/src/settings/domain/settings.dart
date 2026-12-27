@@ -65,6 +65,7 @@ final class Settings {
     this.saveFolder,
     this.thumbnailSize,
     this.shotDetailsShown,
+    this.askBeforeOffline,
   });
 
   final AppTheme theme;
@@ -77,6 +78,7 @@ final class Settings {
   final SaveFolder? saveFolder;
   final double? thumbnailSize;
   final bool? shotDetailsShown;
+  final bool? askBeforeOffline;
 
   /// Settings that can be null are functions, so that they can be set to
   /// null.
@@ -91,6 +93,7 @@ final class Settings {
     SaveFolder? Function()? saveFolder,
     double? thumbnailSize,
     bool? shotDetailsShown,
+    bool? askBeforeOffline,
   }) => Settings(
     theme: theme ?? this.theme,
     autoDisconnect: autoDisconnect ?? this.autoDisconnect,
@@ -102,6 +105,7 @@ final class Settings {
     saveFolder: saveFolder == null ? this.saveFolder : saveFolder(),
     thumbnailSize: thumbnailSize ?? this.thumbnailSize,
     shotDetailsShown: shotDetailsShown ?? this.shotDetailsShown,
+    askBeforeOffline: askBeforeOffline ?? this.askBeforeOffline,
   );
 }
 
@@ -166,6 +170,10 @@ final class SettingsController extends ChangeNotifier {
   /// grid.
   bool get shotDetailsShown => _settings.shotDetailsShown ?? true;
 
+  /// Ask before joining the camera's Wi-Fi takes a computer offline
+  /// (`ConnectionController.offlineQuestion`).
+  bool get askBeforeOffline => _settings.askBeforeOffline ?? true;
+
   set theme(AppTheme v) => _update(_settings.copyWith(theme: v));
   set autoDisconnect(AutoDisconnect v) =>
       _update(_settings.copyWith(autoDisconnect: v));
@@ -191,6 +199,8 @@ final class SettingsController extends ChangeNotifier {
   );
   set shotDetailsShown(bool v) =>
       _update(_settings.copyWith(shotDetailsShown: v));
+  set askBeforeOffline(bool v) =>
+      _update(_settings.copyWith(askBeforeOffline: v));
 
   /// Applies [changed] at once and saves every setting; a failed write goes
   /// to the debug log, and the next change writes every setting again.

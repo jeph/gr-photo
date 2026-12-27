@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:ui' show AppExitResponse;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gr_fake_camera/gr_fake_camera.dart';
 import 'package:gr_protocol/gr_protocol.dart'
@@ -46,10 +47,14 @@ void main() {
   Future<TestApp> onWifi(
     WidgetTester tester, {
     WifiNetworkControl Function(WifiNetworkControl camera)? wifi,
+    int? downloadBytesPerSecond,
   }) async {
     final app = (await tester.runAsync(
       () => createTestApp(
-        config: const FakeCameraConfig(bonded: true),
+        config: FakeCameraConfig(
+          bonded: true,
+          downloadBytesPerSecond: downloadBytesPerSecond,
+        ),
         saveCamera: true,
         wifi: wifi,
       ),
@@ -116,6 +121,43 @@ void main() {
     expect(answer, AppExitResponse.exit);
 
     wifi.freed.complete();
+    await app.dispose();
+  }, variant: onMac);
+
+  testWidgets('quitting during a download asks first, once; staying goes on '
+      'with it, and the Wi-Fi with it', (tester) async {
+    final app = await onWifi(tester, downloadBytesPerSecond: 40000);
+    final downloads = app.models.downloads;
+    final model = app.models.library.model;
+    await pumpUntil(tester, () => model.shots != null, reason: 'listing');
+    unawaited(downloads.enqueue(model.serial!, model.shots!.take(2)));
+    await pumpUntil(
+      tester,
+      () => downloads.current != null,
+      reason: 'a download',
+    );
+    AppExitResponse? answer;
+    Future<void> quit(String button) async {
+      answer = null;
+      unawaited(
+        tester.binding.handleRequestAppExit().then((given) => answer = given),
+      );
+      await pumpRounds(tester, 5);
+      expect(answer, isNull);
+      await tapWhenReady(tester, find.byKey(Key(button)));
+      await pumpUntil(tester, () => answer != null, reason: 'the answer');
+    }
+
+    await quit('download-quit-stay');
+    expect(answer, AppExitResponse.cancel);
+    expect(app.camera.wlanOn, isTrue);
+    expect(downloads.current, isNotNull);
+
+    await quit('download-quit-confirm');
+    expect(answer, AppExitResponse.exit);
+    expect(app.camera.wlanOn, isFalse);
+    // For the next run.
+    expect(downloads.remaining, 2);
     await app.dispose();
   }, variant: onMac);
 }

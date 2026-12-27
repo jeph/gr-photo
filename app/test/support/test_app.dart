@@ -221,6 +221,9 @@ final class TestApp {
 /// giving [backgroundTime]; null for no limit) and removes leftover
 /// networks at start-up.
 ///
+/// [computerStaysOnline] false is a Mac that the camera's Wi-Fi takes offline,
+/// which asks before the app joins it; true one with Ethernet as well.
+///
 /// [location] stands for the phone's location service (by default location
 /// is allowed while the app is in use). The saved camera has live and
 /// background geotagging as [liveGeotagging] and [backgroundGeotagging]
@@ -242,6 +245,7 @@ Future<TestApp> createTestApp({
   bool backgroundGeotagging = false,
   bool wifiOutlivesApp = false,
   Duration? backgroundTime = const Duration(seconds: 30),
+  bool computerStaysOnline = true,
 }) async {
   // flutter_test answers every dart:io HttpClient request with 400; the
   // fake camera serves real HTTP on loopback.
@@ -253,6 +257,9 @@ Future<TestApp> createTestApp({
   final debugLogDir = Directory('${data.path}/debug-log');
   if (debugLogBlocked) await File(debugLogDir.path).writeAsString('');
   final camera = FakeGrCamera(config: config, media: media ?? syntheticMedia());
+  if (usesDesktopLayout) {
+    camera.computerNetwork = ComputerNetwork(staysOnline: computerStaysOnline);
+  }
   await camera.startHttp();
   if (saveCamera) {
     final paired = GrPairedCamera(

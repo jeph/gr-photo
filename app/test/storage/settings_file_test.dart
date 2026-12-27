@@ -21,6 +21,7 @@ const Map<String, Object?> _all = {
   'saveFolder': {'id': 'content://folder/1', 'name': 'Imports'},
   'thumbnailSize': 220.5,
   'shotDetailsShown': false,
+  'askBeforeOffline': false,
 };
 
 /// What is written when a setting is changed and the others never were.
@@ -88,6 +89,7 @@ void _expectDefaults(SettingsController settings) {
   expect(settings.saveFolder, isNull);
   expect(settings.thumbnailSize, 164);
   expect(settings.shotDetailsShown, isTrue);
+  expect(settings.askBeforeOffline, isTrue);
 }
 
 void main() {
@@ -113,6 +115,7 @@ void main() {
     expect(settings.saveFolder?.name, 'Imports');
     expect(settings.thumbnailSize, 220.5);
     expect(settings.shotDetailsShown, isFalse);
+    expect(settings.askBeforeOffline, isFalse);
 
     settings.theme = AppTheme.paper;
     await settings.flush();
@@ -140,7 +143,8 @@ void main() {
       ..albumName = 'Tokyo 2026'
       ..saveFolder = const SaveFolder(id: 'content://folder/1', name: 'Imports')
       ..thumbnailSize = 220.5
-      ..shotDetailsShown = false;
+      ..shotDetailsShown = false
+      ..askBeforeOffline = false;
     await settings.flush();
     expect(await saved(), _all);
 
@@ -158,6 +162,7 @@ void main() {
       'shootMode': 'liveView',
       'thumbnailSize': 220.5,
       'shotDetailsShown': false,
+      'askBeforeOffline': false,
     });
   });
 
@@ -192,6 +197,7 @@ void main() {
       'saveFolder': 'Imports',
       'thumbnailSize': 'big',
       'shotDetailsShown': 1,
+      'askBeforeOffline': 'never',
       // Written by a version before the first release.
       'backgroundGeotagging': true,
     });

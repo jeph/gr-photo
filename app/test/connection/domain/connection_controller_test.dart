@@ -870,16 +870,15 @@ void main() {
       app.camera.dropWifi();
       await gaveUp;
       expect(connection.reconnecting, isFalse);
-      expect(connection.failure?.kind, ConnectFailureKind.wifi);
+      expect(connection.failure?.kind, ConnectFailureKind.wifiOff);
       expect(connection.failure?.loss, ConnectLoss.wifi);
-      expect(connection.failure?.wifiUnavailable, WifiUnavailable.off);
 
       final joins = wifi.joins;
       await connection.joinWifi();
       expect(wifi.joins, joins + 1);
       expect(connection.reconnecting, isFalse);
+      expect(connection.failure?.kind, ConnectFailureKind.wifiOff);
       expect(connection.failure?.loss, isNull);
-      expect(connection.failure?.wifiUnavailable, WifiUnavailable.off);
     });
 
     test('a join a VPN may be blocking is retried, and its hint shows when '
