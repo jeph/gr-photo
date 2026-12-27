@@ -269,6 +269,7 @@ class VideoPage extends StatefulWidget {
     required this.immersed,
     super.key,
     this.playKey,
+    this.compact = false,
   });
 
   final String serial;
@@ -282,6 +283,9 @@ class VideoPage extends StatefulWidget {
 
   /// 0 on the app's background, 1 with the whole screen, on black.
   final Animation<double> immersed;
+
+  /// Smaller controls, for a movie no larger than a card.
+  final bool compact;
 
   @override
   State<VideoPage> createState() => _VideoPageState();
@@ -473,17 +477,23 @@ class _VideoPageState extends State<VideoPage> {
         ),
         Center(
           child: Padding(
-            padding: const EdgeInsets.all(24),
+            padding: EdgeInsets.all(widget.compact ? 8 : 24),
             child: download != null
-                ? _Copying(download: download, onCancel: _cancel)
+                ? _Copying(
+                    download: download,
+                    compact: widget.compact,
+                    onCancel: _cancel,
+                  )
                 : video != null || _checking
-                ? const _OverPhoto(
-                    child: CircularProgressIndicator(color: Colors.white),
+                ? _OverPhoto(
+                    compact: widget.compact,
+                    child: const CircularProgressIndicator(color: Colors.white),
                   )
                 : ValueListenableBuilder(
                     valueListenable: _library.link,
                     builder: (context, link, _) => _PlayPrompt(
                       immersed: widget.immersed,
+                      compact: widget.compact,
                       canPlay:
                           link?.serial == widget.serial ||
                           _library.movies.cached(
@@ -512,12 +522,14 @@ class _PlayPrompt extends StatelessWidget {
     required this.canPlay,
     required this.problem,
     required this.immersed,
+    required this.compact,
     required this.onPlay,
   });
 
   final bool canPlay;
   final _MovieProblem? problem;
   final Animation<double> immersed;
+  final bool compact;
   final VoidCallback onPlay;
 
   @override
@@ -535,7 +547,7 @@ class _PlayPrompt extends StatelessWidget {
       children: [
         IconButton.filled(
           key: const ValueKey('viewer-play'),
-          iconSize: 36,
+          iconSize: compact ? 24 : 36,
           tooltip: l10n.viewerPlay,
           onPressed: canPlay ? onPlay : null,
           icon: const Icon(Icons.play_arrow_rounded),
@@ -561,8 +573,9 @@ class _PlayPrompt extends StatelessWidget {
 /// A panel over the movie's still, on a scrim that lets its white content
 /// read on a bright frame and a dark one.
 class _OverPhoto extends StatelessWidget {
-  const new({required this.child});
+  const new({required this.compact, required this.child});
 
+  final bool compact;
   final Widget child;
 
   @override
@@ -571,35 +584,40 @@ class _OverPhoto extends StatelessWidget {
       color: GrColors.photoBadgeScrim,
       borderRadius: BorderRadius.circular(20),
     ),
-    child: Padding(padding: const EdgeInsets.all(20), child: child),
+    child: Padding(padding: EdgeInsets.all(compact ? 12 : 20), child: child),
   );
 }
 
 /// Progress while the movie is copied from the camera, with Cancel.
 class _Copying extends StatelessWidget {
-  const new({required this.download, required this.onCancel});
+  const new({
+    required this.download,
+    required this.compact,
+    required this.onCancel,
+  });
 
   final MovieDownload download;
+  final bool compact;
   final VoidCallback onCancel;
 
   @override
   Widget build(BuildContext context) => _OverPhoto(
+    compact: compact,
     child: ValueListenableBuilder(
       valueListenable: download.progress,
       builder: (context, fraction, _) => Column(
         key: const ValueKey('viewer-movie-copy'),
         mainAxisSize: MainAxisSize.min,
         children: [
-          SizedBox(
-            width: 48,
-            height: 48,
+          SizedBox.square(
+            dimension: compact ? 28 : 48,
             child: CircularProgressIndicator(
               value: fraction,
               color: Colors.white,
               backgroundColor: Colors.white24,
             ),
           ),
-          const SizedBox(height: 12),
+          SizedBox(height: compact ? 6 : 12),
           Text(
             fraction == null
                 ? context.l10n.viewerCopying
@@ -607,9 +625,14 @@ class _Copying extends StatelessWidget {
             textAlign: TextAlign.center,
             style: const TextStyle(color: Colors.white),
           ),
-          const SizedBox(height: 4),
+          SizedBox(height: compact ? 0 : 4),
           TextButton(
-            style: TextButton.styleFrom(foregroundColor: Colors.white),
+            style: TextButton.styleFrom(
+              foregroundColor: Colors.white,
+              visualDensity: compact ? VisualDensity.compact : null,
+              minimumSize: compact ? const Size(0, 28) : null,
+              tapTargetSize: compact ? MaterialTapTargetSize.shrinkWrap : null,
+            ),
             onPressed: onCancel,
             child: Text(context.l10n.viewerCancel),
           ),

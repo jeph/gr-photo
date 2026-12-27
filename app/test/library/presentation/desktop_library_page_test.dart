@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gr_camera/gr_camera.dart';
 import 'package:gr_fake_camera/gr_fake_camera.dart';
+import 'package:grphoto/src/connection/domain/connection_status.dart';
 import 'package:grphoto/src/connection/presentation/desktop_not_connected.dart';
 import 'package:grphoto/src/downloads/domain/media_saver.dart';
 import 'package:grphoto/src/library/presentation/desktop_library_page.dart';
@@ -14,6 +15,7 @@ import 'package:grphoto/src/library/presentation/desktop_shot_viewer.dart';
 import 'package:grphoto/src/library/presentation/shot_cell.dart';
 import 'package:grphoto/src/library/presentation/shot_pages.dart';
 import 'package:grphoto/src/shared/widgets/desktop_button.dart';
+import 'package:grphoto/src/shared/widgets/desktop_scaffold.dart';
 import 'package:grphoto/src/shared/widgets/desktop_sheet.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -614,6 +616,227 @@ void main() {
     await app.dispose();
   }, variant: onMac);
 
+  testWidgets('a click elsewhere only closes the menu of a right click, whose '
+      'commands stay as they were', (tester) async {
+    final app = await _open(tester, [
+      for (var n = 1; n <= 40; n++) ..._pair(n),
+    ]);
+    Future<void> openMenu() async {
+      await tester.tap(_cell(38), buttons: kSecondaryButton);
+      await pumpRounds(tester, 10);
+      expect(find.byType(MenuItemButton), findsNWidgets(4));
+    }
+
+    await openMenu();
+    await _click(tester, _cell(36));
+    await pumpRounds(tester, 10);
+    expect(find.byType(MenuItemButton), findsNothing);
+    expect(_chosen(tester), [38]);
+
+    // Beside the shots, which alone would choose none.
+    await openMenu();
+    await tester.tapAt(tester.getTopLeft(find.byType(DesktopShotGrid)));
+    await pumpRounds(tester, 10);
+    expect(find.byType(MenuItemButton), findsNothing);
+    expect(_chosen(tester), [38]);
+
+    await _click(tester, _cell(36));
+    expect(_chosen(tester), [36]);
+    await app.dispose();
+  }, variant: onMac);
+
+  testWidgets('the photos do not scroll away from an open menu', (
+    tester,
+  ) async {
+    final app = await _open(tester, [for (var n = 1; n <= 60; n++) _jpeg(n)]);
+    Future<double> scrolled() async {
+      final before = tester.getTopLeft(_cell(58)).dy;
+      final wheel = TestPointer(9, PointerDeviceKind.mouse)
+        ..hover(tester.getCenter(_cell(58)));
+      await tester.sendEventToBinding(wheel.scroll(const Offset(0, 40)));
+      await pumpRounds(tester, 5);
+      return before - tester.getTopLeft(_cell(58)).dy;
+    }
+
+    await tester.tap(_cell(59), buttons: kSecondaryButton);
+    await pumpRounds(tester, 10);
+    expect(await scrolled(), 0);
+    expect(find.byType(MenuItemButton), findsWidgets);
+    await _press(tester, _esc);
+    await pumpRounds(tester, 5);
+    expect(find.byType(MenuItemButton), findsNothing);
+    expect(await scrolled(), greaterThan(0));
+    await app.dispose();
+  }, variant: onMac);
+
+  testWidgets('the line beside the panel is dragged between what each side '
+      'needs, and is where it was left the next time', (tester) async {
+    final app = await _open(tester, [_jpeg(1), _jpeg(2)]);
+    await _click(tester, _cell(1));
+    final settings = app.models.settings;
+    final panel = find.byType(DesktopSidePanel);
+    final picture = _key('panel-open');
+    double width() => tester.getSize(panel).width;
+    expect(width(), 296);
+    final photo = tester.getTopRight(picture).dy;
+
+    final drag = await tester.startGesture(
+      tester.getCenter(_key('desktop-panel-resize')),
+      kind: PointerDeviceKind.mouse,
+    );
+    await drag.moveBy(const Offset(-60, 0));
+    await tester.pump();
+    expect(width(), 356);
+    expect(tester.getTopRight(picture).dy, photo);
+    // Past what the photos need, and back: the line waits for the pointer.
+    await drag.moveBy(const Offset(-900, 0));
+    await tester.pump();
+    final widest = width();
+    final photos = tester.getSize(find.byType(DesktopShotGrid)).width;
+    expect(photos, 270);
+    expect(widest, greaterThan(2 * photos));
+    await drag.moveBy(const Offset(900, 0));
+    await tester.pump();
+    expect(width(), 356);
+    await drag.up();
+    await tester.pump();
+    expect(settings.shotDetailsWidth, 356);
+
+    await tester.drag(_key('desktop-panel-resize'), const Offset(500, 0));
+    await tester.pump();
+    expect(width(), 264);
+
+    // A smaller window has less room for a panel left wide.
+    settings.shotDetailsWidth = widest;
+    tester.view.physicalSize = const Size(960, 640);
+    await pumpRounds(tester, 2);
+    expect(
+      tester.getSize(find.byType(DesktopShotGrid)).width,
+      greaterThanOrEqualTo(270),
+    );
+    expect(tester.takeException(), isNull);
+    await app.dispose();
+  }, variant: onMac);
+
+  testWidgets('a movie plays in the panel, until the viewer or another page '
+      'is opened', (tester) async {
+    final app = await _open(
+      tester,
+      [_movie(2), _jpeg(1)],
+      // Slow enough to see that it is being copied.
+      downloadBytesPerSecond: 100000,
+    );
+    app.models.settings.shotDetailsWidth = 264;
+    await _click(tester, _cell(2));
+    final panel = find.byType(DesktopSidePanel);
+    await tapWhenReady(
+      tester,
+      find.descendant(
+        of: panel,
+        matching: find.byKey(const ValueKey('viewer-play')),
+      ),
+    );
+    await pumpUntilFound(
+      tester,
+      find.descendant(
+        of: panel,
+        matching: find.byKey(const ValueKey('viewer-movie-copy')),
+      ),
+    );
+    expect(tester.takeException(), isNull);
+    VideoPage page() => tester.widget(
+      find.descendant(of: panel, matching: find.byType(VideoPage)),
+    );
+    expect(page().active, isTrue);
+    await tester.tap(_key('panel-open'));
+    await pumpRounds(tester, 15);
+    expect(_viewed(tester), 2);
+    expect(
+      tester
+          .widgetList<VideoPage>(find.byType(VideoPage, skipOffstage: false))
+          .where((p) => p.compact)
+          .single
+          .active,
+      isFalse,
+    );
+    await _press(tester, _esc);
+    await pumpRounds(tester, 15);
+    expect(page().active, isTrue);
+
+    // The copy stops with the movie's place in the panel.
+    await _click(tester, _cell(1));
+    await pumpRounds(tester, 5);
+    expect(find.byType(VideoPage), findsNothing);
+    await app.dispose();
+  }, variant: onMac);
+
+  testWidgets('the panel tells where a shot was taken, or that the camera '
+      'saved no location', (tester) async {
+    final app = await _open(tester, [
+      FakePhoto(
+        '100RICOH',
+        '${_name(2)}.JPG',
+        _taken(2),
+        location: const FakePhotoLocation(38.7075, -9.1364, altitude: 12),
+      ),
+      _jpeg(1),
+    ]);
+    await _click(tester, _cell(2));
+    await pumpUntilFound(tester, find.text('38.70750, -9.13640'));
+
+    await _click(tester, _cell(1));
+    await pumpUntilFound(tester, find.text('None'));
+    expect(find.text('38.70750, -9.13640'), findsNothing);
+    await app.dispose();
+  }, variant: onMac);
+
+  testWidgets('a camera that refuses its Wi-Fi says why on a card over the '
+      'photos, which stay in place; Try again is seen to try, and the card '
+      'can be closed', (tester) async {
+    final app = await _open(tester, [for (var n = 1; n <= 6; n++) _jpeg(n)]);
+    final connection = app.models.connection;
+    final before = tester.getRect(_cell(6));
+    app.camera.refusesWifi = true;
+    unawaited(connection.disconnectWifi());
+    await pumpUntil(tester, () => !app.camera.wlanOn, reason: 'Wi-Fi off');
+    await pumpRounds(tester, 3);
+    // The user's own doing: nothing over the photos.
+    expect(find.byType(DesktopNotConnected), findsNothing);
+
+    await tapWhenReady(tester, _key('library-connect'));
+    final refused = _key('connect-failed-wifiRefused');
+    await pumpUntilFound(tester, refused);
+    expect(find.textContaining('turn the camera off and on'), findsOneWidget);
+    expect(tester.getRect(_cell(6)), before);
+
+    app.camera.movieMode = true;
+    await tapWhenReady(tester, _key('connect-retry'));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(connection.status, ConnectionStatus.connecting);
+    expect(_key('library-joining'), findsOneWidget);
+    expect(tester.getRect(_cell(6)), before);
+    await pumpUntilFound(tester, _key('connect-failed-wifiMovieMode'));
+
+    await tapWhenReady(tester, _key('library-card-close'));
+    await pumpRounds(tester, 3);
+    expect(find.byType(DesktopNotConnected), findsNothing);
+    await _click(tester, _cell(5));
+    expect(_chosen(tester), [5]);
+
+    app.camera
+      ..movieMode = false
+      ..refusesWifi = false;
+    await tapWhenReady(tester, _key('library-connect'));
+    await pumpUntil(
+      tester,
+      () => connection.status == ConnectionStatus.connected,
+      reason: 'joined',
+    );
+    await pumpRounds(tester, 2);
+    expect(_key('library-connect'), findsNothing);
+    await app.dispose();
+  }, variant: onMac);
+
   testWidgets('the panel tells a shot’s facts and saves its look', (
     tester,
   ) async {
@@ -650,6 +873,26 @@ void main() {
     await app.dispose();
   }, variant: onMac);
 
+  testWidgets('the photos stay where they are scrolled to when the panel is '
+      'hidden and shown', (tester) async {
+    final app = await _open(tester, [for (var n = 1; n <= 90; n++) _jpeg(n)]);
+    final grid = find
+        .descendant(
+          of: find.byType(DesktopShotGrid),
+          matching: find.byType(Scrollable),
+        )
+        .first;
+    ScrollPosition position() => tester.state<ScrollableState>(grid).position;
+    position().jumpTo(300);
+    await tester.pump();
+    for (var i = 0; i < 2; i++) {
+      await _press(tester, LogicalKeyboardKey.keyI, holding: _cmd);
+      await tester.pump();
+      expect(position().pixels, greaterThan(0));
+    }
+    await app.dispose();
+  }, variant: onMac);
+
   testWidgets('the thumbnail size and the panel are remembered', (
     tester,
   ) async {
@@ -681,12 +924,12 @@ void main() {
     await pumpUntil(tester, () => !model.refreshing, reason: 'the listing');
 
     unawaited(app.models.connection.disconnect());
-    await pumpUntilFound(tester, find.byType(DesktopNotConnected));
+    await pumpUntilFound(tester, _key('library-connect'));
     // The photos read before stay.
     expect(_cell(1), findsOneWidget);
     refresh()!();
     await pumpUntil(tester, () => model.connected, reason: 'connected');
-    expect(find.byType(DesktopNotConnected), findsNothing);
+    expect(_key('library-connect'), findsNothing);
 
     await tester.tap(_key('sidebar-looks'));
     await pumpRounds(tester, 2);

@@ -1,20 +1,25 @@
 import 'dart:async';
 
+import 'package:gr_camera/gr_camera.dart';
 import 'package:grphoto/l10n/l10n.dart';
 import 'package:grphoto/src/connection/domain/connection_controller.dart';
 import 'package:grphoto/src/downloads/domain/save_destination.dart';
+import 'package:grphoto/src/library/domain/library_model.dart';
 import 'package:grphoto/src/library/domain/shot.dart';
 import 'package:grphoto/src/library/presentation/desktop_shot_download.dart';
 import 'package:grphoto/src/library/presentation/library_context.dart';
 import 'package:grphoto/src/library/presentation/shot_cell.dart';
 import 'package:grphoto/src/library/presentation/shot_facts.dart';
 import 'package:grphoto/src/library/presentation/shot_image_control.dart';
+import 'package:grphoto/src/library/presentation/shot_pages.dart';
+import 'package:grphoto/src/library/presentation/shot_place.dart';
 import 'package:grphoto/src/looks/presentation/look_spec.dart';
 import 'package:grphoto/src/shared/format/format.dart';
 import 'package:grphoto/src/shared/scope.dart';
 import 'package:grphoto/src/shared/theme/tokens.dart';
 import 'package:grphoto/src/shared/widgets/desktop_button.dart';
 import 'package:grphoto/src/shared/widgets/desktop_card.dart';
+import 'package:grphoto/src/shared/widgets/desktop_pressable.dart';
 import 'package:grphoto/src/shared/widgets/desktop_scaffold.dart';
 import 'package:grphoto/src/shared/widgets/desktop_segmented.dart';
 import 'package:grphoto/src/shared/widgets/image_orientation.dart';
@@ -29,6 +34,7 @@ class DesktopShotPanel extends StatelessWidget {
     required this.files,
     required this.onFiles,
     required this.onOpen,
+    required this.playable,
     super.key,
   });
 
@@ -40,7 +46,11 @@ class DesktopShotPanel extends StatelessWidget {
   final ShotFiles files;
   final ValueChanged<ShotFiles> onFiles;
 
+  /// Fills the window with the one shot chosen.
   final VoidCallback onOpen;
+
+  /// A movie may play here; one that plays is paused when this ends.
+  final bool playable;
 
   @override
   Widget build(BuildContext context) {
@@ -57,14 +67,13 @@ class DesktopShotPanel extends StatelessWidget {
     final shot = chosen.single;
     return DesktopSidePanel(
       key: ValueKey(shot.key),
-      footer: DesktopButton(
-        key: const Key('panel-open'),
-        icon: Icons.fullscreen_rounded,
-        label: context.l10n.libraryDesktopOpen,
-        onPressed: onOpen,
-      ),
       children: [
-        _Picture(serial: serial, shot: shot),
+        _Preview(
+          serial: serial,
+          shot: shot,
+          playable: playable,
+          onOpen: onOpen,
+        ),
         DesktopShotDetails(shot: shot),
       ],
     );
@@ -85,49 +94,130 @@ class _NothingChosen extends StatelessWidget {
   );
 }
 
-class _Picture extends StatelessWidget {
-  const new({required this.serial, required this.shot});
-
-  static const double _maxHeight = 250;
+/// The shot as wide as the panel, which also plays a movie, with the button
+/// that opens it in its corner.
+class _Preview extends StatelessWidget {
+  const new({
+    required this.serial,
+    required this.shot,
+    required this.playable,
+    required this.onOpen,
+  });
 
   final String serial;
   final Shot shot;
+  final bool playable;
+  final VoidCallback onOpen;
 
   @override
   Widget build(BuildContext context) {
     final model = Provided.of<LibraryContext>(context).model;
-    return ListenableBuilder(
-      listenable: model,
-      builder: (context, _) {
-        final upright = switch (model.info(shot.primary)?.orientation) {
-          final o? => orientationSwapsAxes(o),
-          null => false,
-        };
-        return ClipRRect(
-          borderRadius: BorderRadius.circular(10),
-          child: ColoredBox(
-            color: GrColors.of(context).s2,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxHeight: _maxHeight),
-              child: AspectRatio(
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(10),
+      child: ColoredBox(
+        color: GrColors.of(context).s2,
+        child: ConstrainedBox(
+          // The first facts stay in view.
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.sizeOf(context).height * .75,
+          ),
+          child: ListenableBuilder(
+            listenable: model,
+            builder: (context, child) {
+              final upright = switch (model.info(shot.primary)?.orientation) {
+                final o? => orientationSwapsAxes(o),
+                null => false,
+              };
+              return AspectRatio(
                 aspectRatio: upright ? 1 : 3 / 2,
-                child: CameraImage(
-                  serial: serial,
-                  file: shot.primary,
-                  size: shot.gridSize,
-                  fit: BoxFit.contain,
+                child: child,
+              );
+            },
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                if (shot.isVideo) _movie() else _photo(),
+                PositionedDirectional(
+                  top: 8,
+                  end: 8,
+                  child: _OpenButton(onPressed: onOpen),
                 ),
-              ),
+              ],
             ),
           ),
-        );
-      },
+        ),
+      ),
+    );
+  }
+
+  Widget _movie() => VideoPage(
+    serial: serial,
+    shot: shot,
+    active: playable,
+    immersed: kAlwaysDismissedAnimation,
+    compact: true,
+  );
+
+  Widget _photo() => GestureDetector(
+    excludeFromSemantics: true,
+    onDoubleTap: onOpen,
+    child: LayoutBuilder(
+      builder: (context, box) => CameraImage(
+        serial: serial,
+        file: shot.primary,
+        size: shot.gridSize,
+        fit: BoxFit.contain,
+        decodeSize: _decodeSize(box.biggest),
+      ),
+    ),
+  );
+
+  /// In coarse steps, so that dragging the panel wider doesn't decode the
+  /// photo again at each width \[design\].
+  static Size _decodeSize(Size box) {
+    const step = 160.0;
+    return Size(
+      (box.width / step).ceil() * step,
+      (box.height / step).ceil() * step,
     );
   }
 }
 
-/// Name, date, facts and Image Control of one shot, below each other. Another
-/// shot needs another key.
+class _OpenButton extends StatelessWidget {
+  const new({required this.onPressed});
+
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final label = context.l10n.libraryDesktopOpen;
+    return DesktopPressable(
+      key: const Key('panel-open'),
+      onPressed: onPressed,
+      label: label,
+      tooltip: label,
+      radius: 7,
+      builder: (context, press) => Container(
+        width: 28,
+        height: 28,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(7),
+          color: press.hovered
+              ? const Color(0xE6333333)
+              : const Color(0x99000000),
+        ),
+        child: const Icon(
+          Icons.open_in_full_rounded,
+          size: 15,
+          color: Colors.white,
+        ),
+      ),
+    );
+  }
+}
+
+/// Name, date, facts, place and Image Control of one shot, below each other.
+/// Another shot needs another key.
 ///
 /// Asks the camera only once the shot stays chosen: moving through many with
 /// an arrow key would ask it for each.
@@ -206,6 +296,7 @@ class _DesktopShotDetailsState extends State<DesktopShotDetails> {
               _Fact(l10n.viewerLength, length),
             if (storageLabel(context, shot.storage) case final storage?)
               _Fact(l10n.connectionSheetStorage, storage),
+            _Place(shot: shot, model: library.model),
             if (_stayed &&
                 library.model.connected &&
                 canReadImageControl(context, shot))
@@ -214,6 +305,33 @@ class _DesktopShotDetailsState extends State<DesktopShotDetails> {
         );
       },
     );
+  }
+}
+
+/// Where the shot was taken, as coordinates: the Mac has no map yet.
+class _Place extends StatelessWidget {
+  const new({required this.shot, required this.model});
+
+  final Shot shot;
+  final LibraryModel model;
+
+  @override
+  Widget build(BuildContext context) => ShotPlace(
+    serial: model.serial,
+    shot: shot,
+    model: model,
+    builder: (context, place) =>
+        _Fact(context.l10n.geotagSection, _where(context, place?.location)),
+  );
+
+  String _where(BuildContext context, GrPhotoLocation? location) {
+    if (location != null) {
+      // Coordinates have a point in every language, as maps take them.
+      return '${location.latitude.toStringAsFixed(5)}, '
+          '${location.longitude.toStringAsFixed(5)}';
+    }
+    final known = model.info(shot.primary) != null;
+    return known ? context.l10n.libraryDesktopNoLocation : '…';
   }
 }
 

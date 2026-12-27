@@ -73,8 +73,10 @@ class _DesktopShotGridState extends State<DesktopShotGrid> {
   /// Where the mouse chose a shot nothing moves under it.
   String? _shownKey;
 
-  /// The shot last right-clicked.
-  Shot? _menuShot;
+  /// For the shots last right-clicked. Kept as they were then: another choice
+  /// must not change the menu under the pointer.
+  List<DesktopMenuAction> _commands = const [];
+  bool _menuShown = false;
 
   bool _revealsNext = false;
 
@@ -195,6 +197,8 @@ class _DesktopShotGridState extends State<DesktopShotGrid> {
   }
 
   void _press(Shot shot) {
+    // The click only closes the menu.
+    if (_menuShown) return;
     widget.onPointer();
     _shownKey = shot.key;
     final keys = HardwareKeyboard.instance;
@@ -219,8 +223,8 @@ class _DesktopShotGridState extends State<DesktopShotGrid> {
       _shownKey = shot.key;
       widget.selection.select(shot.key);
     }
-    setState(() => _menuShot = shot);
-    // With the commands for this shot.
+    setState(() => _commands = widget.commands(shot));
+    // With those commands.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) open(at: at);
     });
@@ -249,10 +253,8 @@ class _DesktopShotGridState extends State<DesktopShotGrid> {
         },
       },
       child: DesktopActionMenu(
-        actions: switch (_menuShot) {
-          final shot? => widget.commands(shot),
-          null => const [],
-        },
+        actions: _commands,
+        onShown: (shown) => setState(() => _menuShown = shown),
         builder: (context, open) => GestureDetector(
           behavior: HitTestBehavior.opaque,
           excludeFromSemantics: true,
@@ -290,6 +292,8 @@ class _DesktopShotGridState extends State<DesktopShotGrid> {
     final lines = layout.lines;
     return ListView.builder(
       controller: _scroll,
+      // The menu stays beside the shot it is for, as in other Mac apps.
+      physics: _menuShown ? const NeverScrollableScrollPhysics() : null,
       padding: EdgeInsets.only(top: layout.offsets.first, bottom: _bottom),
       itemCount: lines.length,
       itemExtentBuilder: (i, _) =>

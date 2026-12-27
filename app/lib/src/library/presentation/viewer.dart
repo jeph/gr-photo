@@ -6,7 +6,6 @@ import 'package:flutter/services.dart';
 import 'package:gr_camera/gr_camera.dart';
 import 'package:grphoto/l10n/l10n.dart';
 import 'package:grphoto/src/downloads/domain/download_engine.dart';
-import 'package:grphoto/src/geotag/domain/geotag_controller.dart';
 import 'package:grphoto/src/library/domain/library_model.dart';
 import 'package:grphoto/src/library/domain/shot.dart';
 import 'package:grphoto/src/library/presentation/library_context.dart';
@@ -15,6 +14,7 @@ import 'package:grphoto/src/library/presentation/shot_facts.dart';
 import 'package:grphoto/src/library/presentation/shot_image_control.dart';
 import 'package:grphoto/src/library/presentation/shot_over_details.dart';
 import 'package:grphoto/src/library/presentation/shot_pages.dart';
+import 'package:grphoto/src/library/presentation/shot_place.dart';
 import 'package:grphoto/src/looks/presentation/look_spec.dart';
 import 'package:grphoto/src/map/presentation/photo_map.dart';
 import 'package:grphoto/src/navigation/presentation/camera_top_bar.dart';
@@ -1274,87 +1274,22 @@ class _DetailsBar extends StatelessWidget {
   );
 }
 
-/// A map of where the shot was taken: the location the camera saved with it,
-/// or else the place background geotagging gives the photo when it is
-/// downloaded ([GeotagController.backgroundPlace]), while that is on for the
-/// camera. A shot with neither has no map.
-class _ShotMap extends StatefulWidget {
+/// A map of where the shot was taken ([ShotPlace]); none for a shot without a
+/// place.
+class _ShotMap extends StatelessWidget {
   const new({required this.serial, required this.shot, required this.model});
 
-  /// The camera of [shot]; null without one, which has no history to ask.
+  /// The camera of [shot]; null without one.
   final String? serial;
   final Shot shot;
   final LibraryModel model;
 
   @override
-  State<_ShotMap> createState() => _ShotMapState();
-}
-
-class _ShotMapState extends State<_ShotMap> {
-  late GeotagController _geotag;
-
-  /// The camera, shot and capture time [_fromHistory] was asked for; null
-  /// when the history is not asked.
-  (String, String, DateTime)? _asked;
-
-  GrPhotoLocation? _fromHistory;
-
-  /// The location the camera saved with the shot: with the file shown, or
-  /// with the other half of a pair.
-  GrPhotoLocation? get _saved {
-    final shot = widget.shot;
-    for (final file in [shot.primary, ...shot.files]) {
-      final location = widget.model.info(file)?.location;
-      if (location != null) return location;
-    }
-    return null;
-  }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _geotag = Provided.of(context);
-    _askHistory();
-  }
-
-  @override
-  void didUpdateWidget(_ShotMap old) {
-    super.didUpdateWidget(old);
-    // Also when the camera's answer about the shot arrives: the viewer
-    // builds again then.
-    _askHistory();
-  }
-
-  /// Asks the location history where the shot was taken, once. Skips a shot
-  /// the camera saved a location with, a movie (which gets none at download)
-  /// and a shot whose capture time is not known yet.
-  void _askHistory() {
-    final shot = widget.shot;
-    final serial = widget.serial;
-    final taken = widget.model.info(shot.primary)?.taken;
-    final asking =
-        serial == null || taken == null || shot.isVideo || _saved != null
-        ? null
-        : (serial, shot.key, taken);
-    if (asking == _asked) return;
-    _asked = asking;
-    _fromHistory = null;
-    if (asking == null) return;
-    unawaited(_lookUp(asking));
-  }
-
-  Future<void> _lookUp((String, String, DateTime) asking) async {
-    final (serial, _, taken) = asking;
-    final fix = await _geotag.backgroundPlace(serial, taken);
-    if (!mounted || asking != _asked || fix == null) return;
-    setState(() => _fromHistory = GrPhotoLocation(fix.latitude, fix.longitude));
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final saved = _saved;
-    final place = saved ?? _fromHistory;
-    return Column(
+  Widget build(BuildContext context) => ShotPlace(
+    serial: serial,
+    shot: shot,
+    model: model,
+    builder: (context, place) => Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         if (place != null)
@@ -1367,21 +1302,15 @@ class _ShotMapState extends State<_ShotMap> {
               children: [
                 SizedBox(
                   height: _mapHeight,
-                  child: PhotoMap(
-                    place: place,
-                    // \[design\] The streets around a location the camera
-                    // saved; the part of town around one from the history,
-                    // which records a place only now and then.
-                    zoom: saved != null ? 14 : 12,
-                  ),
+                  child: PhotoMap(place: place.location, zoom: place.zoom),
                 ),
               ],
             ),
           ),
         SizedBox(height: MediaQuery.paddingOf(context).bottom),
       ],
-    );
-  }
+    ),
+  );
 }
 
 class _Details extends StatelessWidget {

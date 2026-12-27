@@ -164,14 +164,13 @@ void main() {
     );
     await _until(tester, app, ConnectionStatus.bluetooth);
     await pumpRounds(tester, 5);
-    expect(find.text("Not connected to the camera's Wi-Fi"), findsOneWidget);
     expect(find.text('Connecting…'), findsNothing);
     expect(find.byType(DesktopShotCell), findsWidgets);
 
-    await _click(tester, 'page-connect');
+    await _click(tester, 'library-connect');
     await _until(tester, app, ConnectionStatus.connected);
     await pumpRounds(tester, 5);
-    expect(find.byType(DesktopNotConnected), findsNothing);
+    expect(find.byKey(const Key('library-connect')), findsNothing);
     await app.dispose();
   }, variant: onMac);
 

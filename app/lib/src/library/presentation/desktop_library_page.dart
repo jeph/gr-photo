@@ -1,8 +1,9 @@
 import 'dart:async';
-import 'dart:math' as math;
+import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/services.dart';
 import 'package:grphoto/l10n/l10n.dart';
+import 'package:grphoto/src/connection/domain/connect_failure.dart';
 import 'package:grphoto/src/connection/domain/connection_controller.dart';
 import 'package:grphoto/src/connection/domain/connection_status.dart';
 import 'package:grphoto/src/connection/presentation/connect_steps.dart';
@@ -23,6 +24,7 @@ import 'package:grphoto/src/shared/format/format.dart';
 import 'package:grphoto/src/shared/scope.dart';
 import 'package:grphoto/src/shared/theme/tokens.dart';
 import 'package:grphoto/src/shared/widgets/desktop_button.dart';
+import 'package:grphoto/src/shared/widgets/desktop_card.dart';
 import 'package:grphoto/src/shared/widgets/desktop_chip.dart';
 import 'package:grphoto/src/shared/widgets/desktop_menu.dart';
 import 'package:grphoto/src/shared/widgets/desktop_scaffold.dart';
@@ -53,6 +55,9 @@ class _DesktopLibraryPageState extends State<DesktopLibraryPage> {
   /// While the slider is dragged; the settings keep where it is let go.
   double? _draggedSize;
 
+  /// While the line beside the panel is dragged, likewise.
+  double? _draggedPanel;
+
   /// The listing followed last while the viewer is open.
   List<Shot>? _viewed;
   bool _viewing = false;
@@ -60,12 +65,21 @@ class _DesktopLibraryPageState extends State<DesktopLibraryPage> {
   /// This is the window's page and nothing covers it.
   bool _shown = false;
 
+  /// A card over the photos tells of a failed connection or asks about the
+  /// camera's Wi-Fi. It stays while the camera is tried again from it.
+  bool _cardUp = false;
+
+  /// The user closed that card, to look at the photos without the camera.
+  bool _cardClosed = false;
+
   @override
   void initState() {
     super.initState();
     _library.model.addListener(_follow);
     _library.engine.addListener(_follow);
+    _connection.addListener(_followConnection);
     _follow();
+    _followConnection();
   }
 
   /// The menu bar's Select All asks what has the focus, which the page does
@@ -86,6 +100,7 @@ class _DesktopLibraryPageState extends State<DesktopLibraryPage> {
   void dispose() {
     _library.model.removeListener(_follow);
     _library.engine.removeListener(_follow);
+    _connection.removeListener(_followConnection);
     _selection.dispose();
     _focus.dispose();
     super.dispose();
@@ -111,6 +126,32 @@ class _DesktopLibraryPageState extends State<DesktopLibraryPage> {
       _selection.select(current.key);
     }
   }
+
+  /// Without the camera because the user chose that, no card is in the way:
+  /// Connect is in the toolbar.
+  void _followConnection() {
+    if (_connection.offlineQuestion) {
+      _cardUp = true;
+      _cardClosed = false;
+      return;
+    }
+    if (_connection.status == ConnectionStatus.connecting) return;
+    final failure = _connection.failure;
+    _cardUp =
+        failure != null &&
+        failure.kind != ConnectFailureKind.wifiDeclined &&
+        _notConnected;
+    if (_connection.status == ConnectionStatus.connected) _cardClosed = false;
+  }
+
+  bool get _notConnected => _connection.needsConnect(wifi: true);
+
+  void _connect() {
+    _cardClosed = false;
+    _navigation.connect();
+  }
+
+  void _closeCard() => setState(() => _cardClosed = true);
 
   void _setFilter(LibraryFilter filter) {
     setState(() => _filter = filter);
@@ -140,6 +181,14 @@ class _DesktopLibraryPageState extends State<DesktopLibraryPage> {
     _follow();
   }
 
+  void _escape() {
+    if (_cardUp && !_cardClosed && !_connection.offlineQuestion) {
+      _closeCard();
+    } else {
+      _selection.clear();
+    }
+  }
+
   void _togglePanel() =>
       _settings.shotDetailsShown = !_settings.shotDetailsShown;
 
@@ -154,7 +203,7 @@ class _DesktopLibraryPageState extends State<DesktopLibraryPage> {
     bindings: {
       const SingleActivator(LogicalKeyboardKey.keyA, meta: true):
           _selection.selectAll,
-      const SingleActivator(LogicalKeyboardKey.escape): _selection.clear,
+      const SingleActivator(LogicalKeyboardKey.escape): _escape,
       for (final key in const [
         LogicalKeyboardKey.space,
         LogicalKeyboardKey.enter,
@@ -202,6 +251,17 @@ class _DesktopLibraryPageState extends State<DesktopLibraryPage> {
         if (hasShots && model.refreshing) const _Updating(),
       ],
       actions: [
+        if (serial != null &&
+            filtered != null &&
+            _notConnected &&
+            (!_cardUp || _cardClosed))
+          DesktopButton(
+            key: const Key('library-connect'),
+            size: DesktopButtonSize.small,
+            icon: Icons.wifi_rounded,
+            label: l10n.camerasConnect,
+            onPressed: _connect,
+          ),
         if (hasShots) ...[
           _thumbnailSize(context),
           DesktopIconButton(
@@ -227,10 +287,24 @@ class _DesktopLibraryPageState extends State<DesktopLibraryPage> {
               files: files,
               onFiles: (files) => setState(() => _files = files),
               onOpen: () => unawaited(_open()),
+              // The viewer plays it itself.
+              playable: _shown && !_viewing,
             )
           : null,
+      sidePanelSizing: DesktopPanelSizing(
+        width: _draggedPanel ?? _settings.shotDetailsWidth,
+        onResize: (width) => setState(() => _draggedPanel = width),
+        onResizeEnd: _keepPanelWidth,
+      ),
       body: _body(context, filtered),
     );
+  }
+
+  void _keepPanelWidth() {
+    final width = _draggedPanel;
+    if (width == null) return;
+    _settings.shotDetailsWidth = width;
+    setState(() => _draggedPanel = null);
   }
 
   List<Widget> _filters(BuildContext context, FilteredShots filtered) {
@@ -349,20 +423,32 @@ class _DesktopLibraryPageState extends State<DesktopLibraryPage> {
   }
 
   Widget _body(BuildContext context, FilteredShots? filtered) {
-    if (_connection.offlineQuestion) return const DesktopWifiQuestion();
     final l10n = context.l10n;
     final model = _library.model;
     final serial = model.serial;
-    final notConnected = _connection.needsConnect(wifi: true)
-        ? SingleChildScrollView(
-            child: DesktopNotConnected(onConnect: _navigation.connect),
-          )
-        : null;
     if (filtered == null || serial == null) {
+      if (_connection.offlineQuestion) return const DesktopWifiQuestion();
       // The cached listing is there in a moment.
       if (model.loadingCache) return const SizedBox.shrink();
-      if (notConnected != null) return Center(child: notConnected);
-      if (!model.connected) return _joining(context);
+      if (_notConnected) {
+        return Center(
+          child: SingleChildScrollView(
+            child: DesktopNotConnected(onConnect: _navigation.connect),
+          ),
+        );
+      }
+      if (!model.connected) {
+        return Center(
+          child: SingleChildScrollView(
+            key: const Key('library-joining'),
+            padding: const EdgeInsets.all(24),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 340),
+              child: _joining(context),
+            ),
+          ),
+        );
+      }
       if (model.error != null && !model.refreshing) {
         return _Message(
           key: const Key('library-failed'),
@@ -378,43 +464,69 @@ class _DesktopLibraryPageState extends State<DesktopLibraryPage> {
       return const _Reading();
     }
     final text = emptyLibraryText(l10n, _filter);
-    return LayoutBuilder(
-      builder: (context, constraints) => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (notConnected != null)
-            ConstrainedBox(
-              constraints: BoxConstraints(
-                // A row of photos stays in view.
-                maxHeight: math.max(0, constraints.maxHeight - 160),
-              ),
-              child: notConnected,
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (model.connected && model.error != null && !model.refreshing)
+              _UpdateFailed(onRetry: () => unawaited(model.refresh())),
+            Expanded(
+              child: filtered.shots.isEmpty
+                  ? _Message(
+                      key: const Key('library-empty'),
+                      icon: Icons.photo_library_outlined,
+                      title: text.title,
+                      body: text.body,
+                    )
+                  : DesktopShotGrid(
+                      // Another camera's shots start at their top.
+                      key: ValueKey(serial),
+                      serial: serial,
+                      shots: filtered.shots,
+                      selection: _selection,
+                      thumbnailSize: _draggedSize ?? _settings.thumbnailSize,
+                      viewing: _viewing,
+                      onOpen: (shot) => unawaited(_open(shot)),
+                      onPointer: _focus.requestFocus,
+                      commands: (shot) =>
+                          _commands(context, serial, filtered.shots, shot),
+                    ),
             ),
-          if (model.connected && model.error != null && !model.refreshing)
-            _UpdateFailed(onRetry: () => unawaited(model.refresh())),
-          Expanded(
-            child: filtered.shots.isEmpty
-                ? _Message(
-                    key: const Key('library-empty'),
-                    icon: Icons.photo_library_outlined,
-                    title: text.title,
-                    body: text.body,
-                  )
-                : DesktopShotGrid(
-                    // Another camera's shots start at their top.
-                    key: ValueKey(serial),
-                    serial: serial,
-                    shots: filtered.shots,
-                    selection: _selection,
-                    thumbnailSize: _draggedSize ?? _settings.thumbnailSize,
-                    viewing: _viewing,
-                    onOpen: (shot) => unawaited(_open(shot)),
-                    onPointer: _focus.requestFocus,
-                    commands: (shot) =>
-                        _commands(context, serial, filtered.shots, shot),
+          ],
+        ),
+        if (_cardUp && !_cardClosed) _card(context),
+      ],
+    );
+  }
+
+  /// Over the photos kept, which stay where they are behind it.
+  Widget _card(BuildContext context) {
+    if (_connection.offlineQuestion) {
+      return const _OverPhotos(child: DesktopWifiQuestion());
+    }
+    return _OverPhotos(
+      onClose: _closeCard,
+      child: SingleChildScrollView(
+        child: AnimatedSize(
+          duration: const Duration(milliseconds: 160),
+          curve: Curves.easeOut,
+          child: _notConnected
+              ? DesktopNotConnected(onConnect: _connect)
+              : Padding(
+                  key: const Key('library-joining'),
+                  padding: const EdgeInsets.all(20),
+                  child: DesktopCard(
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.all(24),
+                        child: _joining(context),
+                      ),
+                    ],
                   ),
-          ),
-        ],
+                ),
+        ),
       ),
     );
   }
@@ -450,43 +562,31 @@ class _DesktopLibraryPageState extends State<DesktopLibraryPage> {
     ];
   }
 
-  Widget _joining(BuildContext context) {
-    final l10n = context.l10n;
-    return Center(
-      child: SingleChildScrollView(
-        key: const Key('library-joining'),
-        padding: const EdgeInsets.all(24),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 340),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 22,
-            children: [
-              Semantics(
-                header: true,
-                child: Text(
-                  switch (_connection.camera?.name) {
-                    final name? => l10n.libraryJoining(name),
-                    null => l10n.libraryJoiningUnnamed,
-                  },
-                  textAlign: TextAlign.center,
-                  style: _Message.titleStyle,
-                ),
-              ),
-              ConnectSteps(connection: _connection),
-              Center(
-                child: DesktopButton(
-                  key: const Key('library-joining-cancel'),
-                  label: MaterialLocalizations.of(context).cancelButtonLabel,
-                  onPressed: _cancelJoining,
-                ),
-              ),
-            ],
-          ),
+  Widget _joining(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: 22,
+    children: [
+      Semantics(
+        header: true,
+        child: Text(
+          switch (_connection.camera?.name) {
+            final name? => context.l10n.libraryJoining(name),
+            null => context.l10n.libraryJoiningUnnamed,
+          },
+          textAlign: TextAlign.center,
+          style: _Message.titleStyle,
         ),
       ),
-    );
-  }
+      ConnectSteps(connection: _connection),
+      Center(
+        child: DesktopButton(
+          key: const Key('library-joining-cancel'),
+          label: MaterialLocalizations.of(context).cancelButtonLabel,
+          onPressed: _cancelJoining,
+        ),
+      ),
+    ],
+  );
 
   /// What there is is kept: Bluetooth stays once it is linked.
   void _cancelJoining() => unawaited(
@@ -494,6 +594,64 @@ class _DesktopLibraryPageState extends State<DesktopLibraryPage> {
         ? _connection.disconnect()
         : _connection.disconnectWifi(),
   );
+}
+
+/// A card in the middle of the photos, which are blurred behind it. A click
+/// beside it closes it as its button does, unless it must be answered
+/// ([onClose] null).
+class _OverPhotos extends StatelessWidget {
+  const new({required this.child, this.onClose});
+
+  final Widget child;
+  final VoidCallback? onClose;
+
+  @override
+  Widget build(BuildContext context) {
+    final onClose = this.onClose;
+    return BlockSemantics(
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          ClipRect(
+            child: BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+              child: GestureDetector(
+                key: const Key('library-behind-card'),
+                behavior: HitTestBehavior.opaque,
+                excludeFromSemantics: true,
+                onTap: onClose,
+                child: ColoredBox(
+                  color: GrColors.of(context).bg.withValues(alpha: .45),
+                ),
+              ),
+            ),
+          ),
+          Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 600),
+              child: Stack(
+                children: [
+                  child,
+                  if (onClose != null)
+                    PositionedDirectional(
+                      top: 30,
+                      end: 30,
+                      child: DesktopIconButton(
+                        key: const Key('library-card-close'),
+                        icon: Icons.close_rounded,
+                        tooltip: MaterialLocalizations.of(context)
+                            .closeButtonTooltip,
+                        onPressed: onClose,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 class _Reading extends StatelessWidget {

@@ -147,12 +147,13 @@ typedef DesktopMenuOpener = void Function({Offset? at});
 /// A menu of [actions], the ones there are when it is shown. A control its
 /// [builder] draws opens it, or with [onSecondaryClick] a right click, or a
 /// click with Ctrl, anywhere on what that draws.
-class DesktopActionMenu extends StatelessWidget {
+class DesktopActionMenu extends StatefulWidget {
   const new({
     required this.actions,
     required this.builder,
     super.key,
     this.onSecondaryClick = false,
+    this.onShown,
   });
 
   final List<DesktopMenuAction> actions;
@@ -162,15 +163,63 @@ class DesktopActionMenu extends StatelessWidget {
   /// to leave alone.
   final bool onSecondaryClick;
 
+  /// The menu opened, or closed.
+  final ValueChanged<bool>? onShown;
+
+  @override
+  State<DesktopActionMenu> createState() => _DesktopActionMenuState();
+}
+
+class _DesktopActionMenuState extends State<DesktopActionMenu> {
+  final _menu = MenuController();
+
+  void _open({Offset? at}) {
+    if (at != null) {
+      final box = context.findRenderObject()! as RenderBox;
+      _menu.open(position: box.globalToLocal(at));
+    } else if (_menu.isOpen) {
+      _menu.close();
+    } else {
+      _menu.open();
+    }
+  }
+
+  void _onPointerDown(PointerDownEvent down) {
+    if (down.buttons == kSecondaryButton ||
+        HardwareKeyboard.instance.isControlPressed) {
+      _open(at: down.position);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    final child = widget.builder(context, _open);
+    return Stack(
+      fit: StackFit.passthrough,
+      children: [
+        if (widget.onSecondaryClick)
+          Listener(onPointerDown: _onPointerDown, child: child)
+        else
+          child,
+        // Over the child, not around it: a click on what an anchor is around
+        // counts as one in the menu and leaves it open.
+        Positioned.fill(child: IgnorePointer(child: _anchor(context))),
+      ],
+    );
+  }
+
+  Widget _anchor(BuildContext context) {
     final c = GrColors.of(context);
+    final actions = widget.actions;
     final first = actions.indexWhere((a) => a.onSelected != null);
     return MenuAnchor(
+      controller: _menu,
       alignmentOffset: const Offset(0, 4),
       // A click beside the menu only closes it.
       consumeOutsideTap: true,
       style: _menuStyle(c),
+      onOpen: () => widget.onShown?.call(true),
+      onClose: () => widget.onShown?.call(false),
       menuChildren: [
         for (final (i, action) in actions.indexed)
           MenuItemButton(
@@ -184,30 +233,7 @@ class DesktopActionMenu extends StatelessWidget {
             ),
           ),
       ],
-      builder: (context, menu, _) {
-        void open({Offset? at}) {
-          if (at != null) {
-            final box = context.findRenderObject()! as RenderBox;
-            menu.open(position: box.globalToLocal(at));
-          } else if (menu.isOpen) {
-            menu.close();
-          } else {
-            menu.open();
-          }
-        }
-
-        final child = builder(context, open);
-        if (!onSecondaryClick) return child;
-        return Listener(
-          onPointerDown: (down) {
-            if (down.buttons == kSecondaryButton ||
-                HardwareKeyboard.instance.isControlPressed) {
-              open(at: down.position);
-            }
-          },
-          child: child,
-        );
-      },
+      child: const SizedBox.expand(),
     );
   }
 }

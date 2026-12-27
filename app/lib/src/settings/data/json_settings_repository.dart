@@ -28,6 +28,7 @@ final class JsonSettingsRepository implements SettingsRepository {
   static const _saveFolderKey = 'saveFolder';
   static const _thumbnailSizeKey = 'thumbnailSize';
   static const _shotDetailsShownKey = 'shotDetailsShown';
+  static const _shotDetailsWidthKey = 'shotDetailsWidth';
   static const _askBeforeOfflineKey = 'askBeforeOffline';
 
   @override
@@ -39,6 +40,7 @@ final class JsonSettingsRepository implements SettingsRepository {
     final albumName = json[_albumNameKey];
     final thumbnailSize = json[_thumbnailSizeKey];
     final shotDetailsShown = json[_shotDetailsShownKey];
+    final shotDetailsWidth = json[_shotDetailsWidthKey];
     final askBeforeOffline = json[_askBeforeOfflineKey];
     return const Settings().copyWith(
       theme: AppTheme.values.asNameMap()[json[_themeKey]],
@@ -58,6 +60,9 @@ final class JsonSettingsRepository implements SettingsRepository {
                 .toDouble()
           : null,
       shotDetailsShown: shotDetailsShown is bool ? shotDetailsShown : null,
+      shotDetailsWidth: shotDetailsWidth is num
+          ? shotDetailsWidth.toDouble()
+          : null,
       askBeforeOffline: askBeforeOffline is bool ? askBeforeOffline : null,
     );
   }
@@ -84,6 +89,7 @@ final class JsonSettingsRepository implements SettingsRepository {
         _saveFolderKey: {'id': id, 'name': name},
       _thumbnailSizeKey: ?settings.thumbnailSize,
       _shotDetailsShownKey: ?settings.shotDetailsShown,
+      _shotDetailsWidthKey: ?settings.shotDetailsWidth,
       _askBeforeOfflineKey: ?settings.askBeforeOffline,
     };
     return _file.save(() => snapshot);

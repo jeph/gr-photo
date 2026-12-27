@@ -29,6 +29,7 @@ Future<TestApp> _open(
   Size size = const Size(1280, 800),
   ShootMode shootMode = ShootMode.remote,
   DesktopPage page = DesktopPage.library,
+  WifiNetworkControl Function(WifiNetworkControl camera)? wifi,
 }) async {
   final app = (await tester.runAsync(
     () => createTestApp(
@@ -40,6 +41,7 @@ Future<TestApp> _open(
       ),
       saveCamera: true,
       computerStaysOnline: staysOnline,
+      wifi: wifi,
       sessionOptions: const GrSessionOptions(joinTimeout: Duration(seconds: 2)),
     ),
   ))!;
@@ -49,11 +51,12 @@ Future<TestApp> _open(
   return app;
 }
 
-/// The Wi-Fi of a Mac on which it is turned off.
-final class _WifiOff implements WifiNetworkControl {
-  new(this._camera);
+/// The Wi-Fi of a Mac whose every join fails with [_error].
+final class _FailingWifi implements WifiNetworkControl {
+  new(this._camera, this._error);
 
   final WifiNetworkControl _camera;
+  final Exception _error;
   int joins = 0;
 
   @override
@@ -65,7 +68,7 @@ final class _WifiOff implements WifiNetworkControl {
     bool approved = false,
   }) async {
     joins++;
-    throw WifiUnavailable.off;
+    throw _error;
   }
 
   @override
@@ -130,7 +133,7 @@ void main() {
     await _expectNoJoin(tester, app);
     expect(app.models.desktopNavigation.page, DesktopPage.library);
     expect(find.byType(DesktopShotCell), findsWidgets);
-    expect(find.byType(DesktopNotConnected), findsOneWidget);
+    expect(_key('library-connect'), findsOneWidget);
 
     await _click(tester, 'sidebar-library');
     await pumpUntilFound(tester, _question);
@@ -154,9 +157,9 @@ void main() {
     expect(find.byType(DesktopShotCell), findsWidgets);
     expect(app.models.settings.askBeforeOffline, isTrue);
 
-    await _click(tester, 'page-connect');
+    await _click(tester, 'library-connect');
     await _until(tester, app, ConnectionStatus.connected);
-    expect(find.byType(DesktopNotConnected), findsNothing);
+    expect(_key('library-connect'), findsNothing);
     await app.dispose();
   }, variant: onMac);
 
@@ -363,13 +366,13 @@ void main() {
 
   testWidgets("a Mac whose Wi-Fi is off is not said to be on the user's "
       'network', (tester) async {
-    late final _WifiOff wifi;
+    late final _FailingWifi wifi;
     final app = (await tester.runAsync(
       () => createTestApp(
         config: const FakeCameraConfig(bonded: true),
         saveCamera: true,
         computerStaysOnline: false,
-        wifi: (camera) => wifi = _WifiOff(camera),
+        wifi: (camera) => wifi = _FailingWifi(camera, WifiUnavailable.off),
       ),
     ))!;
     await app.pumpDesktop(tester);
@@ -390,13 +393,12 @@ void main() {
       tester,
       staysOnline: true,
       page: DesktopPage.settings,
+      wifi: (camera) => _FailingWifi(camera, Exception('no network')),
     );
-    app.camera
-      ..computerNetwork = const ComputerNetwork(
-        staysOnline: true,
-        addressConflict: true,
-      )
-      ..dropWifi(recoverable: false);
+    app.camera.computerNetwork = const ComputerNetwork(
+      staysOnline: true,
+      addressConflict: true,
+    );
     await _click(tester, 'sidebar-library');
     await pumpUntilFound(
       tester,

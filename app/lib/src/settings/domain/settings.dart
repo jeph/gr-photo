@@ -65,6 +65,7 @@ final class Settings {
     this.saveFolder,
     this.thumbnailSize,
     this.shotDetailsShown,
+    this.shotDetailsWidth,
     this.askBeforeOffline,
   });
 
@@ -78,6 +79,7 @@ final class Settings {
   final SaveFolder? saveFolder;
   final double? thumbnailSize;
   final bool? shotDetailsShown;
+  final double? shotDetailsWidth;
   final bool? askBeforeOffline;
 
   /// Settings that can be null are functions, so that they can be set to
@@ -93,6 +95,7 @@ final class Settings {
     SaveFolder? Function()? saveFolder,
     double? thumbnailSize,
     bool? shotDetailsShown,
+    double? shotDetailsWidth,
     bool? askBeforeOffline,
   }) => Settings(
     theme: theme ?? this.theme,
@@ -105,6 +108,7 @@ final class Settings {
     saveFolder: saveFolder == null ? this.saveFolder : saveFolder(),
     thumbnailSize: thumbnailSize ?? this.thumbnailSize,
     shotDetailsShown: shotDetailsShown ?? this.shotDetailsShown,
+    shotDetailsWidth: shotDetailsWidth ?? this.shotDetailsWidth,
     askBeforeOffline: askBeforeOffline ?? this.askBeforeOffline,
   );
 }
@@ -170,6 +174,10 @@ final class SettingsController extends ChangeNotifier {
   /// grid.
   bool get shotDetailsShown => _settings.shotDetailsShown ?? true;
 
+  /// How wide those details are, in points, as the user dragged them; null
+  /// until then. The page may have less room for them.
+  double? get shotDetailsWidth => _settings.shotDetailsWidth;
+
   /// Ask before joining the camera's Wi-Fi takes a computer offline
   /// (`ConnectionController.offlineQuestion`).
   bool get askBeforeOffline => _settings.askBeforeOffline ?? true;
@@ -199,6 +207,8 @@ final class SettingsController extends ChangeNotifier {
   );
   set shotDetailsShown(bool v) =>
       _update(_settings.copyWith(shotDetailsShown: v));
+  set shotDetailsWidth(double? v) =>
+      _update(_settings.copyWith(shotDetailsWidth: v));
   set askBeforeOffline(bool v) =>
       _update(_settings.copyWith(askBeforeOffline: v));
 
