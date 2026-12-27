@@ -11,7 +11,6 @@ import 'package:grphoto/src/connection/presentation/connect_steps.dart';
 import 'package:grphoto/src/connection/presentation/desktop_connection_banner.dart';
 import 'package:grphoto/src/connection/presentation/desktop_not_connected.dart';
 import 'package:grphoto/src/connection/presentation/desktop_wifi_question.dart';
-import 'package:grphoto/src/downloads/domain/save_destination.dart';
 import 'package:grphoto/src/library/domain/library_model.dart';
 import 'package:grphoto/src/library/domain/shot.dart';
 import 'package:grphoto/src/library/domain/shot_selection.dart';
@@ -65,7 +64,6 @@ class _DesktopLibraryPageState extends State<DesktopLibraryPage> {
 
   /// Those, the same list for as long as they are the same shots.
   List<Shot> _onlyShots = const [];
-  ShotFiles _files = ShotFiles.both;
 
   /// While the slider is dragged; the settings keep where it is let go.
   double? _draggedSize;
@@ -357,12 +355,6 @@ class _DesktopLibraryPageState extends State<DesktopLibraryPage> {
     }
   }
 
-  void _download(List<Shot> chosen, ShotFiles files) {
-    final serial = _library.model.serial;
-    if (serial == null) return;
-    unawaited(_library.engine.enqueue(serial, chosen, kinds: files.kinds));
-  }
-
   @override
   Widget build(BuildContext context) => DesktopShortcuts(
     bindings: {
@@ -420,8 +412,6 @@ class _DesktopLibraryPageState extends State<DesktopLibraryPage> {
     final infoShown = view == _View.split
         ? _settings.shotDetailsShown
         : _infoShown && !_comparing;
-    // A choice made for other shots must not leave these out unasked.
-    final files = hasBothKinds(chosen) ? _files : ShotFiles.both;
     return DesktopScaffold(
       title: l10n.cameraBarLibrary,
       tools: [
@@ -443,12 +433,11 @@ class _DesktopLibraryPageState extends State<DesktopLibraryPage> {
             // The widest it usually is.
             like: DesktopButton.primary(
               icon: Icons.download_rounded,
-              label: l10n.libraryDesktopDownloadCount(
-                formatCount(context, 999),
-              ),
+              label: l10n.libraryDesktopDownloadCount(formatCount(context, 99)),
+              trailingIcon: Icons.expand_more_rounded,
               onPressed: null,
             ),
-            child: _downloadButton(context, serial, chosen, files),
+            child: _downloadButton(context, serial, chosen),
           ),
         ],
       ],
@@ -484,9 +473,7 @@ class _DesktopLibraryPageState extends State<DesktopLibraryPage> {
               serial: serial,
               shots: chosen,
               current: _selection.current,
-              files: files,
               onlySelected: _onlySelected,
-              onFiles: (files) => setState(() => _files = files),
               onOnlySelected: _toggleOnlySelected,
               onShow: _showChosen,
               onRemove: _remove,
@@ -639,39 +626,24 @@ class _DesktopLibraryPageState extends State<DesktopLibraryPage> {
     BuildContext context,
     String serial,
     List<Shot> chosen,
-    ShotFiles files,
   ) {
     const key = Key('library-download');
-    final l10n = context.l10n;
-    final current = _selection.current;
-    if (chosen.isEmpty && current != null) {
-      return DesktopShotDownloadButton(key: key, serial: serial, shot: current);
-    }
-    if (chosen.isEmpty) {
-      return DesktopButton.primary(
+    if (chosen.isNotEmpty) {
+      return DesktopShotsDownloadButton(
         key: key,
-        icon: Icons.download_rounded,
-        label: l10n.viewerDownload,
-        onPressed: null,
+        serial: serial,
+        shots: chosen,
       );
     }
-    final folder = switch (_library.engine.destination()) {
-      SaveToAlbum(:final name) => l10n.settingsDesktopPicturesFolder(name),
-      SaveFolder(:final name) => name,
-    };
-    final count = formatCount(context, chosen.length);
-    return Tooltip(
-      message: l10n.libraryDesktopSavesTo(folder),
-      waitDuration: const Duration(milliseconds: 600),
-      excludeFromSemantics: true,
-      child: DesktopButton.primary(
-        key: key,
-        icon: Icons.download_rounded,
-        label: l10n.libraryDesktopDownloadCount(count),
-        onPressed: files.of(chosen).isEmpty
-            ? null
-            : () => _download(chosen, files),
-      ),
+    final current = _selection.current;
+    if (current != null) {
+      return DesktopShotDownloadButton(key: key, serial: serial, shot: current);
+    }
+    return DesktopButton.primary(
+      key: key,
+      icon: Icons.download_rounded,
+      label: context.l10n.viewerDownload,
+      onPressed: null,
     );
   }
 
@@ -836,17 +808,8 @@ class _DesktopLibraryPageState extends State<DesktopLibraryPage> {
         ),
       if (chosen.length == 1)
         ...shotDownloadCommands(context, _library, serial, chosen.single)
-      else if (!hasBothKinds(chosen))
-        DesktopMenuAction(
-          label: l10n.viewerDownload,
-          onSelected: () => _download(chosen, .both),
-        )
       else
-        for (final files in ShotFiles.values)
-          DesktopMenuAction(
-            label: l10n.libraryDesktopDownloadKind(files.label(l10n)),
-            onSelected: () => _download(chosen, files),
-          ),
+        ...shotsDownloadCommands(context, _library, serial, chosen),
     ];
   }
 

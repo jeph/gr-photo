@@ -1565,10 +1565,6 @@
   "@libraryDeselectAll": {
     "description": "Button in the selection bar, once every shot the grid shows is selected, that leaves every shot out of the selection."
   },
-  "libraryDesktopBoth": "Both",
-  "@libraryDesktopBoth": {
-    "description": "One of three choices side by side, after JPEG and RAW: download both files of each shot. Short."
-  },
   "libraryDesktopClear": "Clear",
   "@libraryDesktopClear": {
     "description": "Mac only. Button at the end of the bar with the selected photos: selects none of them any more. It deletes nothing, and the word must not sound as if it did. As short as possible."
@@ -1581,9 +1577,13 @@
   "@libraryDesktopDeselect": {
     "description": "Mac only. Takes a photo out of the selected ones, under one that is compared with others, on one in the bar with the selected photos and in the menu of a right click. It stays on the camera."
   },
+  "libraryDesktopDownloadAll": "Download all",
+  "@libraryDesktopDownloadAll": {
+    "description": "In the right-click menu of the shots chosen on the Mac: downloads every file they have, after a command for each kind."
+  },
   "libraryDesktopDownloadCount": "Download {count}",
   "@libraryDesktopDownloadCount": {
-    "description": "Button in the Library toolbar on the Mac: downloads the shots chosen.",
+    "description": "Button in the Library toolbar on the Mac: downloads the shots chosen. When they have files of several kinds it opens a menu of which.",
     "placeholders": {
       "count": {
         "type": "String",
@@ -1727,7 +1727,7 @@
   },
   "libraryFilterAll": "All",
   "@libraryFilterAll": {
-    "description": "Filter chip that shows every shot."
+    "description": "Filter chip that shows every shot. Also in the Mac's menu of which files of the selected shots to download, after JPEG, RAW and Video: every file."
   },
   "libraryFilterEmptyBody": "No photos match this filter.",
   "@libraryFilterEmptyBody": {
@@ -1807,7 +1807,7 @@
   },
   "libraryKindNoneSelected": "None selected",
   "@libraryKindNoneSelected": {
-    "description": "Download action of the selection when no selected shot has files of its kind."
+    "description": "Download action of the selection, or on the Mac a line of its download menu, when no selected shot has files of its kind."
   },
   "libraryKindQueued": "Queued",
   "@libraryKindQueued": {

@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:grphoto/src/shared/theme/tokens.dart';
+import 'package:grphoto/src/shared/widgets/desktop_button.dart';
 import 'package:grphoto/src/shared/widgets/desktop_menu.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -105,6 +106,42 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.getRect(item), before);
     }
+  }, variant: onMac);
+
+  testWidgets('Enter held opens a menu of actions and runs none', (
+    tester,
+  ) async {
+    var runs = 0;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: grTheme(GrColors.light),
+        home: Material(
+          child: Center(
+            child: DesktopActionMenu(
+              actions: [
+                DesktopMenuAction(label: 'JPEG', onSelected: () => runs++),
+              ],
+              builder: (context, open) =>
+                  DesktopButton(label: 'Download', onPressed: open),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    for (var i = 0; i < 3; i++) {
+      await tester.sendKeyRepeatEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+      expect(find.text('JPEG'), findsOneWidget);
+    }
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.enter);
+    expect(runs, 0);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    expect(runs, 1);
   }, variant: onMac);
 
   testWidgets('Space held opens the menu and leaves it open', (tester) async {

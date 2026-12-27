@@ -58,11 +58,8 @@ class _DesktopMenuState<T> extends State<DesktopMenu<T>> {
       menuChildren: [
         if (onSelected != null)
           for (final value in values)
-            Focus(
+            _MenuItem(
               key: ValueKey(value),
-              canRequestFocus: false,
-              skipTraversal: true,
-              onKeyEvent: ignoreHeldPress,
               child: MenuItemButton(
                 autofocus: value == first,
                 style: _itemStyle(c),
@@ -89,6 +86,22 @@ class _DesktopMenuState<T> extends State<DesktopMenu<T>> {
       ),
     );
   }
+}
+
+/// The key held that opened the menu leaves it open, and what is first in it
+/// alone.
+class _MenuItem extends StatelessWidget {
+  const new({required this.child, super.key});
+
+  final MenuItemButton child;
+
+  @override
+  Widget build(BuildContext context) => Focus(
+    canRequestFocus: false,
+    skipTraversal: true,
+    onKeyEvent: ignoreHeldPress,
+    child: child,
+  );
 }
 
 /// Longer menus scroll.
@@ -127,10 +140,14 @@ final class DesktopMenuAction {
     required this.label,
     required this.onSelected,
     this.key,
+    this.detail,
     this.danger = false,
   });
 
   final String label;
+
+  /// At the end of its line.
+  final String? detail;
 
   /// Null disables it.
   final VoidCallback? onSelected;
@@ -222,20 +239,34 @@ class _DesktopActionMenuState extends State<DesktopActionMenu> {
       onClose: () => widget.onShown?.call(false),
       menuChildren: [
         for (final (i, action) in actions.indexed)
-          MenuItemButton(
-            key: action.key,
-            autofocus: i == first,
-            style: _itemStyle(c, color: action.danger ? c.danger : null),
-            onPressed: action.onSelected,
-            child: Padding(
-              padding: const EdgeInsetsDirectional.only(start: 8),
-              child: Text(action.label),
+          _MenuItem(
+            child: MenuItemButton(
+              key: action.key,
+              autofocus: i == first,
+              style: _itemStyle(c, color: action.danger ? c.danger : null),
+              onPressed: action.onSelected,
+              trailingIcon: action.detail == null ? null : _detail(c, action),
+              child: Padding(
+                padding: const EdgeInsetsDirectional.only(start: 8),
+                child: Text(action.label),
+              ),
             ),
           ),
       ],
       child: const SizedBox.expand(),
     );
   }
+
+  static Widget _detail(GrColors c, DesktopMenuAction action) => Padding(
+    padding: const EdgeInsetsDirectional.only(start: 20),
+    child: Text(
+      action.detail!,
+      style: TextStyle(
+        fontSize: 12,
+        color: action.onSelected == null ? c.t3 : c.t2,
+      ),
+    ),
+  );
 }
 
 /// A setting as a row of a `DesktopCard`: its [title], the value chosen and

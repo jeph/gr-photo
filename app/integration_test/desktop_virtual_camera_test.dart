@@ -148,7 +148,7 @@ Future<void> _libraryAsksToJoin(WidgetTester tester) async {
 }
 
 /// The newest shots are a JPEG and a DNG, downloaded one by one; the two after
-/// them together.
+/// them, one of which has both, together.
 Future<void> _download(WidgetTester tester) async {
   Future<void> marked(int index) => pumpUntil(
     tester,
@@ -174,6 +174,7 @@ Future<void> _download(WidgetTester tester) async {
     physicalKey: PhysicalKeyboardKey.shiftLeft,
   );
   await tapWhenShown(tester, const Key('library-download'));
+  await tapWhenShown(tester, const Key('download-all'));
   await marked(2);
   await marked(3);
 }

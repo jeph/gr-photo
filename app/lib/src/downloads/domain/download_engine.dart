@@ -236,6 +236,13 @@ final class DownloadEngine extends ChangeNotifier {
   bool isFileQueued(String serial, CameraFile f) =>
       _jobs.any((j) => j.active && j.serial == serial && j.files.contains(f));
 
+  /// Every file of [serial]'s camera that is waiting or downloading, to look
+  /// many up in.
+  Set<CameraFile> queuedFiles(String serial) => {
+    for (final j in _jobs)
+      if (j.active && j.serial == serial) ...j.files,
+  };
+
   DownloadJob? jobFor(String serial, Shot shot) {
     for (final j in _jobs) {
       if (j.serial == serial && j.shot.key == shot.key) return j;

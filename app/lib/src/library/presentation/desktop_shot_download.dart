@@ -2,42 +2,54 @@ import 'dart:async';
 
 import 'package:gr_camera/gr_camera.dart';
 import 'package:grphoto/l10n/l10n.dart';
+import 'package:grphoto/src/downloads/domain/save_destination.dart';
 import 'package:grphoto/src/library/domain/shot.dart';
 import 'package:grphoto/src/library/presentation/library_context.dart';
 import 'package:grphoto/src/library/presentation/shot_download.dart';
+import 'package:grphoto/src/shared/format/format.dart';
 import 'package:grphoto/src/shared/scope.dart';
 import 'package:grphoto/src/shared/widgets/desktop_button.dart';
 import 'package:grphoto/src/shared/widgets/desktop_menu.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Which files of several shots to download. A movie has only its own, which
-/// comes with every answer.
+/// Which files of several shots to download, chosen as on the phone: a kind of
+/// file, or all there are.
 enum ShotFiles {
-  jpeg,
-  raw,
-  both;
+  jpeg({FileKind.jpeg}),
+  raw({FileKind.raw}),
+  movie({FileKind.movie}),
+  all({FileKind.jpeg, FileKind.raw, FileKind.movie});
+
+  new(this.kinds);
+
+  final Set<FileKind> kinds;
 
   String label(AppLocalizations l10n) => switch (this) {
     ShotFiles.jpeg => l10n.libraryFormatJpeg,
     ShotFiles.raw => l10n.libraryFormatRaw,
-    ShotFiles.both => l10n.viewerDownloadBoth,
-  };
-
-  Set<FileKind> get kinds => switch (this) {
-    ShotFiles.jpeg => const {FileKind.jpeg, FileKind.movie},
-    ShotFiles.raw => const {FileKind.raw, FileKind.movie},
-    ShotFiles.both => const {FileKind.jpeg, FileKind.raw, FileKind.movie},
+    ShotFiles.movie => l10n.libraryFormatVideo,
+    ShotFiles.all => l10n.libraryFilterAll,
   };
 
   List<CameraFile> of(List<Shot> shots) => [
     for (final s in shots)
       for (final kind in kinds) ...s.filesOf(kind),
   ];
-}
 
-/// Whether [ShotFiles] is a question for [shots]: they have both kinds.
-bool hasBothKinds(List<Shot> shots) =>
-    shots.any((s) => s.hasJpeg) && shots.any((s) => s.hasRaw);
+  /// Those of [of] that are not in [queued].
+  List<CameraFile> wanted(List<Shot> shots, Set<CameraFile> queued) => [
+    for (final f in of(shots))
+      if (!queued.contains(f)) f,
+  ];
+
+  /// The answers there are for [shots]; none when all their files are of one
+  /// kind, and there is nothing to ask.
+  static List<ShotFiles> choices(List<Shot> shots) {
+    bool has(ShotFiles files) => files.of(shots).isNotEmpty;
+    final kinds = [jpeg, raw, movie].where(has).length;
+    return kinds < 2 ? const [] : [jpeg, raw, if (has(movie)) movie, all];
+  }
+}
 
 /// Downloads one shot. For a RAW+JPEG pair it opens a menu of which files.
 class DesktopShotDownloadButton extends StatelessWidget {
@@ -59,48 +71,147 @@ class DesktopShotDownloadButton extends StatelessWidget {
           serial: serial,
           shot: shot,
         );
-        Widget button(VoidCallback? onPressed, {bool opensMenu = false}) =>
-            DesktopButton.primary(
-              icon: download.icon,
-              label: download.label,
-              trailingIcon: opensMenu ? Icons.expand_more_rounded : null,
-              onPressed: onPressed,
-            );
-        if (!shot.isPair) {
-          return button(download.starter(choose: () => Future.syncValue(null)));
-        }
-        return DesktopMenu<DownloadChoice>(
-          values: _choices(context, library, serial, shot),
-          selected: null,
-          labelOf: (c) => [c.label, ?c.detail].join(' · '),
-          onSelected: (c) =>
-              unawaited(engine.enqueueFiles(serial, shot, c.wanted)),
-          builder: (context, open) => button(
-            download.starter(choose: () async => open?.call()),
-            opensMenu: true,
-          ),
+        return _DownloadButton(
+          icon: download.icon,
+          label: download.label,
+          choices: [
+            if (shot.isPair)
+              for (final choice in downloadChoices(
+                context,
+                engine: engine,
+                model: library.model,
+                serial: serial,
+                shot: shot,
+              ))
+                DesktopMenuAction(
+                  label: choice.label,
+                  detail: choice.detail,
+                  onSelected: choice.wanted.isEmpty
+                      ? null
+                      : () => unawaited(
+                          engine.enqueueFiles(serial, shot, choice.wanted),
+                        ),
+                ),
+          ],
+          starter: (choose) => download.starter(choose: choose),
         );
       },
     );
   }
 }
 
-/// The answers for a pair that leave something to download.
-List<DownloadChoice> _choices(
-  BuildContext context,
-  LibraryContext library,
-  String serial,
-  Shot shot,
-) => [
-  for (final choice in downloadChoices(
-    context,
-    engine: library.engine,
-    model: library.model,
-    serial: serial,
-    shot: shot,
-  ))
-    if (choice.wanted.isNotEmpty) choice,
-];
+/// Downloads several shots. When they have files of more than one kind it
+/// opens a menu of which, each with how many files that is.
+class DesktopShotsDownloadButton extends StatelessWidget {
+  const new({required this.serial, required this.shots, super.key});
+
+  final String serial;
+  final List<Shot> shots;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final library = Provided.of<LibraryContext>(context);
+    final engine = library.engine;
+    return ListenableBuilder(
+      listenable: Listenable.merge([engine, library.model]),
+      builder: (context, _) {
+        final queued = engine.queuedFiles(serial);
+        final choices = [
+          for (final files in ShotFiles.choices(shots))
+            _choice(context, library, files, queued),
+        ];
+        final done = choices.isEmpty
+            ? ShotFiles.all.wanted(shots, queued).isEmpty
+            : choices.every((c) => c.onSelected == null);
+        final folder = switch (engine.destination()) {
+          SaveToAlbum(:final name) => l10n.settingsDesktopPicturesFolder(name),
+          SaveFolder(:final name) => name,
+        };
+        return Tooltip(
+          message: l10n.libraryDesktopSavesTo(folder),
+          waitDuration: const Duration(milliseconds: 600),
+          excludeFromSemantics: true,
+          child: _DownloadButton(
+            icon: Icons.download_rounded,
+            label: l10n.libraryDesktopDownloadCount(
+              formatCount(context, shots.length),
+            ),
+            choices: choices,
+            starter: (choose) => done
+                ? null
+                : choices.isEmpty
+                ? () => unawaited(engine.enqueue(serial, shots))
+                : choose,
+          ),
+        );
+      },
+    );
+  }
+
+  /// With how many files that is, as under the phone's buttons:
+  /// '3 files · 24 MB'.
+  DesktopMenuAction _choice(
+    BuildContext context,
+    LibraryContext library,
+    ShotFiles files,
+    Set<CameraFile> queued,
+  ) {
+    final l10n = context.l10n;
+    final key = Key('download-${files.name}');
+    final wanted = files.wanted(shots, queued);
+    if (wanted.isEmpty) {
+      return DesktopMenuAction(
+        key: key,
+        label: files.label(l10n),
+        detail: files.of(shots).isEmpty
+            ? l10n.libraryKindNoneSelected
+            : l10n.libraryKindQueued,
+        onSelected: null,
+      );
+    }
+    final bytes = library.model.sizeOf(wanted);
+    return DesktopMenuAction(
+      key: key,
+      label: files.label(l10n),
+      detail: [
+        l10n.libraryFileCount(wanted.length),
+        if (bytes != null) formatBytes(context, bytes),
+      ].join(' · '),
+      onSelected: () =>
+          unawaited(library.engine.enqueue(serial, shots, kinds: files.kinds)),
+    );
+  }
+}
+
+/// The button of both, with a menu of [choices] when there are any.
+class _DownloadButton extends StatelessWidget {
+  const new({
+    required this.icon,
+    required this.label,
+    required this.choices,
+    required this.starter,
+  });
+
+  final IconData icon;
+  final String label;
+  final List<DesktopMenuAction> choices;
+
+  /// What a press does, which is given how to open the menu; null disables
+  /// the button.
+  final VoidCallback? Function(Future<void> Function() choose) starter;
+
+  @override
+  Widget build(BuildContext context) => DesktopActionMenu(
+    actions: choices,
+    builder: (context, open) => DesktopButton.primary(
+      icon: icon,
+      label: label,
+      trailingIcon: choices.isEmpty ? null : Icons.expand_more_rounded,
+      onPressed: starter(() async => open()),
+    ),
+  );
+}
 
 /// How the menu of a right click on [shot] downloads it. A submenu would hide
 /// which files a pair has, so each answer is a command.
@@ -113,13 +224,20 @@ List<DesktopMenuAction> shotDownloadCommands(
   final l10n = context.l10n;
   if (shot.isPair) {
     return [
-      for (final choice in _choices(context, library, serial, shot))
-        DesktopMenuAction(
-          label: l10n.libraryDesktopDownloadKind(choice.label),
-          onSelected: () => unawaited(
-            library.engine.enqueueFiles(serial, shot, choice.wanted),
+      for (final choice in downloadChoices(
+        context,
+        engine: library.engine,
+        model: library.model,
+        serial: serial,
+        shot: shot,
+      ))
+        if (choice.wanted.isNotEmpty)
+          DesktopMenuAction(
+            label: l10n.libraryDesktopDownloadKind(choice.label),
+            onSelected: () => unawaited(
+              library.engine.enqueueFiles(serial, shot, choice.wanted),
+            ),
           ),
-        ),
     ];
   }
   final download = ShotDownload.of(
@@ -131,5 +249,29 @@ List<DesktopMenuAction> shotDownloadCommands(
   return [
     if (download.starter(choose: () => Future.syncValue(null)) case final run?)
       DesktopMenuAction(label: download.label, onSelected: run),
+  ];
+}
+
+/// The same for several [shots].
+List<DesktopMenuAction> shotsDownloadCommands(
+  BuildContext context,
+  LibraryContext library,
+  String serial,
+  List<Shot> shots,
+) {
+  final l10n = context.l10n;
+  final engine = library.engine;
+  final queued = engine.queuedFiles(serial);
+  final choices = ShotFiles.choices(shots);
+  return [
+    for (final files in choices.isEmpty ? [ShotFiles.all] : choices)
+      if (files.wanted(shots, queued).isNotEmpty)
+        DesktopMenuAction(
+          label: files == ShotFiles.all
+              ? l10n.libraryDesktopDownloadAll
+              : l10n.libraryDesktopDownloadKind(files.label(l10n)),
+          onSelected: () =>
+              unawaited(engine.enqueue(serial, shots, kinds: files.kinds)),
+        ),
   ];
 }

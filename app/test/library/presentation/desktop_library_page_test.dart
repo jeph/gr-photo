@@ -148,8 +148,32 @@ Finder _inTray(int n) => find.descendant(
   matching: find.bySemanticsLabel(RegExp(_name(n))),
 );
 
-Finder _inTrayFiles(String label) =>
-    find.descendant(of: _key('tray-files'), matching: find.text(label));
+/// The line of the open menu that starts with [label].
+Finder _menuItem(String label) => find.widgetWithText(MenuItemButton, label);
+
+Future<void> _openDownloadMenu(WidgetTester tester) async {
+  await tester.tap(_key('library-download'));
+  await pumpRounds(tester, 10);
+}
+
+/// The lines of the open menu, with what is at their end; those that can't be
+/// chosen in brackets.
+List<String> _menu(WidgetTester tester) => [
+  for (final item in find.byType(MenuItemButton).evaluate())
+    switch ([
+      for (final text
+          in find
+              .descendant(
+                of: find.byElementPredicate((e) => e == item),
+                matching: find.byType(Text),
+              )
+              .evaluate())
+        (text.widget as Text).data!,
+    ].join(' ')) {
+      final line when (item.widget as MenuItemButton).enabled => line,
+      final line => '($line)',
+    },
+];
 
 /// Clicks a button of the tray, once that has slid open.
 Future<void> _tapTray(WidgetTester tester, String key) async {
@@ -505,8 +529,8 @@ void main() {
     await app.dispose();
   }, variant: onMac);
 
-  testWidgets('several shots download the files chosen in the tray, the same '
-      'in every view', (tester) async {
+  testWidgets('several shots with files of more than one kind ask which to '
+      'download, and say how many of each', (tester) async {
     final app = await _open(tester, [_movie(3), ..._pair(2), _jpeg(1)]);
     await _press(tester, LogicalKeyboardKey.keyA, holding: _cmd);
     await pumpUntilFound(tester, find.textContaining('4 files · '));
@@ -516,52 +540,69 @@ void main() {
       ),
       findsOneWidget,
     );
-    await tester.tap(_inTrayFiles('RAW'));
-    await pumpRounds(tester, 1);
-    expect(find.textContaining('2 files'), findsOneWidget);
-    await tester.tap(_key('library-download'));
-    await _saved(tester, app, 2);
-    expect(
-      [for (final s in app.media.shots) ...s.names],
-      ['${_name(3)}.MOV', '${_name(2)}.DNG'],
-    );
+    await _openDownloadMenu(tester);
+    expect(app.media.shots, isEmpty);
+    expect(_menu(tester), [
+      startsWith('JPEG 2 files · '),
+      startsWith('RAW 1 file · '),
+      startsWith('Video 1 file · '),
+      startsWith('All 4 files · '),
+    ]);
+    await tester.tap(_menuItem('RAW'));
+    await _saved(tester, app, 1);
+    expect(app.media.shots.single.names, ['${_name(2)}.DNG']);
+    expect(_chosen(tester), [3, 2, 1]);
 
     await _press(tester, LogicalKeyboardKey.keyG);
-    await tester.tap(_inTrayFiles('JPEG'));
-    await tester.pump();
-    await tester.tap(_key('library-download'));
-    await pumpUntil(
-      tester,
-      () => app.media.shots.any((s) => s.names.contains('${_name(1)}.JPG')),
-      reason: 'the JPEGs saved',
+    await _openDownloadMenu(tester);
+    await tester.tap(_menuItem('All'));
+    await _saved(tester, app, 4);
+    expect(
+      {for (final s in app.media.shots.skip(1)) ...s.names},
+      {
+        '${_name(3)}.MOV',
+        '${_name(2)}.JPG',
+        '${_name(2)}.DNG',
+        '${_name(1)}.JPG',
+      },
     );
     await app.dispose();
   }, variant: onMac);
 
-  testWidgets('a choice of JPEG for some shots does not leave a RAW out of '
-      'others', (tester) async {
-    final app = await _open(tester, [
-      FakePhoto('100RICOH', '${_name(4)}.DNG', _taken(4)),
-      _movie(3),
-      _jpeg(2),
-      _jpeg(1),
-    ]);
+  testWidgets('what the shots chosen have none of, or is queued, can not be '
+      'chosen', (tester) async {
+    final app = await _open(tester, [_movie(2), _jpeg(1)]);
     await _press(tester, LogicalKeyboardKey.keyA, holding: _cmd);
-    await pumpRounds(tester, 5);
-    await tester.tap(_inTrayFiles('JPEG'));
-    await tester.pump();
-    expect(find.textContaining('3 files'), findsOneWidget);
+    await pumpUntilFound(tester, find.textContaining('2 files · '));
+    final saving = Completer<void>();
+    app.media.gate = saving;
+    await _openDownloadMenu(tester);
+    expect(_menu(tester)[1], '(RAW None selected)');
+    await tester.tap(_menuItem('JPEG'));
+    await pumpRounds(tester, 10);
 
-    await _tapTray(tester, 'tray-clear');
-    await _click(tester, _cell(4));
-    await _click(tester, _cell(3), holding: _shift);
-    expect(find.textContaining('2 files'), findsOneWidget);
-    await tester.tap(_key('library-download'));
-    await _saved(tester, app, 2);
+    await _openDownloadMenu(tester);
+    expect(_menu(tester), [
+      '(JPEG Queued)',
+      '(RAW None selected)',
+      startsWith('Video 1 file · '),
+      startsWith('All 1 file · '),
+    ]);
+    await tester.tap(_menuItem('All'));
+    await pumpRounds(tester, 10);
     expect(
-      [for (final s in app.media.shots) ...s.names],
-      ['${_name(4)}.DNG', '${_name(3)}.MOV'],
+      tester
+          .widget<DesktopButton>(
+            find.descendant(
+              of: _key('library-download'),
+              matching: find.byType(DesktopButton),
+            ),
+          )
+          .onPressed,
+      isNull,
     );
+    saving.complete();
+    await _saved(tester, app, 2);
     await app.dispose();
   }, variant: onMac);
 

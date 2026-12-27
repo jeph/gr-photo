@@ -15,7 +15,6 @@ import 'package:grphoto/src/shared/scope.dart';
 import 'package:grphoto/src/shared/theme/tokens.dart';
 import 'package:grphoto/src/shared/widgets/desktop_button.dart';
 import 'package:grphoto/src/shared/widgets/desktop_pressable.dart';
-import 'package:grphoto/src/shared/widgets/desktop_segmented.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Along the lower edge of the desktop Library in each of its views: the shots
@@ -25,9 +24,7 @@ class DesktopSelectionTray extends StatefulWidget {
     required this.serial,
     required this.shots,
     required this.current,
-    required this.files,
     required this.onlySelected,
-    required this.onFiles,
     required this.onOnlySelected,
     required this.onShow,
     required this.onRemove,
@@ -46,13 +43,8 @@ class DesktopSelectionTray extends StatefulWidget {
   /// The shot looked at, which need not be chosen.
   final Shot? current;
 
-  /// Which files of them to download.
-  final ShotFiles files;
-
   /// The page shows no others.
   final bool onlySelected;
-
-  final ValueChanged<ShotFiles> onFiles;
 
   /// The count was pressed, which starts and ends [onlySelected].
   final VoidCallback onOnlySelected;
@@ -89,8 +81,7 @@ class _DesktopSelectionTrayState extends State<DesktopSelectionTray> {
   void didUpdateWidget(DesktopSelectionTray old) {
     super.didUpdateWidget(old);
     if (old.shots.length != widget.shots.length ||
-        old.shots.first != widget.shots.first ||
-        old.files != widget.files) {
+        old.shots.first != widget.shots.first) {
       _askSoon();
     }
   }
@@ -104,7 +95,7 @@ class _DesktopSelectionTrayState extends State<DesktopSelectionTray> {
   void _askSoon() {
     _timer?.cancel();
     _timer = Timer(_pause, () {
-      final files = widget.files.of(widget.shots);
+      final files = ShotFiles.all.of(widget.shots);
       if (files.length > _mostAsked) return;
       for (final f in files) {
         if (_library.model.info(f) == null) {
@@ -138,17 +129,6 @@ class _DesktopSelectionTrayState extends State<DesktopSelectionTray> {
               onRemove: widget.onRemove,
             ),
           ),
-          if (hasBothKinds(widget.shots))
-            DesktopSegmented<ShotFiles>(
-              key: const Key('tray-files'),
-              segments: [
-                DesktopSegment(ShotFiles.jpeg, label: l10n.libraryFormatJpeg),
-                DesktopSegment(ShotFiles.raw, label: l10n.libraryFormatRaw),
-                DesktopSegment(ShotFiles.both, label: l10n.libraryDesktopBoth),
-              ],
-              selected: widget.files,
-              onSelect: widget.onFiles,
-            ),
           if (widget.onCompare case final onCompare?)
             DesktopButton(
               key: const Key('tray-compare'),
@@ -222,7 +202,7 @@ class _DesktopSelectionTrayState extends State<DesktopSelectionTray> {
   Widget _size(BuildContext context) => ListenableBuilder(
     listenable: _library.model,
     builder: (context, _) {
-      final files = widget.files.of(widget.shots);
+      final files = ShotFiles.all.of(widget.shots);
       final bytes = _library.model.sizeOf(files);
       return Text(
         [
