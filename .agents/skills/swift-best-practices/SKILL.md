@@ -5,7 +5,7 @@ description: Use whenever writing or modifying Swift code.
 
 # Swift Best Practices
 
-Based on Google's [Swift style guide](https://google.github.io/swift/) and Apple's [API Design Guidelines](https://www.swift.org/documentation/api-design-guidelines/), for the native iOS code: the camera layer's plugin in `packages/gr_camera/ios`, and the app's plugins and Live Activity in `app/ios`. The small macOS runner in `app/macos` follows it too.
+Based on Google's [Swift style guide](https://google.github.io/swift/) and Apple's [API Design Guidelines](https://www.swift.org/documentation/api-design-guidelines/), for the native iOS code: the camera layer's plugin in `packages/gr_camera/ios`, and the app's plugins and Live Activity in `app/ios`. The macOS code, the small runner in `app/macos` and the plugin in `packages/gr_camera/macos`, follows it too.
 
 **`AGENTS.md` wins over this guide.** Warnings are errors in both. The code builds in Swift 5 language mode with a current compiler, so don't write code that needs Swift 6 mode. No formatter or linter runs on Swift, so match the file you are in. `tool/check.sh` doesn't compile Swift either: build the app for iOS after a change.
 

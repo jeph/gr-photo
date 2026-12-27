@@ -32,3 +32,5 @@ flutter:
         pluginClass: GrCameraPlugin
       ios:
         pluginClass: GrCameraPlugin
+      macos:
+        pluginClass: GrCameraPlugin

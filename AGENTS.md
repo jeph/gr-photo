@@ -61,7 +61,7 @@ Read the matching guide in `.agents/skills` before you write or change code:
 
 - `dart-best-practices`: any Dart code.
 - `kotlin-best-practices`: the native Android code in `app/android` and `packages/gr_camera/android`.
-- `swift-best-practices`: the native iOS code in `app/ios` and `packages/gr_camera/ios`.
+- `swift-best-practices`: the native iOS and macOS code in `app/ios`, `app/macos`, `packages/gr_camera/ios` and `packages/gr_camera/macos`.
 - `testing-best-practices`: any test, together with the guide for its language.
 
 Where a guide and this file disagree, this file wins.
