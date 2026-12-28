@@ -33,7 +33,7 @@ class DesktopShotGrid extends StatefulWidget {
     required this.gallery,
     required this.viewing,
     required this.subset,
-    required this.onOpen,
+    required this.onEnlarge,
     required this.onPointer,
     required this.commands,
     super.key,
@@ -50,7 +50,7 @@ class DesktopShotGrid extends StatefulWidget {
   final double size;
   final bool gallery;
 
-  /// One shot is shown instead of the grid. The one current after that is on
+  /// Shots are shown instead of the grid. The one current after that is on
   /// the screen again, wherever it is by then.
   final bool viewing;
 
@@ -58,7 +58,7 @@ class DesktopShotGrid extends StatefulWidget {
   /// one is on the screen again too.
   final Object? subset;
 
-  final ValueChanged<Shot> onOpen;
+  final ValueChanged<Shot> onEnlarge;
 
   /// The mouse was pressed on a shot or beside them.
   final VoidCallback onPointer;
@@ -237,10 +237,14 @@ class _DesktopShotGridState extends State<DesktopShotGrid> {
     widget.selection.toggle(shot.key);
   }
 
+  void _enlarge(Shot shot) {
+    if (!_menuShown) widget.onEnlarge(shot);
+  }
+
   void _pressAgain(Shot shot) {
     final keys = HardwareKeyboard.instance;
     if (keys.isShiftPressed || keys.isMetaPressed) return _press(shot);
-    widget.onOpen(shot);
+    widget.onEnlarge(shot);
   }
 
   void _openMenu(Shot shot, Offset at, DesktopMenuOpener open) {
@@ -372,7 +376,7 @@ class _DesktopShotGridState extends State<DesktopShotGrid> {
         onPress: () => _press(shot),
         onPressAgain: () => _pressAgain(shot),
         onPick: () => _pick(shot),
-        onOpen: () => widget.onOpen(shot),
+        onEnlarge: () => _enlarge(shot),
         onMenu: (at) => _openMenu(shot, at, open),
       );
 }
@@ -714,7 +718,7 @@ class DesktopShotCell extends StatefulWidget {
     required this.onPress,
     required this.onPressAgain,
     required this.onPick,
-    required this.onOpen,
+    required this.onEnlarge,
     required this.onMenu,
     super.key,
     this.duration,
@@ -742,8 +746,8 @@ class DesktopShotCell extends StatefulWidget {
   /// chosen, or leaves it out.
   final VoidCallback onPick;
 
-  /// For assistive technologies, which press with [onPress].
-  final VoidCallback onOpen;
+  /// The mouse button went down on [EnlargeMark].
+  final VoidCallback onEnlarge;
 
   /// A right click or one with Ctrl, at the pointer's place in the window.
   final ValueChanged<Offset> onMenu;
@@ -756,31 +760,39 @@ class DesktopShotCell extends StatefulWidget {
 }
 
 class _DesktopShotCellState extends State<DesktopShotCell> {
-  static const double _circleInset = 6;
+  static const double _markInset = 6;
 
-  /// Of the corner in which a click is one on the circle, which is smaller.
-  static const double _circleArea = 32;
+  /// Of a corner in which a click is one on the mark there, which is smaller.
+  static const double _markArea = 32;
 
   bool _hovered = false;
 
+  /// The corner [at] is in, if any, at the start or the end of the upper edge.
   /// Told from where the button goes down: a control of its own would leave
   /// the shot waiting to see whose click it is.
-  bool _onCircle(Offset at) {
+  AlignmentDirectional? _cornerAt(Offset at) {
+    if (at.dy >= _markArea) return null;
+    final width = context.size!.width;
     final rtl = Directionality.of(context) == TextDirection.rtl;
-    final x = rtl ? context.size!.width - at.dx : at.dx;
-    return x < _circleArea && at.dy < _circleArea;
+    final x = rtl ? width - at.dx : at.dx;
+    if (x < _markArea) return AlignmentDirectional.topStart;
+    if (x >= width - _markArea) return AlignmentDirectional.topEnd;
+    return null;
   }
 
   void _onDown(SerialTapDownDetails details) {
     if (details.buttons == kSecondaryButton ||
         HardwareKeyboard.instance.isControlPressed) {
       if (details.count == 1) widget.onMenu(details.globalPosition);
-    } else if (_onCircle(details.localPosition)) {
-      widget.onPick();
-    } else if (details.count == 2) {
-      widget.onPressAgain();
-    } else {
-      widget.onPress();
+      return;
+    }
+    switch (_cornerAt(details.localPosition)) {
+      case AlignmentDirectional.topStart:
+        widget.onPick();
+      case AlignmentDirectional.topEnd:
+        widget.onEnlarge();
+      default:
+        details.count == 2 ? widget.onPressAgain() : widget.onPress();
     }
   }
 
@@ -809,7 +821,8 @@ class _DesktopShotCellState extends State<DesktopShotCell> {
       button: true,
       onTap: widget.onPress,
       customSemanticsActions: {
-        CustomSemanticsAction(label: l10n.libraryDesktopOpen): widget.onOpen,
+        CustomSemanticsAction(label: l10n.libraryDesktopEnlarge):
+            widget.onEnlarge,
         CustomSemanticsAction(
           label: widget.selected
               ? l10n.libraryDesktopDeselect
@@ -874,10 +887,16 @@ class _DesktopShotCellState extends State<DesktopShotCell> {
                 if (cellBadge(c, widget.mark) case final badge?)
                   PositionedDirectional(end: 6, bottom: 6, child: badge),
                 if (widget.active) ActiveShotRing(radius: radius),
+                if (_hovered)
+                  const PositionedDirectional(
+                    end: _markInset,
+                    top: _markInset,
+                    child: EnlargeMark(size: 24),
+                  ),
                 if (cellBadge(c, pick) case final circle?)
                   PositionedDirectional(
-                    start: _circleInset,
-                    top: _circleInset,
+                    start: _markInset,
+                    top: _markInset,
                     child: circle,
                   ),
               ],

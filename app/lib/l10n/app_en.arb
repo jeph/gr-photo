@@ -1607,6 +1607,10 @@
   "@libraryDesktopDownloaded": {
     "description": "What a screen reader says after the name of a shot in the Mac Library whose files are all downloaded."
   },
+  "libraryDesktopEnlarge": "Enlarge",
+  "@libraryDesktopEnlarge": {
+    "description": "Mac only. Command of a photo or video in the Library that fills the window with it: tooltip of the button in its corner, where the key F follows in parentheses, and line of its right-click menu."
+  },
   "libraryDesktopNoLocation": "None",
   "@libraryDesktopNoLocation": {
     "description": "In the details of a photo or video, after the label Location (geotagSection): the camera saved no location with it."
@@ -1614,10 +1618,6 @@
   "libraryDesktopOnlySelected": "Show only the selected photos",
   "@libraryDesktopOnlySelected": {
     "description": "Mac only. Tooltip of the number of selected photos in the bar with them: a click shows no others in the Library."
-  },
-  "libraryDesktopOpen": "Open",
-  "@libraryDesktopOpen": {
-    "description": "Opens the photo or video chosen so that it fills the window."
   },
   "libraryDesktopPanelEmpty": "Click a photo or video to see its details.",
   "@libraryDesktopPanelEmpty": {
@@ -1662,17 +1662,9 @@
   "@libraryDesktopViewGrid": {
     "description": "Mac only. Tooltip of the button in the Library toolbar that shows the photos as small pictures of one size. The key G follows it in parentheses."
   },
-  "libraryDesktopViewPhoto": "Photo",
-  "@libraryDesktopViewPhoto": {
-    "description": "Mac only. Tooltip of the button in the Library toolbar that shows one photo as large as fits, with the others in a strip below."
-  },
   "libraryDesktopViewSplit": "Grid and photo",
   "@libraryDesktopViewSplit": {
     "description": "Mac only. Tooltip of the button in the Library toolbar that shows the small pictures of libraryDesktopViewGrid with the photo clicked large beside them. The key L follows it in parentheses."
-  },
-  "libraryDesktopWholeWindow": "Fill the window",
-  "@libraryDesktopWholeWindow": {
-    "description": "Mac only. Tooltip of the button on the photo shown large that makes it as large as the window, with nothing around it. The key F follows it in parentheses."
   },
   "libraryDurationHours": "{hours}:{minutes}:{seconds}",
   "@libraryDurationHours": {

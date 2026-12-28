@@ -8,9 +8,9 @@ import 'package:grphoto/src/app/desktop_shell.dart';
 import 'package:grphoto/src/downloads/domain/media_saver.dart';
 import 'package:grphoto/src/downloads/domain/save_destination.dart';
 import 'package:grphoto/src/library/presentation/desktop_library_page.dart';
-import 'package:grphoto/src/library/presentation/desktop_photo_view.dart';
 import 'package:grphoto/src/library/presentation/desktop_shot_grid.dart';
 import 'package:grphoto/src/library/presentation/desktop_shot_viewer.dart';
+import 'package:grphoto/src/library/presentation/desktop_whole_photo.dart';
 import 'package:grphoto/src/library/presentation/shot_cell.dart';
 import 'package:grphoto/src/settings/domain/download_album.dart';
 import 'package:grphoto/src/settings/domain/settings.dart';
@@ -194,10 +194,10 @@ Future<void> _click(WidgetTester tester, int index) async {
   await tester.pump();
 }
 
-/// Return opens the shot chosen, the arrow moves on, and Esc comes back to
+/// Return enlarges the shot chosen, the arrow moves on, and Esc comes back to
 /// the one shown last.
 Future<void> _viewer(WidgetTester tester) async {
-  final viewer = find.byType(DesktopPhotoView);
+  final viewer = find.byType(DesktopWholePhoto);
   await _click(tester, 0);
   await _press(tester, LogicalKeyboardKey.enter, PhysicalKeyboardKey.enter);
   await pumpUntil(

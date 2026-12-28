@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:gr_camera/gr_camera.dart' show GrImageSize;
 import 'package:grphoto/l10n/l10n.dart';
 import 'package:grphoto/src/library/domain/shot.dart';
@@ -77,7 +78,6 @@ class DesktopShotStage extends StatelessWidget {
     required this.playKey,
     super.key,
     this.active = true,
-    this.arrowsShown = true,
   });
 
   static const double _arrowInset = 14;
@@ -90,7 +90,6 @@ class DesktopShotStage extends StatelessWidget {
 
   /// A movie may play here; one that plays is paused when this ends.
   final bool active;
-  final bool arrowsShown;
 
   @override
   Widget build(BuildContext context) {
@@ -107,7 +106,6 @@ class DesktopShotStage extends StatelessWidget {
             key: const Key('desktop-viewer-previous'),
             icon: Icons.chevron_left_rounded,
             label: l10n.viewerDesktopPrevious,
-            shown: arrowsShown,
             onPressed: place == 0 ? null : () => selection.moveBy(-1),
           ),
         ),
@@ -119,7 +117,6 @@ class DesktopShotStage extends StatelessWidget {
             key: const Key('desktop-viewer-next'),
             icon: Icons.chevron_right_rounded,
             label: l10n.viewerDesktopNext,
-            shown: arrowsShown,
             onPressed: place == selection.shots.length - 1
                 ? null
                 : () => selection.moveBy(1),
@@ -154,7 +151,6 @@ class _Arrow extends StatelessWidget {
   const new({
     required this.icon,
     required this.label,
-    required this.shown,
     required this.onPressed,
     super.key,
   });
@@ -163,40 +159,48 @@ class _Arrow extends StatelessWidget {
 
   final IconData icon;
   final String label;
-  final bool shown;
   final VoidCallback? onPressed;
 
   @override
   Widget build(BuildContext context) => Visibility(
     visible: onPressed != null,
     child: Center(
-      child: AnimatedOpacity(
-        opacity: shown ? 1 : 0,
-        duration: const Duration(milliseconds: 200),
-        child: IgnorePointer(
-          ignoring: !shown,
-          child: DesktopPressable(
-            onPressed: onPressed,
-            label: label,
-            tooltip: label,
-            radius: _size / 2,
-            builder: (context, press) => Container(
-              width: _size,
-              height: _size,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: press.hovered
-                    ? const Color(0xE6333333)
-                    : const Color(0x99000000),
-              ),
-              // These two icons turn around by themselves from right to left.
-              child: Icon(icon, size: 24, color: Colors.white),
-            ),
+      child: DesktopPressable(
+        onPressed: onPressed,
+        label: label,
+        tooltip: label,
+        radius: _size / 2,
+        builder: (context, press) => Container(
+          width: _size,
+          height: _size,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: press.hovered
+                ? const Color(0xE6333333)
+                : const Color(0x99000000),
           ),
+          // These two icons turn around by themselves from right to left.
+          child: Icon(icon, size: 24, color: Colors.white),
         ),
       ),
     ),
   );
+}
+
+/// Left and right, and up and down, go through the shots of [selection].
+Map<ShortcutActivator, VoidCallback> arrowKeysOf(
+  BuildContext context,
+  ShotSelection selection,
+) {
+  final rtl = Directionality.of(context) == TextDirection.rtl;
+  void previous() => selection.moveBy(-1);
+  void next() => selection.moveBy(1);
+  return {
+    const SingleActivator(LogicalKeyboardKey.arrowLeft): rtl ? next : previous,
+    const SingleActivator(LogicalKeyboardKey.arrowRight): rtl ? previous : next,
+    const SingleActivator(LogicalKeyboardKey.arrowUp): previous,
+    const SingleActivator(LogicalKeyboardKey.arrowDown): next,
+  };
 }
 
 /// The shots around the current one of [selection], which stays in the middle.

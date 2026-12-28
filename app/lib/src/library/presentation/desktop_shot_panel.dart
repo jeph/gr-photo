@@ -6,7 +6,8 @@ import 'package:grphoto/src/connection/domain/connection_controller.dart';
 import 'package:grphoto/src/library/domain/library_model.dart';
 import 'package:grphoto/src/library/domain/shot.dart';
 import 'package:grphoto/src/library/domain/shot_selection.dart';
-import 'package:grphoto/src/library/presentation/desktop_photo_view.dart';
+import 'package:grphoto/src/library/presentation/desktop_pick_button.dart';
+import 'package:grphoto/src/library/presentation/desktop_shot_marks.dart';
 import 'package:grphoto/src/library/presentation/library_context.dart';
 import 'package:grphoto/src/library/presentation/shot_cell.dart';
 import 'package:grphoto/src/library/presentation/shot_facts.dart';
@@ -31,7 +32,7 @@ class DesktopShotPanel extends StatelessWidget {
   const new({
     required this.serial,
     required this.selection,
-    required this.onOpen,
+    required this.onEnlarge,
     required this.photoShown,
     required this.detailsShown,
     required this.playable,
@@ -43,8 +44,7 @@ class DesktopShotPanel extends StatelessWidget {
   /// The page rebuilds this with it.
   final ShotSelection selection;
 
-  /// Shows the shot larger.
-  final VoidCallback onOpen;
+  final VoidCallback onEnlarge;
 
   final bool photoShown;
   final bool detailsShown;
@@ -64,7 +64,7 @@ class DesktopShotPanel extends StatelessWidget {
             serial: serial,
             shot: shot,
             playable: playable,
-            onOpen: onOpen,
+            onEnlarge: onEnlarge,
           ),
           Align(
             alignment: AlignmentDirectional.centerStart,
@@ -92,19 +92,19 @@ class _NoShot extends StatelessWidget {
 }
 
 /// The shot as wide as the panel, which also plays a movie, with the button
-/// that opens it in its corner.
+/// that enlarges it in its corner.
 class _Preview extends StatelessWidget {
   const new({
     required this.serial,
     required this.shot,
     required this.playable,
-    required this.onOpen,
+    required this.onEnlarge,
   });
 
   final String serial;
   final Shot shot;
   final bool playable;
-  final VoidCallback onOpen;
+  final VoidCallback onEnlarge;
 
   @override
   Widget build(BuildContext context) {
@@ -137,7 +137,7 @@ class _Preview extends StatelessWidget {
                 PositionedDirectional(
                   top: 8,
                   end: 8,
-                  child: _OpenButton(onPressed: onOpen),
+                  child: _EnlargeButton(onPressed: onEnlarge),
                 ),
               ],
             ),
@@ -157,7 +157,7 @@ class _Preview extends StatelessWidget {
 
   Widget _photo() => GestureDetector(
     excludeFromSemantics: true,
-    onDoubleTap: onOpen,
+    onDoubleTap: onEnlarge,
     child: LayoutBuilder(
       builder: (context, box) => CameraImage(
         serial: serial,
@@ -182,35 +182,21 @@ class _Preview extends StatelessWidget {
   }
 }
 
-class _OpenButton extends StatelessWidget {
+class _EnlargeButton extends StatelessWidget {
   const new({required this.onPressed});
 
   final VoidCallback onPressed;
 
   @override
   Widget build(BuildContext context) {
-    final label = context.l10n.libraryDesktopOpen;
+    final label = context.l10n.libraryDesktopEnlarge;
     return DesktopPressable(
-      key: const Key('panel-open'),
+      key: const Key('panel-enlarge'),
       onPressed: onPressed,
       label: label,
-      tooltip: label,
+      tooltip: '$label (F)',
       radius: 7,
-      builder: (context, press) => Container(
-        width: 28,
-        height: 28,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(7),
-          color: press.hovered
-              ? const Color(0xE6333333)
-              : const Color(0x99000000),
-        ),
-        child: const Icon(
-          Icons.open_in_full_rounded,
-          size: 15,
-          color: Colors.white,
-        ),
-      ),
+      builder: (context, press) => EnlargeMark(hovered: press.hovered),
     );
   }
 }

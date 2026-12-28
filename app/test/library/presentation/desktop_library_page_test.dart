@@ -11,10 +11,10 @@ import 'package:grphoto/src/connection/presentation/desktop_not_connected.dart';
 import 'package:grphoto/src/downloads/domain/media_saver.dart';
 import 'package:grphoto/src/library/domain/shot_selection.dart';
 import 'package:grphoto/src/library/presentation/desktop_library_page.dart';
-import 'package:grphoto/src/library/presentation/desktop_photo_view.dart';
 import 'package:grphoto/src/library/presentation/desktop_selection_tray.dart';
 import 'package:grphoto/src/library/presentation/desktop_shot_compare.dart';
 import 'package:grphoto/src/library/presentation/desktop_shot_grid.dart';
+import 'package:grphoto/src/library/presentation/desktop_shot_marks.dart';
 import 'package:grphoto/src/library/presentation/desktop_shot_panel.dart';
 import 'package:grphoto/src/library/presentation/desktop_shot_viewer.dart';
 import 'package:grphoto/src/library/presentation/desktop_whole_photo.dart';
@@ -26,6 +26,7 @@ import 'package:grphoto/src/settings/domain/settings.dart';
 import 'package:grphoto/src/shared/widgets/desktop_button.dart';
 import 'package:grphoto/src/shared/widgets/desktop_scaffold.dart';
 import 'package:grphoto/src/shared/widgets/desktop_sheet.dart';
+import 'package:grphoto/src/shared/widgets/window_drag_area.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../support/test_app.dart';
@@ -184,7 +185,8 @@ Future<void> _tapTray(WidgetTester tester, String key) async {
 
 Finder get _tray => find.byType(DesktopSelectionTray);
 
-Finder get _viewer => find.byType(DesktopPhotoView);
+/// The enlarged photo.
+Finder get _viewer => find.byType(DesktopWholePhoto);
 
 /// The number of the shot the viewer shows.
 int _viewed(WidgetTester tester) {
@@ -350,47 +352,51 @@ void main() {
     await app.dispose();
   }, variant: onMac);
 
-  testWidgets('a shot opens with a double click, Return or Space; the viewer '
-      'moves with keys, buttons and the strip, and gives back the shot it '
-      'showed', (tester) async {
-    final app = await _open(tester, [for (var n = 1; n <= 60; n++) _jpeg(n)]);
-    await _doubleClick(tester, _cell(59));
-    expect(_viewer, findsOneWidget);
-    expect(_viewed(tester), 59);
-    await _press(tester, _right);
-    expect(_viewed(tester), 58);
-    await _press(tester, _left, times: 3);
-    expect(_viewed(tester), 60, reason: 'stops at the first shot');
-    expect(_key('desktop-viewer-previous').hitTestable(), findsNothing);
-    await tester.tap(_key('desktop-viewer-next'));
-    await tester.pump();
-    expect(_viewed(tester), 59);
-    await tester.tap(
-      find.descendant(
-        of: _viewer,
-        matching: find.bySemanticsLabel('JPEG ${_name(57)}.JPG'),
-      ),
-    );
-    await tester.pump();
-    expect(_viewed(tester), 57);
+  testWidgets(
+    'a shot is enlarged with a double click, Return or Space; the viewer '
+    'moves with keys, buttons and the strip, and gives back the shot it '
+    'showed',
+    (tester) async {
+      final app = await _open(tester, [for (var n = 1; n <= 60; n++) _jpeg(n)]);
+      await _doubleClick(tester, _cell(59));
+      expect(_viewer, findsOneWidget);
+      expect(_viewed(tester), 59);
+      await _press(tester, _right);
+      expect(_viewed(tester), 58);
+      await _press(tester, _left, times: 3);
+      expect(_viewed(tester), 60, reason: 'stops at the first shot');
+      expect(_key('desktop-viewer-previous').hitTestable(), findsNothing);
+      await tester.tap(_key('desktop-viewer-next'));
+      await tester.pump();
+      expect(_viewed(tester), 59);
+      await tester.tap(
+        find.descendant(
+          of: _viewer,
+          matching: find.bySemanticsLabel('JPEG ${_name(57)}.JPG'),
+        ),
+      );
+      await tester.pump();
+      expect(_viewed(tester), 57);
 
-    await _press(tester, _right, times: 30);
-    await _press(tester, _esc);
-    await pumpRounds(tester, 15);
-    expect(_viewer, findsNothing);
-    expect(_active(tester), 27);
-    expect(_cell(27).hitTestable(), findsOneWidget);
-
-    for (final key in [LogicalKeyboardKey.enter, LogicalKeyboardKey.space]) {
-      await _press(tester, key);
-      await pumpRounds(tester, 15);
-      expect(_viewed(tester), 27);
-      await _press(tester, key);
+      await _press(tester, _right, times: 30);
+      await _press(tester, _esc);
       await pumpRounds(tester, 15);
       expect(_viewer, findsNothing);
-    }
-    await app.dispose();
-  }, variant: onMac);
+      expect(_active(tester), 27);
+      expect(_cell(27).hitTestable(), findsOneWidget);
+
+      for (final key in [LogicalKeyboardKey.enter, LogicalKeyboardKey.space]) {
+        await _press(tester, key);
+        await pumpRounds(tester, 15);
+        expect(_viewed(tester), 27);
+        await _press(tester, key);
+        await pumpRounds(tester, 15);
+        expect(_viewer, findsNothing);
+      }
+      await app.dispose();
+    },
+    variant: onMac,
+  );
 
   testWidgets('a double click in the viewer zooms in where it is, and out '
       'again', (tester) async {
@@ -449,6 +455,7 @@ void main() {
     await pumpUntil(tester, () => _viewed(tester) == 1, reason: 'the last');
     delete(1);
     await pumpUntilFound(tester, _key('library-empty'));
+    await pumpRounds(tester, 15);
     expect(_viewer, findsNothing);
     await app.dispose();
   }, variant: onMac);
@@ -606,14 +613,14 @@ void main() {
     await app.dispose();
   }, variant: onMac);
 
-  testWidgets('Open opens the shot clicked, whichever are chosen', (
+  testWidgets('Enlarge shows the shot clicked, whichever are chosen', (
     tester,
   ) async {
     final app = await _open(tester, [for (var n = 1; n <= 6; n++) _jpeg(n)]);
     await _press(tester, LogicalKeyboardKey.keyA, holding: _cmd);
     await tester.tap(_cell(3), buttons: kSecondaryButton);
     await pumpRounds(tester, 10);
-    await tester.tap(find.widgetWithText(MenuItemButton, 'Open'));
+    await tester.tap(find.widgetWithText(MenuItemButton, 'Enlarge'));
     await pumpRounds(tester, 15);
     expect(_viewed(tester), 3);
     await _press(tester, _esc);
@@ -621,7 +628,7 @@ void main() {
 
     await _click(tester, _cell(4), holding: _cmd);
     expect(_chosen(tester), [6, 5, 3, 2, 1]);
-    await tester.tap(_key('panel-open'));
+    await tester.tap(_key('panel-enlarge'));
     await pumpRounds(tester, 15);
     expect(_viewed(tester), 4);
     await app.dispose();
@@ -735,6 +742,16 @@ void main() {
     expect(find.byType(MenuItemButton), findsNothing);
     expect(_active(tester), 38);
 
+    // Where a click alone would enlarge the shot.
+    await openMenu();
+    await tester.tapAt(
+      tester.getTopRight(_cell(36)) + const Offset(-16, 16),
+      kind: PointerDeviceKind.mouse,
+    );
+    await pumpRounds(tester, 15);
+    expect(find.byType(MenuItemButton), findsNothing);
+    expect(_viewer, findsNothing);
+
     // Beside the shots, which alone would do nothing.
     await openMenu();
     await tester.tapAt(tester.getTopLeft(find.byType(DesktopShotGrid)));
@@ -777,7 +794,7 @@ void main() {
     await _click(tester, _cell(1));
     final settings = app.models.settings;
     final panel = find.byType(DesktopSidePanel);
-    final picture = _key('panel-open');
+    final picture = _key('panel-enlarge');
     double width() => tester.getSize(panel).width;
     expect(width(), closeTo(461, 1));
     final before = width();
@@ -861,11 +878,13 @@ void main() {
     );
     app.models.desktopNavigation.show(DesktopPage.library);
     await pumpRounds(tester, 2);
-    await tester.tap(_key('panel-open'));
+    await tester.tap(_key('panel-enlarge'));
     await pumpRounds(tester, 15);
     expect(_viewed(tester), 2);
     expect(
-      tester.widget<VideoPage>(find.byType(VideoPage)).compact,
+      tester
+          .widget<VideoPage>(find.byType(VideoPage, skipOffstage: false))
+          .compact,
       isFalse,
       reason: 'only the large one is left',
     );
@@ -1027,7 +1046,7 @@ void main() {
     await _press(tester, LogicalKeyboardKey.keyI, holding: _cmd);
     expect(settings.shotDetailsShown, isFalse);
     expect(find.byType(DesktopShotDetails), findsNothing);
-    expect(_key('panel-open'), findsOneWidget, reason: 'the photo stays');
+    expect(_key('panel-enlarge'), findsOneWidget, reason: 'the photo stays');
     await app.dispose();
   }, variant: onMac);
 
@@ -1209,30 +1228,23 @@ void main() {
     final before = places();
     for (final (key, view) in [
       (LogicalKeyboardKey.keyA, LibraryView.gallery),
-      (LogicalKeyboardKey.space, LibraryView.gallery),
       (LogicalKeyboardKey.keyG, LibraryView.grid),
-      (LogicalKeyboardKey.space, LibraryView.grid),
       (LogicalKeyboardKey.keyL, LibraryView.split),
     ]) {
       await _press(tester, key);
       await pumpRounds(tester, 3);
       expect(places(), before);
       expect(
-        _key('panel-open'),
+        _key('panel-enlarge'),
         view == LibraryView.split ? findsOneWidget : findsNothing,
       );
       expect(app.models.settings.libraryView, view);
-      expect(
-        _viewer,
-        key == LogicalKeyboardKey.space ? findsOneWidget : findsNothing,
-      );
     }
     await app.dispose();
   }, variant: onMac);
 
-  testWidgets('a filter works on the large photo as on the grid', (
-    tester,
-  ) async {
+  testWidgets('the enlarged photo goes through what the filter shows, and '
+      'gives way to the grid once that is gone', (tester) async {
     final app = await _open(tester, [
       _movie(5),
       _jpeg(4),
@@ -1240,19 +1252,9 @@ void main() {
       _jpeg(2),
       _movie(1),
     ]);
+    await _filter(tester, 'JPEG');
     await _doubleClick(tester, _cell(4));
-    await _filter(tester, 'RAW');
-    await tester.pump();
-    expect(_viewed(tester), 3);
-    await _filter(tester, 'Video');
-    await tester.pump();
-    expect(_viewed(tester), anyOf(5, 1));
-    await _press(tester, _right);
-    expect(_viewed(tester), 1);
-    await _filter(tester, 'Not downloaded');
-    await tester.pump();
-    expect(_viewed(tester), 1);
-    await _press(tester, _left);
+    await _press(tester, _right, times: 9);
     expect(_viewed(tester), 2);
 
     // A new photo joins those shown.
@@ -1265,54 +1267,52 @@ void main() {
     await _press(tester, _left, times: 9);
     expect(_viewed(tester), 6);
 
-    await _press(tester, _esc);
-    await pumpRounds(tester, 3);
-    await _filter(tester, 'JPEG');
-    await tester.pump();
-    await _press(tester, LogicalKeyboardKey.space);
     for (final n in [2, 3, 4, 6]) {
       app.camera.removePhoto(GrPhotoPath('100RICOH', '${_name(n)}.JPG'));
     }
     app.camera.removePhoto(GrPhotoPath('100RICOH', '${_name(3)}.DNG'));
     await pumpUntilFound(tester, _key('library-empty'));
+    await pumpRounds(tester, 15);
+    expect(_viewer, findsNothing);
     await _filter(tester, 'All');
     await tester.pump();
-    expect(_viewed(tester), 5);
+    expect(find.byType(DesktopShotCell), findsNWidgets(2));
     await app.dispose();
   }, variant: onMac);
 
   testWidgets('shots chosen in the grid stay chosen while others are looked '
       'at, where more are chosen or left out', (tester) async {
     final app = await _open(tester, [for (var n = 1; n <= 9; n++) _jpeg(n)]);
+    Future<void> enlargeOrBack(LogicalKeyboardKey key) async {
+      await _press(tester, key);
+      await pumpRounds(tester, 15);
+    }
+
     await _click(tester, _cell(9), holding: _cmd);
     await _click(tester, _cell(7), holding: _cmd);
-    await _press(tester, LogicalKeyboardKey.space);
+    await enlargeOrBack(LogicalKeyboardKey.space);
     expect(_viewed(tester), 7);
     await _press(tester, _right);
     expect(_viewed(tester), 6);
     expect(_label(tester, 'library-download'), 'Download 2');
-    expect(find.text('2 selected'), findsOneWidget);
     await _press(tester, LogicalKeyboardKey.keyS);
-    expect(find.text('3 selected'), findsOneWidget);
-    await tester.tap(_inTray(9));
-    await tester.pump();
-    expect(_viewed(tester), 9);
-    await _press(tester, _esc);
+    expect(_label(tester, 'library-download'), 'Download 3');
+    await enlargeOrBack(_esc);
     expect(_chosen(tester), [9, 7, 6]);
-    expect(_active(tester), 9);
+    expect(_active(tester), 6);
 
     // Without any the shot looked at is the one to download.
     await _tapTray(tester, 'tray-clear');
-    await _press(tester, LogicalKeyboardKey.space);
+    await enlargeOrBack(LogicalKeyboardKey.space);
     expect(_label(tester, 'library-download'), 'Download');
     // One chosen is not taken for the one shown.
     await tester.tap(_key('photo-pick'));
     await _press(tester, _right);
-    expect(_viewed(tester), 8);
+    expect(_viewed(tester), 5);
     expect(_label(tester, 'library-download'), 'Download 1');
     await tester.tap(_key('library-download'));
     await _saved(tester, app, 1);
-    expect(app.media.shots.single.names, ['${_name(9)}.JPG']);
+    expect(app.media.shots.single.names, ['${_name(6)}.JPG']);
     await app.dispose();
   }, variant: onMac);
 
@@ -1371,45 +1371,96 @@ void main() {
     await app.dispose();
   }, variant: onMac);
 
-  testWidgets('the photo fills the window, where it can be picked, and its '
-      'controls go when the mouse rests', (tester) async {
-    final app = await _open(tester, [for (var n = 1; n <= 4; n++) _jpeg(n)]);
-    await _doubleClick(tester, _cell(3));
-    await _press(tester, LogicalKeyboardKey.keyF);
-    await pumpRounds(tester, 15);
-    final whole = find.byType(DesktopWholePhoto);
-    expect(tester.getSize(whole), const Size(1280, 800));
-    expect(_viewed(tester), 3);
-    double opacity() => tester
-        .widget<AnimatedOpacity>(
-          find.ancestor(
-            of: _key('whole-photo-close'),
-            matching: find.byType(AnimatedOpacity),
-          ),
-        )
-        .opacity;
-    final mouse = TestPointer(9, PointerDeviceKind.mouse);
-    Future<void> moveTo(double x) =>
-        tester.sendEventToBinding(mouse.hover(Offset(x, 300)));
-    await moveTo(320);
-    await tester.pump();
-    expect(opacity(), 1);
-    await tester.pump(const Duration(seconds: 3));
-    expect(opacity(), 0);
-    await moveTo(340);
-    await tester.pump();
-    expect(opacity(), 1);
+  testWidgets('every view enlarges a photo to the whole window, whichever way '
+      'it is asked, and is back afterwards', (tester) async {
+    final app = await _open(tester, [for (var n = 1; n <= 9; n++) _jpeg(n)]);
+    Future<void> corner() async {
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.tapAt(
+        tester.getTopRight(_cell(4)) + const Offset(-16, 16),
+        kind: PointerDeviceKind.mouse,
+      );
+    }
 
-    await _press(tester, LogicalKeyboardKey.keyS);
-    await _press(tester, _right);
-    expect(_viewed(tester), 2);
-    await _press(tester, LogicalKeyboardKey.keyS);
-    await _press(tester, _esc);
+    for (final (view, key) in [
+      (LibraryView.split, LogicalKeyboardKey.keyL),
+      (LibraryView.grid, LogicalKeyboardKey.keyG),
+      (LibraryView.gallery, LogicalKeyboardKey.keyA),
+    ]) {
+      await _press(tester, key);
+      await pumpRounds(tester, 3);
+      await _click(tester, _cell(4));
+      for (final (way, enlarge) in [
+        ('corner', corner),
+        ('double click', () => _doubleClick(tester, _cell(4))),
+        ('Space', () => _press(tester, LogicalKeyboardKey.space)),
+        ('Return', () => _press(tester, LogicalKeyboardKey.enter)),
+        ('F', () => _press(tester, LogicalKeyboardKey.keyF)),
+        if (view == LibraryView.split)
+          ('panel', () => tester.tap(_key('panel-enlarge'))),
+      ]) {
+        final reason = '$way in $view';
+        await enlarge();
+        await pumpRounds(tester, 15);
+        expect(tester.getSize(_viewer), const Size(1280, 800), reason: reason);
+        expect(_viewed(tester), 4, reason: reason);
+        await tester.tap(_key('whole-photo-close'));
+        await pumpRounds(tester, 15);
+        expect(_viewer, findsNothing, reason: reason);
+        expect(app.models.settings.libraryView, view, reason: reason);
+        expect(_active(tester), 4, reason: reason);
+      }
+    }
+    expect(_chosen(tester), isEmpty);
+    await app.dispose();
+  }, variant: onMac);
+
+  testWidgets('the mouse over a shot shows where a click enlarges it', (
+    tester,
+  ) async {
+    final app = await _open(tester, [_jpeg(2), _jpeg(1)]);
+    final mark = find.descendant(
+      of: _cell(1),
+      matching: find.byType(EnlargeMark),
+    );
+    expect(mark, findsNothing);
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    await mouse.addPointer(location: tester.getCenter(_cell(1)));
+    await tester.pump();
+    expect(mark, findsOneWidget);
+    await mouse.down(tester.getCenter(mark));
+    await mouse.up();
     await pumpRounds(tester, 15);
-    expect(whole, findsNothing);
-    expect(_viewed(tester), 2);
-    await _press(tester, _esc);
-    expect(_chosen(tester), [3, 2]);
+    expect(_viewed(tester), 1);
+    await app.dispose();
+  }, variant: onMac);
+
+  testWidgets('the enlarged photo has its details beside it when asked', (
+    tester,
+  ) async {
+    final app = await _open(tester, [_jpeg(2), _jpeg(1)]);
+    await _doubleClick(tester, _cell(2));
+    final details = find.descendant(
+      of: _viewer,
+      matching: find.byType(DesktopShotDetails),
+    );
+    expect(details, findsNothing);
+    await tester.tap(_key('whole-photo-info'));
+    await _press(tester, _right);
+    expect(tester.widget<DesktopShotDetails>(details).shot.base, _name(1));
+    for (final x in [700.0, 1270.0]) {
+      final top = tester.hitTestOnBinding(Offset(x, 10)).path;
+      expect(
+        find
+            .byType(WindowDragArea)
+            .evaluate()
+            .any((e) => top.any((t) => t.target == e.renderObject)),
+        isTrue,
+        reason: 'the window is dragged at $x',
+      );
+    }
+    await _press(tester, LogicalKeyboardKey.keyI, holding: _cmd);
+    expect(details, findsNothing);
     await app.dispose();
   }, variant: onMac);
 
@@ -1459,11 +1510,7 @@ void main() {
     expect(banner, findsNothing);
     unawaited(connection.disconnect());
     await pumpUntilFound(tester, _key('banner-connect'));
-    for (final key in [
-      LogicalKeyboardKey.keyG,
-      LogicalKeyboardKey.keyA,
-      LogicalKeyboardKey.space,
-    ]) {
+    for (final key in [LogicalKeyboardKey.keyG, LogicalKeyboardKey.keyA]) {
       await _press(tester, key);
       expect(
         find.textContaining("Not connected to the camera's Wi-Fi"),
@@ -1672,7 +1719,6 @@ void main() {
       await _click(tester, _cell(8));
       await _click(tester, _cell(6), holding: _shift);
       await _press(tester, LogicalKeyboardKey.keyA);
-      await _press(tester, LogicalKeyboardKey.space);
       await pumpRounds(tester, 5);
       expect(_key('tray-compare').hitTestable(), findsOneWidget);
       await _press(tester, LogicalKeyboardKey.keyI, holding: _cmd);
@@ -1681,7 +1727,8 @@ void main() {
       await _press(tester, _esc);
       await _press(tester, LogicalKeyboardKey.keyF);
       await pumpRounds(tester, 15);
-      expect(find.byType(DesktopWholePhoto), findsOneWidget);
+      expect(_viewer, findsOneWidget);
+      await _press(tester, LogicalKeyboardKey.keyI, holding: _cmd);
       expect(tester.takeException(), isNull);
       await app.dispose();
     }, variant: onMac);

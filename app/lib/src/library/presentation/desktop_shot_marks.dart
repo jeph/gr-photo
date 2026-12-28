@@ -36,3 +36,26 @@ class SelectedShotTint extends StatelessWidget {
   Widget build(BuildContext context) =>
       ColoredBox(color: GrColors.of(context).accent.withValues(alpha: .16));
 }
+
+/// In the corner of a photo, where a click enlarges it.
+class EnlargeMark extends StatelessWidget {
+  const new({super.key, this.size = 28, this.hovered = false});
+
+  final double size;
+  final bool hovered;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: size,
+    height: size,
+    decoration: BoxDecoration(
+      borderRadius: BorderRadius.circular(7),
+      color: hovered ? const Color(0xE6333333) : const Color(0x99000000),
+    ),
+    child: const Icon(
+      Icons.open_in_full_rounded,
+      size: 15,
+      color: Colors.white,
+    ),
+  );
+}

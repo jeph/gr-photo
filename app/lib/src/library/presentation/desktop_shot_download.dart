@@ -4,6 +4,7 @@ import 'package:gr_camera/gr_camera.dart';
 import 'package:grphoto/l10n/l10n.dart';
 import 'package:grphoto/src/downloads/domain/save_destination.dart';
 import 'package:grphoto/src/library/domain/shot.dart';
+import 'package:grphoto/src/library/domain/shot_selection.dart';
 import 'package:grphoto/src/library/presentation/library_context.dart';
 import 'package:grphoto/src/library/presentation/shot_download.dart';
 import 'package:grphoto/src/shared/format/format.dart';
@@ -49,6 +50,80 @@ enum ShotFiles {
     final kinds = [jpeg, raw, movie].where(has).length;
     return kinds < 2 ? const [] : [jpeg, raw, if (has(movie)) movie, all];
   }
+}
+
+/// Downloads the shots chosen in [selection], or without any the one looked
+/// at. It is rebuilt with [selection] and the listing.
+class DesktopSelectionDownloadButton extends StatelessWidget {
+  const new({required this.serial, required this.selection, super.key});
+
+  static const _key = Key('library-download');
+
+  final String serial;
+  final ShotSelection selection;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return _SteadyWidth(
+      // The widest it usually is.
+      like: DesktopButton.primary(
+        icon: Icons.download_rounded,
+        label: l10n.libraryDesktopDownloadCount(formatCount(context, 99)),
+        trailingIcon: Icons.expand_more_rounded,
+        onPressed: null,
+      ),
+      child: _button(context),
+    );
+  }
+
+  Widget _button(BuildContext context) {
+    final model = Provided.of<LibraryContext>(context).model;
+    final chosen = selection.chosenOf(model.shots ?? const []);
+    if (chosen.isNotEmpty) {
+      return DesktopShotsDownloadButton(
+        key: _key,
+        serial: serial,
+        shots: chosen,
+      );
+    }
+    final current = selection.current;
+    if (current != null) {
+      return DesktopShotDownloadButton(
+        key: _key,
+        serial: serial,
+        shot: current,
+      );
+    }
+    return DesktopButton.primary(
+      key: _key,
+      icon: Icons.download_rounded,
+      label: context.l10n.viewerDownload,
+      onPressed: null,
+    );
+  }
+}
+
+/// [child] at least as wide as [like], so that what is before it does not move
+/// each time it says something else.
+class _SteadyWidth extends StatelessWidget {
+  const new({required this.like, required this.child});
+
+  final Widget like;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => IntrinsicWidth(
+    child: Stack(
+      fit: StackFit.passthrough,
+      children: [
+        ExcludeSemantics(
+          child: Visibility.maintain(visible: false, child: like),
+        ),
+        child,
+      ],
+    ),
+  );
 }
 
 /// Downloads one shot. For a RAW+JPEG pair it opens a menu of which files.

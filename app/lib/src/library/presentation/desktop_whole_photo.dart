@@ -1,22 +1,24 @@
-import 'dart:async';
-
 import 'package:flutter/services.dart';
 import 'package:grphoto/l10n/l10n.dart';
 import 'package:grphoto/src/library/domain/shot.dart';
 import 'package:grphoto/src/library/domain/shot_selection.dart';
-import 'package:grphoto/src/library/presentation/desktop_photo_view.dart';
+import 'package:grphoto/src/library/presentation/desktop_pick_button.dart';
 import 'package:grphoto/src/library/presentation/desktop_shot_download.dart';
+import 'package:grphoto/src/library/presentation/desktop_shot_panel.dart';
 import 'package:grphoto/src/library/presentation/desktop_shot_stage.dart';
-import 'package:grphoto/src/library/presentation/shot_cell.dart';
+import 'package:grphoto/src/library/presentation/library_context.dart';
+import 'package:grphoto/src/library/presentation/shot_facts.dart';
+import 'package:grphoto/src/shared/scope.dart';
 import 'package:grphoto/src/shared/theme/tokens.dart';
 import 'package:grphoto/src/shared/widgets/desktop_button.dart';
+import 'package:grphoto/src/shared/widgets/desktop_scaffold.dart';
 import 'package:grphoto/src/shared/widgets/desktop_shortcuts.dart';
 import 'package:grphoto/src/shared/widgets/window_drag_area.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The current shot of [selection] on black, over the whole desktop window.
-/// Its few controls show while the mouse moves. Closes itself once there is
-/// no shot.
+/// The one way the desktop Library enlarges a photo: the current shot of
+/// [selection] on black, over the whole window, with the others in a strip
+/// below. Closes itself once there is no shot.
 class DesktopWholePhoto extends StatefulWidget {
   const new({required this.serial, required this.selection, super.key});
 
@@ -38,27 +40,19 @@ class DesktopWholePhoto extends StatefulWidget {
 }
 
 class _DesktopWholePhotoState extends State<DesktopWholePhoto> {
-  /// How long the controls stay after the mouse stopped \[design\].
-  static const _rest = Duration(milliseconds: 2200);
-  static const double _controlsHeight = 48;
-  static const double _controlsInset = 18;
-
+  late final LibraryContext _library = Provided.of(context);
   final _playKey = PlayKey();
-  Timer? _resting;
-  bool _controlsShown = true;
-  bool _overControls = false;
+  bool _infoShown = false;
 
   @override
   void initState() {
     super.initState();
     widget.selection.addListener(_onSelection);
-    _wake();
   }
 
   @override
   void dispose() {
     widget.selection.removeListener(_onSelection);
-    _resting?.cancel();
     _playKey.dispose();
     super.dispose();
   }
@@ -69,18 +63,11 @@ class _DesktopWholePhotoState extends State<DesktopWholePhoto> {
 
   void _close() => uncoverDesktopWindow(context);
 
-  void _wake() {
-    if (!_controlsShown) setState(() => _controlsShown = true);
-    _resting?.cancel();
-    _resting = Timer(_rest, () {
-      if (!_overControls) setState(() => _controlsShown = false);
-    });
-  }
+  void _toggleInfo() => setState(() => _infoShown = !_infoShown);
 
   void _pick() {
     final shot = widget.selection.current;
     if (shot != null) widget.selection.toggle(shot.key);
-    _wake();
   }
 
   void _space() {
@@ -106,92 +93,82 @@ class _DesktopWholePhotoState extends State<DesktopWholePhoto> {
           _space,
       const SingleActivator(LogicalKeyboardKey.keyS, includeRepeats: false):
           _pick,
+      const SingleActivator(LogicalKeyboardKey.keyI, meta: true): _toggleInfo,
     },
     child: AroundPhoto(
-      child: MouseRegion(
-        cursor: _controlsShown ? MouseCursor.defer : SystemMouseCursors.none,
-        onHover: (_) => _wake(),
-        child: ListenableBuilder(
-          listenable: widget.selection,
-          builder: (context, _) {
-            final shot = widget.selection.current;
-            return shot == null
-                ? const SizedBox.expand()
-                : _page(context, shot);
-          },
-        ),
+      child: ListenableBuilder(
+        listenable: Listenable.merge([widget.selection, _library.model]),
+        builder: (context, _) {
+          final shot = widget.selection.current;
+          return shot == null ? const SizedBox.expand() : _page(context, shot);
+        },
       ),
     ),
   );
 
-  Widget _page(BuildContext context, Shot shot) {
-    final selection = widget.selection;
-    return Stack(
-      children: [
-        Positioned.fill(
-          child: Padding(
-            // The movie's own controls are along its lower edge.
-            padding: shot.isVideo
-                ? const EdgeInsets.only(
-                    bottom: _controlsHeight + 2 * _controlsInset,
-                  )
-                : EdgeInsets.zero,
-            child: DesktopShotStage(
-              serial: widget.serial,
-              selection: selection,
-              playKey: _playKey,
-              arrowsShown: _controlsShown,
-            ),
-          ),
-        ),
-        const Positioned(
-          top: 0,
-          left: 0,
-          right: 0,
-          height: WindowDragArea.titleBarHeight,
-          child: WindowDragArea(child: SizedBox.expand()),
-        ),
-        if (selection.contains(shot))
-          PositionedDirectional(
-            top: 18,
-            end: 18,
-            child: cellBadge(GrColors.of(context), CellMark.selected)!,
-          ),
-        Positioned(
-          left: 0,
-          right: 0,
-          bottom: _controlsInset,
-          child: Center(
-            child: AnimatedOpacity(
-              opacity: _controlsShown ? 1 : 0,
-              duration: const Duration(milliseconds: 200),
-              child: IgnorePointer(
-                ignoring: !_controlsShown,
-                child: _controls(context, shot),
-              ),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _controls(BuildContext context, Shot shot) {
-    final c = GrColors.of(context);
-    final selection = widget.selection;
-    return MouseRegion(
-      onEnter: (_) => _overControls = true,
-      onExit: (_) => _overControls = false,
-      child: Container(
-        height: _controlsHeight,
-        padding: const EdgeInsets.symmetric(horizontal: 8),
-        decoration: BoxDecoration(
-          color: c.s1.withValues(alpha: .92),
-          borderRadius: BorderRadius.circular(_controlsHeight / 2),
-          border: Border.all(color: c.line2),
-        ),
+  Widget _page(BuildContext context, Shot shot) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Expanded(
         child: Row(
-          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(child: _photo()),
+            if (_infoShown) _details(context, shot),
+          ],
+        ),
+      ),
+      _bar(context, shot),
+    ],
+  );
+
+  /// Under a strip of its own that drags the window: one over the details would
+  /// take their clicks once they are scrolled.
+  Widget _details(BuildContext context, Shot shot) => Column(
+    children: [
+      SizedBox(
+        height: WindowDragArea.titleBarHeight,
+        width: DesktopSidePanel.widthIn(context),
+        child: const WindowDragArea(),
+      ),
+      Expanded(
+        child: DesktopSidePanel(
+          children: [DesktopShotDetails(key: ValueKey(shot.key), shot: shot)],
+        ),
+      ),
+    ],
+  );
+
+  Widget _photo() => Stack(
+    children: [
+      Positioned.fill(
+        child: DesktopShotStage(
+          serial: widget.serial,
+          selection: widget.selection,
+          playKey: _playKey,
+        ),
+      ),
+      const Positioned(
+        top: 0,
+        left: 0,
+        right: 0,
+        height: WindowDragArea.titleBarHeight,
+        child: WindowDragArea(child: SizedBox.expand()),
+      ),
+    ],
+  );
+
+  Widget _bar(BuildContext context, Shot shot) {
+    final c = GrColors.of(context);
+    final aside = isNarrowDesktop(context) ? 158.0 : 200.0;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: c.s1,
+        border: Border(top: BorderSide(color: c.line)),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 14),
+        child: Row(
           spacing: 10,
           children: [
             DesktopIconButton(
@@ -200,29 +177,74 @@ class _DesktopWholePhotoState extends State<DesktopWholePhoto> {
               tooltip: MaterialLocalizations.of(context).backButtonTooltip,
               onPressed: _close,
             ),
-            Text(
-              shot.base,
-              style: GrFonts.monoStyle(
-                context,
-                size: 13,
-                weight: FontWeight.w500,
-                color: c.t1,
+            SizedBox(
+              width: aside,
+              child: _Name(shot: shot),
+            ),
+            Expanded(
+              child: ClipRect(
+                child: DesktopShotStrip(
+                  serial: widget.serial,
+                  selection: widget.selection,
+                ),
               ),
             ),
-            DesktopPickButton(selection: selection),
-            if (!selection.isEmpty)
-              Padding(
-                padding: const EdgeInsetsDirectional.only(end: 10),
-                child: Text(
-                  context.l10n.librarySelectedCount(selection.count),
-                  style: TextStyle(color: c.t2),
-                ),
-              )
-            else
-              DesktopShotDownloadButton(serial: widget.serial, shot: shot),
+            SizedBox(
+              width: aside,
+              child: Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: DesktopPickButton(selection: widget.selection),
+              ),
+            ),
+            DesktopIconButton(
+              key: const Key('whole-photo-info'),
+              icon: Icons.info_outline_rounded,
+              tooltip: context.l10n.viewerInfo,
+              selected: _infoShown,
+              onPressed: _toggleInfo,
+            ),
+            DesktopSelectionDownloadButton(
+              serial: widget.serial,
+              selection: widget.selection,
+            ),
           ],
         ),
       ),
+    );
+  }
+}
+
+class _Name extends StatelessWidget {
+  const new({required this.shot});
+
+  final Shot shot;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = GrColors.of(context);
+    final model = Provided.of<LibraryContext>(context).model;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          shot.base,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: GrFonts.monoStyle(
+            context,
+            size: 13,
+            weight: FontWeight.w500,
+            color: c.t1,
+          ),
+        ),
+        Text(
+          ShotFacts.of(context, shot, model).taken,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(fontSize: 12, color: c.t2),
+        ),
+      ],
     );
   }
 }

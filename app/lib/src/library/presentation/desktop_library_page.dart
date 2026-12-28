@@ -14,13 +14,11 @@ import 'package:grphoto/src/connection/presentation/desktop_wifi_question.dart';
 import 'package:grphoto/src/library/domain/library_model.dart';
 import 'package:grphoto/src/library/domain/shot.dart';
 import 'package:grphoto/src/library/domain/shot_selection.dart';
-import 'package:grphoto/src/library/presentation/desktop_photo_view.dart';
 import 'package:grphoto/src/library/presentation/desktop_selection_tray.dart';
 import 'package:grphoto/src/library/presentation/desktop_shot_compare.dart';
 import 'package:grphoto/src/library/presentation/desktop_shot_download.dart';
 import 'package:grphoto/src/library/presentation/desktop_shot_grid.dart';
 import 'package:grphoto/src/library/presentation/desktop_shot_panel.dart';
-import 'package:grphoto/src/library/presentation/desktop_shot_stage.dart';
 import 'package:grphoto/src/library/presentation/desktop_whole_photo.dart';
 import 'package:grphoto/src/library/presentation/library_context.dart';
 import 'package:grphoto/src/library/presentation/library_words.dart';
@@ -71,23 +69,18 @@ class _DesktopLibraryPageState extends State<DesktopLibraryPage> {
   /// While the line beside the panel is dragged, likewise.
   double? _draggedPanel;
 
-  /// One shot is shown large ([DesktopPhotoView]) instead of the grid, which
-  /// is kept behind it as it was left.
-  bool _showsPhoto = false;
+  /// The current shot fills the window ([DesktopWholePhoto]).
+  bool _enlarged = false;
 
   /// The shots chosen are compared, also instead of the grid.
   bool _comparing = false;
 
-  /// The listing followed last while not [_showsGrid].
+  /// The listing followed last while not [_followsFilter].
   List<Shot>? _viewed;
 
   /// The details beside any view but the split one, which has a setting
   /// ([SettingsController.shotDetailsShown]).
   bool _infoShown = false;
-
-  /// Something opened from here lies over the window.
-  bool _covered = false;
-  final _playKey = PlayKey();
 
   /// This is the window's page and nothing covers it.
   bool _shown = false;
@@ -130,12 +123,11 @@ class _DesktopLibraryPageState extends State<DesktopLibraryPage> {
     _library.engine.removeListener(_follow);
     _connection.removeListener(_followConnection);
     _selection.dispose();
-    _playKey.dispose();
     _focus.dispose();
     super.dispose();
   }
 
-  bool get _showsGrid => !_showsPhoto && !_comparing;
+  bool get _followsFilter => !_enlarged && !_comparing;
 
   List<Shot> get _listing => _library.model.shots ?? const [];
 
@@ -151,7 +143,7 @@ class _DesktopLibraryPageState extends State<DesktopLibraryPage> {
   /// all stay while they are on the camera: a shot whose download ends would
   /// otherwise vanish from under the user.
   void _follow() {
-    if (_showsGrid) return _followFilter();
+    if (_followsFilter) return _followFilter();
     final listing = _library.model.shots;
     if (identical(listing, _viewed)) return;
     _viewed = listing;
@@ -165,7 +157,7 @@ class _DesktopLibraryPageState extends State<DesktopLibraryPage> {
     ], listing: _listing);
     // All those gone through have left the camera, but others are there.
     if (_selection.shots.isEmpty) _followFilter();
-    if (_showsPhoto) _showSomething();
+    if (_enlarged && _selection.current == null) _selection.moveBy(0);
   }
 
   void _followFilter() {
@@ -182,11 +174,7 @@ class _DesktopLibraryPageState extends State<DesktopLibraryPage> {
     if (_comparing && !_canCompare) _closeCompare();
     if (!_onlySelected) return;
     if (_selection.isEmpty) setState(() => _onlySelected = false);
-    if (_showsGrid) _followFilter();
-  }
-
-  void _showSomething() {
-    if (_selection.current == null) _selection.moveBy(0);
+    if (_followsFilter) _followFilter();
   }
 
   /// Without the camera because the user chose that, no card is in the way:
@@ -222,14 +210,12 @@ class _DesktopLibraryPageState extends State<DesktopLibraryPage> {
       _onlySelected = false;
     });
     _followFilter();
-    if (_showsPhoto) _showSomething();
   }
 
   void _toggleOnlySelected() {
     _closeCompare();
     setState(() => _onlySelected = !_onlySelected);
     _followFilter();
-    if (_showsPhoto) _showSomething();
   }
 
   /// Looks at a shot of the tray, which the filter may hide.
@@ -242,45 +228,31 @@ class _DesktopLibraryPageState extends State<DesktopLibraryPage> {
   void _remove(Shot shot) => _selection.toggle(shot.key);
 
   /// Null while shots are compared.
-  _View? get _view {
-    if (_comparing) return null;
-    if (_showsPhoto) return _View.photo;
-    return switch (_settings.libraryView) {
-      LibraryView.split => _View.split,
-      LibraryView.grid => _View.grid,
-      LibraryView.gallery => _View.gallery,
-    };
-  }
+  LibraryView? get _view => _comparing ? null : _settings.libraryView;
 
-  void _setView(_View view) {
+  void _setView(LibraryView view) {
     _closeCompare();
-    switch (view) {
-      case _View.photo:
-        return _open();
-      case _View.split:
-        _settings.libraryView = LibraryView.split;
-      case _View.grid:
-        _settings.libraryView = LibraryView.grid;
-      case _View.gallery:
-        _settings.libraryView = LibraryView.gallery;
-    }
-    _closePhoto();
+    _settings.libraryView = view;
   }
 
-  /// Shows [shot] large, or the current one.
-  void _open([Shot? shot]) {
-    final opened = shot ?? _selection.current ?? _selection.shots.firstOrNull;
-    if (opened == null) return;
-    _selection.show(opened.key);
+  /// Fills the window with [shot], or with the current one.
+  Future<void> _enlarge([Shot? shot]) async {
+    final serial = _library.model.serial;
+    if (serial == null || _enlarged || _comparing) return;
+    final enlarged = shot ?? _selection.current ?? _selection.shots.firstOrNull;
+    if (enlarged == null) return;
+    _selection.show(enlarged.key);
     // It may have left the camera while the menu was open.
-    if (_selection.current?.key != opened.key) return;
+    if (_selection.current?.key != enlarged.key) return;
     _viewed = _library.model.shots;
-    setState(() => _showsPhoto = true);
-  }
-
-  void _closePhoto() {
-    if (!_showsPhoto) return;
-    setState(() => _showsPhoto = false);
+    setState(() => _enlarged = true);
+    await DesktopWholePhoto.open(
+      context,
+      serial: serial,
+      selection: _selection,
+    );
+    if (!mounted) return;
+    setState(() => _enlarged = false);
     _follow();
   }
 
@@ -297,19 +269,6 @@ class _DesktopLibraryPageState extends State<DesktopLibraryPage> {
     _follow();
   }
 
-  Future<void> _fillWindow() async {
-    final serial = _library.model.serial;
-    if (serial == null || _view != _View.photo || _covered) return;
-    if (_selection.current == null) return;
-    setState(() => _covered = true);
-    await DesktopWholePhoto.open(
-      context,
-      serial: serial,
-      selection: _selection,
-    );
-    if (mounted) setState(() => _covered = false);
-  }
-
   bool get _canCompare => DesktopShotCompare.canCompare(_chosen);
 
   bool get _hasCard => _cardUp && !_cardClosed;
@@ -319,8 +278,6 @@ class _DesktopLibraryPageState extends State<DesktopLibraryPage> {
       _closeCard();
     } else if (_comparing) {
       _closeCompare();
-    } else if (_showsPhoto) {
-      _closePhoto();
     } else if (_onlySelected) {
       _toggleOnlySelected();
     } else {
@@ -328,19 +285,7 @@ class _DesktopLibraryPageState extends State<DesktopLibraryPage> {
     }
   }
 
-  void _enter() => switch (_view) {
-    null => _closeCompare(),
-    _View.photo => _closePhoto(),
-    _View.split || _View.grid || _View.gallery => _open(),
-  };
-
-  void _space() {
-    if (_view == _View.photo && (_selection.current?.isVideo ?? false)) {
-      _playKey.press();
-    } else {
-      _enter();
-    }
-  }
+  void _enter() => _comparing ? _closeCompare() : unawaited(_enlarge());
 
   void _pick() {
     final shot = _selection.current;
@@ -348,7 +293,7 @@ class _DesktopLibraryPageState extends State<DesktopLibraryPage> {
   }
 
   void _toggleInfo() {
-    if (_view == _View.split) {
+    if (_view == LibraryView.split) {
       _settings.shotDetailsShown = !_settings.shotDetailsShown;
     } else if (!_comparing) {
       setState(() => _infoShown = !_infoShown);
@@ -361,20 +306,19 @@ class _DesktopLibraryPageState extends State<DesktopLibraryPage> {
       const SingleActivator(LogicalKeyboardKey.keyA, meta: true):
           _selection.selectAll,
       const SingleActivator(LogicalKeyboardKey.escape): _escape,
-      const SingleActivator(LogicalKeyboardKey.space, includeRepeats: false):
-          _space,
       for (final key in const [
+        LogicalKeyboardKey.space,
         LogicalKeyboardKey.enter,
         LogicalKeyboardKey.numpadEnter,
       ])
         SingleActivator(key, includeRepeats: false): _enter,
       const SingleActivator(LogicalKeyboardKey.keyI, meta: true): _toggleInfo,
       for (final MapEntry(:key, value: run) in {
-        LogicalKeyboardKey.keyL: () => _setView(_View.split),
-        LogicalKeyboardKey.keyG: () => _setView(_View.grid),
-        LogicalKeyboardKey.keyA: () => _setView(_View.gallery),
+        LogicalKeyboardKey.keyL: () => _setView(LibraryView.split),
+        LogicalKeyboardKey.keyG: () => _setView(LibraryView.grid),
+        LogicalKeyboardKey.keyA: () => _setView(LibraryView.gallery),
         LogicalKeyboardKey.keyS: _pick,
-        LogicalKeyboardKey.keyF: () => unawaited(_fillWindow()),
+        LogicalKeyboardKey.keyF: () => unawaited(_enlarge()),
         LogicalKeyboardKey.keyC: _toggleCompare,
       }.entries)
         SingleActivator(key, includeRepeats: false): run,
@@ -409,7 +353,7 @@ class _DesktopLibraryPageState extends State<DesktopLibraryPage> {
     final hasShots = serial != null && (model.shots?.isNotEmpty ?? false);
     final chosen = _chosen;
     final view = _view;
-    final infoShown = view == _View.split
+    final infoShown = view == LibraryView.split
         ? _settings.shotDetailsShown
         : _infoShown && !_comparing;
     return DesktopScaffold(
@@ -420,7 +364,7 @@ class _DesktopLibraryPageState extends State<DesktopLibraryPage> {
       ],
       actions: [
         if (hasShots) ...[
-          if (_showsGrid) _size(context),
+          if (!_comparing) _size(context),
           _viewSwitch(context),
           DesktopIconButton(
             key: const Key('library-info'),
@@ -429,16 +373,7 @@ class _DesktopLibraryPageState extends State<DesktopLibraryPage> {
             selected: infoShown,
             onPressed: _comparing ? null : _toggleInfo,
           ),
-          _SteadyWidth(
-            // The widest it usually is.
-            like: DesktopButton.primary(
-              icon: Icons.download_rounded,
-              label: l10n.libraryDesktopDownloadCount(formatCount(context, 99)),
-              trailingIcon: Icons.expand_more_rounded,
-              onPressed: null,
-            ),
-            child: _downloadButton(context, serial, chosen),
-          ),
+          DesktopSelectionDownloadButton(serial: serial, selection: _selection),
         ],
       ],
       banner:
@@ -452,10 +387,10 @@ class _DesktopLibraryPageState extends State<DesktopLibraryPage> {
               onCancel: _hasCard ? null : _cancelJoining,
             )
           : null,
-      sidePanel: hasShots && (infoShown || view == _View.split)
+      sidePanel: hasShots && (infoShown || view == LibraryView.split)
           ? _panel(serial, detailsShown: infoShown)
           : null,
-      sidePanelSizing: view == _View.split
+      sidePanelSizing: view == LibraryView.split
           ? DesktopPanelSizing(
               width:
                   _draggedPanel ??
@@ -488,24 +423,17 @@ class _DesktopLibraryPageState extends State<DesktopLibraryPage> {
   /// user drags it to another \[design\].
   static const _photoShare = .36;
 
-  Widget? _panel(String serial, {required bool detailsShown}) {
-    if (!_showsPhoto) {
-      return DesktopShotPanel(
+  Widget _panel(String serial, {required bool detailsShown}) =>
+      DesktopShotPanel(
         serial: serial,
         selection: _selection,
-        onOpen: _open,
-        photoShown: _view == _View.split,
+        onEnlarge: _enlarge,
+        // Once covered it goes, and with it the copy of a movie that the
+        // enlarged one would wait for.
+        photoShown: _view == LibraryView.split && (_shown || !_enlarged),
         detailsShown: detailsShown,
-        playable: _shown,
+        playable: _shown && !_enlarged,
       );
-    }
-    final shot = _selection.current;
-    return shot == null
-        ? null
-        : DesktopSidePanel(
-            children: [DesktopShotDetails(key: ValueKey(shot.key), shot: shot)],
-          );
-  }
 
   void _keepPanelWidth() {
     final width = _draggedPanel;
@@ -551,33 +479,27 @@ class _DesktopLibraryPageState extends State<DesktopLibraryPage> {
   /// it.
   Widget _viewSwitch(BuildContext context) {
     final l10n = context.l10n;
-    return DesktopSegmented<_View>(
+    return DesktopSegmented<LibraryView>(
       key: const Key('library-view'),
       selected: _view,
       onSelect: _setView,
       segments: [
         DesktopSegment(
-          _View.split,
+          LibraryView.split,
           label: '${l10n.libraryDesktopViewSplit} (L)',
           icon: Icons.vertical_split_rounded,
           named: false,
         ),
         DesktopSegment(
-          _View.grid,
+          LibraryView.grid,
           label: '${l10n.libraryDesktopViewGrid} (G)',
           icon: Icons.grid_view_rounded,
           named: false,
         ),
         DesktopSegment(
-          _View.gallery,
+          LibraryView.gallery,
           label: '${l10n.libraryDesktopViewGallery} (A)',
           icon: Icons.view_quilt_rounded,
-          named: false,
-        ),
-        DesktopSegment(
-          _View.photo,
-          label: l10n.libraryDesktopViewPhoto,
-          icon: Icons.image_rounded,
           named: false,
         ),
       ],
@@ -618,32 +540,6 @@ class _DesktopLibraryPageState extends State<DesktopLibraryPage> {
         onChanged: (v) => setState(() => _draggedSize = v),
         onChangeEnd: _keepSize,
       ),
-    );
-  }
-
-  /// For the shots chosen, or without any the one looked at.
-  Widget _downloadButton(
-    BuildContext context,
-    String serial,
-    List<Shot> chosen,
-  ) {
-    const key = Key('library-download');
-    if (chosen.isNotEmpty) {
-      return DesktopShotsDownloadButton(
-        key: key,
-        serial: serial,
-        shots: chosen,
-      );
-    }
-    final current = _selection.current;
-    if (current != null) {
-      return DesktopShotDownloadButton(key: key, serial: serial, shot: current);
-    }
-    return DesktopButton.primary(
-      key: key,
-      icon: Icons.download_rounded,
-      label: context.l10n.viewerDownload,
-      onPressed: null,
     );
   }
 
@@ -718,9 +614,9 @@ class _DesktopLibraryPageState extends State<DesktopLibraryPage> {
     fit: StackFit.expand,
     children: [
       Offstage(
-        offstage: !_showsGrid,
+        offstage: _comparing,
         child: TickerMode(
-          enabled: _showsGrid,
+          enabled: !_comparing,
           child: DesktopShotGrid(
             // Another camera's shots start at their top.
             key: ValueKey(serial),
@@ -730,23 +626,15 @@ class _DesktopLibraryPageState extends State<DesktopLibraryPage> {
             selection: _selection,
             size: _shownSize,
             gallery: _settings.libraryView == LibraryView.gallery,
-            viewing: !_showsGrid,
-            onOpen: _open,
+            viewing: !_followsFilter,
+            onEnlarge: _enlarge,
             onPointer: _focus.requestFocus,
             commands: (shot) => _commands(context, serial, shot),
           ),
         ),
       ),
       if (_comparing)
-        DesktopShotCompare(serial: serial, shots: _chosen, onRemove: _remove)
-      else if (_showsPhoto && _selection.current != null)
-        DesktopPhotoView(
-          serial: serial,
-          selection: _selection,
-          playKey: _playKey,
-          active: _shown && !_covered,
-          onFill: () => unawaited(_fillWindow()),
-        ),
+        DesktopShotCompare(serial: serial, shots: _chosen, onRemove: _remove),
     ],
   );
 
@@ -780,7 +668,7 @@ class _DesktopLibraryPageState extends State<DesktopLibraryPage> {
     );
   }
 
-  /// For a right click on [clicked]: to open that one, to choose it or leave
+  /// For a right click on [clicked]: to enlarge that one, to choose it or leave
   /// it out, and to download it, or the shots chosen when it is one of them.
   List<DesktopMenuAction> _commands(
     BuildContext context,
@@ -792,8 +680,8 @@ class _DesktopLibraryPageState extends State<DesktopLibraryPage> {
     final chosen = isChosen ? _chosen : [clicked];
     return [
       DesktopMenuAction(
-        label: l10n.libraryDesktopOpen,
-        onSelected: () => _open(clicked),
+        label: l10n.libraryDesktopEnlarge,
+        onSelected: () => unawaited(_enlarge(clicked)),
       ),
       DesktopMenuAction(
         label: isChosen
@@ -846,10 +734,6 @@ class _DesktopLibraryPageState extends State<DesktopLibraryPage> {
         : _connection.disconnectWifi(),
   );
 }
-
-/// How the page shows the shots. Which of the first three it was is a setting
-/// ([LibraryView]); [photo] is not.
-enum _View { split, grid, gallery, photo }
 
 /// A card in the middle of the photos, which are blurred behind it. A click
 /// beside it closes it as its button does, unless it must be answered
@@ -907,28 +791,6 @@ class _OverPhotos extends StatelessWidget {
       ),
     );
   }
-}
-
-/// [child] at least as wide as [like], so that what is before it does not move
-/// each time it says something else.
-class _SteadyWidth extends StatelessWidget {
-  const new({required this.like, required this.child});
-
-  final Widget like;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => IntrinsicWidth(
-    child: Stack(
-      fit: StackFit.passthrough,
-      children: [
-        ExcludeSemantics(
-          child: Visibility.maintain(visible: false, child: like),
-        ),
-        child,
-      ],
-    ),
-  );
 }
 
 class _Reading extends StatelessWidget {
