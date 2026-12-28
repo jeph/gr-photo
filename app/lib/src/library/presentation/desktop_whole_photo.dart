@@ -41,6 +41,10 @@ class DesktopWholePhoto extends StatefulWidget {
 
 class _DesktopWholePhotoState extends State<DesktopWholePhoto> {
   late final LibraryContext _library = Provided.of(context);
+
+  /// From the window's edge, what [_BackButton] takes.
+  static const double _backButtonSpace = 48;
+
   final _playKey = PlayKey();
   bool _infoShown = false;
 
@@ -110,11 +114,23 @@ class _DesktopWholePhotoState extends State<DesktopWholePhoto> {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       Expanded(
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+        child: Stack(
+          fit: StackFit.expand,
           children: [
-            Expanded(child: _photo()),
-            if (_infoShown) _details(context, shot),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(child: _photo(context)),
+                if (_infoShown) _details(context, shot),
+              ],
+            ),
+            // In the window's corner, as the button that enlarges is in the
+            // photo's. The details leave it its place.
+            PositionedDirectional(
+              top: 10,
+              end: 14,
+              child: _BackButton(onPressed: _close),
+            ),
           ],
         ),
       ),
@@ -139,13 +155,19 @@ class _DesktopWholePhotoState extends State<DesktopWholePhoto> {
     ],
   );
 
-  Widget _photo() => Stack(
+  Widget _photo(BuildContext context) => Stack(
     children: [
       Positioned.fill(
-        child: DesktopShotStage(
-          serial: widget.serial,
-          selection: widget.selection,
-          playKey: _playKey,
+        child: MediaQuery(
+          // Keeps the sign of a photo still being loaded beside the button.
+          data: MediaQuery.of(context).copyWith(
+            padding: EdgeInsets.only(right: _infoShown ? 0 : _backButtonSpace),
+          ),
+          child: DesktopShotStage(
+            serial: widget.serial,
+            selection: widget.selection,
+            playKey: _playKey,
+          ),
         ),
       ),
       const Positioned(
@@ -171,12 +193,6 @@ class _DesktopWholePhotoState extends State<DesktopWholePhoto> {
         child: Row(
           spacing: 10,
           children: [
-            DesktopIconButton(
-              key: const Key('whole-photo-close'),
-              icon: Icons.close_fullscreen_rounded,
-              tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-              onPressed: _close,
-            ),
             SizedBox(
               width: aside,
               child: _Name(shot: shot),
@@ -245,6 +261,30 @@ class _Name extends StatelessWidget {
           style: TextStyle(fontSize: 12, color: c.t2),
         ),
       ],
+    );
+  }
+}
+
+class _BackButton extends StatelessWidget {
+  const new({required this.onPressed});
+
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = GrColors.of(context);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: c.s2.withValues(alpha: .9),
+        borderRadius: BorderRadius.circular(9),
+        border: Border.all(color: c.line2),
+      ),
+      child: DesktopIconButton(
+        key: const Key('whole-photo-close'),
+        icon: Icons.close_fullscreen_rounded,
+        tooltip: '${MaterialLocalizations.of(context).backButtonTooltip} (F)',
+        onPressed: onPressed,
+      ),
     );
   }
 }

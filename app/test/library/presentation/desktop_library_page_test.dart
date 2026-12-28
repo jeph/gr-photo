@@ -1404,7 +1404,10 @@ void main() {
         await pumpRounds(tester, 15);
         expect(tester.getSize(_viewer), const Size(1280, 800), reason: reason);
         expect(_viewed(tester), 4, reason: reason);
-        await tester.tap(_key('whole-photo-close'));
+        await tester.tap(
+          _key('whole-photo-close'),
+          kind: PointerDeviceKind.mouse,
+        );
         await pumpRounds(tester, 15);
         expect(_viewer, findsNothing, reason: reason);
         expect(app.models.settings.libraryView, view, reason: reason);
@@ -1435,6 +1438,24 @@ void main() {
     await app.dispose();
   }, variant: onMac);
 
+  testWidgets('the button back does not hide that a photo is being loaded', (
+    tester,
+  ) async {
+    final app = await _open(
+      tester,
+      [_jpeg(1)],
+      // About the shape of the photo with the bar below it.
+      size: const Size(1100, 800),
+      downloadBytesPerSecond: 1000,
+    );
+    await _press(tester, LogicalKeyboardKey.keyG);
+    await _doubleClick(tester, _cell(1));
+    await pumpUntilFound(tester, _key('viewer-sharpening'));
+    final back = tester.getRect(_key('whole-photo-close'));
+    expect(tester.getRect(_key('viewer-sharpening')).overlaps(back), isFalse);
+    await app.dispose();
+  }, variant: onMac);
+
   testWidgets('the enlarged photo has its details beside it when asked', (
     tester,
   ) async {
@@ -1445,10 +1466,19 @@ void main() {
       matching: find.byType(DesktopShotDetails),
     );
     expect(details, findsNothing);
+    final back = tester.getRect(_key('whole-photo-close'));
+    expect(back.right, closeTo(1280 - 15, 1));
+    expect(back.top, closeTo(11, 1));
     await tester.tap(_key('whole-photo-info'));
     await _press(tester, _right);
     expect(tester.widget<DesktopShotDetails>(details).shot.base, _name(1));
-    for (final x in [700.0, 1270.0]) {
+    expect(
+      tester.getRect(_key('whole-photo-close')),
+      back,
+      reason: 'it stays in its place beside the details',
+    );
+    expect(tester.getRect(details).top, greaterThan(back.bottom));
+    for (final x in [700.0, 1200.0]) {
       final top = tester.hitTestOnBinding(Offset(x, 10)).path;
       expect(
         find
