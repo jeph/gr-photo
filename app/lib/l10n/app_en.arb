@@ -1279,13 +1279,21 @@
   "@downloadCancelAll": {
     "description": "Button and tooltip that removes every download from the queue. Also a button of the download notification on Android."
   },
+  "downloadDesktopClose": "Close",
+  "@downloadDesktopClose": {
+    "description": "Button that closes the window, and with it the camera's Wi-Fi, although photos or videos are still downloading. The app keeps running."
+  },
+  "downloadDesktopCloseTitle": "Close while downloading?",
+  "@downloadDesktopCloseTitle": {
+    "description": "Title of the question asked when the app's window is closed during a download."
+  },
   "downloadDesktopQuit": "Quit",
   "@downloadDesktopQuit": {
     "description": "Button that quits the app although photos or videos are still downloading."
   },
   "downloadDesktopQuitBody": "The rest are downloaded once GR Photo is open and connected to the camera again.",
   "@downloadDesktopQuitBody": {
-    "description": "Under the question whether to quit the app while photos or videos are downloading."
+    "description": "Under the question whether to quit the app or close its window while photos or videos are downloading."
   },
   "downloadDesktopQuitStay": "Keep downloading",
   "@downloadDesktopQuitStay": {
@@ -1293,7 +1301,7 @@
   },
   "downloadDesktopQuitTitle": "Quit while downloading?",
   "@downloadDesktopQuitTitle": {
-    "description": "Title of the question asked when the app is quit or its window closed during a download."
+    "description": "Title of the question asked when the app is quit during a download."
   },
   "downloadErrorConnectionLost": "Lost the connection to the camera",
   "@downloadErrorConnectionLost": {
@@ -2891,6 +2899,10 @@
   "menuBringAllToFront": "Bring All to Front",
   "@menuBringAllToFront": {
     "description": "Mac menu bar, Window menu: brings the app's windows in front of other apps'."
+  },
+  "menuClose": "Close",
+  "@menuClose": {
+    "description": "Mac only. Command of the menu bar's Window menu that closes the window; the app keeps running. As macOS words it."
   },
   "menuCopy": "Copy",
   "@menuCopy": {

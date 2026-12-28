@@ -359,7 +359,17 @@ final class RecordingDesktopWindow implements DesktopWindow {
   final ValueNotifier<bool> fullScreen = ValueNotifier(false);
 
   @override
-  Future<void> perform(WindowAction action) async => actions.add(action);
+  final ValueNotifier<bool> closed = ValueNotifier(false);
+
+  @override
+  final CloseRequests closeRequests = CloseRequests();
+
+  @override
+  Future<void> perform(WindowAction action) async {
+    actions.add(action);
+    if (action == WindowAction.close) closed.value = true;
+    if (action == WindowAction.show) closed.value = false;
+  }
 }
 
 /// What the camera layer asks of the phone's OS outside Bluetooth and

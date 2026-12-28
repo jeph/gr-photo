@@ -15,7 +15,7 @@ final class CamerasScan {
     required this._connection,
     required this._visible,
     required this._shown,
-    required this.autoConnect,
+    required this._autoConnect,
   }) : presence = CameraPresence(_environment) {
     _cameras.addListener(update);
     _connection.addListener(update);
@@ -27,9 +27,14 @@ final class CamerasScan {
   final ConnectionController _connection;
   final CameraPresence presence;
 
-  /// Connect to the camera used last as soon as the scan sees it nearby,
-  /// once.
-  bool autoConnect;
+  /// Connect to the camera used last as soon as the scan sees it nearby, once
+  /// each time this is set.
+  bool get autoConnect => _autoConnect;
+  bool _autoConnect;
+  set autoConnect(bool value) {
+    if (value && !_autoConnect) _autoConnected = false;
+    _autoConnect = value;
+  }
 
   /// The app is on the screen.
   bool get visible => _visible;
@@ -110,7 +115,7 @@ final class CamerasScan {
 
   void _onPresence() {
     final current = _cameras.current;
-    if (autoConnect &&
+    if (_autoConnect &&
         !_autoConnected &&
         _inFront &&
         current != null &&

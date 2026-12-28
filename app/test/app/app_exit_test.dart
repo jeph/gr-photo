@@ -8,6 +8,7 @@ import 'package:gr_protocol/gr_protocol.dart'
     show WifiNetworkControl, WifiSecurity;
 import 'package:grphoto/src/connection/domain/camera_tab.dart';
 import 'package:grphoto/src/connection/domain/connection_status.dart';
+import 'package:grphoto/src/shared/window/desktop_window.dart';
 
 import '../support/test_app.dart';
 
@@ -157,6 +158,117 @@ void main() {
     expect(answer, AppExitResponse.exit);
     expect(app.camera.wlanOn, isFalse);
     // For the next run.
+    expect(downloads.remaining, 2);
+    await app.dispose();
+  }, variant: onMac);
+
+  Future<void> closed(WidgetTester tester, TestApp app) => pumpUntil(
+    tester,
+    () => app.desktopWindow!.closed.value && app.camera.linkCount == 0,
+    reason: 'the window closed and the camera let go',
+  );
+
+  testWidgets('closing the window lets go of the camera and leaves the app '
+      'running; opened again it connects by itself', (tester) async {
+    final app = await onWifi(tester);
+    final window = app.desktopWindow!;
+    window.closeRequests.add();
+    await closed(tester, app);
+    expect(window.actions, isNot(contains(WindowAction.quit)));
+    expect(app.camera.wlanOn, isFalse);
+    // The camera is nearby all the while.
+    await tester.pump(const Duration(seconds: 30));
+    expect(app.models.connection.status, ConnectionStatus.offline);
+    expect(app.camera.linkCount, 0);
+
+    window.closed.value = false;
+    await pumpUntil(
+      tester,
+      () => app.camera.linkCount > 0,
+      reason: 'the camera linked again',
+    );
+
+    // Closed again before the link is complete.
+    window.closeRequests.add();
+    await closed(tester, app);
+    await tester.pump(const Duration(seconds: 30));
+    expect(app.camera.linkCount, 0);
+
+    window.closed.value = false;
+    await pumpUntil(
+      tester,
+      () => app.models.connection.status == ConnectionStatus.connected,
+      reason: 'the camera connected again',
+    );
+    // Quitting waits for what closing began.
+    window.closeRequests.add();
+    await tester.pump();
+    expect(await quitWhenReady(tester), AppExitResponse.exit);
+    expect(app.camera.linkCount, 0);
+    await app.dispose();
+  }, variant: onMac);
+
+  testWidgets('a window closed and opened again connects by itself only when '
+      'the user has the app do that', (tester) async {
+    final app = await onWifi(tester);
+    app.models.settings.connectWhenNearby = false;
+    app.desktopWindow!.closeRequests.add();
+    await closed(tester, app);
+    app.desktopWindow!.closed.value = false;
+    await tester.pump(const Duration(seconds: 30));
+    expect(app.camera.linkCount, 0);
+    await app.dispose();
+  }, variant: onMac);
+
+  testWidgets('the window stays open, and the camera connected, when the user '
+      'is asked and stays', (tester) async {
+    final app = await onWifi(tester);
+    final answers = <Completer<bool>>[];
+    app.models.desktopNavigation.askBeforeLeaving(() {
+      answers.add(Completer());
+      return answers.last.future;
+    });
+    final window = app.desktopWindow!;
+    window.closeRequests.add();
+    // Clicked again, and quit, before the answer.
+    window.closeRequests.add();
+    expect(await quitWhenReady(tester), AppExitResponse.cancel);
+    expect(answers, hasLength(1));
+    answers.single.complete(false);
+    await pumpRounds(tester, 10);
+    expect(window.closed.value, isFalse);
+    expect(app.models.connection.status, ConnectionStatus.connected);
+
+    window.closeRequests.add();
+    await pumpRounds(tester, 2);
+    answers.last.complete(true);
+    await closed(tester, app);
+    await app.dispose();
+  }, variant: onMac);
+
+  testWidgets('closing the window during a download asks first; the rest is '
+      'kept for later', (tester) async {
+    final app = await onWifi(tester, downloadBytesPerSecond: 40000);
+    final downloads = app.models.downloads;
+    final model = app.models.library.model;
+    await pumpUntil(tester, () => model.shots != null, reason: 'listing');
+    unawaited(downloads.enqueue(model.serial!, model.shots!.take(2)));
+    await pumpUntil(
+      tester,
+      () => downloads.current != null,
+      reason: 'a download',
+    );
+    final window = app.desktopWindow!;
+    window.closeRequests.add();
+    await pumpUntilFound(tester, find.text('Close while downloading?'));
+    await tapWhenReady(tester, find.byKey(const Key('download-quit-stay')));
+    await pumpRounds(tester, 5);
+    expect(window.closed.value, isFalse);
+    expect(downloads.current, isNotNull);
+
+    window.closeRequests.add();
+    await tapWhenReady(tester, find.byKey(const Key('download-quit-confirm')));
+    await closed(tester, app);
     expect(downloads.remaining, 2);
     await app.dispose();
   }, variant: onMac);

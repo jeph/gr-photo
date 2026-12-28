@@ -70,6 +70,7 @@ final class PresenceScanner extends ChangeNotifier {
   /// after dispose.
   void start() {
     if (_scan != null || _disposed) return;
+    _forgetOld();
     _error = null;
     _scan = _transport.scan().listen(
       _onAdvertisement,

@@ -22,10 +22,10 @@ final class AppDelegate: FlutterAppDelegate {
     super.applicationDidFinishLaunching(notification)
   }
 
-  /// Whether the app answers each request to quit
-  /// (`WindowAction.guardQuit`). Not while it starts, when nothing would end
+  /// Whether the app answers each request to quit or to close its window
+  /// (`WindowAction.guardLeaving`). Not while it starts, when nothing would end
   /// `quitPending`.
-  var guardsQuit = false
+  var guardsLeaving = false
 
   /// The app was asked to quit and has not answered yet: it can be asking the
   /// user.
@@ -41,12 +41,22 @@ final class AppDelegate: FlutterAppDelegate {
       return .terminateCancel
     }
     let reply = super.applicationShouldTerminate(sender)
-    quitPending = guardsQuit && reply == .terminateCancel
+    quitPending = guardsLeaving && reply == .terminateCancel
     return reply
   }
 
+  /// Closed, the window leaves the app in the Dock.
   override func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
-    true
+    false
+  }
+
+  /// A click in the Dock, or the app opened once more.
+  override func applicationShouldHandleReopen(
+    _ sender: NSApplication, hasVisibleWindows flag: Bool
+  ) -> Bool {
+    guard let window = mainFlutterWindow as? MainFlutterWindow, window.isClosed else { return true }
+    window.show()
+    return false
   }
 
   override func applicationSupportsSecureRestorableState(_ app: NSApplication) -> Bool {

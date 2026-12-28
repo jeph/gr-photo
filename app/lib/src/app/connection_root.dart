@@ -28,7 +28,7 @@ mixin ConnectionRoot<T extends StatefulWidget> on State<T> {
 
   /// Quitting waits this long at most. Disconnecting takes a second or two;
   /// a camera out of range never answers. \[design\]
-  static const _exitLimit = Duration(seconds: 6);
+  static const _leaveLimit = Duration(seconds: 6);
 
   bool _attempted = false;
   WifiConsentRequest? _shownConsent;
@@ -37,8 +37,12 @@ mixin ConnectionRoot<T extends StatefulWidget> on State<T> {
   DialogRoute<bool>? _consentRoute;
 
   /// Connect to the camera used last when it is seen nearby: only until the
-  /// first connection attempt of this launch, whoever starts it.
+  /// first connection attempt of this launch, whoever starts it, or since
+  /// [autoConnectAgain].
   bool get autoConnect => !_attempted && settings.connectWhenNearby;
+
+  /// As after a new launch.
+  void autoConnectAgain() => _attempted = false;
 
   /// Whenever the connection changed, before a question about its Wi-Fi is
   /// shown or closed, and once after the first frame.
@@ -92,7 +96,7 @@ mixin ConnectionRoot<T extends StatefulWidget> on State<T> {
   Future<AppExitResponse> _onExitRequested() async {
     try {
       if (!await mayQuit()) return AppExitResponse.cancel;
-      await _disconnectToQuit();
+      await disconnectToLeave('exit');
       return AppExitResponse.exit;
     } finally {
       onQuitAnswered();
@@ -100,14 +104,14 @@ mixin ConnectionRoot<T extends StatefulWidget> on State<T> {
   }
 
   /// Turning the camera's Wi-Fi off over Bluetooth is what gives a Mac its
-  /// own network back (research/macos-desktop.md §5). Quitting goes on
-  /// whatever comes of it.
-  Future<void> _disconnectToQuit() async {
-    _trace('exit.disconnect');
+  /// own network back (research/macos-desktop.md §5). Leaving goes on whatever
+  /// comes of it. The trace names [what] is left.
+  Future<void> disconnectToLeave(String what) async {
+    _trace('$what.disconnect');
     try {
-      await connection.disconnect().timeout(_exitLimit);
+      await connection.disconnect().timeout(_leaveLimit);
     } on Object catch (e) {
-      _trace('exit.disconnectFailed', {'error': '$e'});
+      _trace('$what.disconnectFailed', {'error': '$e'});
     }
   }
 

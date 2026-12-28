@@ -57,30 +57,37 @@ class _DesktopShellState extends State<DesktopShell>
     environment: Provided.of(context),
     cameras: _cameras,
     connection: connection,
-    visible: _isVisible(WidgetsBinding.instance.lifecycleState),
+    visible: _isVisible,
     shown: _scanTells,
     autoConnect: autoConnect,
   );
   late final DesktopWindow _window = Provided.of(context);
   late final AppLifecycleListener _visibility;
 
-  /// Whether the app may quit is being found out ([mayQuit]).
-  bool _quitting = false;
+  /// Whether the app may quit or its window close is being found out.
+  bool _leaving = false;
   ModalRoute<void>? _route;
 
   /// `inactive` is a window behind another one, still seen.
-  static bool _isVisible(AppLifecycleState? state) =>
-      state == null ||
-      state == AppLifecycleState.resumed ||
-      state == AppLifecycleState.inactive;
+  bool get _isVisible =>
+      !_window.closed.value &&
+      switch (WidgetsBinding.instance.lifecycleState) {
+        null || AppLifecycleState.resumed || AppLifecycleState.inactive => true,
+        AppLifecycleState.hidden ||
+        AppLifecycleState.paused ||
+        AppLifecycleState.detached => false,
+      };
 
   @override
   void initState() {
     super.initState();
     _visibility = AppLifecycleListener(
-      onStateChange: (state) => _scan.visible = _isVisible(state),
+      onStateChange: (_) => _scan.visible = _isVisible,
     );
-    unawaited(_window.perform(WindowAction.guardQuit));
+    _window
+      ..closeRequests.addListener(_onCloseRequest)
+      ..closed.addListener(_onClosed);
+    unawaited(_window.perform(WindowAction.guardLeaving));
     connection.wifiBusyChanges.addListener(_onWifiBusy);
     settings.addListener(_updateScan);
     _cameras.addListener(_updateScan);
@@ -106,6 +113,9 @@ class _DesktopShellState extends State<DesktopShell>
     settings.removeListener(_updateScan);
     _cameras.removeListener(_updateScan);
     _routes.unsubscribe(this);
+    _window
+      ..closeRequests.removeListener(_onCloseRequest)
+      ..closed.removeListener(_onClosed);
     _visibility.dispose();
     _scan.dispose();
     super.dispose();
@@ -116,7 +126,7 @@ class _DesktopShellState extends State<DesktopShell>
     _navigation.covered = _scan.covered = true;
     // A question about quitting, which can be asked while the window is
     // minimised or behind others.
-    if (_quitting) unawaited(_window.perform(WindowAction.show));
+    if (_leaving) unawaited(_window.perform(WindowAction.show));
   }
 
   @override
@@ -126,31 +136,51 @@ class _DesktopShellState extends State<DesktopShell>
   void onConnectionChanged() => _updateScan();
 
   @override
-  Future<bool> mayQuit() async {
-    _quitting = true;
+  Future<bool> mayQuit() => _mayLeave(quit: true);
+
+  /// The app goes on in the Dock without the camera, which is free for a
+  /// phone then, and the Mac is back on its own network.
+  Future<void> _onCloseRequest() async {
+    if (!await _mayLeave(quit: false)) return;
+    await _window.perform(WindowAction.close);
+    await disconnectToLeave('windowClose');
+  }
+
+  /// Opened again, the window connects as a new launch does.
+  void _onClosed() {
+    if (!_window.closed.value) autoConnectAgain();
+    _updateScan();
+    _scan.visible = _isVisible;
+  }
+
+  Future<bool> _mayLeave({required bool quit}) async {
+    if (_leaving) return false;
+    _leaving = true;
     try {
-      return await _navigation.mayLeave() && await _mayStopDownload();
+      return await _navigation.mayLeave() && await _mayStopDownload(quit: quit);
     } finally {
-      _quitting = false;
+      _leaving = false;
     }
   }
 
-  /// Quitting leaves the camera's Wi-Fi. The queue is kept and goes on in the
-  /// app's next run.
-  Future<bool> _mayStopDownload() async {
+  /// Both leave the camera's Wi-Fi. The queue is kept and goes on once the
+  /// camera is connected again.
+  Future<bool> _mayStopDownload({required bool quit}) async {
     final downloads = Provided.of<DownloadEngine>(context);
     if (!mounted || downloads.current == null) return true;
     final l10n = context.l10n;
-    final quit = await showDialog<bool>(
+    final leave = await showDialog<bool>(
       context: context,
       builder: (context) => GrDialog(
         key: const Key('download-quit'),
-        title: l10n.downloadDesktopQuitTitle,
+        title: quit
+            ? l10n.downloadDesktopQuitTitle
+            : l10n.downloadDesktopCloseTitle,
         message: l10n.downloadDesktopQuitBody,
         actions: [
           GrDialogAction(
             key: const Key('download-quit-confirm'),
-            label: l10n.downloadDesktopQuit,
+            label: quit ? l10n.downloadDesktopQuit : l10n.downloadDesktopClose,
             onPressed: () => Navigator.pop(context, true),
           ),
           GrDialogAction.answer(
@@ -161,7 +191,7 @@ class _DesktopShellState extends State<DesktopShell>
         ],
       ),
     );
-    return quit ?? false;
+    return leave ?? false;
   }
 
   @override
@@ -215,6 +245,7 @@ class _DesktopShellState extends State<DesktopShell>
 
   /// Without the camera, that is connecting to it, which reads the listing.
   void _refreshLibrary() {
+    unawaited(_window.perform(WindowAction.show));
     final model = Provided.of<LibraryContext>(context).model;
     if (model.connected) {
       unawaited(model.refresh());

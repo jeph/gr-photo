@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 import 'dart:ui' show PointerDeviceKind;
 
 import 'package:flutter/services.dart';
@@ -54,6 +55,7 @@ void main() {
       await _cameraOffAndOn(tester, camera);
       await _staysOnline(tester, camera);
       await _outOfRangeAndBack(tester, camera);
+      await _closeAndOpenAgain(tester, camera);
       await _cameraPage(tester, camera);
       await _folderInFinder(tester);
     },
@@ -424,6 +426,68 @@ Future<void> _outOfRangeAndBack(
   await _waitForState(tester, _onWifi);
   expect(library, findsOneWidget);
   expect(_cells, findsWidgets);
+}
+
+/// The window closes, also from full screen, and lets go of the camera, which
+/// stays alone while the app runs on. The app opened once more, as a click in
+/// the Dock does, has its window back and connects by itself.
+Future<void> _closeAndOpenAgain(
+  WidgetTester tester,
+  VirtualCameraControl camera,
+) async {
+  final shell = tester.element(find.byType(DesktopShell));
+  final window = Provided.of<DesktopWindow>(shell);
+  // No frame is drawn while the window is closed, so nothing can be pumped.
+  Future<void> closedUntil(
+    Future<bool> Function() done, {
+    required String reason,
+  }) async {
+    final end = DateTime.now().add(const Duration(seconds: 40));
+    while (!await done()) {
+      if (DateTime.now().isAfter(end)) fail('timed out waiting for $reason');
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+    }
+  }
+
+  Future<bool> alone() async {
+    final state = await camera.state();
+    return state['bluetoothLinks'] == 0 && state['wifiOn'] == false;
+  }
+
+  for (final fullScreen in [false, true]) {
+    if (fullScreen) {
+      await window.perform(WindowAction.toggleFullScreen);
+      await pumpUntil(
+        tester,
+        () => window.fullScreen.value,
+        reason: 'the full screen',
+      );
+      // The system's animation, during which it refuses to close the window.
+      await tester.pump(const Duration(seconds: 3));
+    }
+    unawaited(window.perform(WindowAction.requestClose));
+    await closedUntil(
+      () async => window.closed.value && await alone(),
+      reason: 'the window closed and the camera let go',
+    );
+    await Future<void>.delayed(const Duration(seconds: 5));
+    expect(window.closed.value, isTrue);
+    expect(await alone(), isTrue);
+
+    final bundle = File(Platform.resolvedExecutable).parent.parent.parent.path;
+    final opened = await Process.run('/usr/bin/open', [bundle]);
+    expect(opened.exitCode, 0, reason: '${opened.stderr}');
+    await closedUntil(
+      () async => !window.closed.value,
+      reason: 'the window open again',
+    );
+    // Asks the camera: the page shows what it said before the window closed
+    // until its first frame.
+    await waitForCamera(tester, camera, 'wifiJoined', true);
+    await _waitForState(tester, _onWifi);
+    expect(find.byType(DesktopLibraryPage).hitTestable(), findsOneWidget);
+    expect(window.fullScreen.value, isFalse);
+  }
 }
 
 /// The camera's page leaves its Wi-Fi and joins it again, turns the camera

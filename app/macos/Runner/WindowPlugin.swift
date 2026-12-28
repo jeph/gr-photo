@@ -2,8 +2,8 @@ import Cocoa
 import FlutterMacOS
 
 /// `io.jeph.grphoto/desktop-window` (`PlatformDesktopWindow`): what the title
-/// bar and menu bar that the app draws ask of the system, and whether the
-/// window fills the screen.
+/// bar and menu bar that the app draws ask of the system, whether the window
+/// fills the screen, and whether it is or should be closed.
 final class WindowPlugin: NSObject {
   private let channel: FlutterMethodChannel
   private weak var window: MainFlutterWindow?
@@ -35,6 +35,14 @@ final class WindowPlugin: NSObject {
     channel.invokeMethod("fullScreen", arguments: false)
   }
 
+  func requestClose() {
+    channel.invokeMethod("closeRequested", arguments: nil)
+  }
+
+  func tellClosed(_ closed: Bool) {
+    channel.invokeMethod("closed", arguments: closed)
+  }
+
   private func handle(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
     switch call.method {
     case "drag":
@@ -51,24 +59,34 @@ final class WindowPlugin: NSObject {
       NSApp.unhideAllApplications(nil)
     case "quit":
       NSApp.terminate(nil)
-    case "guardQuit":
-      (NSApp.delegate as? AppDelegate)?.guardsQuit = true
+    case "guardLeaving":
+      (NSApp.delegate as? AppDelegate)?.guardsLeaving = true
     case "quitAnswered":
       (NSApp.delegate as? AppDelegate)?.quitPending = false
     case "show":
       window?.show()
+    case "close":
+      window?.close()
+    case "requestClose":
+      openWindow?.performClose(nil)
     case "toggleFullScreen":
-      window?.toggleFullScreen(nil)
+      openWindow?.toggleFullScreen(nil)
     case "minimize":
-      window?.performMiniaturize(nil)
+      openWindow?.performMiniaturize(nil)
     case "zoom":
-      window?.performZoom(nil)
+      openWindow?.performZoom(nil)
     case "bringAllToFront":
       NSApp.arrangeInFront(nil)
     default:
       return result(FlutterMethodNotImplemented)
     }
     result(nil)
+  }
+
+  /// Null while it is closed: the menu bar's commands for it are there still.
+  private var openWindow: MainFlutterWindow? {
+    guard let window, !window.isClosed else { return nil }
+    return window
   }
 
   private func drag() {

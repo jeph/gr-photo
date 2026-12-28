@@ -57,7 +57,13 @@ class DesktopMenuBar extends StatelessWidget {
               ? l10n.menuSettings
               : desktopPageName(l10n, page),
           shortcut: SingleActivator(key, meta: true),
-          onSelected: pagesOpen ? () => navigation.show(page) : null,
+          onSelected: pagesOpen
+              ? () {
+                  // It may be closed or minimised.
+                  unawaited(window.perform(WindowAction.show));
+                  navigation.show(page);
+                }
+              : null,
         );
     return [
       PlatformMenu(
@@ -132,6 +138,11 @@ class DesktopMenuBar extends StatelessWidget {
         label: l10n.menuWindow,
         menus: [
           _group([
+            command(
+              l10n.menuClose,
+              WindowAction.requestClose,
+              const SingleActivator(LogicalKeyboardKey.keyW, meta: true),
+            ),
             command(
               l10n.menuMinimize,
               WindowAction.minimize,
