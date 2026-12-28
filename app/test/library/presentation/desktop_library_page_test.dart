@@ -9,14 +9,12 @@ import 'package:gr_fake_camera/gr_fake_camera.dart';
 import 'package:grphoto/src/connection/domain/connection_status.dart';
 import 'package:grphoto/src/connection/presentation/desktop_not_connected.dart';
 import 'package:grphoto/src/downloads/domain/media_saver.dart';
-import 'package:grphoto/src/library/domain/shot_selection.dart';
 import 'package:grphoto/src/library/presentation/desktop_library_page.dart';
 import 'package:grphoto/src/library/presentation/desktop_selection_tray.dart';
 import 'package:grphoto/src/library/presentation/desktop_shot_compare.dart';
 import 'package:grphoto/src/library/presentation/desktop_shot_grid.dart';
 import 'package:grphoto/src/library/presentation/desktop_shot_marks.dart';
 import 'package:grphoto/src/library/presentation/desktop_shot_panel.dart';
-import 'package:grphoto/src/library/presentation/desktop_shot_viewer.dart';
 import 'package:grphoto/src/library/presentation/desktop_whole_photo.dart';
 import 'package:grphoto/src/library/presentation/shot_cell.dart';
 import 'package:grphoto/src/library/presentation/shot_pages.dart';
@@ -1190,28 +1188,6 @@ void main() {
       reason: 'the dialog',
     );
     expect(find.text("Can't save to the folder"), findsOneWidget);
-    await app.dispose();
-  }, variant: onMac);
-
-  testWidgets('the viewer keeps clear of the window’s buttons, which a full '
-      'screen does not have', (tester) async {
-    final app = await _open(tester, [_jpeg(1)]);
-    final selection = ShotSelection()
-      ..follow(app.models.library.model.shots!)
-      ..moveBy(0);
-    addTearDown(selection.dispose);
-    unawaited(
-      DesktopShotViewer.open(
-        tester.element(find.byType(DesktopLibraryPage)),
-        selection,
-      ),
-    );
-    await pumpRounds(tester, 15);
-    double left() => tester.getRect(_key('desktop-viewer-back')).left;
-    expect(left(), greaterThanOrEqualTo(84));
-    app.desktopWindow!.fullScreen.value = true;
-    await tester.pump();
-    expect(left(), lessThan(84));
     await app.dispose();
   }, variant: onMac);
 

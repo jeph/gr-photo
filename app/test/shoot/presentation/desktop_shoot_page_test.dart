@@ -4,7 +4,7 @@ import 'package:gr_camera/gr_camera.dart';
 import 'package:gr_fake_camera/gr_fake_camera.dart';
 import 'package:grphoto/src/connection/presentation/connect_failure_view.dart';
 import 'package:grphoto/src/connection/presentation/desktop_not_connected.dart';
-import 'package:grphoto/src/library/presentation/desktop_shot_viewer.dart';
+import 'package:grphoto/src/library/presentation/desktop_whole_photo.dart';
 import 'package:grphoto/src/settings/domain/settings.dart';
 import 'package:grphoto/src/shared/widgets/desktop_pressable.dart';
 import 'package:grphoto/src/shoot/domain/shoot_drive.dart';
@@ -440,12 +440,23 @@ void main() {
       }
       final taken = _model(tester).liveView.taken;
       await tapWhenReady(tester, find.byKey(ValueKey(taken.last.primary)));
-      final viewer = find.byType(DesktopShotViewer);
+      final viewer = find.byType(DesktopWholePhoto);
       await pumpUntilFound(tester, viewer);
-      final selection = tester.widget<DesktopShotViewer>(viewer).selection;
+      final selection = tester.widget<DesktopWholePhoto>(viewer).selection;
       expect(selection.shots.map((s) => s.key), taken.map((s) => s.key));
       expect(selection.current?.key, taken.last.key);
       expect(taken.first, isNot(taken.last));
+
+      // The page shows no choice of shots, so there is none to make.
+      await tester.sendKeyEvent(LogicalKeyboardKey.keyS);
+      expect(selection.isEmpty, isTrue);
+      expect(find.byKey(const Key('photo-pick')), findsNothing);
+      await tester.tap(find.byKey(const Key('library-download')));
+      await pumpUntil(
+        tester,
+        () => app.media.shots.isNotEmpty,
+        reason: 'the shot downloaded',
+      );
 
       // The viewer lies over the page, and its Space closes it.
       await pumpRounds(tester, 20);
@@ -461,7 +472,7 @@ void main() {
       // One deleted leaves the viewer.
       await tapWhenReady(tester, find.byKey(ValueKey(taken.last.primary)));
       await pumpUntilFound(tester, viewer);
-      final reopened = tester.widget<DesktopShotViewer>(viewer).selection;
+      final reopened = tester.widget<DesktopWholePhoto>(viewer).selection;
       final library = app.models.library.model;
       await pumpUntil(
         tester,

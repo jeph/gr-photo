@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:grphoto/l10n/l10n.dart';
 import 'package:grphoto/src/library/domain/shot.dart';
 import 'package:grphoto/src/library/domain/shot_selection.dart';
-import 'package:grphoto/src/library/presentation/desktop_shot_viewer.dart';
+import 'package:grphoto/src/library/presentation/desktop_whole_photo.dart';
 import 'package:grphoto/src/library/presentation/library_context.dart';
 import 'package:grphoto/src/library/presentation/viewer.dart';
 import 'package:grphoto/src/shared/scope.dart';
@@ -27,7 +27,7 @@ Future<void> changeLiveSetting(
   Toasts.of(context).failed(settingRefusalMessage(context.l10n, refusal));
 }
 
-/// Opens the pictures taken since live view was opened in the viewer, the
+/// Opens the pictures taken since live view was opened large, the
 /// newest first, at the one at [index] of them. Live view stops under it
 /// ([LiveViewController.covered]).
 Future<void> viewTakenShots(
@@ -53,14 +53,16 @@ Future<void> viewTakenShots(
   }
 }
 
-/// The desktop's viewer goes through a selection, here of [shots] alone. A
-/// shot that leaves the camera meanwhile leaves it.
+/// The desktop's enlarged photo goes through a selection, here of [shots]
+/// alone. A shot that leaves the camera meanwhile leaves it.
 Future<void> _viewInWindow(
   BuildContext context,
   List<Shot> shots,
   int index,
 ) async {
   final library = Provided.of<LibraryContext>(context).model;
+  final serial = library.serial;
+  if (serial == null) return;
   final selection = ShotSelection()
     ..follow(shots)
     ..show(shots[index].key);
@@ -85,7 +87,12 @@ Future<void> _viewInWindow(
   library.addListener(follow);
   follow();
   try {
-    await DesktopShotViewer.open(context, selection);
+    await DesktopWholePhoto.open(
+      context,
+      serial: serial,
+      selection: selection,
+      choosing: false,
+    );
   } finally {
     library.removeListener(follow);
   }

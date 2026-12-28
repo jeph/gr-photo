@@ -10,7 +10,6 @@ import 'package:grphoto/src/downloads/domain/media_saver.dart';
 import 'package:grphoto/src/downloads/domain/save_destination.dart';
 import 'package:grphoto/src/library/presentation/desktop_library_page.dart';
 import 'package:grphoto/src/library/presentation/desktop_shot_grid.dart';
-import 'package:grphoto/src/library/presentation/desktop_shot_viewer.dart';
 import 'package:grphoto/src/library/presentation/desktop_whole_photo.dart';
 import 'package:grphoto/src/library/presentation/shot_cell.dart';
 import 'package:grphoto/src/settings/domain/download_album.dart';
@@ -299,13 +298,13 @@ Future<void> _shootInLiveView(
     reason: 'the picture under live view',
   );
   await tester.tap(taken);
-  final viewer = find.byType(DesktopShotViewer);
+  final viewer = find.byType(DesktopWholePhoto);
   await pumpUntil(
     tester,
     () => viewer.evaluate().isNotEmpty,
     reason: 'the picture in the viewer',
   );
-  await Navigator.of(tester.element(viewer)).maybePop();
+  await tapWhenShown(tester, const Key('whole-photo-close'));
   await pumpUntil(
     tester,
     () => viewer.evaluate().isEmpty,

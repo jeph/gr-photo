@@ -16,23 +16,36 @@ import 'package:grphoto/src/shared/widgets/desktop_shortcuts.dart';
 import 'package:grphoto/src/shared/widgets/window_drag_area.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The one way the desktop Library enlarges a photo: the current shot of
+/// The one way the desktop app enlarges a photo: the current shot of
 /// [selection] on black, over the whole window, with the others in a strip
 /// below. Closes itself once there is no shot.
 class DesktopWholePhoto extends StatefulWidget {
-  const new({required this.serial, required this.selection, super.key});
+  const new({
+    required this.serial,
+    required this.selection,
+    this.choosing = true,
+    super.key,
+  });
 
   final String serial;
   final ShotSelection selection;
+
+  /// Shots can be chosen here, for a page that shows afterwards which are.
+  final bool choosing;
 
   static Future<void> open(
     BuildContext context, {
     required String serial,
     required ShotSelection selection,
+    bool choosing = true,
   }) => coverDesktopWindow(
     context,
     name: 'desktop-whole-photo',
-    page: DesktopWholePhoto(serial: serial, selection: selection),
+    page: DesktopWholePhoto(
+      serial: serial,
+      selection: selection,
+      choosing: choosing,
+    ),
   );
 
   @override
@@ -95,8 +108,9 @@ class _DesktopWholePhotoState extends State<DesktopWholePhoto> {
         SingleActivator(key, includeRepeats: false): _close,
       const SingleActivator(LogicalKeyboardKey.space, includeRepeats: false):
           _space,
-      const SingleActivator(LogicalKeyboardKey.keyS, includeRepeats: false):
-          _pick,
+      if (widget.choosing)
+        const SingleActivator(LogicalKeyboardKey.keyS, includeRepeats: false):
+            _pick,
       const SingleActivator(LogicalKeyboardKey.keyI, meta: true): _toggleInfo,
     },
     child: AroundPhoto(
@@ -207,10 +221,12 @@ class _DesktopWholePhotoState extends State<DesktopWholePhoto> {
             ),
             SizedBox(
               width: aside,
-              child: Align(
-                alignment: AlignmentDirectional.centerEnd,
-                child: DesktopPickButton(selection: widget.selection),
-              ),
+              child: widget.choosing
+                  ? Align(
+                      alignment: AlignmentDirectional.centerEnd,
+                      child: DesktopPickButton(selection: widget.selection),
+                    )
+                  : null,
             ),
             DesktopIconButton(
               key: const Key('whole-photo-info'),
