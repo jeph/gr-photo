@@ -163,6 +163,18 @@ void main() {
         );
       });
 
+      test("a refused Wi-Fi is told by the camera's own ATT error", () async {
+        await start(fastConfig(bonded: true));
+        camera.refusesWifi = true;
+        final link = await connect();
+        await expectLater(
+          write(link, GrBleCatalog.networkType, [BleNetworkType.ap.wire]),
+          throwsA(
+            isA<BleException>().having((e) => e.attError, 'attError', 0x80),
+          ),
+        );
+      });
+
       test('notifications arrive in the order they were sent', () async {
         await start(fastConfig(bonded: true));
         final link = await connect();

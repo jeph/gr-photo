@@ -855,10 +855,22 @@ Future<T> _guard<T>(Future<T> Function() op) async {
     throw BleException(
       bleErrorCodeFor(e.code),
       native is String ? '${e.message} ($native)' : e.message,
+      attError: _attError(native),
     );
   } on TimeoutException catch (e) {
     throw BleException(BleErrorCode.timeout, e.message ?? 'timed out');
   }
+}
+
+/// [BleException.attError] of a failure with this [native] code. Android's
+/// Bluetooth stack reports failures of its own with the same numbers, such
+/// as 133 when a write never reached the camera. There only 0x80 is taken
+/// for the camera's answer: the stack has it too, for a lack of resources,
+/// but it is the one a camera was seen to send.
+int? _attError(Object? native) {
+  final code = native is String ? int.tryParse(native) : null;
+  final last = defaultTargetPlatform == TargetPlatform.android ? 0x80 : 0x9F;
+  return code != null && code >= 0x80 && code <= last ? code : null;
 }
 
 /// Maps `universal_ble` error codes onto the protocol's coarser set.

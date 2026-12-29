@@ -996,6 +996,7 @@ void main() {
       const refusal = BleException(
         BleErrorCode.transport,
         'Unknown ATT error. (128)',
+        attError: 0x80,
       );
 
       Future<(BondedCamera, WifiUnavailable?)> refused({
@@ -1043,6 +1044,20 @@ void main() {
         );
         expect(why, isNull);
         expect(camera.ops, isNot(contains('read capture mode')));
+
+        // The phone could not write, over a link that is still up.
+        const unsent = BleException(
+          BleErrorCode.transport,
+          'Failed to write (133)',
+        );
+        expect((await refused(error: unsent)).$2, isNull);
+        expect(
+          (await refused(
+            error: unsent,
+            captureMode: BleCaptureMode.movie.wire,
+          )).$2,
+          WifiUnavailable.movieMode,
+        );
 
         // It drops only while the camera is asked why.
         final (_, dropped) = await refused(
@@ -2259,6 +2274,7 @@ void main() {
       camera.wlanRefusal = const BleException(
         BleErrorCode.transport,
         'Unknown ATT error. (128)',
+        attError: 0x80,
       );
       wifi.loseNetwork();
       await failed;

@@ -155,10 +155,11 @@ PairingSettingRecord? decodeSettingRecord(Object? json) => json == null
 
 /// A failed operation.
 LinkMessage encodeError(Object error) => switch (error) {
-  BleException(:final code, :final message) => {
+  BleException(:final code, :final message, :final attError) => {
     'type': 'ble',
     'code': code.name,
     'message': message,
+    'attError': ?attError,
   },
   FakeWifiException(:final message) => {'type': 'wifi', 'message': message},
   PairingSettingException(:final failure, :final message) => {
@@ -173,7 +174,11 @@ LinkMessage encodeError(Object error) => switch (error) {
 /// [RemoteCameraException] for one of another type.
 Exception decodeError(Object? json) => switch (json) {
   {'type': 'ble', 'code': final String code, 'message': final String message} =>
-    BleException(BleErrorCode.values.byName(code), message),
+    BleException(
+      BleErrorCode.values.byName(code),
+      message,
+      attError: json['attError'] as int?,
+    ),
   {'type': 'wifi', 'message': final String message} => FakeWifiException(
     message,
   ),

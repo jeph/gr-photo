@@ -250,13 +250,18 @@ enum BleErrorCode {
 /// `GrBleClient`.
 final class BleException implements Exception {
   /// Creates an exception of category [code].
-  const new(this.code, this.message);
+  const new(this.code, this.message, {this.attError});
 
   /// Category, for deciding whether and how to recover.
   final BleErrorCode code;
 
   /// Platform or client description of the failure.
   final String message;
+
+  /// The application's own ATT error (0x80 to 0x9F) with which the peer
+  /// answered a read or write; null for every other failure, and for a code
+  /// that is more likely the phone's own.
+  final int? attError;
 
   @override
   String toString() => 'BleException(${code.name}): $message';

@@ -65,6 +65,24 @@ final class _FakePlatform extends UniversalBlePlatform {
   /// Whether notifications are on, per characteristic.
   final notifying = <String, bool>{};
 
+  /// The native code the next writes fail with.
+  String? writeFailure;
+
+  @override
+  Future<void> writeValue(
+    String deviceId,
+    String service,
+    String characteristic,
+    Uint8List value,
+    BleOutputProperty bleOutputProperty,
+  ) async {
+    throw UniversalBleException(
+      code: UniversalBleErrorCode.unknownError,
+      message: 'Failed to write',
+      details: writeFailure,
+    );
+  }
+
   @override
   Future<void> startScan({
     ScanFilter? scanFilter,
@@ -171,6 +189,29 @@ void main() {
   });
 
   BleDevice device(String id) => BleDevice(deviceId: id, name: 'GR_$id');
+
+  for (final (platformName, native, attError) in [
+    (TargetPlatform.android, '128', 0x80),
+    // The stack's own: it could not send the write.
+    (TargetPlatform.android, '133', null),
+    (TargetPlatform.iOS, '128', 0x80),
+    (TargetPlatform.iOS, '133', 0x85),
+    (TargetPlatform.iOS, '7', null),
+  ]) {
+    test('a write that fails with $native on ${platformName.name} is '
+        '${attError == null ? 'not ' : ''}an answer of the camera', () async {
+      debugDefaultTargetPlatformOverride = platformName;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+      final link = await transport.connect(_device, timeout: _timeout);
+      platform.writeFailure = native;
+      await expectLater(
+        link.write(_service, _characteristic, Uint8List(1)),
+        throwsA(
+          isA<BleException>().having((e) => e.attError, 'attError', attError),
+        ),
+      );
+    });
+  }
 
   BleDevice advertising(String id, String service) =>
       BleDevice(deviceId: id, name: 'GR_$id', services: [service]);

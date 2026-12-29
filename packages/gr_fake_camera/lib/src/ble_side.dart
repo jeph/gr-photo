@@ -485,12 +485,17 @@ extension on FakeGrCamera {
       case GrBleCatalog.networkType:
         if (first == BleNetworkType.ap.wire) {
           if (!_poweredOn || _wlanBroken) {
-            throw const BleException(BleErrorCode.gatt, 'WLAN unavailable');
+            throw const BleException(
+              BleErrorCode.gatt,
+              'WLAN unavailable',
+              attError: 0x80,
+            );
           }
           if (movieMode || refusesWifi) {
             throw const BleException(
               BleErrorCode.transport,
               'Unknown ATT error.',
+              attError: 0x80,
             );
           }
           _enableWlan();

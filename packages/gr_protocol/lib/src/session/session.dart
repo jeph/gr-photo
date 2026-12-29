@@ -1356,28 +1356,31 @@ final class GrSession {
     _wlanOnAt = DateTime.now();
   }
 
-  /// Why the camera answered WLAN-on with an [error]; null when the link
-  /// failed instead. It refuses in movie mode, which GR WORLD asks it about
-  /// then too, and at times without a reason it tells
-  /// (research/protocol/connection-lifecycle.md, "When the camera refuses").
+  /// Why the camera refused WLAN-on, which failed with [error]; null when
+  /// the phone or the link failed instead. The camera refuses in movie mode,
+  /// which GR WORLD asks it about then too, and at times without a reason it
+  /// tells (research/protocol/connection-lifecycle.md, "When the camera
+  /// refuses"). Its answer in movie mode is \[unknown\], so there the mode
+  /// alone says so; otherwise only an error of the camera's own does.
   Future<WifiUnavailable?> _wlanRefusal(GrBleClient ble, Object? error) async {
-    bool answered(Object? error) =>
+    bool mayBeAnswer(Object? error) =>
         error is BleException &&
         (error.code == BleErrorCode.gatt ||
             error.code == BleErrorCode.transport);
-    if (!answered(error)) return null;
+    if (error is! BleException || !mayBeAnswer(error)) return null;
     BleCaptureMode? mode;
     try {
       mode = (await ble.read(GrBleCatalog.captureMode)).value?.known;
     } on Object catch (e) {
       _emit('wlan.captureModeFailed', {'error': '$e'});
-      if (!answered(e)) return null;
+      if (!mayBeAnswer(e)) return null;
     }
     if (!identical(ble, _ble)) return null;
-    _emit('wlan.refused', {'captureMode': mode?.name});
-    return mode == BleCaptureMode.movie
-        ? WifiUnavailable.movieMode
-        : WifiUnavailable.refused;
+    final movie = mode == BleCaptureMode.movie;
+    final attError = error.attError;
+    if (!movie && attError == null) return null;
+    _emit('wlan.refused', {'captureMode': mode?.name, 'attError': attError});
+    return movie ? WifiUnavailable.movieMode : WifiUnavailable.refused;
   }
 
   /// Reads WLAN Security again for credentials that had it present but
