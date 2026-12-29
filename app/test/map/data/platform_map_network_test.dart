@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -50,11 +52,69 @@ void main() {
         answer = null;
         expect(await ask(provider), const ResourceResponse.notFound());
 
-        answer = PlatformException(code: 'fetch', message: 'HTTP 503');
-        expect(await ask(provider), const ResourceResponse.error('HTTP 503'));
+        answer = PlatformException(
+          code: 'http',
+          message: 'HTTP 403',
+          details: 403,
+        );
+        expect(await ask(provider), const ResourceResponse.error('HTTP 403'));
+        expect(asked, hasLength(3));
       },
     );
   }
+
+  group('a tile that could not be fetched', () {
+    late int tries;
+    late Object? Function() answer;
+
+    setUp(() async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.android;
+      tries = 0;
+      messenger.setMockMethodCallHandler(channel, (_) async {
+        tries++;
+        return answer();
+      });
+    });
+
+    test('is fetched again until the connection is back and the server '
+        'answers', () async {
+      answer = () => switch (tries) {
+        1 || 2 => throw PlatformException(code: 'connection'),
+        3 => throw PlatformException(code: 'http', details: 503),
+        4 => throw PlatformException(code: 'http', details: 429),
+        _ => Uint8List.fromList([1, 2, 3]),
+      };
+      await const PlatformMapNetwork(
+        retryDelays: [Duration.zero, Duration(milliseconds: 1)],
+      ).useInternet();
+      expect(
+        await ask(MapLibreNetwork.resourceProvider!),
+        ResourceResponse.bytes(Uint8List.fromList([1, 2, 3])),
+      );
+      expect(tries, 5);
+    });
+
+    test('is not fetched again once the map no longer wants it', () async {
+      answer = () => throw PlatformException(code: 'connection');
+      await const PlatformMapNetwork(retryDelays: [Duration(hours: 1)])
+          .useInternet();
+      final cancelled = Completer<void>();
+      final answered = MapLibreNetwork.resourceProvider!.callback(
+        ResourceRequest(
+          url: tile,
+          kind: MapResourceKind.tile,
+          isCancelled: () => cancelled.isCompleted,
+          whenCancelled: () => cancelled.future,
+        ),
+      );
+      await pumpEventQueue();
+      expect(tries, 1);
+
+      cancelled.complete();
+      expect(await answered, isA<ResourceResponseError>());
+      expect(tries, 1);
+    });
+  });
 
   test('on macOS the map fetches its tiles itself', () async {
     debugDefaultTargetPlatformOverride = TargetPlatform.macOS;

@@ -35,6 +35,10 @@ enum MapPlugin {
   }
 
   /// Answers with the bytes at the URL, or nil when the server has none there.
+  /// When that fails, the copy kept from before is as good, however old: the
+  /// list of tiles expires within the hour, and without it the tiles kept for
+  /// years are not drawn either. Without a copy the error is `connection`, or
+  /// `http` with the status as its details.
   private static func fetch(_ arguments: Any?, _ result: @escaping FlutterResult) {
     guard let arguments = arguments as? [String: Any],
       let url = (arguments["url"] as? String).flatMap(URL.init(string:)),
@@ -46,14 +50,24 @@ enum MapPlugin {
     var request = URLRequest(url: url)
     request.setValue(userAgent, forHTTPHeaderField: "User-Agent")
     session.dataTask(with: request) { data, response, error in
-      let answer = answer(data, response as? HTTPURLResponse, error)
+      var answer = answer(data, response as? HTTPURLResponse, error)
+      if answer is FlutterError, let kept = keptCopy(of: request) {
+        answer = FlutterStandardTypedData(bytes: kept)
+      }
       DispatchQueue.main.async { result(answer) }
     }.resume()
   }
 
+  private static func keptCopy(of request: URLRequest) -> Data? {
+    guard let kept = session.configuration.urlCache?.cachedResponse(for: request),
+      (kept.response as? HTTPURLResponse)?.statusCode == 200
+    else { return nil }
+    return kept.data
+  }
+
   private static func answer(_ data: Data?, _ response: HTTPURLResponse?, _ error: Error?) -> Any? {
     guard let data, let response else {
-      return FlutterError(code: "fetch", message: error?.localizedDescription, details: nil)
+      return FlutterError(code: "connection", message: error?.localizedDescription, details: nil)
     }
     switch response.statusCode {
     case 200..<300:
@@ -61,7 +75,8 @@ enum MapPlugin {
     case 404:
       return nil
     default:
-      return FlutterError(code: "fetch", message: "HTTP \(response.statusCode)", details: nil)
+      return FlutterError(
+        code: "http", message: "HTTP \(response.statusCode)", details: response.statusCode)
     }
   }
 }

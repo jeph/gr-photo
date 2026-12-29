@@ -16,8 +16,9 @@ import 'package:url_launcher/url_launcher.dart';
 ///
 /// MapLibre draws it from OpenFreeMap's tiles, fetched over the internet:
 /// the only traffic of GR Photo that does not go to a camera
-/// ([MapNetwork]). Without a connection the pin stands on the empty ground
-/// of the theme.
+/// ([MapNetwork]). Without a connection a map seen before is drawn from what
+/// was kept of it, and any other place's pin stands on the empty ground of
+/// the theme until there is one.
 class PhotoMap extends StatefulWidget {
   const new({required this.place, required this.zoom, super.key});
 

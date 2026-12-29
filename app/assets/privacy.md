@@ -1,6 +1,6 @@
 # GR Photo privacy policy
 
-Last updated: 27 December 2026
+Last updated: 29 December 2026
 
 GR Photo is an app for Ricoh GR cameras. It pairs with your camera over Bluetooth (or connects directly over Wi-Fi for a GR II), connects to the camera's own Wi-Fi network, and lets you browse and download your photos and videos and shoot remotely. If you turn geotagging on, it also uses your phone's location to add the place to your photos (see Your location below). GR Photo has no accounts, no analytics, no advertising and no crash reporting. It sends nothing to the developer. The only thing it fetches from the internet is the map of where a photo was taken, from OpenFreeMap (see The map below); the standalone Android APK also gets its own updates from GitHub. This policy speaks of your phone; what is different on a Mac is under GR Photo on a Mac.
 
@@ -42,7 +42,7 @@ When you open a photo's details, in the Library or after taking it in live view,
 
 The map is not included in the app. GR Photo fetches the pieces of it around that place (map tiles and the fonts of its labels) over the internet from OpenFreeMap (openfreemap.org), a free map service that serves OpenStreetMap data. A request names a square of the map about a kilometre across or larger, not the place itself, and carries what every internet request does: your phone's IP address. With it go only the name GR Photo and what kind of data it asks for: no coordinates, no photo or file name, nothing about your camera, and nothing that identifies you or your phone. From these requests OpenFreeMap can tell that someone at your IP address looked at a map of that area. What OpenFreeMap keeps is described in its own privacy policy at openfreemap.org/privacy.
 
-The map is fetched over your phone's internet connection. While your phone is on the camera's Wi-Fi, which has no internet, that is usually mobile data. Without an internet connection the map stays empty.
+The map is fetched over your phone's internet connection. While your phone is on the camera's Wi-Fi, which has no internet, that is usually mobile data. Without an internet connection you only see the maps GR Photo still keeps.
 
 GR Photo keeps the pieces it fetched in its app storage, up to about 50 MB with the oldest replaced first, so that a map you have seen can be shown again without fetching it. They stay on your phone.
 

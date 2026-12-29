@@ -14,6 +14,7 @@ import java.net.SocketException
 import java.net.UnknownHostException
 import javax.net.SocketFactory
 import okhttp3.Cache
+import okhttp3.CacheControl
 import okhttp3.Call
 import okhttp3.Callback
 import okhttp3.Dispatcher
@@ -34,7 +35,8 @@ import okhttp3.Response
  * the camera's. A socket made by a network's own factory is on that network
  * whatever the process is bound to. Android does not make the camera's
  * network the default one, as GR Photo asks for it without internet. With
- * no default network a request fails at once and the map stays empty.
+ * no default network a request fails at once, and what was kept of the map
+ * is all there is.
  */
 object MapNetwork {
     /** So that a map's tiles load side by side. */
@@ -64,30 +66,49 @@ object MapNetwork {
         return channel
     }
 
-    /** Answers [result] with the bytes [request] gets, or null when the server has none there. */
+    /**
+     * Answers [result] with the bytes [request] gets, or null when the server has none there. When
+     * that fails, the copy kept from before is as good, however old: the list of tiles expires
+     * within the hour, and without it the tiles kept for years are not drawn either. Without a
+     * copy the error is `connection`, or `http` with the status as its details.
+     */
     private fun fetch(context: Context, request: Request, result: MethodChannel.Result) {
         val client = client ?: newClient(context).also { client = it }
         client.newCall(request).enqueue(
-            object : Callback {
-                override fun onFailure(call: Call, e: IOException) = fail(e.toString())
-
-                override fun onResponse(call: Call, response: Response) {
-                    try {
-                        response.use {
-                            if (!it.isSuccessful && it.code != HTTP_NOT_FOUND) return fail("HTTP ${it.code}")
-                            val bytes = if (it.isSuccessful) it.body.bytes() else null
-                            main.post { result.success(bytes) }
-                        }
-                    } catch (e: IOException) {
-                        fail(e.toString())
-                    }
-                }
-
-                private fun fail(message: String) {
-                    main.post { result.error("fetch", message, null) }
-                }
+            Fetched(result) { failure ->
+                val kept = request.newBuilder().cacheControl(CacheControl.FORCE_CACHE).build()
+                client.newCall(kept).enqueue(
+                    Fetched(result) {
+                        main.post { result.error(failure.code, failure.message, failure.status) }
+                    },
+                )
             },
         )
+    }
+
+    private class Failure(val code: String, val message: String, val status: Int? = null)
+
+    /** Answers [result] unless the call failed, which [onFailed] hears of on OkHttp's thread. */
+    private class Fetched(
+        private val result: MethodChannel.Result,
+        private val onFailed: (Failure) -> Unit,
+    ) : Callback {
+        override fun onFailure(call: Call, e: IOException) =
+            onFailed(Failure("connection", e.toString()))
+
+        override fun onResponse(call: Call, response: Response) {
+            val bytes = try {
+                response.use {
+                    if (!it.isSuccessful && it.code != HTTP_NOT_FOUND) {
+                        return onFailed(Failure("http", "HTTP ${it.code}", it.code))
+                    }
+                    if (it.isSuccessful) it.body.bytes() else null
+                }
+            } catch (e: IOException) {
+                return onFailure(call, e)
+            }
+            main.post { result.success(bytes) }
+        }
     }
 
     private fun newClient(context: Context): OkHttpClient {
