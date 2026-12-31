@@ -42,6 +42,7 @@ final class DesktopNavigation extends ChangeNotifier {
   final List<Future<bool> Function()> _questions = [];
   bool _asking = false;
   bool _cameraAsked = false;
+  bool _aboutAsked = false;
 
   /// A link was started while the window was [covered].
   bool _linkedWhileCovered = false;
@@ -72,6 +73,21 @@ final class DesktopNavigation extends ChangeNotifier {
   void show(DesktopPage page) {
     assert(page != DesktopPage.camera, 'showCamera says which camera');
     unawaited(_leaveFor(page));
+  }
+
+  /// Shows [DesktopPage.settings] at About.
+  Future<void> showAbout() async {
+    if (!await _leaveFor(DesktopPage.settings) || _disposed) return;
+    _aboutAsked = true;
+    notifyListeners();
+  }
+
+  /// Whether [showAbout] was called since this was last asked, for the
+  /// settings page to follow.
+  bool takeAbout() {
+    final asked = _aboutAsked;
+    _aboutAsked = false;
+    return asked;
   }
 
   /// Connects what the page shown needs, asked for with a button on it: the

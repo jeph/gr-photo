@@ -1,8 +1,8 @@
 # GR Photo privacy policy
 
-Last updated: 30 December 2026
+Last updated: 31 December 2026
 
-GR Photo is an app for Ricoh GR cameras. It pairs with your camera over Bluetooth (or connects directly over Wi-Fi for a GR II), connects to the camera's own Wi-Fi network, and lets you browse and download your photos and videos and shoot remotely. If you turn geotagging on, it also uses your phone's location to add the place to your photos (see Your location below). GR Photo has no accounts, no analytics, no advertising and no crash reporting. It sends nothing to the developer. The only thing it fetches from the internet is the map of where a photo was taken, from OpenFreeMap (see The map below); the standalone Android APK also gets its own updates from GitHub. This policy speaks of your phone; what is different on a Mac is under GR Photo on a Mac.
+GR Photo is an app for Ricoh GR cameras. It pairs with your camera over Bluetooth (or connects directly over Wi-Fi for a GR II), connects to the camera's own Wi-Fi network, and lets you browse and download your photos and videos and shoot remotely. If you turn geotagging on, it also uses your phone's location to add the place to your photos (see Your location below). GR Photo has no accounts, no analytics, no advertising and no crash reporting. It sends nothing to the developer. The only thing it fetches from the internet is the map of where a photo was taken, from OpenFreeMap (see The map below); the standalone Android APK and the Mac app also get their own updates from GitHub. This policy speaks of your phone; what is different on a Mac is under GR Photo on a Mac.
 
 ## What GR Photo keeps on your phone
 
@@ -53,7 +53,7 @@ GR Photo makes the following connections.
 - Over Bluetooth, to pair with the camera, find it nearby, wake it, turn on its Wi-Fi, read its Wi-Fi network name and password, work as a remote shutter with its shooting settings, read and write the looks in its Custom slots C1 to C3, read and set its clock and, while Live geotagging is on for the camera, send it your phone's location and turn its Store Location Info setting on or off. When pairing, GR Photo gives the camera your phone's name, which the camera shows in its list of paired devices. On Android this is the device name you set; on iOS it is the model, such as iPhone.
 - Over the camera's own Wi-Fi network, to list, preview and download your photos and videos, show the camera's live view and shoot. These requests go only to the camera, at the address 192.168.0.1 on its network.
 - Over the internet with OpenFreeMap, to fetch the map of where a photo was taken (see The map above).
-- Only in the standalone Android APK, over the internet with GitHub for app updates. The Google Play and iOS apps leave updates to the store.
+- Only in the standalone Android APK and on a Mac, over the internet with GitHub for app updates. The Google Play and iOS apps leave updates to the store.
 
 The standalone APK checks GitHub for new releases about once a day, including in the background. It downloads updates automatically on unmetered Wi-Fi. You can turn off automatic downloads or all automatic checks under Settings › About › App updates. You can also check and download manually, which can use mobile data. GitHub and its download servers receive your IP address, the app name and, for a download, the version requested. GR Photo sends no camera information, photos, location or device identifier with these requests. GitHub describes what it keeps in its General Privacy Statement at docs.github.com.
 
@@ -108,7 +108,8 @@ GR Photo does not use your phone's camera, microphone or contacts, and it uses y
 
 On a Mac, GR Photo keeps the same things on your Mac as on a phone, with these differences.
 
-- It does not use your location and has no geotagging, so it keeps no location history. It does not check for updates. The map of where a photo was taken, beside a photo in the Library, is the only thing it fetches from the internet: it works as described under The map, over the connection your Mac has, and only for photos the camera saved a location with.
+- It does not use your location and has no geotagging, so it keeps no location history. The map of where a photo was taken, beside a photo in the Library, works as described under The map, over the connection your Mac has, and only for photos the camera saved a location with.
+- While it is open, it checks GitHub for a new version about once a day, downloads it and installs it when you quit. You can turn off the downloads or all automatic checks under Settings › About, and check there yourself. GitHub and its download servers receive your IP address, the app's name and version and, for a download, the version requested. GR Photo sends no camera information, photos or device identifier with these requests. The map and its own updates are the only things it fetches from the internet. It keeps your choices, the time of the last check and the version it found in its preferences, and a downloaded update in the Caches folder until it is installed.
 - It also keeps these settings: how the Library shows your photos and how large, whether the details beside them are shown and how wide they are, and whether the sidebar is collapsed.
 - Downloads are saved as files in a folder called GR Photo in your Pictures folder, or in the folder you choose in Settings, and not in Photos.
 - GR Photo keeps its settings, paired cameras, looks, record of downloads, the parts of the map it fetched and debug log in the Application Support folder of your user account's Library, a few notes for itself in its preferences there, and copies of what your cameras sent in the Caches folder there. Other apps you run on your Mac can read these files. Time Machine and other backups of your Mac can include them, apart from the caches, which Time Machine leaves out. That includes the debug log; clear it first if you don't want that.
@@ -121,7 +122,7 @@ On a Mac, GR Photo keeps the same things on your Mac as on a phone, with these d
 
 ## Children
 
-GR Photo is not directed at children. It sends no personal information about anyone, children included, to the developer. The only requests to third parties are for maps and, in the standalone Android APK, app updates.
+GR Photo is not directed at children. It sends no personal information about anyone, children included, to the developer. The only requests to third parties are for maps and, in the standalone Android APK and on a Mac, app updates.
 
 ## Contact
 

@@ -130,7 +130,8 @@ GR Photo는 세 가지를 가장 중요하게 여깁니다. 사진을 빨리 볼
 - **테마와 언어.** 라이트, 다크, 암실, 인화지, 사이아노타입 테마와 카메라 메뉴가 지원하는 21개
   언어를 제공합니다.
 - **개인정보 보호.** 계정, 분석, 광고, 충돌 보고가 없습니다. GR Photo는 카메라에 연결하고 OpenFreeMap 지도로 촬영 위치를 보여 줍니다.
-  Android용으로 별도 배포하는 APK만 업데이트를 위해 GitHub에 연결합니다. [개인정보 처리방침](../../app/assets/privacy.md)을 참고하세요.
+  Android용으로 별도 배포하는 APK와 Mac 앱만 업데이트를 위해 GitHub에 연결합니다. [개인정보 처리방침](../../app/assets/privacy.md)을
+  참고하세요.
 
 ## 요구 사항
 
@@ -164,12 +165,16 @@ iOS에서는 [App Store](https://apps.apple.com/app/id6833800832)에서 GR Photo
 심사를 거친 뒤 App Store와 Google Play에 올라오므로, GitHub 릴리스보다 하루나 이틀 늦게 도착할 수
 있습니다.
 
-Mac에서는 [최신 릴리스](https://github.com/jeph/gr-photo/releases/latest)의
-`gr-photo-v<version>.dmg`를 내려받아 열고 GR Photo를 응용 프로그램 폴더로 드래그합니다. 앱은
-Developer ID로 서명되고 Apple의 공증을 받았으며, Apple Silicon Mac과 Intel Mac에서 모두 실행됩니다.
-Mac 앱은 업데이트를 확인하지 않습니다. 업데이트하려면 새 버전을 내려받아 기존 앱을 대치하세요.
-카메라와 설정은 그대로 유지됩니다. 카메라를 페어링할 때 macOS가 관리자 암호를 요청합니다. 위치
-태그를 사용하려면 휴대전화가 필요합니다.
+Mac에서는 [Homebrew](https://brew.sh)로 GR Photo를 설치합니다.
+
+```sh
+brew install --cask jeph/tap/gr-photo
+```
+
+또는 [최신 릴리스](https://github.com/jeph/gr-photo/releases/latest)의 `gr-photo-v<version>.dmg`를 내려받아 열고 GR
+Photo를 응용 프로그램 폴더로 드래그합니다. 앱은 Developer ID로 서명되고 Apple의 공증을 받았으며, Apple Silicon Mac과 Intel Mac에서 모두
+실행됩니다. Mac 앱은 하루에 한 번 GitHub를 확인해 새 버전을 자동으로 내려받고 앱을 종료할 때 설치합니다. 카메라와 설정은 그대로 유지됩니다. **설정 › 정보**에서
+이 기능을 끄거나 바로 확인할 수 있습니다. 카메라를 페어링할 때 macOS가 관리자 암호를 요청합니다. 위치 태그를 사용하려면 휴대전화가 필요합니다.
 
 소스에서 빌드하려면 [Flutter](https://flutter.dev) 3.50 이상과 Android SDK 또는 Xcode가 설정되어
 있어야 합니다.
@@ -327,8 +332,8 @@ Connect에 업로드됩니다. Apple이 빌드 처리를 마치면 워크플로�
 지정하는 Google Play 트랙(`production`)에 출시됩니다. Google Play는 릴리스 페이지의 APK와
 같은 릴리스 키로 사용자용 앱에 서명하므로, 어느 쪽으로 설치하든 다른 쪽으로 업데이트할 수 있습니다.
 
-Mac 앱은 팀의 Developer ID 인증서로 서명되고 디스크 이미지로 패키징되어 Apple의 공증을 받은 뒤,
-체크섬 및 출처 증명과 함께 릴리스 페이지에 APK와 나란히 게시됩니다.
+Mac 앱은 팀의 Developer ID 인증서로 서명되고 디스크 이미지로 패키징되어 Apple의 공증을 받은 뒤, 체크섬 및 출처 증명과 함께 릴리스 페이지에 APK와 나란히
+게시됩니다. 릴리스에는 별도의 키로 서명한 `appcast.xml`도 들어 있어, 설치된 앱이 이를 통해 새 버전을 알게 됩니다.
 
 모든 릴리스에는 21개 언어 전부의 새로운 기능(What's New)이 필요하며, 언어마다 하나씩 ARB 파일과 같은 이름으로
 `tool/app_store/whats_new/0.0.N/<locale>.txt`에 둡니다. 하나라도 없거나 비어 있으면 워크플로는 아무것도 빌드하기 전에 멈추므로, 노트는 그

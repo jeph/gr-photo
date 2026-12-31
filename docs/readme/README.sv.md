@@ -136,7 +136,7 @@ att stilar för Bildkontroll är något värt att hålla ordning på.
   kamerans egna menyer.
 - **Privat.** Inga konton, ingen analys, ingen reklam och ingen kraschrapportering. GR Photo
   ansluter till din kamera och visar var bilden togs på en karta från OpenFreeMap. Bara den
-  fristående APK-versionen för Android kontaktar GitHub för uppdateringar. Se
+  fristående APK-versionen för Android och Mac-appen kontaktar GitHub för uppdateringar. Se
   [integritetspolicyn](../../app/assets/privacy.md).
 
 ## Krav
@@ -174,12 +174,19 @@ På iOS installerar du GR Photo från [App Store](https://apps.apple.com/app/id6
 når App Store och Google Play efter granskning, så den kan komma dit en dag eller två efter
 GitHub-utgåvan.
 
-På en Mac laddar du ned `gr-photo-v<version>.dmg` från den
-[senaste utgåvan](https://github.com/jeph/gr-photo/releases/latest), öppnar filen och drar GR Photo
-till mappen Appar. Appen är signerad med ett Developer ID och attesterad av Apple, och fungerar på
-Mac-datorer med Apple Silicon och med Intel. Den söker inte efter uppdateringar: för att uppdatera
-laddar du ned den nya versionen och ersätter appen, och dina kameror och inställningar behålls.
-macOS ber om en administratörs lösenord när du parkopplar en kamera. Geotaggning kräver en telefon.
+På en Mac installerar du GR Photo med [Homebrew](https://brew.sh):
+
+```sh
+brew install --cask jeph/tap/gr-photo
+```
+
+Du kan också göra det utan Homebrew: ladda ned `gr-photo-v<version>.dmg` från den [senaste
+utgåvan](https://github.com/jeph/gr-photo/releases/latest), öppna filen och dra GR Photo till mappen
+Appar. Appen är signerad med ett Developer ID och attesterad av Apple, och fungerar på Mac-datorer
+med Apple Silicon och med Intel. Den söker på GitHub en gång om dagen, laddar själv ned en ny
+version och installerar den när du avslutar appen, och dina kameror och inställningar behålls. Under
+**Inställningar › Om** kan du stänga av det eller söka direkt. macOS ber om en administratörs
+lösenord när du parkopplar en kamera. Geotaggning kräver en telefon.
 
 För att bygga från källkoden behövs [Flutter](https://flutter.dev) 3.50 eller senare med Android SDK
 eller Xcode installerat.
@@ -345,7 +352,9 @@ Google Play signerar appen för användarna med samma releasenyckel som APK:n p�
 sidan med utgåvor, så den ena installationen uppdaterar den andra.
 
 Mac-appen signeras med teamets Developer ID-certifikat, packas i en skivavbild, attesteras av Apple
-och publiceras på sidan med utgåvor bredvid APK:n, med sin kontrollsumma och sitt intyg.
+och publiceras på sidan med utgåvor bredvid APK:n, med sin kontrollsumma och sitt intyg. Utgåvan
+innehåller också `appcast.xml`, signerad med en egen nyckel, som berättar för de installerade
+apparna om den nya versionen.
 
 Varje utgåva behöver sina nyheter (What's New) på alla 21 språk, en fil per språk i
 `tool/app_store/whats_new/0.0.N/<locale>.txt`, namngiven som ARB-filerna. Arbetsflödet stoppar innan

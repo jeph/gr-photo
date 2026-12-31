@@ -34,8 +34,6 @@ import 'package:grphoto/src/settings/domain/download_album.dart';
 import 'package:grphoto/src/settings/domain/settings.dart';
 import 'package:grphoto/src/settings/presentation/settings_l10n.dart';
 import 'package:grphoto/src/shared/window/desktop_layout.dart';
-import 'package:grphoto/src/updates/data/platform_app_updater.dart';
-import 'package:grphoto/src/updates/domain/app_updates.dart';
 
 /// App-wide models, created once in `main` and reached through
 /// `Provided.of`.
@@ -182,11 +180,6 @@ final class AppModels {
   }
 
   final AppServices services;
-
-  late final AppUpdates? updates = AppUpdates.forBuild(
-    appFlavor,
-    const PlatformAppUpdater(),
-  );
 
   final SettingsController settings;
   final CameraStore cameras;

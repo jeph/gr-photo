@@ -138,7 +138,7 @@ tieltäsi, ja Kuvansäätö-tyylejä kohdellaan asiana, jota kannattaa hallita.
   valikoiden 21 kieltä.
 - **Yksityinen.** Ei tilejä, analytiikkaa, mainoksia eikä kaatumisraportointia. GR Photo muodostaa
   yhteyden kameraasi ja näyttää kuvan ottopaikan OpenFreeMapin kartalla. Vain Androidin erillinen
-  APK-versio ottaa yhteyden GitHubiin päivityksiä varten. Katso
+  APK-versio ja Mac-sovellus ottavat yhteyden GitHubiin päivityksiä varten. Katso
   [tietosuojakäytäntö](../../app/assets/privacy.md).
 
 ## Vaatimukset
@@ -175,13 +175,20 @@ iOS:ssä GR Photo asennetaan [App Storesta](https://apps.apple.com/app/id6833800
 App Storeen ja Google Playhin tarkastuksen jälkeen, joten se voi ilmestyä sinne päivän tai kaksi
 GitHub-julkaisun jälkeen.
 
-Macissa lataa `gr-photo-v<version>.dmg`
-[uusimmasta julkaisusta](https://github.com/jeph/gr-photo/releases/latest), avaa se ja vedä GR Photo
+Asenna GR Photo Maciin [Homebrew](https://brew.sh)-paketinhallinnalla:
+
+```sh
+brew install --cask jeph/tap/gr-photo
+```
+
+Vaihtoehtoisesti lataa `gr-photo-v<version>.dmg` [uusimmasta
+julkaisusta](https://github.com/jeph/gr-photo/releases/latest), avaa se ja vedä GR Photo
 Apit-kansioon. Sovellus on allekirjoitettu Developer ID:llä ja Applen oikeaksi todistama, ja se
-toimii sekä Applen sirulla että Intel-prosessorilla varustetuissa Maceissa. Se ei tarkista
-päivityksiä: päivitä lataamalla uusi versio ja korvaamalla sovellus sillä, jolloin kamerasi ja
-asetuksesi säilyvät. macOS kysyy ylläpitäjän salasanaa, kun muodostat parin kameran kanssa.
-Paikkamerkintä vaatii puhelimen.
+toimii sekä Applen sirulla että Intel-prosessorilla varustetuissa Maceissa. Se etsii uutta versiota
+GitHubista kerran päivässä, lataa sen itse ja asentaa sen, kun lopetat sovelluksen; kamerasi ja
+asetuksesi säilyvät. Kohdassa **Asetukset › Tietoja** voit poistaa tämän käytöstä tai tarkistaa
+heti. macOS kysyy ylläpitäjän salasanaa, kun muodostat parin kameran kanssa. Paikkamerkintä vaatii
+puhelimen.
 
 Lähdekoodista kääntämiseen tarvitaan [Flutter](https://flutter.dev) 3.50 tai uudempi sekä
 käyttövalmis Android SDK tai Xcode.
@@ -356,7 +363,8 @@ julkaisuavaimella kuin julkaisusivun APK:n, joten kumpi tahansa asennus päivitt
 
 Mac-sovellus allekirjoitetaan tiimin Developer ID ‑varmenteella, pakataan levytiedostoon,
 todistetaan oikeaksi Applella ja julkaistaan julkaisusivulla APK:n rinnalla tarkistussummansa ja
-alkuperätodistuksensa kanssa.
+alkuperätodistuksensa kanssa. Julkaisussa on myös omalla avaimellaan allekirjoitettu `appcast.xml`,
+josta asennetut sovellukset saavat tiedon uudesta versiosta.
 
 Jokainen julkaisu tarvitsee Uutta-tekstinsä (What's New) kaikilla 21 kielellä, yksi tiedosto kieltä
 kohden polussa `tool/app_store/whats_new/0.0.N/<locale>.txt`, nimettynä kuten ARB-tiedostot.

@@ -1,9 +1,11 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:grphoto/src/updates/domain/app_updater.dart';
 
 /// [AppUpdater] over the `io.jeph.grphoto/updates` method channel, which
-/// only the standalone Android build has (`StandaloneApp.kt`). The platform
-/// calls `changed` when the status changed by itself.
+/// only the standalone Android build (`StandaloneApp.kt`) and the Mac app
+/// (`UpdatesPlugin.swift`) have. The platform calls `changed` when the status
+/// changed by itself and `log` with a line for the debug log.
 final class PlatformAppUpdater implements AppUpdater {
   const new();
 
@@ -15,7 +17,12 @@ final class PlatformAppUpdater implements AppUpdater {
         onChanged == null
             ? null
             : (call) async {
-                if (call.method == 'changed') await onChanged();
+                switch (call.method) {
+                  case 'changed':
+                    await onChanged();
+                  case 'log':
+                    debugPrint(call.arguments as String);
+                }
               },
       );
 
@@ -82,6 +89,7 @@ final class PlatformAppUpdater implements AppUpdater {
       'DOWNLOAD' => .download,
       'INVALID' || 'VERIFY' => .invalid,
       'PERMISSION' => .permission,
+      'LOCATION' => .location,
       'INSTALL' => .install,
       _ => null,
     },

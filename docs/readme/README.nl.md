@@ -138,9 +138,9 @@ Beeldregeling-looks behandelen als iets wat het beheren waard is.
   andere naam of vergeet hem.
 - **Thema's en talen.** De thema's Licht, Donker, Doka, Papier en Cyanotypie, en de 21 talen van de
   menu's van de camera zelf.
-- **Privé.** Geen accounts, analyses, advertenties of crashrapportage. GR Photo maakt verbinding
-  met je camera en toont de opnamelocatie op een kaart van OpenFreeMap. Alleen de losse
-  Android-APK maakt voor updates verbinding met GitHub. Zie het
+- **Privé.** Geen accounts, analyses, advertenties of crashrapportage. GR Photo maakt verbinding met
+  je camera en toont de opnamelocatie op een kaart van OpenFreeMap. Alleen de losse Android-APK en
+  de Mac-app maken voor updates verbinding met GitHub. Zie het
   [privacybeleid](../../app/assets/privacy.md).
 
 ## Vereisten
@@ -179,13 +179,20 @@ Op iOS installeer je GR Photo vanuit de [App Store](https://apps.apple.com/app/i
 release komt in de App Store en op Google Play zodra hij is beoordeeld, dus hij kan daar een dag of
 twee na de GitHub-release verschijnen.
 
-Op een Mac download je `gr-photo-v<version>.dmg` uit de
-[nieuwste release](https://github.com/jeph/gr-photo/releases/latest), open je het bestand en sleep
-je GR Photo naar de map Apps. De app is ondertekend met een Developer ID en genotariseerd door
-Apple, en werkt op Macs met Apple silicon en met een Intel-processor. De app zoekt niet naar
-updates: om bij te werken download je de nieuwe versie en vervang je de app, met behoud van je
-camera's en instellingen. macOS vraagt om het wachtwoord van een beheerder wanneer je een camera
-koppelt. Voor geotagging heb je een telefoon nodig.
+Op een Mac installeer je GR Photo met [Homebrew](https://brew.sh):
+
+```sh
+brew install --cask jeph/tap/gr-photo
+```
+
+Of download je `gr-photo-v<version>.dmg` uit de [nieuwste
+release](https://github.com/jeph/gr-photo/releases/latest), open je het bestand en sleep je GR Photo
+naar de map Apps. De app is ondertekend met een Developer ID en genotariseerd door Apple, en werkt
+op Macs met Apple silicon en met een Intel-processor. De app zoekt één keer per dag op GitHub,
+downloadt een nieuwe versie zelf en installeert die wanneer je de app stopt, met behoud van je
+camera's en instellingen. Onder **Instellingen › Over** zet je dat uit of zoek je meteen. macOS
+vraagt om het wachtwoord van een beheerder wanneer je een camera koppelt. Voor geotagging heb je een
+telefoon nodig.
 
 Voor het bouwen vanuit de broncode is [Flutter](https://flutter.dev) 3.50 of nieuwer nodig, met de
 Android SDK of Xcode geïnstalleerd en ingesteld.
@@ -358,7 +365,8 @@ releasesleutel als de APK op de releasepagina, zodat de ene installatie de ander
 
 De Mac-app wordt ondertekend met het Developer ID-certificaat van het team, in een schijfkopie
 verpakt, door Apple genotariseerd en naast de APK op de releasepagina gepubliceerd, met de checksum
-en attestatie erbij.
+en attestatie erbij. De release bevat ook `appcast.xml`, ondertekend met een eigen sleutel, waaruit
+de geïnstalleerde apps van de nieuwe versie horen.
 
 Elke release heeft zijn What's New nodig in alle 21 talen, één bestand per taal in
 `tool/app_store/whats_new/0.0.N/<locale>.txt`, met dezelfde namen als de ARB-bestanden. De workflow

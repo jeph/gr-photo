@@ -22,8 +22,13 @@ name: Release
 #                  in a disk image
 #   macos-notarize has Apple notarize the disk image, with the same API key as testflight. macOS warns about an app
 #                  from the internet that Apple has not notarized, and does not open it
-#   publish        creates the GitHub release with the APK and the disk image, the only job allowed to write to the
-#                  repository. It waits for all signed apps, so a version is not released for some platforms alone
+#   macos-appcast  writes the appcast that tells installed Mac apps of the release, signed with the update key from the
+#                  `testflight` environment. The apps look for it on the latest GitHub release and install nothing
+#                  without that signature
+#   publish        creates the GitHub release with the APK, the disk image and the appcast, the only job allowed to
+#                  write to the repository. It waits for all signed apps, so a version is not released for some platforms alone
+#   homebrew       points the cask in jeph/homebrew-tap at the published disk image, with a key of the `homebrew`
+#                  environment that can push to that repository and nowhere else
 #   testflight     uploads the signed iOS app to App Store Connect with the API key from the `testflight` environment.
 #                  It waits for the GitHub release, whose tag takes the version: App Store Connect keeping a build
 #                  number the tag never took would make it refuse the next commit's upload
@@ -52,10 +57,14 @@ name: Release
 # play-upload signs in through Workload Identity Federation as PLAY_SERVICE_ACCOUNT, which Google Cloud lets only this
 # repository's `play` environment impersonate, so no Google credential is stored in GitHub.
 #
+# The `homebrew` environment, which only main can deploy to, holds:
+#   secrets    HOMEBREW_TAP_DEPLOY_KEY
+#
 # The `testflight` environment holds:
 #   secrets    IOS_DISTRIBUTION_CERTIFICATE_P12_BASE64, IOS_DISTRIBUTION_CERTIFICATE_PASSWORD,
 #              IOS_PROVISIONING_PROFILE_BASE64, IOS_LIVE_ACTIVITY_PROVISIONING_PROFILE_BASE64,
 #              MACOS_DEVELOPER_ID_CERTIFICATE_P12_BASE64, MACOS_DEVELOPER_ID_CERTIFICATE_PASSWORD,
+#              SPARKLE_ED_PRIVATE_KEY,
 #              APP_STORE_CONNECT_API_KEY_P8, APP_STORE_CONNECT_API_KEY_ID, APP_STORE_CONNECT_API_ISSUER_ID
 # The API key needs the App Manager or Admin role: app-store submits for review, which the Developer role cannot.
 # The two provisioning profiles are the app's (io.jeph.grphoto) and that of its LiveActivity extension
@@ -638,9 +647,45 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+  macos-appcast:
+    name: Sign Mac update
+    needs: [version, macos-notarize]
+    runs-on: xcode-27
+    timeout-minutes: 15
+    environment: testflight
+    permissions:
+      contents: read
+    env:
+      VERSION_NAME: ${{ needs.version.outputs.name }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: tool/macos_appcast.sh
+          sparse-checkout-cone-mode: false
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: notarized-dmg
+          path: dist
+
+      - name: Write appcast
+        env:
+          SPARKLE_ED_PRIVATE_KEY: ${{ secrets.SPARKLE_ED_PRIVATE_KEY }}
+        run: >-
+          tool/macos_appcast.sh "dist/gr-photo-v$VERSION_NAME.dmg"
+          "https://github.com/$GITHUB_REPOSITORY/releases/download/v$VERSION_NAME/" dist/appcast.xml
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: appcast
+          path: dist/appcast.xml
+          if-no-files-found: error
+          retention-days: 7
+
   publish:
     name: Publish
-    needs: [version, android-sign, ios-sign, macos-notarize]
+    needs: [version, android-sign, ios-sign, macos-notarize, macos-appcast]
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
@@ -666,6 +711,11 @@ jobs:
           name: mapping
           path: dist
 
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: appcast
+          path: dist
+
       - name: Write checksums
         working-directory: dist
         run: sha256sum ./*.apk ./*.dmg > SHA256SUMS
@@ -685,11 +735,36 @@ jobs:
             echo "Release v$VERSION_NAME already exists"
             exit 0
           fi
-          gh release create "v$VERSION_NAME" dist/*.apk dist/*.dmg dist/*-mapping.txt.gz dist/SHA256SUMS \
+          gh release create "v$VERSION_NAME" dist/*.apk dist/*.dmg dist/appcast.xml dist/*-mapping.txt.gz dist/SHA256SUMS \
             --title "GR Photo $VERSION_NAME" \
             --target "$GITHUB_SHA" \
             --generate-notes \
             --latest
+
+  homebrew:
+    name: Update Homebrew cask
+    needs: [version, publish]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: homebrew
+    permissions:
+      contents: read
+    env:
+      VERSION_NAME: ${{ needs.version.outputs.name }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            tool/update_homebrew_cask.sh
+            tool/homebrew/gr-photo.rb
+          sparse-checkout-cone-mode: false
+
+      - name: Update cask
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HOMEBREW_TAP_DEPLOY_KEY: ${{ secrets.HOMEBREW_TAP_DEPLOY_KEY }}
+        run: tool/update_homebrew_cask.sh "$VERSION_NAME"
 
   testflight:
     name: Upload to TestFlight

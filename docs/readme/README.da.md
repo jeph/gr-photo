@@ -137,7 +137,7 @@ og at looks til Billedkontrol er noget, det er værd at holde styr på.
   kameraets egne menuer.
 - **Privat.** Ingen konti, analyse, reklamer eller nedbrudsrapportering. GR Photo opretter
   forbindelse til dit kamera og bruger OpenFreeMap til at vise, hvor billedet er taget. Kun den
-  separate APK til Android kontakter GitHub for at hente opdateringer. Se
+  separate APK til Android og Mac-appen kontakter GitHub for at hente opdateringer. Se
   [privatlivspolitikken](../../app/assets/privacy.md).
 
 ## Krav
@@ -174,12 +174,19 @@ På iOS installerer du GR Photo fra [App Store](https://apps.apple.com/app/id683
 udgivelse når App Store og Google Play, når den er gennemgået, så den kan komme dertil en dag eller
 to efter GitHub-udgivelsen.
 
-På en Mac henter du `gr-photo-v<version>.dmg` fra den
-[seneste udgivelse](https://github.com/jeph/gr-photo/releases/latest), åbner filen og trækker
-GR Photo til mappen Apps. Appen er signeret med et Developer ID og notarbekræftet af Apple og kører
-på Mac-computere med Apple Silicon og med Intel. Den søger ikke efter opdateringer: For at opdatere
-henter du den nye version og erstatter appen, og dine kameraer og indstillinger bevares. macOS beder
-om en administrators adgangskode, når du parrer et kamera. Geotagging kræver en telefon.
+På en Mac installerer du GR Photo med [Homebrew](https://brew.sh):
+
+```sh
+brew install --cask jeph/tap/gr-photo
+```
+
+Du kan også hente `gr-photo-v<version>.dmg` fra den [seneste
+udgivelse](https://github.com/jeph/gr-photo/releases/latest), åbne filen og trække GR Photo til
+mappen Apps. Appen er signeret med et Developer ID og notarbekræftet af Apple og kører på
+Mac-computere med Apple Silicon og med Intel. Den søger på GitHub én gang om dagen, henter selv en
+ny version og installerer den, når du slutter appen; dine kameraer og indstillinger bevares. Under
+**Indstillinger › Om** kan du slå det fra eller søge med det samme. macOS beder om en administrators
+adgangskode, når du parrer et kamera. Geotagging kræver en telefon.
 
 At bygge fra kildekoden kræver [Flutter](https://flutter.dev) 3.50 eller nyere med Android SDK eller
 Xcode sat op.
@@ -345,6 +352,8 @@ udgivelsessiden, så hver af de to installationer kan opdatere den anden.
 
 Mac-appen signeres med teamets Developer ID-certifikat, pakkes i et diskbillede, notarbekræftes af
 Apple og offentliggøres på udgivelsessiden ved siden af APK'en med sin kontrolsum og attestering.
+Udgivelsen indeholder også `appcast.xml`, signeret med sin egen nøgle, som fortæller de installerede
+apps om den nye version.
 
 Hver udgivelse skal have sine nyheder (What's New) på alle 21 sprog, én fil pr. sprog i
 `tool/app_store/whats_new/0.0.N/<locale>.txt`, navngivet som ARB-filerne. Workflowet stopper, før

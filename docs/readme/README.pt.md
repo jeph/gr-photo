@@ -138,8 +138,8 @@ estilos de Controlo de Imagem como algo que merece ser gerido.
 - **Temas e idiomas.** Temas Claro, Escuro, Câmara escura, Papel e Cianotipia, e os 21 idiomas dos
   menus da própria câmara.
 - **Privado.** Sem contas, análise de dados, publicidade nem relatórios de falhas. O GR Photo
-  liga-se à sua câmara e mostra o local onde tirou a foto num mapa do OpenFreeMap. Só o APK
-  autónomo para Android se liga ao GitHub para obter atualizações. Consulte a [política de
+  liga-se à sua câmara e mostra o local onde tirou a foto num mapa do OpenFreeMap. Só o APK autónomo
+  para Android e a app para Mac se ligam ao GitHub para obter atualizações. Consulte a [política de
   privacidade](../../app/assets/privacy.md).
 
 ## Requisitos
@@ -178,13 +178,19 @@ No iOS, instale o GR Photo a partir da [App Store](https://apps.apple.com/app/id
 versão chega à App Store e ao Google Play após revisão, pelo que pode aparecer lá um ou dois dias
 depois do lançamento no GitHub.
 
-No Mac, descarregue `gr-photo-v<version>.dmg` da
-[versão mais recente](https://github.com/jeph/gr-photo/releases/latest), abra-o e arraste o GR Photo
-para a pasta Aplicações. A app está assinada com um Developer ID e notarizada pela Apple, e funciona
-em Macs com Apple silicon e com processador Intel. Não procura atualizações: para atualizar,
-descarregue a nova versão e substitua a app, o que mantém as suas câmaras e definições. O macOS pede
-a palavra-passe de um administrador quando emparelha uma câmara. A georreferenciação precisa de um
-telemóvel.
+No Mac, instale o GR Photo com o [Homebrew](https://brew.sh):
+
+```sh
+brew install --cask jeph/tap/gr-photo
+```
+
+Em alternativa, descarregue `gr-photo-v<version>.dmg` da [versão mais
+recente](https://github.com/jeph/gr-photo/releases/latest), abra-o e arraste o GR Photo para a pasta
+Aplicações. A app está assinada com um Developer ID e notarizada pela Apple, e funciona em Macs com
+Apple silicon e com processador Intel. Procura no GitHub uma vez por dia, descarrega por si a nova
+versão e instala-a quando sair da app, o que mantém as suas câmaras e definições. Em **Definições ›
+Acerca** pode desativar isto ou procurar de imediato. O macOS pede a palavra-passe de um
+administrador quando emparelha uma câmara. A georreferenciação precisa de um telemóvel.
 
 Compilar a partir do código-fonte precisa do [Flutter](https://flutter.dev) 3.50 ou posterior, com
 o Android SDK ou o Xcode configurado.
@@ -356,7 +362,8 @@ lançamento do APK da página de versões, pelo que qualquer uma das instalaçõ
 
 A app para Mac é assinada com o certificado Developer ID da equipa, colocada numa imagem de disco,
 notarizada pela Apple e publicada na página de versões ao lado do APK, com a sua soma de verificação
-e o seu atestado.
+e o seu atestado. A versão inclui também o `appcast.xml`, assinado com uma chave própria, que dá a
+conhecer a nova versão às apps instaladas.
 
 Cada versão precisa das suas novidades (What's New) nos 21 idiomas, um ficheiro por idioma em
 `tool/app_store/whats_new/0.0.N/<locale>.txt`, com o nome dos ficheiros ARB. O workflow para antes

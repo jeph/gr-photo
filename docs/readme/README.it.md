@@ -137,9 +137,9 @@ trattare gli stili di Controllo immagine come qualcosa che vale la pena gestire.
   rinominarle o dimenticarle una per una.
 - **Temi e lingue.** I temi Chiaro, Scuro, Camera oscura, Carta e Cianotipia, e le 21 lingue dei
   menu della fotocamera.
-- **Riservata.** Niente account, analisi dei dati, pubblicità o segnalazione degli arresti
-  anomali. GR Photo si collega alla fotocamera e mostra il luogo dello scatto su una mappa di
-  OpenFreeMap. Solo l’APK autonomo per Android contatta GitHub per gli aggiornamenti. Consulta
+- **Riservata.** Niente account, analisi dei dati, pubblicità o segnalazione degli arresti anomali.
+  GR Photo si collega alla fotocamera e mostra il luogo dello scatto su una mappa di OpenFreeMap.
+  Solo l’APK autonomo per Android e l’app per Mac contattano GitHub per gli aggiornamenti. Consulta
   l’[informativa sulla privacy](../../app/assets/privacy.md).
 
 ## Requisiti
@@ -179,11 +179,18 @@ Su iOS, installa GR Photo dall'[App Store](https://apps.apple.com/app/id68338008
 arriva sull'App Store e su Google Play dopo la revisione, quindi può comparire un giorno o due dopo
 la pubblicazione su GitHub.
 
-Su Mac, scarica `gr-photo-v<version>.dmg`
-dall'[ultima versione](https://github.com/jeph/gr-photo/releases/latest), aprilo e trascina GR Photo
-nella cartella Applicazioni. L'app è firmata con un Developer ID e autenticata da Apple, e funziona
-sui Mac con chip Apple e con processore Intel. Non cerca aggiornamenti: per aggiornarla, scarica la
-nuova versione e sostituisci l'app; fotocamere e impostazioni vengono conservate. macOS chiede la
+Su Mac, installa GR Photo con [Homebrew](https://brew.sh):
+
+```sh
+brew install --cask jeph/tap/gr-photo
+```
+
+In alternativa, scarica `gr-photo-v<version>.dmg` dall'[ultima
+versione](https://github.com/jeph/gr-photo/releases/latest), aprilo e trascina GR Photo nella
+cartella Applicazioni. L'app è firmata con un Developer ID e autenticata da Apple, e funziona sui
+Mac con chip Apple e con processore Intel. Cerca su GitHub una volta al giorno, scarica da sola la
+nuova versione e la installa quando esci dall'app; fotocamere e impostazioni vengono conservate. In
+**Impostazioni › Informazioni** puoi disattivare questa funzione o cercare subito. macOS chiede la
 password di un amministratore quando accoppi una fotocamera. Il geotagging richiede un telefono.
 
 La compilazione dal codice sorgente richiede [Flutter](https://flutter.dev) 3.50 o successivo, con
@@ -359,7 +366,8 @@ l'altra.
 
 L'app per Mac viene firmata con il certificato Developer ID del team, inserita in un'immagine disco,
 autenticata da Apple e pubblicata nella pagina delle versioni accanto all'APK, con il suo checksum e
-la sua attestazione.
+la sua attestazione. La versione contiene anche `appcast.xml`, firmato con una chiave propria, che
+segnala la nuova versione alle app installate.
 
 Ogni versione ha bisogno delle sue novità (What's New) in tutte le 21 lingue, un file per lingua in
 `tool/app_store/whats_new/0.0.N/<locale>.txt`, con il nome dei file ARB. Il workflow si ferma prima

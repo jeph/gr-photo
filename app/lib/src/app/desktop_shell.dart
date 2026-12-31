@@ -31,6 +31,7 @@ import 'package:grphoto/src/shared/widgets/gr_dialog.dart';
 import 'package:grphoto/src/shared/widgets/window_drag_area.dart';
 import 'package:grphoto/src/shared/window/desktop_window.dart';
 import 'package:grphoto/src/shoot/presentation/desktop_shoot_page.dart';
+import 'package:grphoto/src/updates/domain/app_updates.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The root of a desktop window: the sidebar beside the page the user chose,
@@ -62,6 +63,7 @@ class _DesktopShellState extends State<DesktopShell>
     autoConnect: autoConnect,
   );
   late final DesktopWindow _window = Provided.of(context);
+  late final AppUpdates? _updates = Provided.of(context);
   late final AppLifecycleListener _visibility;
 
   /// Whether the app may quit or its window close is being found out.
@@ -83,7 +85,9 @@ class _DesktopShellState extends State<DesktopShell>
     super.initState();
     _visibility = AppLifecycleListener(
       onStateChange: (_) => _scan.visible = _isVisible,
+      onResume: _resumeUpdates,
     );
+    _updates?.attach();
     _window
       ..closeRequests.addListener(_onCloseRequest)
       ..closed.addListener(_onClosed);
@@ -93,6 +97,7 @@ class _DesktopShellState extends State<DesktopShell>
     _cameras.addListener(_updateScan);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _scan.update();
+      _resumeUpdates();
       unawaited(offerLeftoverSetting(context));
     });
   }
@@ -117,6 +122,7 @@ class _DesktopShellState extends State<DesktopShell>
       ..closeRequests.removeListener(_onCloseRequest)
       ..closed.removeListener(_onClosed);
     _visibility.dispose();
+    _updates?.detach();
     _scan.dispose();
     super.dispose();
   }
@@ -243,6 +249,20 @@ class _DesktopShellState extends State<DesktopShell>
     final current => await _navigation.showCamera(current.serial),
   };
 
+  void _resumeUpdates() {
+    final l10n = context.l10n;
+    _updates?.resume(
+      title: l10n.updateTitle,
+      message: l10n.updateAvailable('{version}'),
+    );
+  }
+
+  void _checkForUpdates(AppUpdates updates) {
+    unawaited(_window.perform(WindowAction.show));
+    updates.check();
+    unawaited(_navigation.showAbout());
+  }
+
   /// Without the camera, that is connecting to it, which reads the listing.
   void _refreshLibrary() {
     unawaited(_window.perform(WindowAction.show));
@@ -263,6 +283,10 @@ class _DesktopShellState extends State<DesktopShell>
         navigation: _navigation,
         pagesShown: paired,
         onRefreshLibrary: _refreshLibrary,
+        onCheckForUpdates: switch (_updates) {
+          null => null,
+          final updates => () => _checkForUpdates(updates),
+        },
         child: paired ? _pages(context) : const DesktopWelcomePage(),
       );
     },

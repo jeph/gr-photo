@@ -141,9 +141,9 @@ zu stehen und Looks für die Bildsteuerung als etwas zu behandeln, das Verwaltun
   umbenennen oder entfernen.
 - **Designs und Sprachen.** Die Designs Hell, Dunkel, Dunkelkammer, Papier und Cyanotypie sowie die
   21 Sprachen der Kameramenüs.
-- **Privat.** Keine Konten, keine Analyse, keine Werbung, keine Absturzberichte. GR Photo
-  verbindet sich mit deiner Kamera und zeigt den Aufnahmeort auf einer Karte von OpenFreeMap an.
-  Nur das separate Android-APK greift für Updates auf GitHub zu. Siehe die
+- **Privat.** Keine Konten, keine Analyse, keine Werbung, keine Absturzberichte. GR Photo verbindet
+  sich mit deiner Kamera und zeigt den Aufnahmeort auf einer Karte von OpenFreeMap an. Nur das
+  separate Android-APK und die Mac-App greifen für Updates auf GitHub zu. Siehe die
   [Datenschutzerklärung](../../app/assets/privacy.md).
 
 ## Voraussetzungen
@@ -181,13 +181,20 @@ Unter iOS installierst du GR Photo aus dem [App Store](https://apps.apple.com/ap
 Release erscheint im App Store und bei Google Play nach der Prüfung, und kann dort daher ein oder
 zwei Tage nach dem GitHub-Release ankommen.
 
-Auf einem Mac lädst du `gr-photo-v<version>.dmg` aus dem
-[neuesten Release](https://github.com/jeph/gr-photo/releases/latest), öffnest die Datei und ziehst
-GR Photo in den Ordner „Programme“. Die App ist mit einer Developer ID signiert und von Apple
-beglaubigt und läuft auf Macs mit Apple Chips und mit Intel-Prozessor. Sie sucht nicht nach Updates:
-Zum Aktualisieren lädst du die neue Version und ersetzt die App; deine Kameras und Einstellungen
-bleiben dabei erhalten. macOS fragt nach dem Passwort eines Admins, wenn du eine Kamera koppelst.
-Für Geotagging brauchst du ein Smartphone.
+Auf einem Mac installierst du GR Photo mit [Homebrew](https://brew.sh):
+
+```sh
+brew install --cask jeph/tap/gr-photo
+```
+
+Oder du lädst `gr-photo-v<version>.dmg` aus dem [neuesten
+Release](https://github.com/jeph/gr-photo/releases/latest), öffnest die Datei und ziehst GR Photo in
+den Ordner „Programme“. Die App ist mit einer Developer ID signiert und von Apple beglaubigt und
+läuft auf Macs mit Apple Chips und mit Intel-Prozessor. Sie sucht einmal am Tag auf GitHub nach
+einer neuen Version, lädt sie selbst und installiert sie, wenn du die App beendest; deine Kameras
+und Einstellungen bleiben dabei erhalten. Unter **Einstellungen › Info** kannst du das ausschalten
+oder sofort suchen. macOS fragt nach dem Passwort eines Admins, wenn du eine Kamera koppelst. Für
+Geotagging brauchst du ein Smartphone.
 
 Für den Build aus dem Quellcode wird [Flutter](https://flutter.dev) 3.50 oder neuer mit
 eingerichtetem Android SDK oder Xcode benötigt.
@@ -363,7 +370,8 @@ andere aktualisiert.
 
 Die Mac-App wird mit dem Developer-ID-Zertifikat des Teams signiert, in ein Image verpackt, von
 Apple beglaubigt und neben dem APK auf der Release-Seite veröffentlicht, zusammen mit ihrer
-Prüfsumme und Attestierung.
+Prüfsumme und Attestierung. Zum Release gehört auch `appcast.xml`, mit einem eigenen Schlüssel
+signiert, aus dem die installierten Apps von der neuen Version erfahren.
 
 Jedes Release braucht seine Neuerungen (What's New) in allen 21 Sprachen, eine Datei pro Sprache in
 `tool/app_store/whats_new/0.0.N/<locale>.txt`, benannt wie die ARB-Dateien. Der Workflow bricht ab,

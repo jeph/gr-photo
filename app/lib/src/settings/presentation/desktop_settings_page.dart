@@ -7,6 +7,7 @@ import 'package:grphoto/l10n/l10n.dart';
 import 'package:grphoto/src/debug_log/domain/debug_log.dart';
 import 'package:grphoto/src/downloads/domain/media_saver.dart';
 import 'package:grphoto/src/downloads/domain/save_destination.dart';
+import 'package:grphoto/src/navigation/domain/desktop_navigation.dart';
 import 'package:grphoto/src/settings/domain/download_album.dart';
 import 'package:grphoto/src/settings/domain/settings.dart';
 import 'package:grphoto/src/settings/presentation/debug_log_group.dart';
@@ -26,6 +27,8 @@ import 'package:grphoto/src/shared/widgets/desktop_scaffold.dart';
 import 'package:grphoto/src/shared/widgets/desktop_shortcuts.dart';
 import 'package:grphoto/src/shared/widgets/desktop_switch.dart';
 import 'package:grphoto/src/shared/widgets/toast.dart';
+import 'package:grphoto/src/updates/domain/app_updates.dart';
+import 'package:grphoto/src/updates/presentation/desktop_update_card.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// What the settings page shows; all but [settings] have a way back.
@@ -41,7 +44,8 @@ class DesktopSettingsPage extends StatefulWidget {
 }
 
 class _DesktopSettingsPageState extends State<DesktopSettingsPage> {
-  _View _view = _View.settings;
+  late final DesktopNavigation _navigation = Provided.of(context);
+  late _View _view = _navigation.takeAbout() ? _View.about : _View.settings;
 
   /// Loaded when they are first shown.
   Future<void>? _loadingLicenses;
@@ -49,6 +53,22 @@ class _DesktopSettingsPageState extends State<DesktopSettingsPage> {
 
   /// The package [_View.license] shows.
   String _package = '';
+
+  @override
+  void initState() {
+    super.initState();
+    _navigation.addListener(_onNavigation);
+  }
+
+  @override
+  void dispose() {
+    _navigation.removeListener(_onNavigation);
+    super.dispose();
+  }
+
+  void _onNavigation() {
+    if (_navigation.takeAbout()) _show(_View.about);
+  }
 
   void _show(_View view) => setState(() => _view = view);
 
@@ -220,19 +240,46 @@ class _Settings extends StatelessWidget {
             ),
           ],
         ),
-        DesktopCard(
-          children: [
-            DesktopRow(
-              key: const Key('setting-about'),
-              icon: Icons.info_outline_rounded,
-              title: l10n.privacyAboutSection,
-              subtitle: l10n.settingsDesktopAboutSubtitle,
-              onPressed: onAbout,
-              trailing: const [_Chevron()],
-            ),
-          ],
-        ),
+        DesktopCard(children: [_AboutRow(onPressed: onAbout)]),
       ],
+    );
+  }
+}
+
+/// Tells of a waiting update, which About has.
+class _AboutRow extends StatelessWidget {
+  const new({required this.onPressed});
+
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final c = GrColors.of(context);
+    final updates = Provided.of<AppUpdates?>(context);
+    return ListenableBuilder(
+      listenable: Listenable.merge([updates]),
+      builder: (context, _) {
+        final update = switch (updates?.status) {
+          final status? when status.waiting => status.version,
+          _ => null,
+        };
+        return DesktopRow(
+          key: const Key('setting-about'),
+          leading: Badge(
+            isLabelVisible: update != null,
+            smallSize: 7,
+            backgroundColor: c.accent,
+            child: Icon(Icons.info_outline_rounded, size: 19, color: c.t2),
+          ),
+          title: l10n.privacyAboutSection,
+          subtitle: update == null
+              ? l10n.settingsDesktopAboutSubtitle
+              : l10n.updateAvailable(update),
+          onPressed: onPressed,
+          trailing: const [_Chevron()],
+        );
+      },
     );
   }
 }
@@ -514,16 +561,15 @@ class _About extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final log = Provided.of<DebugLog>(context);
+    final version = l10n.settingsVersion(Provided.of<AppInfo>(context).version);
+    final updates = Provided.of<AppUpdates?>(context);
     return _Column(
       children: [
+        if (updates != null) DesktopUpdateCard(updates, version: version),
         DesktopCard(
           children: [
-            DesktopRow(
-              title: l10n.appTitle,
-              subtitle: l10n.settingsVersion(
-                Provided.of<AppInfo>(context).version,
-              ),
-            ),
+            if (updates == null)
+              DesktopRow(title: l10n.appTitle, subtitle: version),
             DesktopRow(
               key: const Key('setting-privacy-policy'),
               icon: Icons.privacy_tip_outlined,

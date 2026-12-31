@@ -8,6 +8,7 @@ final class MainFlutterWindow: NSWindow {
   private static let buttonsLeft: CGFloat = 13
 
   private var windowPlugin: WindowPlugin?
+  private var updatesPlugin: UpdatesPlugin?
 
   override func awakeFromNib() {
     let flutterViewController = FlutterViewController()
@@ -52,6 +53,7 @@ final class MainFlutterWindow: NSWindow {
 
     windowPlugin = WindowPlugin(
       messenger: flutterViewController.engine.binaryMessenger, window: self)
+    updatesPlugin = UpdatesPlugin(messenger: flutterViewController.engine.binaryMessenger)
 
     super.awakeFromNib()
   }

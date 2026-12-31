@@ -13,6 +13,9 @@ import 'package:grphoto/src/map/data/old_map_cache.dart';
 import 'package:grphoto/src/shared/window/desktop_layout.dart';
 import 'package:grphoto/src/shared/window/desktop_window.dart';
 import 'package:grphoto/src/shared/window/window_pose.dart';
+import 'package:grphoto/src/updates/data/platform_app_updater.dart';
+import 'package:grphoto/src/updates/domain/app_updates.dart';
+import 'package:grphoto/src/updates/presentation/update_screen.dart';
 
 /// Services for a real camera. With [directHttpUri], talks directly to that
 /// HTTP endpoint without platform Wi-Fi or BLE.
@@ -37,6 +40,10 @@ Future<AppServices> buildDeviceServices({Uri? directHttpUri}) async {
     askBeforeWifiJoin: directHttpUri == null && Platform.isAndroid,
     windowPose: PlatformWindowPose(),
     desktopWindow: usesDesktopLayout ? PlatformDesktopWindow() : null,
+    // The compiler knows both, so the store builds leave the updater out.
+    updates: offersUpdates || Platform.isMacOS
+        ? AppUpdates.forBuild(appFlavor, const PlatformAppUpdater())
+        : null,
   );
 }
 

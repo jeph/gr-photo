@@ -11,16 +11,20 @@ import '../../support/test_app.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   const updater = PlatformAppUpdater();
-  test('only the standalone Android build offers updates', () {
+  test('only the builds that no store updates offer updates', () {
+    const offering = {
+      TargetPlatform.android: 'standalone',
+      TargetPlatform.macOS: 'prod',
+      TargetPlatform.iOS: 'none',
+    };
     try {
-      for (final platform in [TargetPlatform.iOS, TargetPlatform.android]) {
+      for (final MapEntry(key: platform, value: own) in offering.entries) {
         debugDefaultTargetPlatformOverride = platform;
-        for (final flavor in ['dev', 'prod', null]) {
-          expect(AppUpdates.forBuild(flavor, updater), isNull);
+        for (final flavor in ['dev', 'prod', 'standalone', null]) {
+          final updates = AppUpdates.forBuild(flavor, updater);
+          expect(updates != null, flavor == own, reason: '$platform $flavor');
+          updates?.dispose();
         }
-        final standalone = AppUpdates.forBuild('standalone', updater);
-        expect(standalone != null, platform == TargetPlatform.android);
-        standalone?.dispose();
       }
     } finally {
       debugDefaultTargetPlatformOverride = null;

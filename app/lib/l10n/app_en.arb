@@ -2884,6 +2884,10 @@
   "@menuBringAllToFront": {
     "description": "Mac menu bar, Window menu: brings the app's windows in front of other apps'."
   },
+  "menuCheckForUpdates": "Check for Updates…",
+  "@menuCheckForUpdates": {
+    "description": "Mac menu bar, app menu: looks for a newer version of GR Photo. Use the words macOS apps use for this command."
+  },
   "menuClose": "Close",
   "@menuClose": {
     "description": "Mac only. Command of the menu bar's Window menu that closes the window; the app keeps running. As macOS words it."
@@ -4471,6 +4475,34 @@
   "@updateCurrent": {
     "description": "Status when the installed app is already current."
   },
+  "updateDesktopChecksSubtitle": "GR Photo looks for a new version on GitHub once a day.",
+  "@updateDesktopChecksSubtitle": {
+    "description": "Under the updateChecks switch on a Mac."
+  },
+  "updateDesktopDownloads": "Download automatically",
+  "@updateDesktopDownloads": {
+    "description": "Switch on a Mac for downloading new versions of GR Photo without asking."
+  },
+  "updateDesktopDownloadsSubtitle": "GR Photo downloads a new version by itself and installs it when you quit.",
+  "@updateDesktopDownloadsSubtitle": {
+    "description": "Under the updateDesktopDownloads switch on a Mac."
+  },
+  "updateDesktopInstallFailed": "Couldn’t install the update. Try again.",
+  "@updateDesktopInstallFailed": {
+    "description": "Installing an update failed on a Mac."
+  },
+  "updateDesktopLocation": "GR Photo can’t be updated from where it is now. Quit it, move it to the Applications folder and open it there.",
+  "@updateDesktopLocation": {
+    "description": "On a Mac: macOS doesn't let GR Photo be updated because it was opened from its disk image or from the downloads. Name the Applications folder as the Finder does."
+  },
+  "updateDesktopOnQuit": "Will be installed when you quit GR Photo",
+  "@updateDesktopOnQuit": {
+    "description": "On a Mac: an update is downloaded and is installed by itself once GR Photo is closed."
+  },
+  "updateDesktopRestart": "Install and restart",
+  "@updateDesktopRestart": {
+    "description": "Button on a Mac: quits GR Photo, installs the downloaded update and opens GR Photo again."
+  },
   "updateDownload": "Download update",
   "@updateDownload": {
     "description": "Button to start downloading the available release."
@@ -4481,7 +4513,7 @@
   },
   "updateDownloading": "Downloading update…",
   "@updateDownloading": {
-    "description": "Status while downloading the Android app package."
+    "description": "Status while downloading the update. On a Mac a percentage can follow."
   },
   "updateDownloads": "Download automatically on unmetered Wi-Fi",
   "@updateDownloads": {

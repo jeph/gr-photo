@@ -6,7 +6,6 @@ import 'package:grphoto/src/map/domain/map_network.dart';
 import 'package:grphoto/src/shared/app_info.dart';
 import 'package:grphoto/src/shared/scope.dart';
 import 'package:grphoto/src/updates/domain/app_updates.dart';
-import 'package:grphoto/src/updates/presentation/update_screen.dart';
 
 /// Installs each of [models] for [Provided.of].
 class AppScope extends StatelessWidget {
@@ -43,8 +42,7 @@ class AppScope extends StatelessWidget {
       provide(models.desktopNavigation);
     }
     provide<MapNetwork>(const PlatformMapNetwork());
-    // Null in the other builds, whose code then leaves the updater out.
-    provide<AppUpdates?>(offersUpdates ? models.updates : null);
+    provide<AppUpdates?>(services.updates);
     return scope;
   }
 }

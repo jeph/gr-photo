@@ -49,10 +49,18 @@ fi
 
 # Notarization requires a secure timestamp on every signature and the hardened
 # runtime on the code. The app needs none of the runtime's exceptions, so it
-# gets no entitlements. Nested code is signed first: the app's signature seals
-# it.
-frameworks=("$app"/Contents/Frameworks/*.framework)
-for bundle in "${frameworks[@]}" "$app"; do
+# gets no entitlements. Nested code is signed first: what holds it seals its
+# signature. Sparkle's programs, which replace the app with an update, come
+# signed by nobody.
+sparkle="$app/Contents/Frameworks/Sparkle.framework/Versions/B"
+code=(
+  "$sparkle"/XPCServices/*.xpc
+  "$sparkle/Autoupdate"
+  "$sparkle/Updater.app"
+  "$app"/Contents/Frameworks/*.framework
+  "$app"
+)
+for bundle in "${code[@]}"; do
   codesign --force --options runtime --timestamp --sign "$identity" "$bundle"
 done
 
@@ -68,7 +76,7 @@ codesign --timestamp --sign "$identity" "$output"
 codesign --verify --deep --strict "$app"
 codesign --verify --strict "$output"
 team=
-for signed in "${frameworks[@]}" "$app" "$output"; do
+for signed in "${code[@]}" "$output"; do
   signature=$(codesign --display --verbose=2 "$signed" 2>&1)
   team=${team:-$(sed -n 's/^TeamIdentifier=\([A-Z0-9]\{10\}\)$/\1/p' <<<"$signature")}
   if [[ -z "$team" ]] ||

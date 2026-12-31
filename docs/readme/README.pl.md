@@ -136,9 +136,9 @@ użytkownikowi i traktowanie stylów Sterowania obrazem jako czegoś, czym warto
 - **Motywy i języki.** Motywy Jasny, Ciemny, Ciemnia, Papier i Cyjanotypia oraz 21 języków,
   w których dostępne jest menu samego aparatu.
 - **Prywatna.** Żadnych kont, analityki, reklam ani raportowania awarii. GR Photo łączy się z
-  aparatem i pokazuje miejsce wykonania zdjęcia na mapie OpenFreeMap. Tylko wersja APK
-  udostępniana poza Google Play łączy się z serwisem GitHub w celu aktualizacji. Zobacz [politykę
-  prywatności](../../app/assets/privacy.md).
+  aparatem i pokazuje miejsce wykonania zdjęcia na mapie OpenFreeMap. Tylko wersja APK udostępniana
+  poza Google Play i aplikacja na Maca łączą się z serwisem GitHub w celu aktualizacji. Zobacz
+  [politykę prywatności](../../app/assets/privacy.md).
 
 ## Wymagania
 
@@ -175,13 +175,19 @@ Na iOS zainstaluj GR Photo z [App Store](https://apps.apple.com/app/id6833800832
 App Store i Google Play po weryfikacji, więc może się tam pojawić dzień lub dwa po wydaniu na
 GitHubie.
 
-Na Macu pobierz `gr-photo-v<version>.dmg` z
-[najnowszego wydania](https://github.com/jeph/gr-photo/releases/latest), otwórz go i przeciągnij
-GR Photo do folderu Aplikacje. Aplikacja jest podpisana certyfikatem Developer ID i poświadczona
-przez Apple, a działa na Macach z układem scalonym Apple i z procesorem Intel. Nie sprawdza
-dostępności aktualizacji: aby ją zaktualizować, pobierz nową wersję i zastąp nią aplikację, a twoje
-aparaty i ustawienia zostaną zachowane. Podczas parowania aparatu macOS prosi o hasło
-administratora. Geotagowanie wymaga telefonu.
+Na Macu zainstaluj GR Photo za pomocą [Homebrew](https://brew.sh):
+
+```sh
+brew install --cask jeph/tap/gr-photo
+```
+
+Możesz też pobrać aplikację bez Homebrew: pobierz `gr-photo-v<version>.dmg` z [najnowszego
+wydania](https://github.com/jeph/gr-photo/releases/latest), otwórz go i przeciągnij GR Photo do
+folderu Aplikacje. Aplikacja jest podpisana certyfikatem Developer ID i poświadczona przez Apple, a
+działa na Macach z układem scalonym Apple i z procesorem Intel. Raz dziennie szuka nowej wersji w
+serwisie GitHub, sama ją pobiera i instaluje, gdy zakończysz aplikację, a twoje aparaty i ustawienia
+zostają zachowane. W **Ustawienia › Informacje** możesz to wyłączyć lub sprawdzić od razu. Podczas
+parowania aparatu macOS prosi o hasło administratora. Geotagowanie wymaga telefonu.
 
 Do zbudowania ze źródeł potrzebny jest [Flutter](https://flutter.dev) 3.50 lub nowszy ze
 skonfigurowanym Android SDK albo Xcode.
@@ -353,6 +359,8 @@ strony wydań, więc każda z dwóch instalacji aktualizuje drugą.
 
 Aplikacja na Maca jest podpisywana certyfikatem Developer ID zespołu, pakowana w obraz dysku,
 poświadczana przez Apple i publikowana na stronie wydań obok APK, wraz z sumą kontrolną i atestacją.
+Wydanie zawiera też podpisany osobnym kluczem plik `appcast.xml`, z którego zainstalowane aplikacje
+dowiadują się o nowej wersji.
 
 Każde wydanie potrzebuje opisu nowości (What's New) we wszystkich 21 językach, po jednym pliku na
 język w `tool/app_store/whats_new/0.0.N/<locale>.txt`, nazwanym jak pliki ARB. Przepływ pracy

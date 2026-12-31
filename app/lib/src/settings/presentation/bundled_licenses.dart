@@ -27,6 +27,7 @@ const List<(List<String>, String, {Set<TargetPlatform>? only})> licenseFiles = [
     only: {TargetPlatform.android},
   ),
   (['OpenFreeMap'], 'assets/map/map-credits.txt', only: null),
+  (['Sparkle'], 'assets/sparkle-license.txt', only: {TargetPlatform.macOS}),
   (['Unsplash'], 'assets/photo-credits.txt', only: null),
 ];
 

@@ -129,8 +129,8 @@ treating Image Control looks as something worth managing.
 - **Themes and languages.** Light, Dark, Darkroom, Paper and Cyanotype themes, and the 21 languages
   of the camera's own menus.
 - **Private.** No accounts, analytics, advertising or crash reporting. GR Photo connects to your
-  camera and uses OpenFreeMap to show where a photo was taken. Only the standalone Android APK
-  contacts GitHub for updates. See the [privacy policy](app/assets/privacy.md).
+  camera and uses OpenFreeMap to show where a photo was taken. Only the standalone Android APK and
+  the Mac app contact GitHub for updates. See the [privacy policy](app/assets/privacy.md).
 
 ## Requirements
 
@@ -164,12 +164,19 @@ On iOS, install GR Photo from the [App Store](https://apps.apple.com/app/id68338
 reaches the App Store and Google Play once reviewed, so it can arrive there a day or two after the
 GitHub release.
 
-On a Mac, download `gr-photo-v<version>.dmg` from the
-[latest release](https://github.com/jeph/gr-photo/releases/latest), open it and drag GR Photo to the
+On a Mac, install GR Photo with [Homebrew](https://brew.sh):
+
+```sh
+brew install --cask jeph/tap/gr-photo
+```
+
+You can also download `gr-photo-v<version>.dmg` from the [latest
+release](https://github.com/jeph/gr-photo/releases/latest), open it and drag GR Photo to the
 Applications folder. The app is signed with a Developer ID and notarized by Apple, and runs on Macs
-with Apple silicon and with Intel. It doesn't check for updates: to update, download the new version
-and replace the app, which keeps your cameras and settings. macOS asks for an administrator's
-password when you pair a camera. Geotagging needs a phone.
+with Apple silicon and with Intel. It checks GitHub once a day, downloads a new version by itself
+and installs it when you quit, which keeps your cameras and settings. **Settings › About** has the
+switches for that and a button to check at once. macOS asks for an administrator's password when you
+pair a camera. Geotagging needs a phone.
 
 Building from source needs [Flutter](https://flutter.dev) 3.50 or newer with the Android SDK or
 Xcode set up.
@@ -332,7 +339,9 @@ Google Play signs the app for users with the same release key as the APK on the 
 either install updates the other.
 
 The Mac app is signed with the team's Developer ID certificate, packed in a disk image, notarized by
-Apple and published on the releases page beside the APK, with its checksum and attestation.
+Apple and published on the releases page beside the APK, with its checksum and attestation. The
+release also holds `appcast.xml`, signed with a key of its own, which tells the installed apps of
+the new version.
 
 Every release needs its What's New in all 21 languages, one file per language in
 `tool/app_store/whats_new/0.0.N/<locale>.txt`, named like the ARB files. The workflow stops before it

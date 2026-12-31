@@ -11,6 +11,9 @@ enum UpdateFailure {
 
   /// The phone does not let GR Photo install apps yet.
   permission,
+
+  /// The app is where a Mac can't replace it, such as on its disk image.
+  location,
   install,
 }
 
@@ -39,13 +42,14 @@ final class UpdateStatus {
   /// The release newer than this app; null when none is known.
   final String? version;
 
-  /// Of [version]'s APK, in bytes; null without one.
+  /// Of [version]'s download, in bytes; null without one.
   final int? size;
 
   /// The last check found no newer release.
   final bool current;
 
-  /// [version] is downloaded and verified.
+  /// [version] is downloaded and verified. A Mac installs it when the app
+  /// quits, unless the user does before.
   final bool ready;
 
   /// Null while it does nothing.
@@ -60,10 +64,13 @@ final class UpdateStatus {
 
   /// The user opened the update from its notification.
   final bool open;
+
+  /// [version] is there to download or install.
+  bool get waiting => version != null && action == null;
 }
 
-/// The phone's updater. It owns the jobs and the downloaded APK, and works
-/// even while Flutter isn't running.
+/// The platform's updater. It owns the downloads; a phone's works even while
+/// Flutter isn't running.
 ///
 /// Each request answers with the status after it, or null when no window
 /// of the app is there to take it.
@@ -76,7 +83,7 @@ abstract interface class AppUpdater {
 
   /// The app came to the front. [title] and [message], in the app's
   /// language, are for the notification of a release; `{version}` in
-  /// [message] stands for its version.
+  /// [message] stands for its version. A Mac shows none.
   Future<UpdateStatus?> resume({
     required String title,
     required String message,

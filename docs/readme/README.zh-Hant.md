@@ -90,7 +90,7 @@ GR Photo 最看重三件事：讓你快速看到照片、不妨礙你操作，�
 - **地理標記**：GR 相機沒有 GPS。為某台相機開啟「即時地理標記」後，只要相機電源開啟，GR Photo 就會透過 Bluetooth 將手機的位置傳送給它，相機再把位置儲存到每張照片中。它會在你打開過 GR Photo 之後開始，使用其他 App 或鎖定手機時仍會繼續。「背景地理標記」是另一種省事的方式：手機會保存 90 天內到過的地點記錄，下載照片時，GR Photo 會加入記錄時間與拍攝時間最接近的地點，JPEG 和 RAW 檔案都一樣。兩者預設都是關閉的，需要你為相機逐一開啟。
 - **多台相機**：你有幾台就能配對幾台，並在它們之間切換；每一台都可以重新命名或忘記。
 - **主題與語言**：淺色、深色、暗房、相紙和藍曬主題，以及相機選單本身提供的 21 種語言。
-- **重視隱私**：沒有帳號、分析、廣告或當機回報。GR Photo 會連線到你的相機，並使用 OpenFreeMap 的地圖顯示照片的拍攝地點。只有單獨發佈的 Android APK 會連線到 GitHub 取得更新。請參閱[隱私權政策](../../app/assets/privacy.md)。
+- **重視隱私**：沒有帳號、分析、廣告或當機回報。GR Photo 會連線到你的相機，並使用 OpenFreeMap 的地圖顯示照片的拍攝地點。只有單獨發佈的 Android APK 和 Mac App 會連線到 GitHub 取得更新。請參閱[隱私權政策](../../app/assets/privacy.md)。
 
 ## 系統需求
 
@@ -110,7 +110,13 @@ GR Photo 還很年輕。硬體記錄中收錄的是以韌體 1.20 的 GR IV HDF 
 
 在 iOS 上，請從 [App Store](https://apps.apple.com/app/id6833800832) 安裝 GR Photo。發行版本須經審查後才會上架 App Store 與 Google Play，因此可能比 GitHub 發行版本晚一兩天推出。
 
-在 Mac 上，請從[最新發行版本](https://github.com/jeph/gr-photo/releases/latest)下載 `gr-photo-v<version>.dmg`，打開它，然後將 GR Photo 拖到「應用程式」檔案夾。這個 App 以 Developer ID 簽署並經過 Apple 公證，可在配備 Apple 晶片和 Intel 處理器的 Mac 上執行。它不會檢查更新：若要更新，請下載新版本並取代原本的 App，你的相機和設定都會保留。配對相機時，macOS 會要求輸入管理者密碼。地理標記功能需要使用手機。
+在 Mac 上，使用 [Homebrew](https://brew.sh) 安裝 GR Photo：
+
+```sh
+brew install --cask jeph/tap/gr-photo
+```
+
+也可以從[最新發行版本](https://github.com/jeph/gr-photo/releases/latest)下載 `gr-photo-v<version>.dmg`，打開它，然後將 GR Photo 拖到「應用程式」檔案夾。這個 App 以 Developer ID 簽署並經過 Apple 公證，可在配備 Apple 晶片和 Intel 處理器的 Mac 上執行。它每天在 GitHub 上尋找一次新版本，自動下載，並在你結束 App 時安裝，你的相機和設定都會保留。你可以在**設定 › 關於**中關閉此功能或立即檢查。配對相機時，macOS 會要求輸入管理者密碼。地理標記功能需要使用手機。
 
 從原始碼建置需要 [Flutter](https://flutter.dev) 3.50 或更新版本，並已設定好 Android SDK 或 Xcode。
 
@@ -212,7 +218,7 @@ flutter test integration_test --dart-define=GR_DEMO=true -d <simulator>
 
 每個發行版本也會建置成 Android App Bundle，以另一把 Play 上傳金鑰簽署，並在 Google Play 上由 `PLAY_TRACK` 變數指定的發布管道（track）發佈（`production`）。Google Play 會以與發行版本頁面上 APK 相同的發行金鑰為使用者簽署 App，所以任一種安裝都能更新另一種。
 
-Mac App 以團隊的 Developer ID 憑證簽署，封裝成磁碟映像檔，經過 Apple 公證，並與 APK 一起發佈在發行版本頁面上，同時附上它的檢查碼與建置來源證明。
+Mac App 以團隊的 Developer ID 憑證簽署，封裝成磁碟映像檔，經過 Apple 公證，並與 APK 一起發佈在發行版本頁面上，同時附上它的檢查碼與建置來源證明。發行版本中還有以單獨金鑰簽署的 `appcast.xml`，已安裝的 App 由此得知新版本。
 
 每個發行版本都需要全部 21 種語言的「新功能」（What's New），每種語言一個檔案，放在 `tool/app_store/whats_new/0.0.N/<locale>.txt`，命名方式與 ARB 檔案相同。只要有一個檔案缺少或是空的，工作流程就會在建置任何東西之前停止，因此說明要與它所描述的工作在同一次變更中寫好。
 

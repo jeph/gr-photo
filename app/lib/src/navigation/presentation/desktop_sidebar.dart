@@ -11,6 +11,7 @@ import 'package:grphoto/src/shared/theme/tokens.dart';
 import 'package:grphoto/src/shared/widgets/desktop_pressable.dart';
 import 'package:grphoto/src/shared/widgets/desktop_sidebar_mode.dart';
 import 'package:grphoto/src/shared/widgets/window_drag_area.dart';
+import 'package:grphoto/src/updates/domain/app_updates.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The desktop window's pages and saved cameras, the active one, which the
@@ -39,6 +40,7 @@ class DesktopSidebar extends StatelessWidget {
     final navigation = Provided.of<DesktopNavigation>(context);
     final cameras = Provided.of<CameraStore>(context);
     final connection = Provided.of<ConnectionController>(context);
+    final updates = Provided.of<AppUpdates?>(context);
     final mode = DesktopSidebarMode.of(context);
     return Container(
       width: mode.width,
@@ -63,12 +65,17 @@ class DesktopSidebar extends StatelessWidget {
                 cameras,
                 connection,
                 presence,
+                ?updates,
               ]),
               builder: (context, _) => _content(
                 context,
                 navigation: navigation,
                 cameras: cameras,
                 connection: connection,
+                update: switch (updates?.status) {
+                  final status? when status.waiting => status.version,
+                  _ => null,
+                },
                 rail: mode.rail,
               ),
             ),
@@ -83,15 +90,17 @@ class DesktopSidebar extends StatelessWidget {
     required DesktopNavigation navigation,
     required CameraStore cameras,
     required ConnectionController connection,
+    required String? update,
     required bool rail,
   }) {
     final l10n = context.l10n;
-    _PageItem item(DesktopPage page) => _PageItem(
+    _PageItem item(DesktopPage page, {String? news}) => _PageItem(
       key: Key('sidebar-${page.name}'),
       icon: desktopPageIcon(page),
       label: desktopPageName(l10n, page),
       shortcut: _shortcuts[page],
       selected: navigation.page == page,
+      news: news,
       onPressed: () => navigation.show(page),
     );
     final active = cameras.current;
@@ -149,7 +158,10 @@ class DesktopSidebar extends StatelessWidget {
         for (final box in foot)
           Padding(padding: const EdgeInsets.only(top: 8), child: box),
         const SizedBox(height: 8),
-        item(DesktopPage.settings),
+        item(
+          DesktopPage.settings,
+          news: update == null ? null : l10n.updateAvailable(update),
+        ),
       ],
     );
   }
@@ -223,12 +235,16 @@ class _PageItem extends StatelessWidget {
     super.key,
     this.shortcut,
     this.selected,
+    this.news,
   });
 
   final IconData icon;
   final String label;
   final String? shortcut;
   final bool? selected;
+
+  /// What a dot on the icon stands for; null without one.
+  final String? news;
   final VoidCallback onPressed;
 
   @override
@@ -237,6 +253,13 @@ class _PageItem extends StatelessWidget {
     final rail = DesktopSidebarMode.of(context).rail;
     final on = selected ?? false;
     final color = on ? c.invFg : c.t2;
+    final label = [this.label, ?news].join('\n');
+    final icon = Badge(
+      isLabelVisible: news != null,
+      smallSize: 7,
+      backgroundColor: c.accent,
+      child: Icon(this.icon, size: 19, color: color),
+    );
     return DesktopPressable(
       onPressed: onPressed,
       label: label,
@@ -250,14 +273,14 @@ class _PageItem extends StatelessWidget {
           borderRadius: BorderRadius.circular(9),
         ),
         child: rail
-            ? Icon(icon, size: 19, color: color)
+            ? Center(child: icon)
             : Row(
                 spacing: 10,
                 children: [
-                  Icon(icon, size: 19, color: color),
+                  icon,
                   Expanded(
                     child: Text(
-                      label,
+                      this.label,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(

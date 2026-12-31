@@ -135,9 +135,9 @@ Ovládání obrazu jako něco, o co stojí za to se starat.
   přejmenovat nebo zapomenout.
 - **Motivy a jazyky.** Motivy Světlý, Tmavý, Temná komora, Papír a Kyanotypie a 21 jazyků, které
   nabízejí nabídky samotného fotoaparátu.
-- **Soukromí.** Žádné účty, analytika, reklama ani hlášení pádů. GR Photo se připojuje k
-  fotoaparátu a na mapě z OpenFreeMap ukazuje místo pořízení fotky. Pouze samostatné APK pro
-  Android se kvůli aktualizacím připojuje ke GitHubu. Viz [zásady ochrany
+- **Soukromí.** Žádné účty, analytika, reklama ani hlášení pádů. GR Photo se připojuje k fotoaparátu
+  a na mapě z OpenFreeMap ukazuje místo pořízení fotky. Ke GitHubu se kvůli aktualizacím připojují
+  pouze samostatné APK pro Android a aplikace pro Mac. Viz [zásady ochrany
   soukromí](../../app/assets/privacy.md).
 
 ## Požadavky
@@ -175,13 +175,19 @@ V iOS si GR Photo nainstalujte z [App Storu](https://apps.apple.com/app/id683380
 App Storu i na Google Play dostane po schválení, takže tam může dorazit o den či dva později než
 vydání na GitHubu.
 
-Na Macu si stáhněte `gr-photo-v<version>.dmg` z
-[nejnovějšího vydání](https://github.com/jeph/gr-photo/releases/latest), otevřete jej a přetáhněte
-GR Photo do složky Aplikace. Aplikace je podepsána certifikátem Developer ID a notarizována
-společností Apple a běží na Macích s čipem Apple i s procesorem Intel. Aktualizace nekontroluje:
-chcete-li ji aktualizovat, stáhněte si novou verzi a aplikaci jí nahraďte, vaše fotoaparáty
-i nastavení zůstanou zachovány. Při párování fotoaparátu macOS požádá o heslo správce. Geotagování
-vyžaduje telefon.
+Na Macu nainstalujte GR Photo pomocí [Homebrew](https://brew.sh):
+
+```sh
+brew install --cask jeph/tap/gr-photo
+```
+
+Můžete si také stáhnout `gr-photo-v<version>.dmg` z [nejnovějšího
+vydání](https://github.com/jeph/gr-photo/releases/latest), otevřít jej a přetáhnout GR Photo do
+složky Aplikace. Aplikace je podepsána certifikátem Developer ID a notarizována společností Apple a
+běží na Macích s čipem Apple i s procesorem Intel. Jednou denně hledá na GitHubu novou verzi, sama
+ji stáhne a nainstaluje, když aplikaci ukončíte; vaše fotoaparáty i nastavení zůstanou zachovány.
+Přepínače i tlačítko pro okamžitou kontrolu najdete v části **Nastavení › O aplikaci**. Při párování
+fotoaparátu macOS požádá o heslo správce. Geotagování vyžaduje telefon.
 
 K sestavení ze zdrojového kódu je potřeba [Flutter](https://flutter.dev) 3.50 nebo novější
 a nastavené Android SDK nebo Xcode.
@@ -347,7 +353,9 @@ Google Play aplikaci pro uživatele podepisuje stejným klíčem pro vydání ja
 stránce vydání, takže kterákoli z obou instalací aktualizuje tu druhou.
 
 Aplikace pro Mac je podepsána certifikátem Developer ID týmu, zabalena do obrazu disku, notarizována
-společností Apple a zveřejněna na stránce vydání vedle APK, s kontrolním součtem a atestací.
+společností Apple a zveřejněna na stránce vydání vedle APK, s kontrolním součtem a atestací. Vydání
+obsahuje také soubor `appcast.xml` podepsaný vlastním klíčem, ze kterého se nainstalované aplikace o
+nové verzi dozvědí.
 
 Každé vydání potřebuje své novinky (What's New) ve všech 21 jazycích, jeden soubor pro každý jazyk v
 `tool/app_store/whats_new/0.0.N/<locale>.txt`, pojmenovaný stejně jako soubory ARB. Když některý

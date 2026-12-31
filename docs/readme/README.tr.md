@@ -139,8 +139,8 @@ Görüntü Kontrolü stillerini yönetilmeye değer bir şey olarak görmek.
   menülerindeki 21 dil.
 - **Gizliliğinize saygılı.** Hesap, analiz, reklam veya çökme raporlaması yoktur. GR Photo
   kameranıza bağlanır ve fotoğrafın çekildiği yeri OpenFreeMap haritasında gösterir. Yalnızca ayrı
-  dağıtılan Android APK’sı güncellemeler için GitHub’a bağlanır. Ayrıntılar için [gizlilik
-  politikasına](../../app/assets/privacy.md) bakın.
+  dağıtılan Android APK’sı ve Mac uygulaması güncellemeler için GitHub’a bağlanır. Ayrıntılar için
+  [gizlilik politikasına](../../app/assets/privacy.md) bakın.
 
 ## Gereksinimler
 
@@ -176,12 +176,19 @@ iOS’te GR Photo’yu [App Store](https://apps.apple.com/app/id6833800832)’da
 incelendikten sonra App Store ve Google Play’e ulaşır; bu yüzden oraya GitHub sürümünden bir iki
 gün sonra gelebilir.
 
-Mac’te `gr-photo-v<version>.dmg` dosyasını
-[en son sürümden](https://github.com/jeph/gr-photo/releases/latest) indirin, açın ve GR Photo’yu
-Uygulamalar klasörüne sürükleyin. Uygulama bir Developer ID ile imzalanmış ve Apple tarafından
-onaylanmıştır; hem Apple çipli hem de Intel işlemcili Mac’lerde çalışır. Güncellemeleri denetlemez:
-güncellemek için yeni sürümü indirip uygulamanın yerine koyun; kameralarınız ve ayarlarınız korunur.
-Bir kamerayı eşleştirirken macOS bir yönetici parolası ister. Konum etiketleme için telefon gerekir.
+Mac’te GR Photo’yu [Homebrew](https://brew.sh) ile yükleyin:
+
+```sh
+brew install --cask jeph/tap/gr-photo
+```
+
+Ya da `gr-photo-v<version>.dmg` dosyasını [en son
+sürümden](https://github.com/jeph/gr-photo/releases/latest) indirin, açın ve GR Photo’yu Uygulamalar
+klasörüne sürükleyin. Uygulama bir Developer ID ile imzalanmış ve Apple tarafından onaylanmıştır;
+hem Apple çipli hem de Intel işlemcili Mac’lerde çalışır. Günde bir kez GitHub’da yeni sürüm arar,
+onu kendiliğinden indirir ve uygulamadan çıktığınızda yükler; kameralarınız ve ayarlarınız korunur.
+Bunu kapatmak veya hemen denetlemek için **Ayarlar › Hakkında** bölümüne bakın. Bir kamerayı
+eşleştirirken macOS bir yönetici parolası ister. Konum etiketleme için telefon gerekir.
 
 Kaynak koddan derleme için Android SDK’sı veya Xcode kurulu olan [Flutter](https://flutter.dev)
 3.50 veya sonrası gerekir.
@@ -354,7 +361,8 @@ anahtarıyla imzalar; böylece iki kurulumdan biri diğerini günceller.
 
 Mac uygulaması ekibin Developer ID sertifikasıyla imzalanır, bir disk görüntüsüne paketlenir, Apple
 tarafından onaylanır ve sağlama toplamı ile doğrulamasıyla birlikte sürümler sayfasında APK’nın
-yanında yayımlanır.
+yanında yayımlanır. Sürümde kendi anahtarıyla imzalanmış `appcast.xml` de bulunur; yüklü uygulamalar
+yeni sürümü buradan öğrenir.
 
 Her sürümün 21 dilin hepsinde Yenilikler (What's New) metnine ihtiyacı vardır; her dil için ARB
 dosyaları gibi adlandırılmış bir dosya, `tool/app_store/whats_new/0.0.N/<locale>.txt` içinde. Biri

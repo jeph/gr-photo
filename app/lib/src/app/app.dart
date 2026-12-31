@@ -49,9 +49,13 @@ class GrPhotoApp extends StatelessWidget {
               child: DownloadBackground(child: ToastHost(child: child!)),
             ),
           ),
-          home: offersUpdates && models.updates != null
-              ? UpdateHost(updates: models.updates!, child: root)
-              : root,
+          home: switch (models.services.updates) {
+            final updates? when offersUpdates => UpdateHost(
+              updates: updates,
+              child: root,
+            ),
+            _ => root,
+          },
         );
       },
     ),

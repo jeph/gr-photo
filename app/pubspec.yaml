@@ -56,6 +56,8 @@ flutter:
       platforms: [android]
     - assets/photo-credits.txt
     - assets/privacy.md
+    - path: assets/sparkle-license.txt
+      platforms: [macos]
   shaders:
     - shaders/look_lut.frag
   fonts:

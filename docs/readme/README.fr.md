@@ -147,8 +147,8 @@ Contrôle de l'image comme quelque chose qui mérite d'être géré.
   21 langues des menus de l'appareil photo.
 - **Respect de la vie privée.** Ni compte, ni mesure d'audience, ni publicité, ni rapport de
   plantage. GR Photo se connecte à votre appareil photo et affiche le lieu de prise de vue sur une
-  carte d’OpenFreeMap. Seul l’APK autonome pour Android contacte GitHub pour les mises à jour.
-  Consultez la [politique de confidentialité](../../app/assets/privacy.md).
+  carte d’OpenFreeMap. Seuls l’APK autonome pour Android et l’app Mac contactent GitHub pour les
+  mises à jour. Consultez la [politique de confidentialité](../../app/assets/privacy.md).
 
 ## Configuration requise
 
@@ -187,14 +187,20 @@ Sur iOS, installez GR Photo depuis l'[App Store](https://apps.apple.com/app/id68
 version arrive sur l'App Store et sur Google Play après examen : elle peut donc y paraître un jour
 ou deux après la version sur GitHub.
 
-Sur Mac, téléchargez `gr-photo-v<version>.dmg` depuis la
-[dernière version](https://github.com/jeph/gr-photo/releases/latest), ouvrez-le et faites glisser
-GR Photo dans le dossier Applications. L'application est signée avec un Developer ID et notarisée
-par Apple, et fonctionne sur les Mac avec puce Apple comme sur ceux avec processeur Intel. Elle ne
-recherche pas les mises à jour : pour la mettre à jour, téléchargez la nouvelle version et remplacez
-l'application ; vos appareils photo et vos réglages sont conservés. macOS demande le mot de passe
-d'un administrateur lorsque vous jumelez un appareil photo. La géolocalisation nécessite un
-téléphone.
+Sur Mac, installez GR Photo avec [Homebrew](https://brew.sh) :
+
+```sh
+brew install --cask jeph/tap/gr-photo
+```
+
+Ou bien téléchargez `gr-photo-v<version>.dmg` depuis la [dernière
+version](https://github.com/jeph/gr-photo/releases/latest), ouvrez-le et faites glisser GR Photo
+dans le dossier Applications. L'application est signée avec un Developer ID et notarisée par Apple,
+et fonctionne sur les Mac avec puce Apple comme sur ceux avec processeur Intel. Elle consulte GitHub
+une fois par jour, télécharge elle-même la nouvelle version et l'installe lorsque vous la quittez ;
+vos appareils photo et vos réglages sont conservés. **Réglages › À propos** permet de désactiver
+cela ou de vérifier tout de suite. macOS demande le mot de passe d'un administrateur lorsque vous
+jumelez un appareil photo. La géolocalisation nécessite un téléphone.
 
 La compilation à partir des sources nécessite [Flutter](https://flutter.dev) 3.50 ou ultérieur,
 avec le SDK Android ou Xcode configuré.
@@ -372,7 +378,8 @@ jour l'autre.
 
 L'application Mac est signée avec le certificat Developer ID de l'équipe, placée dans une image
 disque, notarisée par Apple et publiée sur la page des versions à côté de l'APK, avec sa somme de
-contrôle et son attestation.
+contrôle et son attestation. La version contient aussi `appcast.xml`, signé avec une clé à part, qui
+annonce la nouvelle version aux applications installées.
 
 Chaque version a besoin de ses nouveautés (What's New) dans les 21 langues, un fichier par langue
 dans `tool/app_store/whats_new/0.0.N/<locale>.txt`, nommé comme les fichiers ARB. Le workflow

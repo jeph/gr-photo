@@ -138,8 +138,8 @@ Control de imagen como algo que merece la pena gestionar.
   los menús de la propia cámara.
 - **Privada.** Sin cuentas, analíticas, publicidad ni informes de fallos. GR Photo se conecta a tu
   cámara y usa OpenFreeMap para mostrar dónde se tomó una foto. Solo el APK independiente para
-  Android se conecta a GitHub para buscar y descargar actualizaciones. Consulta la [política de
-  privacidad](../../app/assets/privacy.md).
+  Android y la app para Mac se conectan a GitHub para buscar y descargar actualizaciones. Consulta
+  la [política de privacidad](../../app/assets/privacy.md).
 
 ## Requisitos
 
@@ -177,12 +177,19 @@ En iOS, instala GR Photo desde el [App Store](https://apps.apple.com/app/id68338
 llega al App Store y a Google Play una vez revisada, así que puede aparecer allí uno o dos días
 después de la publicación en GitHub.
 
-En un Mac, descarga `gr-photo-v<version>.dmg` de la
-[última versión](https://github.com/jeph/gr-photo/releases/latest), ábrelo y arrastra GR Photo a la
-carpeta Aplicaciones. La app está firmada con un Developer ID y certificada por Apple, y funciona en
-los Mac con chip de Apple y con procesador Intel. No busca actualizaciones: para actualizarla,
-descarga la nueva versión y sustituye la app; tus cámaras y ajustes se conservan. macOS pide la
-contraseña de un administrador al emparejar una cámara. El geoetiquetado necesita un teléfono.
+En un Mac, instala GR Photo con [Homebrew](https://brew.sh):
+
+```sh
+brew install --cask jeph/tap/gr-photo
+```
+
+También puedes hacerlo sin Homebrew: descarga `gr-photo-v<version>.dmg` de la [última
+versión](https://github.com/jeph/gr-photo/releases/latest), ábrelo y arrastra GR Photo a la carpeta
+Aplicaciones. La app está firmada con un Developer ID y certificada por Apple, y funciona en los Mac
+con chip de Apple y con procesador Intel. Busca en GitHub una vez al día, descarga por sí misma la
+nueva versión y la instala cuando sales de la app; tus cámaras y ajustes se conservan. En **Ajustes
+› Acerca de** puedes desactivarlo o buscar en el momento. macOS pide la contraseña de un
+administrador al emparejar una cámara. El geoetiquetado necesita un teléfono.
 
 Compilar desde el código fuente necesita [Flutter](https://flutter.dev) 3.50 o posterior con el SDK
 de Android o Xcode configurados.
@@ -355,7 +362,8 @@ que el APK de la página de versiones, así que cualquiera de las dos instalacio
 
 La app para Mac se firma con el certificado Developer ID del equipo, se empaqueta en una imagen de
 disco, Apple la certifica y se publica en la página de versiones junto al APK, con su suma de
-comprobación y su atestación.
+comprobación y su atestación. La versión incluye también `appcast.xml`, firmado con una clave
+propia, que avisa de la nueva versión a las apps instaladas.
 
 Cada versión necesita sus novedades (What's New) en los 21 idiomas, un archivo por idioma en
 `tool/app_store/whats_new/0.0.N/<locale>.txt`, con el nombre de los archivos ARB. El flujo de

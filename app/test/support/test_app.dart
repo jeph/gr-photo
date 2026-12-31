@@ -34,6 +34,7 @@ import 'package:grphoto/src/shared/widgets/window_layout.dart';
 import 'package:grphoto/src/shared/window/desktop_layout.dart';
 import 'package:grphoto/src/shared/window/desktop_window.dart';
 import 'package:grphoto/src/shared/window/window_pose.dart';
+import 'package:grphoto/src/updates/domain/app_updates.dart';
 import 'package:maplibre_platform_interface/maplibre_platform_interface.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -224,6 +225,8 @@ final class TestApp {
 /// [computerStaysOnline] false is a Mac that the camera's Wi-Fi takes offline,
 /// which asks before the app joins it; true one with Ethernet as well.
 ///
+/// [updates] is the app's updater, null where a store updates it.
+///
 /// [location] stands for the phone's location service (by default location
 /// is allowed while the app is in use). The saved camera has live and
 /// background geotagging as [liveGeotagging] and [backgroundGeotagging]
@@ -246,6 +249,7 @@ Future<TestApp> createTestApp({
   bool wifiOutlivesApp = false,
   Duration? backgroundTime = const Duration(seconds: 30),
   bool computerStaysOnline = true,
+  AppUpdates? updates,
 }) async {
   // flutter_test answers every dart:io HttpClient request with 400; the
   // fake camera serves real HTTP on loopback.
@@ -295,6 +299,7 @@ Future<TestApp> createTestApp({
   final services = AppServices(
     windowPose: windowPose,
     desktopWindow: desktopWindow,
+    updates: updates,
     camera: GrCameraEnvironment(
       ble: ble,
       wifi: wifi == null ? camera.wifi : wifi(camera.wifi),

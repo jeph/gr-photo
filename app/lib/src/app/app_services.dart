@@ -8,6 +8,7 @@ import 'package:grphoto/src/downloads/domain/background_downloads.dart';
 import 'package:grphoto/src/downloads/domain/media_saver.dart';
 import 'package:grphoto/src/shared/window/desktop_window.dart';
 import 'package:grphoto/src/shared/window/window_pose.dart';
+import 'package:grphoto/src/updates/domain/app_updates.dart';
 
 /// Everything that differs between the real device and the demo camera.
 /// `AppModels.load` hands each model its part.
@@ -30,6 +31,7 @@ final class AppServices {
     ],
     this.askBeforeWifiJoin = false,
     this.desktopWindow,
+    this.updates,
     ValueListenable<WindowPose>? windowPose,
   }) : windowPose = windowPose ?? ValueNotifier(WindowPose.none);
 
@@ -40,6 +42,9 @@ final class AppServices {
 
   /// Null on a phone (`usesDesktopLayout`).
   final DesktopWindow? desktopWindow;
+
+  /// Null where a store updates the app.
+  final AppUpdates? updates;
 
   /// The [GrCameraEnvironment]'s trace sink, pointed at the debug log by
   /// `AppModels.load`.

@@ -140,7 +140,7 @@ ne legyen útban, és hogy a Képvezérlés stílusait érdemes legyen benne kez
   saját menüinek 21 nyelve.
 - **Bizalmas.** Nincs fiók, analitika, hirdetés vagy összeomlás-jelentés. A GR Photo a kamerához
   kapcsolódik, és az OpenFreeMap térképén mutatja meg a fotó készítésének helyét. Csak az önálló
-  androidos APK kapcsolódik a GitHubhoz frissítésekért. Lásd az [adatvédelmi
+  androidos APK és a Mac-alkalmazás kapcsolódik a GitHubhoz frissítésekért. Lásd az [adatvédelmi
   irányelveket](../../app/assets/privacy.md).
 
 ## Követelmények
@@ -179,13 +179,19 @@ iOS-en a GR Photo az [App Store-ból](https://apps.apple.com/app/id6833800832) t
 kiadás az átvizsgálás után kerül az App Store-ba és a Google Playre, így egy-két nappal a GitHubon
 megjelent kiadás után érkezhet meg oda.
 
-Macen töltse le a `gr-photo-v<version>.dmg` fájlt a
-[legújabb kiadásból](https://github.com/jeph/gr-photo/releases/latest), nyissa meg, és húzza a
-GR Photót az Alkalmazások mappába. Az alkalmazás Developer ID-val van aláírva, az Apple
-hitelesítette, és Apple chipes és Intel processzoros Maceken is fut. Nem keres frissítéseket: a
-frissítéshez töltse le az új verziót, és cserélje le vele az alkalmazást; a kamerái és a beállításai
-megmaradnak. Kamera párosításakor a macOS rendszergazdai jelszót kér. A geocímkézéshez telefon
-szükséges.
+Macen a GR Photo a [Homebrew](https://brew.sh) segítségével telepíthető:
+
+```sh
+brew install --cask jeph/tap/gr-photo
+```
+
+Vagy töltse le a `gr-photo-v<version>.dmg` fájlt a [legújabb
+kiadásból](https://github.com/jeph/gr-photo/releases/latest), nyissa meg, és húzza a GR Photót az
+Alkalmazások mappába. Az alkalmazás Developer ID-val van aláírva, az Apple hitelesítette, és Apple
+chipes és Intel processzoros Maceken is fut. Naponta egyszer új verziót keres a GitHubon, magától
+letölti, és kilépéskor telepíti; a kamerái és a beállításai megmaradnak. Kikapcsolni és azonnal
+keresni itt lehet: **Beállítások › Névjegy**. Kamera párosításakor a macOS rendszergazdai jelszót
+kér. A geocímkézéshez telefon szükséges.
 
 A forráskódból történő fordításhoz [Flutter](https://flutter.dev) 3.50 vagy újabb szükséges,
 beállított Android SDK-val vagy Xcode-dal.
@@ -363,7 +369,8 @@ alkalmazást, mint a kiadások oldalán lévő APK-t, így bármelyik telepíté
 
 A Mac-alkalmazás a csapat Developer ID tanúsítványával van aláírva, lemezképbe van csomagolva, az
 Apple hitelesíti, és a kiadások oldalán jelenik meg az APK mellett, az ellenőrzőösszegével és a
-tanúsításával együtt.
+tanúsításával együtt. A kiadás része a saját kulccsal aláírt `appcast.xml` is, amelyből a telepített
+alkalmazások értesülnek az új verzióról.
 
 Minden kiadásnak mind a 21 nyelven szüksége van az újdonságaira (What's New), nyelvenként egy
 fájlban a `tool/app_store/whats_new/0.0.N/<locale>.txt` helyen, az ARB-fájlokhoz hasonlóan

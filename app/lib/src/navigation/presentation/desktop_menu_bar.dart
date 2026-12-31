@@ -19,6 +19,7 @@ class DesktopMenuBar extends StatelessWidget {
     required this.onRefreshLibrary,
     required this.child,
     super.key,
+    this.onCheckForUpdates,
   });
 
   final DesktopNavigation navigation;
@@ -27,6 +28,9 @@ class DesktopMenuBar extends StatelessWidget {
   final bool pagesShown;
 
   final VoidCallback onRefreshLibrary;
+
+  /// Null where a store updates the app, which then has no item for it.
+  final VoidCallback? onCheckForUpdates;
   final Widget child;
 
   @override
@@ -70,7 +74,14 @@ class DesktopMenuBar extends StatelessWidget {
         // macOS shows the app's name instead.
         label: l10n.appTitle,
         menus: [
-          _group([command(l10n.menuAbout, WindowAction.about)]),
+          _group([
+            command(l10n.menuAbout, WindowAction.about),
+            if (onCheckForUpdates case final check?)
+              PlatformMenuItem(
+                label: l10n.menuCheckForUpdates,
+                onSelected: pagesOpen ? check : null,
+              ),
+          ]),
           _group([page(DesktopPage.settings, LogicalKeyboardKey.comma)]),
           _group([
             command(

@@ -7,8 +7,8 @@ import 'package:grphoto/src/updates/domain/app_updater.dart';
 import 'package:grphoto/src/updates/domain/app_updates.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Whether this build offers updates. A constant, so that the updater's
-/// routes are left out of store builds at compile time.
+/// Whether this build of the phone's app offers updates. A constant, so that
+/// the updater's routes are left out of store builds at compile time.
 const offersUpdates = appFlavor == 'standalone';
 
 extension ShowUpdates on AppUpdates {
@@ -105,6 +105,7 @@ class _ReleaseCard extends StatelessWidget {
       UpdateFailure.download => l10n.updateDownloadFailed,
       UpdateFailure.invalid => l10n.updateInvalid,
       UpdateFailure.permission => l10n.updatePermission,
+      UpdateFailure.location ||
       UpdateFailure.install => l10n.updateInstallFailed,
       null => null,
     };

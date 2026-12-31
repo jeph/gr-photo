@@ -90,7 +90,7 @@ GR Photo 最看重三件事：让你尽快看到照片，不给你添麻烦，�
 - **地理标记**：GR 相机没有 GPS。为某台相机开启“实时地理标记”后，只要相机处于开机状态，GR Photo 就会通过蓝牙把手机的位置发送给它，相机再把位置保存到每张照片中。它会在你打开过 GR Photo 之后开始，使用其他应用或锁定手机时仍会继续。“后台地理标记”是另一种省事的方式：手机会保存 90 天内到过的地点记录，下载照片时，GR Photo 会添加记录时间与拍摄时间最接近的地点，JPEG 和 RAW 文件都一样。两者默认都是关闭的，需要你为相机逐一开启。
 - **多台相机**：有多少台就可以配对多少台，并在它们之间切换；每台都可以重命名或移除。
 - **主题和语言**：浅色、深色、暗房、相纸和蓝晒主题，以及相机自身菜单所提供的 21 种语言。
-- **注重隐私**：没有账户、数据分析、广告或崩溃报告。GR Photo 会连接你的相机，并使用 OpenFreeMap 地图显示照片的拍摄地点。只有单独发布的 Android APK 会连接 GitHub 获取更新。参见[隐私政策](../../app/assets/privacy.md)。
+- **注重隐私**：没有账户、数据分析、广告或崩溃报告。GR Photo 会连接你的相机，并使用 OpenFreeMap 地图显示照片的拍摄地点。只有单独发布的 Android APK 和 Mac 应用会连接 GitHub 获取更新。参见[隐私政策](../../app/assets/privacy.md)。
 
 ## 使用要求
 
@@ -110,7 +110,13 @@ GR Photo 还很年轻。硬件日志记录了在固件为 1.20 的 GR IV HDF 上
 
 在 iOS 上，请从 [App Store](https://apps.apple.com/app/id6833800832) 安装 GR Photo。发行版经过审核后才会上架 App Store 和 Google Play，因此可能比 GitHub 发行版晚一两天到达。
 
-在 Mac 上，请从[最新发行版](https://github.com/jeph/gr-photo/releases/latest)下载 `gr-photo-v<version>.dmg`，打开它，然后将 GR Photo 拖到“应用程序”文件夹。该应用使用 Developer ID 签名并经过 Apple 公证，可在搭载 Apple 芯片和 Intel 处理器的 Mac 上运行。它不会检查更新：要更新时，请下载新版本并替换原来的应用，你的相机和设置都会保留。配对相机时，macOS 会要求输入管理员密码。地理标记功能需要使用手机。
+在 Mac 上，使用 [Homebrew](https://brew.sh) 安装 GR Photo：
+
+```sh
+brew install --cask jeph/tap/gr-photo
+```
+
+也可以从[最新发行版](https://github.com/jeph/gr-photo/releases/latest)下载 `gr-photo-v<version>.dmg`，打开它，然后将 GR Photo 拖到“应用程序”文件夹。该应用使用 Developer ID 签名并经过 Apple 公证，可在搭载 Apple 芯片和 Intel 处理器的 Mac 上运行。它每天在 GitHub 上查找一次新版本，自动下载，并在你退出应用时安装，你的相机和设置都会保留。你可以在**设置 › 关于**中关闭此功能或立即检查。配对相机时，macOS 会要求输入管理员密码。地理标记功能需要使用手机。
 
 从源代码构建需要 [Flutter](https://flutter.dev) 3.50 或更高版本，并配置好 Android SDK 或 Xcode。
 
@@ -212,7 +218,7 @@ flutter test integration_test --dart-define=GR_DEMO=true -d <simulator>
 
 每个发行版还会构建为 Android App Bundle，使用单独的 Play 上传密钥签名，并在 Google Play 上由 `PLAY_TRACK` 变量指定的轨道（track）发布（`production`）。Google Play 会使用与发行版页面上的 APK 相同的发行密钥为用户签名应用，因此任一种安装都可以更新另一种。
 
-Mac 应用使用团队的 Developer ID 证书签名，打包成磁盘映像，经过 Apple 公证，并与 APK 一起发布在发行版页面上，同时附上它的校验和与构建来源证明。
+Mac 应用使用团队的 Developer ID 证书签名，打包成磁盘映像，经过 Apple 公证，并与 APK 一起发布在发行版页面上，同时附上它的校验和与构建来源证明。发行版中还有用单独密钥签名的 `appcast.xml`，已安装的应用由此得知新版本。
 
 每个发行版都需要全部 21 种语言的“新内容”（What's New），每种语言一个文件，放在 `tool/app_store/whats_new/0.0.N/<locale>.txt`，命名方式与 ARB 文件相同。只要有一个文件缺失或为空，工作流就会在构建任何内容之前停止，因此说明要与它所描述的工作在同一次更改中写好。
 

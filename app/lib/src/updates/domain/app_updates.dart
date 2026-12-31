@@ -8,11 +8,14 @@ import 'package:grphoto/src/updates/domain/app_updater.dart';
 final class AppUpdates extends ChangeNotifier {
   new _(this._updater);
 
-  /// Null in all but the standalone Android build.
+  /// Null in all but the builds that no store updates: the standalone
+  /// Android app and the Mac's.
   static AppUpdates? forBuild(String? flavor, AppUpdater updater) =>
-      flavor == 'standalone' && defaultTargetPlatform == TargetPlatform.android
-      ? AppUpdates._(updater)
-      : null;
+      switch (defaultTargetPlatform) {
+        TargetPlatform.android when flavor == 'standalone' => ._(updater),
+        TargetPlatform.macOS when flavor == 'prod' => ._(updater),
+        _ => null,
+      };
 
   final AppUpdater _updater;
   UpdateStatus _status = const UpdateStatus();
