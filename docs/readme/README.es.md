@@ -194,11 +194,7 @@ brew install --cask jeph/tap/gr-photo
 
 También puedes hacerlo sin Homebrew: descarga `gr-photo-v<version>.dmg` de la [última
 versión](https://github.com/jeph/gr-photo/releases/latest), ábrelo y arrastra GR Photo a la carpeta
-Aplicaciones. La app está firmada con un Developer ID y certificada por Apple, y funciona en los Mac
-con chip de Apple y con procesador Intel. Busca en GitHub una vez al día, descarga por sí misma la
-nueva versión y la instala cuando sales de la app; tus cámaras y ajustes se conservan. En **Ajustes
-› Acerca de** puedes desactivarlo o buscar en el momento. macOS pide la contraseña de un
-administrador al emparejar una cámara. El geoetiquetado necesita un teléfono.
+Aplicaciones.
 
 ### Compilar desde el código fuente
 

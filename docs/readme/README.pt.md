@@ -195,11 +195,7 @@ brew install --cask jeph/tap/gr-photo
 
 Em alternativa, descarregue `gr-photo-v<version>.dmg` da [versão mais
 recente](https://github.com/jeph/gr-photo/releases/latest), abra-o e arraste o GR Photo para a pasta
-Aplicações. A app está assinada com um Developer ID e notarizada pela Apple, e funciona em Macs com
-Apple silicon e com processador Intel. Procura no GitHub uma vez por dia, descarrega por si a nova
-versão e instala-a quando sair da app, o que mantém as suas câmaras e definições. Em **Definições ›
-Acerca** pode desativar isto ou procurar de imediato. O macOS pede a palavra-passe de um
-administrador quando emparelha uma câmara. A georreferenciação precisa de um telemóvel.
+Aplicações.
 
 ### Compilar a partir do código-fonte
 

@@ -196,11 +196,7 @@ brew install --cask jeph/tap/gr-photo
 
 In alternativa, scarica `gr-photo-v<version>.dmg` dall'[ultima
 versione](https://github.com/jeph/gr-photo/releases/latest), aprilo e trascina GR Photo nella
-cartella Applicazioni. L'app è firmata con un Developer ID e autenticata da Apple, e funziona sui
-Mac con chip Apple e con processore Intel. Cerca su GitHub una volta al giorno, scarica da sola la
-nuova versione e la installa quando esci dall'app; fotocamere e impostazioni vengono conservate. In
-**Impostazioni › Informazioni** puoi disattivare questa funzione o cercare subito. macOS chiede la
-password di un amministratore quando accoppi una fotocamera. Il geotagging richiede un telefono.
+cartella Applicazioni.
 
 ### Compilare dal codice sorgente
 

@@ -192,11 +192,7 @@ brew install --cask jeph/tap/gr-photo
 
 Możesz też pobrać aplikację bez Homebrew: pobierz `gr-photo-v<version>.dmg` z [najnowszego
 wydania](https://github.com/jeph/gr-photo/releases/latest), otwórz go i przeciągnij GR Photo do
-folderu Aplikacje. Aplikacja jest podpisana certyfikatem Developer ID i poświadczona przez Apple, a
-działa na Macach z układem scalonym Apple i z procesorem Intel. Raz dziennie szuka nowej wersji w
-serwisie GitHub, sama ją pobiera i instaluje, gdy zakończysz aplikację, a twoje aparaty i ustawienia
-zostają zachowane. W **Ustawienia › Informacje** możesz to wyłączyć lub sprawdzić od razu. Podczas
-parowania aparatu macOS prosi o hasło administratora. Geotagowanie wymaga telefonu.
+folderu Aplikacje.
 
 ### Kompilacja ze źródeł
 

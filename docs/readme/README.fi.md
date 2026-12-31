@@ -192,12 +192,7 @@ brew install --cask jeph/tap/gr-photo
 
 Vaihtoehtoisesti lataa `gr-photo-v<version>.dmg` [uusimmasta
 julkaisusta](https://github.com/jeph/gr-photo/releases/latest), avaa se ja vedä GR Photo
-Apit-kansioon. Sovellus on allekirjoitettu Developer ID:llä ja Applen oikeaksi todistama, ja se
-toimii sekä Applen sirulla että Intel-prosessorilla varustetuissa Maceissa. Se etsii uutta versiota
-GitHubista kerran päivässä, lataa sen itse ja asentaa sen, kun lopetat sovelluksen; kamerasi ja
-asetuksesi säilyvät. Kohdassa **Asetukset › Tietoja** voit poistaa tämän käytöstä tai tarkistaa
-heti. macOS kysyy ylläpitäjän salasanaa, kun muodostat parin kameran kanssa. Paikkamerkintä vaatii
-puhelimen.
+Apit-kansioon.
 
 ### Kääntäminen lähdekoodista
 

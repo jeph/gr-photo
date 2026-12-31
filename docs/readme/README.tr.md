@@ -193,11 +193,7 @@ brew install --cask jeph/tap/gr-photo
 
 Ya da `gr-photo-v<version>.dmg` dosyasını [en son
 sürümden](https://github.com/jeph/gr-photo/releases/latest) indirin, açın ve GR Photo’yu Uygulamalar
-klasörüne sürükleyin. Uygulama bir Developer ID ile imzalanmış ve Apple tarafından onaylanmıştır;
-hem Apple çipli hem de Intel işlemcili Mac’lerde çalışır. Günde bir kez GitHub’da yeni sürüm arar,
-onu kendiliğinden indirir ve uygulamadan çıktığınızda yükler; kameralarınız ve ayarlarınız korunur.
-Bunu kapatmak veya hemen denetlemek için **Ayarlar › Hakkında** bölümüne bakın. Bir kamerayı
-eşleştirirken macOS bir yönetici parolası ister. Konum etiketleme için telefon gerekir.
+klasörüne sürükleyin.
 
 ### Kaynak koddan derleme
 

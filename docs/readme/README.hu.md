@@ -196,11 +196,7 @@ brew install --cask jeph/tap/gr-photo
 
 Vagy töltse le a `gr-photo-v<version>.dmg` fájlt a [legújabb
 kiadásból](https://github.com/jeph/gr-photo/releases/latest), nyissa meg, és húzza a GR Photót az
-Alkalmazások mappába. Az alkalmazás Developer ID-val van aláírva, az Apple hitelesítette, és Apple
-chipes és Intel processzoros Maceken is fut. Naponta egyszer új verziót keres a GitHubon, magától
-letölti, és kilépéskor telepíti; a kamerái és a beállításai megmaradnak. Kikapcsolni és azonnal
-keresni itt lehet: **Beállítások › Névjegy**. Kamera párosításakor a macOS rendszergazdai jelszót
-kér. A geocímkézéshez telefon szükséges.
+Alkalmazások mappába.
 
 ### Fordítás forráskódból
 

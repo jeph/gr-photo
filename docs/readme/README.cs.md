@@ -192,11 +192,7 @@ brew install --cask jeph/tap/gr-photo
 
 Můžete si také stáhnout `gr-photo-v<version>.dmg` z [nejnovějšího
 vydání](https://github.com/jeph/gr-photo/releases/latest), otevřít jej a přetáhnout GR Photo do
-složky Aplikace. Aplikace je podepsána certifikátem Developer ID a notarizována společností Apple a
-běží na Macích s čipem Apple i s procesorem Intel. Jednou denně hledá na GitHubu novou verzi, sama
-ji stáhne a nainstaluje, když aplikaci ukončíte; vaše fotoaparáty i nastavení zůstanou zachovány.
-Přepínače i tlačítko pro okamžitou kontrolu najdete v části **Nastavení › O aplikaci**. Při párování
-fotoaparátu macOS požádá o heslo správce. Geotagování vyžaduje telefon.
+složky Aplikace.
 
 ### Sestavení ze zdrojového kódu
 

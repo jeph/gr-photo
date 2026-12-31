@@ -124,7 +124,7 @@ GR Photo 的 Mac 版仍是測試版，可能還有不完善之處，[歡迎回�
 brew install --cask jeph/tap/gr-photo
 ```
 
-也可以從[最新發行版本](https://github.com/jeph/gr-photo/releases/latest)下載 `gr-photo-v<version>.dmg`，打開它，然後將 GR Photo 拖到「應用程式」檔案夾。這個 App 以 Developer ID 簽署並經過 Apple 公證，可在配備 Apple 晶片和 Intel 處理器的 Mac 上執行。它每天在 GitHub 上尋找一次新版本，自動下載，並在你結束 App 時安裝，你的相機和設定都會保留。你可以在**設定 › 關於**中關閉此功能或立即檢查。配對相機時，macOS 會要求輸入管理者密碼。地理標記功能需要使用手機。
+也可以從[最新發行版本](https://github.com/jeph/gr-photo/releases/latest)下載 `gr-photo-v<version>.dmg`，打開它，然後將 GR Photo 拖到「應用程式」檔案夾。
 
 ### 從原始碼建置
 

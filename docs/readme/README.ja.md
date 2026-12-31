@@ -124,7 +124,7 @@ Macでは、[Homebrew](https://brew.sh)でGR Photoをインストールします
 brew install --cask jeph/tap/gr-photo
 ```
 
-または、[最新のリリース](https://github.com/jeph/gr-photo/releases/latest)から`gr-photo-v<version>.dmg`をダウンロードして開き、GR Photoを「アプリケーション」フォルダにドラッグします。アプリはDeveloper IDで署名され、Appleの公証を受けており、Appleシリコン搭載MacとIntel搭載Macのどちらでも動作します。Mac版は1日1回GitHubを確認し、新しいバージョンを自動でダウンロードして、アプリの終了時にインストールします。カメラと設定はそのまま残ります。**設定 › このアプリについて**でオフにしたり、すぐに確認したりできます。カメラをペアリングするときに、macOSから管理者のパスワードを求められます。ジオタグを使うにはスマートフォンが必要です。
+または、[最新のリリース](https://github.com/jeph/gr-photo/releases/latest)から`gr-photo-v<version>.dmg`をダウンロードして開き、GR Photoを「アプリケーション」フォルダにドラッグします。
 
 ### ソースからのビルド
 

@@ -191,11 +191,7 @@ brew install --cask jeph/tap/gr-photo
 
 Du kan också göra det utan Homebrew: ladda ned `gr-photo-v<version>.dmg` från den [senaste
 utgåvan](https://github.com/jeph/gr-photo/releases/latest), öppna filen och dra GR Photo till mappen
-Appar. Appen är signerad med ett Developer ID och attesterad av Apple, och fungerar på Mac-datorer
-med Apple Silicon och med Intel. Den söker på GitHub en gång om dagen, laddar själv ned en ny
-version och installerar den när du avslutar appen, och dina kameror och inställningar behålls. Under
-**Inställningar › Om** kan du stänga av det eller söka direkt. macOS ber om en administratörs
-lösenord när du parkopplar en kamera. Geotaggning kräver en telefon.
+Appar.
 
 ### Bygga från källkoden
 

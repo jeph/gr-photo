@@ -204,12 +204,7 @@ brew install --cask jeph/tap/gr-photo
 
 Ou bien téléchargez `gr-photo-v<version>.dmg` depuis la [dernière
 version](https://github.com/jeph/gr-photo/releases/latest), ouvrez-le et faites glisser GR Photo
-dans le dossier Applications. L'application est signée avec un Developer ID et notarisée par Apple,
-et fonctionne sur les Mac avec puce Apple comme sur ceux avec processeur Intel. Elle consulte GitHub
-une fois par jour, télécharge elle-même la nouvelle version et l'installe lorsque vous la quittez ;
-vos appareils photo et vos réglages sont conservés. **Réglages › À propos** permet de désactiver
-cela ou de vérifier tout de suite. macOS demande le mot de passe d'un administrateur lorsque vous
-jumelez un appareil photo. La géolocalisation nécessite un téléphone.
+dans le dossier Applications.
 
 ### Compiler depuis les sources
 

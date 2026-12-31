@@ -196,12 +196,7 @@ brew install --cask jeph/tap/gr-photo
 
 Of download je `gr-photo-v<version>.dmg` uit de [nieuwste
 release](https://github.com/jeph/gr-photo/releases/latest), open je het bestand en sleep je GR Photo
-naar de map Apps. De app is ondertekend met een Developer ID en genotariseerd door Apple, en werkt
-op Macs met Apple silicon en met een Intel-processor. De app zoekt één keer per dag op GitHub,
-downloadt een nieuwe versie zelf en installeert die wanneer je de app stopt, met behoud van je
-camera's en instellingen. Onder **Instellingen › Over** zet je dat uit of zoek je meteen. macOS
-vraagt om het wachtwoord van een beheerder wanneer je een camera koppelt. Voor geotagging heb je een
-telefoon nodig.
+naar de map Apps.
 
 ### Bouwen vanuit de broncode
 

@@ -180,9 +180,7 @@ brew install --cask jeph/tap/gr-photo
 ```
 
 또는 [최신 릴리스](https://github.com/jeph/gr-photo/releases/latest)의 `gr-photo-v<version>.dmg`를 내려받아 열고 GR
-Photo를 응용 프로그램 폴더로 드래그합니다. 앱은 Developer ID로 서명되고 Apple의 공증을 받았으며, Apple Silicon Mac과 Intel Mac에서 모두
-실행됩니다. Mac 앱은 하루에 한 번 GitHub를 확인해 새 버전을 자동으로 내려받고 앱을 종료할 때 설치합니다. 카메라와 설정은 그대로 유지됩니다. **설정 › 정보**에서
-이 기능을 끄거나 바로 확인할 수 있습니다. 카메라를 페어링할 때 macOS가 관리자 암호를 요청합니다. 위치 태그를 사용하려면 휴대전화가 필요합니다.
+Photo를 응용 프로그램 폴더로 드래그합니다.
 
 ### 소스에서 빌드하기
 

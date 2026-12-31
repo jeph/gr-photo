@@ -198,12 +198,7 @@ brew install --cask jeph/tap/gr-photo
 
 Oder du lädst `gr-photo-v<version>.dmg` aus dem [neuesten
 Release](https://github.com/jeph/gr-photo/releases/latest), öffnest die Datei und ziehst GR Photo in
-den Ordner „Programme“. Die App ist mit einer Developer ID signiert und von Apple beglaubigt und
-läuft auf Macs mit Apple Chips und mit Intel-Prozessor. Sie sucht einmal am Tag auf GitHub nach
-einer neuen Version, lädt sie selbst und installiert sie, wenn du die App beendest; deine Kameras
-und Einstellungen bleiben dabei erhalten. Unter **Einstellungen › Info** kannst du das ausschalten
-oder sofort suchen. macOS fragt nach dem Passwort eines Admins, wenn du eine Kamera koppelst. Für
-Geotagging brauchst du ein Smartphone.
+den Ordner „Programme“.
 
 ### Aus dem Quellcode bauen
 
