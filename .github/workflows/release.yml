@@ -716,6 +716,11 @@ jobs:
           name: appcast
           path: dist
 
+      # The website's Mac badge downloads releases/latest/download/gr-photo.dmg,
+      # an address that needs the same file name in every release.
+      - name: Copy disk image to its fixed name
+        run: cp "dist/gr-photo-v$VERSION_NAME.dmg" dist/gr-photo.dmg
+
       - name: Write checksums
         working-directory: dist
         run: sha256sum ./*.apk ./*.dmg > SHA256SUMS
