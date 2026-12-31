@@ -79,7 +79,7 @@ void main() {
         config: const FakeCameraConfig(
           bonded: true,
           storeLocationInfo: true,
-          downloadBytesPerSecond: 40 * 1024,
+          downloadBytesPerSecond: 200 * 1024,
         ),
         saveCamera: true,
         location: location,

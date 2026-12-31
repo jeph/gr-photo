@@ -425,12 +425,14 @@ class _NoMapState extends MapLibreMapState {
 }
 
 /// Pumps until [condition] holds, letting real time pass for sockets and
-/// fake time for timers on every round. Fails after [timeout] of real time.
+/// [step] of fake time for timers on every round. Fails after [timeout] of
+/// real time, so what takes the app long in fake time needs a longer [step].
 Future<void> pumpUntil(
   WidgetTester tester,
   bool Function() condition, {
   String reason = 'condition',
   Duration timeout = const Duration(seconds: 30),
+  Duration step = const Duration(milliseconds: 20),
 }) async {
   final watch = Stopwatch()..start();
   while (!condition()) {
@@ -438,7 +440,7 @@ Future<void> pumpUntil(
     await tester.runAsync(
       () => Future<void>.delayed(const Duration(milliseconds: 10)),
     );
-    await tester.pump(const Duration(milliseconds: 20));
+    await tester.pump(step);
   }
 }
 

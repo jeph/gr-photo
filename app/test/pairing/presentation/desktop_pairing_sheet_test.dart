@@ -228,7 +228,13 @@ void main() {
       await _click(tester, 'cameras-add');
       await _click(tester, 'pair-add-$_serial');
       await _click(tester, 'pairing-continue');
-      await _page(tester, 'stopped');
+      await pumpUntil(
+        tester,
+        () => find.byKey(const Key('pairing-stopped')).evaluate().isNotEmpty,
+        reason: 'the pairing to stop',
+        // Bluetooth gets 20 s to come back.
+        step: const Duration(milliseconds: 200),
+      );
       expect(find.text(title), findsOneWidget);
       expect(
         find.text(_backAsTheyWere),
