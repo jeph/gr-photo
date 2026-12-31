@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:grphoto/src/settings/presentation/bundled_licenses.dart';
@@ -34,6 +35,22 @@ void main() {
     for (final scene in scenes) {
       expect(text, contains(scene), reason: '$scene has no credit');
     }
+  });
+
+  test('a package that cannot read its licenses hides no others', () async {
+    LicenseRegistry.reset();
+    addTearDown(LicenseRegistry.reset);
+    LicenseRegistry.addLicense(
+      () => Stream.error(const FormatException('CRLF')),
+    );
+    LicenseRegistry.addLicense(bundledLicenses);
+    final packages = {
+      await for (final entry in readableLicenses()) ...entry.packages,
+    };
+    expect(
+      packages,
+      containsAll(['Inter', 'Unsplash', 'Rust standard library']),
+    );
   });
 
   // A file the platform's app does not have fails the whole licenses page. The

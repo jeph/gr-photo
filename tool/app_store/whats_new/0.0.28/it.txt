@@ -1,0 +1,1 @@
+• Risolto un problema per cui l’elenco delle licenze in Impostazioni › Informazioni non si apriva.

@@ -1,0 +1,1 @@
+• Behoben: Die Liste der Lizenzen unter Einstellungen › Info ließ sich nicht öffnen.

@@ -1,0 +1,1 @@
+• Naprawiono: lista licencji w Ustawienia › Informacje nie otwierała się.

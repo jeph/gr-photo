@@ -10,7 +10,7 @@ import 'package:grphoto/src/downloads/domain/save_destination.dart';
 import 'package:grphoto/src/settings/domain/download_album.dart';
 import 'package:grphoto/src/settings/domain/settings.dart';
 import 'package:grphoto/src/settings/presentation/debug_log_group.dart';
-import 'package:grphoto/src/settings/presentation/desktop_licenses.dart';
+import 'package:grphoto/src/settings/presentation/package_licenses.dart';
 import 'package:grphoto/src/settings/presentation/privacy_policy_screen.dart';
 import 'package:grphoto/src/settings/presentation/save_folder.dart';
 import 'package:grphoto/src/settings/presentation/settings_l10n.dart';
@@ -96,15 +96,8 @@ class _DesktopSettingsPageState extends State<DesktopSettingsPage> {
             onLicenses: _showLicenses,
           ),
           _View.privacy => LayoutBuilder(
-            builder: (context, constraints) => PrivacyPolicyText(
-              padding: EdgeInsets.symmetric(
-                horizontal: math.max(
-                  24,
-                  (constraints.maxWidth - _Column.width) / 2 + 24,
-                ),
-                vertical: 16,
-              ),
-            ),
+            builder: (context, constraints) =>
+                PrivacyPolicyText(padding: _Column.paddingIn(constraints)),
           ),
           _View.licenses => _Licenses(
             licenses: _licenses,
@@ -113,9 +106,11 @@ class _DesktopSettingsPageState extends State<DesktopSettingsPage> {
               _view = _View.license;
             }),
           ),
-          _View.license => DesktopLicenseText(
-            entries: _licenses[_package]!,
-            width: _Column.width,
+          _View.license => LayoutBuilder(
+            builder: (context, constraints) => PackageLicenseText(
+              entries: _licenses[_package]!,
+              padding: _Column.paddingIn(constraints),
+            ),
           ),
         },
       ),
@@ -128,6 +123,12 @@ class _Column extends StatelessWidget {
   const new({required this.children, super.key});
 
   static const double width = 680;
+
+  /// Gives a list as wide as the page this column.
+  static EdgeInsets paddingIn(BoxConstraints page) => EdgeInsets.symmetric(
+    horizontal: math.max(24, (page.maxWidth - width) / 2 + 24),
+    vertical: 16,
+  );
 
   final List<Widget> children;
 

@@ -37,4 +37,29 @@ Stream<LicenseEntry> bundledLicenses() async* {
     if (only != null && !only.contains(defaultTargetPlatform)) continue;
     yield LicenseEntryWithLineBreaks(names, await rootBundle.loadString(file));
   }
+  yield* _mapLibreNotices();
 }
+
+/// What MapLibre's native library is made of. Its package registers these
+/// itself, but 0.5.0 ships them with CRLF line ends, which its own parser
+/// throws on: [readableLicenses].
+Stream<LicenseEntry> _mapLibreNotices() async* {
+  final notices = await rootBundle.loadString(
+    'packages/maplibre_native/assets/notices/NOTICES',
+  );
+  final entries = notices.replaceAll('\r\n', '\n').split('\n${'-' * 80}\n');
+  for (final entry in entries) {
+    final end = entry.indexOf('\n\n');
+    yield LicenseEntryWithLineBreaks(
+      entry.substring(0, end).split('\n'),
+      entry.substring(end + 2),
+    );
+  }
+}
+
+/// Every license but those a package can't read. One such package would
+/// otherwise end the list where it is.
+Stream<LicenseEntry> readableLicenses() => LicenseRegistry.licenses.handleError(
+  (Object error) => debugPrint('Licenses left out: $error'),
+  test: (error) => error is FormatException,
+);

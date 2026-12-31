@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:grphoto/src/downloads/domain/media_saver.dart';
 import 'package:grphoto/src/downloads/domain/save_destination.dart';
@@ -77,6 +78,28 @@ void main() {
       await app.dispose();
     });
   }
+
+  testWidgets('the licenses open, though a package cannot read its own', (
+    tester,
+  ) async {
+    LicenseRegistry.addLicense(
+      () => Stream.error(const FormatException('CRLF')),
+    );
+    LicenseRegistry.addLicense(
+      () => Stream.value(
+        const LicenseEntryWithLineBreaks(['!First package'], 'Synthetic terms'),
+      ),
+    );
+    addTearDown(LicenseRegistry.reset);
+    final app = (await tester.runAsync(createTestApp))!;
+    await app.pumpWithin(tester, const SettingsScreen());
+
+    await tester.scrollUntilVisible(find.text('Licenses'), 200);
+    await tapWhenReady(tester, find.text('Licenses'));
+    await tapWhenReady(tester, find.text('!First package'));
+    await pumpUntilFound(tester, find.text('Synthetic terms'));
+    await app.dispose();
+  });
 
   testWidgets('the album downloads are saved to is that of the build until '
       'the user names another', (tester) async {

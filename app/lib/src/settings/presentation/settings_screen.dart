@@ -5,6 +5,7 @@ import 'package:grphoto/src/settings/domain/download_album.dart';
 import 'package:grphoto/src/settings/domain/settings.dart';
 import 'package:grphoto/src/settings/presentation/debug_log_group.dart';
 import 'package:grphoto/src/settings/presentation/downloads_group.dart';
+import 'package:grphoto/src/settings/presentation/licenses_screen.dart';
 import 'package:grphoto/src/settings/presentation/location_group.dart';
 import 'package:grphoto/src/settings/presentation/privacy_policy_screen.dart';
 import 'package:grphoto/src/settings/presentation/settings_l10n.dart';
@@ -111,10 +112,7 @@ class SettingsScreen extends StatelessWidget {
                   icon: Icons.info_outline_rounded,
                   title: context.l10n.privacyLicensesRow,
                   chevron: true,
-                  onTap: () => showLicensePage(
-                    context: context,
-                    applicationName: context.l10n.appTitle,
-                  ),
+                  onTap: () => unawaited(LicensesScreen.push(context)),
                 ),
                 GroupRow(
                   key: const Key('setting-privacy-policy'),

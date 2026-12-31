@@ -1,0 +1,1 @@
+• Fixed the list of licenses in Settings › About not opening.

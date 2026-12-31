@@ -1,0 +1,1 @@
+• Ayarlar › Hakkında bölümündeki lisans listesinin açılmaması sorunu düzeltildi.
