@@ -5,7 +5,7 @@
 #   zizmor       the workflows: injection, excess permissions, unpinned
 #                actions, credentials left behind, vulnerable actions
 #   actionlint   the workflows' syntax and expressions, and their shell code
-#   shellcheck   the shell scripts
+#   ShellCheck   the shell scripts, new ones included
 #   gitleaks     secrets in any commit reachable from HEAD (.gitleaks.toml)
 #   osv-scanner  known vulnerabilities in the Dart and npm packages that the
 #                lockfiles name
@@ -74,7 +74,9 @@ scan zizmor uvx "zizmor@$zizmor" --pedantic .github
 unset GH_TOKEN
 scan actionlint uvx --from "actionlint-py==$actionlint" --with "shellcheck-py==$shellcheck" actionlint
 scripts=()
-while IFS= read -r script; do scripts+=("$script"); done < <(git ls-files '*.sh')
+while IFS= read -r script; do scripts+=("$script"); done < <(
+  git ls-files --cached --others --exclude-standard '*.sh'
+)
 scan shellcheck uvx --from "shellcheck-py==$shellcheck" shellcheck -x "${scripts[@]}"
 scan gitleaks "$work/gitleaks" git --no-banner --redact --verbose .
 scan osv-scanner "$work/$osv_scanner_file" scan source \
