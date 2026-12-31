@@ -539,9 +539,12 @@ jobs:
           test "$(properties CFBundleIdentifier)" = io.jeph.grphoto
           test "$(properties CFBundleShortVersionString)" = "$VERSION_NAME"
           test "$(properties CFBundleVersion)" = "$VERSION_CODE"
-          lipo "$app/Contents/MacOS/GR Photo" -verify_arch arm64 x86_64
           dart="$app/Contents/Frameworks/App.framework"
-          lipo "$dart/App" -verify_arch arm64 x86_64
+          for binary in "$app/Contents/MacOS/GR Photo" "$dart/App"; do
+            archs=$(lipo -archs "$binary")
+            grep -qw arm64 <<< "$archs"
+            grep -qw x86_64 <<< "$archs"
+          done
           test -d "$dart/Resources/flutter_assets"
           test ! -e "$dart/Resources/flutter_assets/kernel_blob.bin"
 
