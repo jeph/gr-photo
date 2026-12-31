@@ -6,17 +6,22 @@ import 'package:material_ui/material_ui.dart';
 /// Marks experimental camera support (GR II: built from firmware analysis
 /// and verified with an emulator, not yet tested on physical hardware).
 class ExperimentalBadge extends StatelessWidget {
-  const new({super.key, this.label});
+  const new({super.key, this.label, this.small = false});
 
   /// Defaults to [AppLocalizations.camerasExperimentalBadge].
   final String? label;
+
+  /// In the desktop window's sidebar.
+  final bool small;
 
   @override
   Widget build(BuildContext context) {
     final c = GrColors.of(context);
     return Container(
       key: const Key('experimental-badge'),
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      padding: small
+          ? const EdgeInsets.symmetric(horizontal: 5, vertical: 1)
+          : const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
         color: c.accent.withValues(alpha: .14),
         borderRadius: BorderRadius.circular(10),
@@ -25,7 +30,7 @@ class ExperimentalBadge extends StatelessWidget {
       child: Text(
         label ?? context.l10n.camerasExperimentalBadge,
         style: TextStyle(
-          fontSize: 10.5,
+          fontSize: small ? 9.5 : 10.5,
           fontWeight: FontWeight.w600,
           letterSpacing: .2,
           color: c.accent,

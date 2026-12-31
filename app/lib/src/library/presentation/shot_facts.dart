@@ -5,7 +5,7 @@ import 'package:grphoto/src/library/presentation/shot_format_label.dart';
 import 'package:grphoto/src/shared/format/format.dart';
 
 /// What the details of a shot say, in words. A fact the camera has not told
-/// yet is `…`.
+/// yet is `…`, and one it doesn't tell (a GR II has no file sizes) is `—`.
 final class ShotFacts {
   const new _({
     required this.format,
@@ -19,21 +19,25 @@ final class ShotFacts {
     final info = model.info(shot.primary);
     final duration = info?.duration;
     final taken = info?.taken;
+    final unknown = info == null ? '…' : '—';
+    final sizesTold = shot.files.every((file) => model.info(file) != null);
     return ShotFacts._(
       format: formatLabel(context, shot.format),
-      size: size == null ? _unknown : formatBytes(context, size),
+      size: size != null
+          ? formatBytes(context, size)
+          : sizesTold
+          ? '—'
+          : '…',
       length: !shot.isVideo
           ? null
           : duration == null
-          ? _unknown
+          ? unknown
           : formatDuration(context, duration),
       taken: taken == null
-          ? _unknown
+          ? unknown
           : formatDayTime(context, taken, DateTime.now()),
     );
   }
-
-  static const _unknown = '…';
 
   final String format;
 

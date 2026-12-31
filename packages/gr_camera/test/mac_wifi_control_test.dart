@@ -210,6 +210,29 @@ void main() {
       expect(wifi.cameraAddress?.address, '192.168.0.10');
     });
 
+    onMac('says which network it is on, until that is lost or left', (async) {
+      String? current() {
+        String? ssid;
+        unawaited(wifi.currentSsid().then((value) => ssid = value));
+        async.flushMicrotasks();
+        return ssid;
+      }
+
+      expect(current(), isNull);
+      join();
+      async.elapse(const Duration(seconds: 2));
+      expect(current(), _ssid);
+      mac.wifiAddress = null;
+      async.flushMicrotasks();
+      expect(current(), isNull);
+      join();
+      async.elapse(const Duration(seconds: 2));
+      expect(current(), _ssid);
+      unawaited(wifi.leave());
+      expect(current(), isNull);
+      async.elapse(const Duration(seconds: 5));
+    });
+
     onMac('is tried again while the network is not there or refuses', (async) {
       mac.joinAnswers.addAll([
         'Could not find network $_ssid.',

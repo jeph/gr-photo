@@ -22,6 +22,25 @@ Future<void> showRenameCameraDialog(
   await cameras.rename(camera.serial, name);
 }
 
+/// Gives the camera [serial] the name [typed] on the page that says it was
+/// added, unless that is empty or the one it has. A name that can't be
+/// written must not keep the page open: the log has it, and the next change
+/// writes the name too.
+Future<void> saveTypedCameraName(
+  CameraStore cameras, {
+  required String serial,
+  required String typed,
+}) async {
+  final name = typed.trim();
+  if (name.isEmpty) return;
+  if (!cameras.cameras.any((c) => c.serial == serial && c.name != name)) return;
+  try {
+    await cameras.rename(serial, name);
+  } on Object {
+    return;
+  }
+}
+
 class _RenameDialog extends StatefulWidget {
   const new({required this.initial});
 

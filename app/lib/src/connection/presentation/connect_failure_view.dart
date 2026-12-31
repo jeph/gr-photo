@@ -154,7 +154,7 @@ class ConnectFailureView extends StatelessWidget {
       }
       unawaited(() async {
         final saved = await showEditWifiDialog(context, camera);
-        if (saved) unawaited(connection.connect());
+        if (saved) unawaited(connection.joinWifi());
       }());
     }
 
@@ -176,11 +176,17 @@ class ConnectFailureView extends StatelessWidget {
                 title: l10n.connectionFailureGr2CheckDetailsTitle,
                 subtitle: l10n.connectionFailureGr2CheckDetailsBody,
                 trailing: TrailingFit(
-                  child: TextButton(
-                    key: const Key('connect-edit-wifi'),
-                    onPressed: editWifi,
-                    child: Text(l10n.connectionFailureGr2EditWifi),
-                  ),
+                  child: usesDesktopLayout
+                      ? DesktopButton(
+                          key: const Key('connect-edit-wifi'),
+                          label: l10n.connectionFailureGr2EditWifi,
+                          onPressed: editWifi,
+                        )
+                      : TextButton(
+                          key: const Key('connect-edit-wifi'),
+                          onPressed: editWifi,
+                          child: Text(l10n.connectionFailureGr2EditWifi),
+                        ),
                 ),
               ),
               GroupRow(
@@ -278,7 +284,7 @@ class ConnectFailureView extends StatelessWidget {
     // Wi-Fi failures keep the Bluetooth link; only Wi-Fi is tried again,
     // which turns a camera that is off on first.
     void retry() => unawaited(
-      failure.step == ConnectStep.wifi && !wifiOnly
+      failure.step == ConnectStep.wifi || wifiOnly
           ? connection.joinWifi()
           : connection.connect(),
     );

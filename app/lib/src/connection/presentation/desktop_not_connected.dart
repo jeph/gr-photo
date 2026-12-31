@@ -1,5 +1,3 @@
-import 'package:flutter/foundation.dart';
-import 'package:gr_camera/gr_camera.dart';
 import 'package:grphoto/l10n/l10n.dart';
 import 'package:grphoto/src/connection/domain/connect_failure.dart';
 import 'package:grphoto/src/connection/domain/connection_controller.dart';
@@ -9,6 +7,7 @@ import 'package:grphoto/src/shared/scope.dart';
 import 'package:grphoto/src/shared/theme/tokens.dart';
 import 'package:grphoto/src/shared/widgets/desktop_button.dart';
 import 'package:grphoto/src/shared/widgets/desktop_card.dart';
+import 'package:grphoto/src/shared/widgets/wifi_cost.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Says on a page of the desktop window that the camera is not connected, or
@@ -55,12 +54,13 @@ class DesktopNotConnected extends StatelessWidget {
       );
     }
     final l10n = context.l10n;
+    final wifiOnly = connection.isWifiOnly;
     // Then only the camera's Wi-Fi is missing, or Bluetooth is on its way.
     final wifi = switch (connection.status) {
       ConnectionStatus.bluetooth || ConnectionStatus.connecting => true,
       ConnectionStatus.offline ||
       ConnectionStatus.failed ||
-      ConnectionStatus.connected => false,
+      ConnectionStatus.connected => wifiOnly,
     };
     return Padding(
       padding: const EdgeInsets.all(14),
@@ -84,7 +84,16 @@ class DesktopNotConnected extends StatelessWidget {
                       : l10n.geotagStatusWaitingForCamera,
                   style: const TextStyle(fontWeight: FontWeight.w600),
                 ),
-                if (wifi) _WifiCost(connection.environment.computerNetwork),
+                if (wifiOnly)
+                  Text(
+                    l10n.connectionDesktopGr2TurnOn,
+                    style: WifiCost.style(context),
+                  ),
+                if (wifi)
+                  WifiCost(
+                    connection.environment.computerNetwork,
+                    wifiOnly: wifiOnly,
+                  ),
               ],
             ),
           ),
@@ -97,31 +106,4 @@ class DesktopNotConnected extends StatelessWidget {
       ),
     );
   }
-}
-
-/// What joining the camera's Wi-Fi does to the Mac's internet, as cables come
-/// and go. A Mac still on a camera's Wi-Fi has none to lose.
-class _WifiCost extends StatelessWidget {
-  const new(this.network);
-
-  final ValueListenable<ComputerNetwork?> network;
-
-  @override
-  Widget build(BuildContext context) => ValueListenableBuilder(
-    valueListenable: network,
-    builder: (context, network, _) {
-      if (network?.stillOnCamera ?? false) return const SizedBox.shrink();
-      final l10n = context.l10n;
-      return Text(
-        network?.staysOnline ?? false
-            ? l10n.connectionDesktopWifiOnline
-            : l10n.connectionDesktopWifiOffline,
-        style: TextStyle(
-          fontSize: 13,
-          height: 1.45,
-          color: GrColors.of(context).t2,
-        ),
-      );
-    },
-  );
 }

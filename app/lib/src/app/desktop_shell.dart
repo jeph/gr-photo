@@ -9,6 +9,7 @@ import 'package:grphoto/src/cameras/domain/camera_store.dart';
 import 'package:grphoto/src/cameras/domain/saved_camera.dart';
 import 'package:grphoto/src/connection/domain/connection_status.dart';
 import 'package:grphoto/src/connection/presentation/desktop_wifi_status.dart';
+import 'package:grphoto/src/connection/presentation/leave_wifi_only.dart';
 import 'package:grphoto/src/downloads/domain/download_engine.dart';
 import 'package:grphoto/src/downloads/presentation/desktop_download_status.dart';
 import 'package:grphoto/src/home/domain/cameras_scan.dart';
@@ -163,11 +164,16 @@ class _DesktopShellState extends State<DesktopShell>
     if (_leaving) return false;
     _leaving = true;
     try {
-      return await _navigation.mayLeave() && await _mayStopDownload(quit: quit);
+      return await _navigation.mayLeave() &&
+          await _mayStopDownload(quit: quit) &&
+          await _mayLeaveCamera();
     } finally {
       _leaving = false;
     }
   }
+
+  Future<bool> _mayLeaveCamera() async =>
+      !mounted || await mayLeaveWifiOnlyCamera(context, connection);
 
   /// Both leave the camera's Wi-Fi. The queue is kept and goes on once the
   /// camera is connected again.
@@ -241,7 +247,23 @@ class _DesktopShellState extends State<DesktopShell>
     if (last != null && now.difference(last) < kDoubleTapTimeout) return;
     if (other) _switchedAt = now;
     final shown = await _navigation.showCamera(camera.serial);
-    if (shown && other) unawaited(_scan.connect(camera.serial));
+    if (!shown || !other || !await _mayLeaveCamera()) return;
+    unawaited(_scan.connect(camera.serial));
+  }
+
+  Future<void> _select(String serial) async {
+    if (serial != _cameras.current?.serial && !await _mayLeaveCamera()) return;
+    await _scan.select(serial);
+  }
+
+  /// A new camera ends the session to the current one.
+  Future<void> _addCamera() async {
+    if (!await _mayLeaveCamera() || !mounted) return;
+    await DesktopPairingSheet.show(context);
+  }
+
+  Future<void> _disconnectWifi() async {
+    if (await _mayLeaveCamera()) await connection.leaveWifi();
   }
 
   Future<bool> _showCurrentCamera() async => switch (_cameras.current) {
@@ -320,7 +342,7 @@ class _DesktopShellState extends State<DesktopShell>
             child: _Pages(
               navigation: _navigation,
               presence: _scan.presence,
-              onSelect: _scan.select,
+              onSelect: _select,
             ),
           ),
         ),
@@ -340,12 +362,12 @@ class _DesktopShellState extends State<DesktopShell>
   Widget _sidebar() => DesktopSidebar(
     presence: _scan.presence,
     onSelectCamera: (camera) => unawaited(_selectCamera(camera)),
-    onAddCamera: () => unawaited(DesktopPairingSheet.show(context)),
+    onAddCamera: () => unawaited(_addCamera()),
     foot: [
       const DesktopDownloadStatus(),
       DesktopWifiStatus(
         onShowCamera: () => unawaited(_showCurrentCamera()),
-        onDisconnect: () => unawaited(connection.leaveWifi()),
+        onDisconnect: () => unawaited(_disconnectWifi()),
       ),
     ],
   );

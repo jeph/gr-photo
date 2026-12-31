@@ -45,8 +45,8 @@ class DesktopConnectionBanner extends StatelessWidget {
       container: true,
       liveRegion: true,
       child: Container(
-        height: 40,
-        padding: const EdgeInsetsDirectional.fromSTEB(18, 0, 14, 0),
+        constraints: const BoxConstraints(minHeight: 40),
+        padding: const EdgeInsetsDirectional.fromSTEB(18, 4, 14, 4),
         decoration: BoxDecoration(
           color: c.accentSoft,
           border: Border(bottom: BorderSide(color: c.line)),
@@ -75,7 +75,8 @@ class DesktopConnectionBanner extends StatelessWidget {
                     ),
                   ],
                 ),
-                maxLines: 1,
+                // A note can be what to do at the camera first.
+                maxLines: 2,
                 overflow: TextOverflow.ellipsis,
               ),
             ),

@@ -434,10 +434,12 @@ final class ConnectionController extends ChangeNotifier {
   }
 
   /// Links [camera] over Bluetooth, or over Wi-Fi for a Wi-Fi-only camera
-  /// (GR II). Does nothing unless offline or failed. Completes when the
-  /// attempt ends; check [status].
+  /// (GR II) if this device [joinsWifiByItself]. Does nothing unless offline
+  /// or failed. Completes when the attempt ends; check [status].
   Future<void> connect() {
-    if (isWifiOnly) return joinWifi();
+    if (isWifiOnly) {
+      return joinsWifiByItself ? joinWifi() : Future.value();
+    }
     if (_status != ConnectionStatus.offline &&
         _status != ConnectionStatus.failed) {
       return Future.value();
@@ -603,11 +605,19 @@ final class ConnectionController extends ChangeNotifier {
   /// Bluetooth. A page that needs the Wi-Fi ([wifiNeeded]) closes with it;
   /// one that does not stays open, with the camera on. With no page open, a
   /// camera the app turned on is turned back off and [unusedWifiLeft] is set.
-  Future<void> leaveUnusedWifi(UnusedWifi why) {
+  ///
+  /// A Wi-Fi-only camera is turned off on a computer: nothing else ends its
+  /// Wi-Fi, which the computer would stay on without being online \[design\].
+  Future<void> leaveUnusedWifi(UnusedWifi why) async {
+    if (isWifiOnly && !joinsWifiByItself && await _powerOffWifiOnly()) {
+      if (_status != ConnectionStatus.offline || _disposed) return;
+      _unusedWifiLeft = why;
+      return notifyListeners();
+    }
     final hadTab = _tab != null;
     if (wifiNeeded) _tab = null;
     final onCameras = _tab == null;
-    return _leaveWifi(
+    return await _leaveWifi(
       reason: switch (why) {
         UnusedFor() => WifiStopReason.idle,
         UnusedInBackground() => WifiStopReason.background,

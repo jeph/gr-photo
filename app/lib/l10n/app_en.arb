@@ -464,6 +464,22 @@
   "@connectionDesktopDisconnectWifi": {
     "description": "Mac: link in the sidebar, under \"Connected to the camera's Wi-Fi\", that leaves that Wi-Fi."
   },
+  "connectionDesktopGr2Offline": "This Mac leaves your network to join the camera, so it has no internet until you disconnect.",
+  "@connectionDesktopGr2Offline": {
+    "description": "On a Mac without another connection, before it joins the Wi-Fi of a GR II: what that costs."
+  },
+  "connectionDesktopGr2StillOnCamera": "Hold the Effect button on the GR II to turn its Wi-Fi off, or turn the camera off.",
+  "@connectionDesktopGr2StillOnCamera": {
+    "description": "Under connectionDesktopStillOnCameraTitle in the Mac window's sidebar, when that camera is a GR II."
+  },
+  "connectionDesktopGr2TurnOn": "Turn the camera on, then hold its Effect button until the green lamp lights up.",
+  "@connectionDesktopGr2TurnOn": {
+    "description": "On a Mac while a GR II is not connected: what to do at the camera before Connect. Its Wi-Fi is off each time it is turned on."
+  },
+  "connectionDesktopLeaveOn": "Leave it on",
+  "@connectionDesktopLeaveOn": {
+    "description": "Button of connectionDesktopTurnOffTitle: disconnects and leaves the camera on."
+  },
   "connectionDesktopNotOnWifi": "Not connected to the camera's Wi-Fi",
   "@connectionDesktopNotOnWifi": {
     "description": "Mac: on a page that needs the camera's Wi-Fi while only Bluetooth is connected, beside a Connect button."
@@ -512,6 +528,20 @@
   "connectionDesktopStillOnCameraTitle": "Still on a camera's Wi-Fi",
   "@connectionDesktopStillOnCameraTitle": {
     "description": "In the sidebar, when the Mac is still on the Wi-Fi of a camera the app has left."
+  },
+  "connectionDesktopTurnOffBody": "A GR II keeps its Wi-Fi on when you disconnect. This Mac would stay on it instead of going back to your network, and the camera would stay on and use its battery.",
+  "@connectionDesktopTurnOffBody": {
+    "description": "Text of connectionDesktopTurnOffTitle."
+  },
+  "connectionDesktopTurnOffTitle": "Turn {cameraName} off?",
+  "@connectionDesktopTurnOffTitle": {
+    "description": "Title of the question asked on a Mac before it leaves the Wi-Fi of a GR II, also when quitting. Its buttons are Cancel, connectionDesktopLeaveOn and connectionSheetPowerOffAction.",
+    "placeholders": {
+      "cameraName": {
+        "type": "String",
+        "description": "The camera's name, for example GR II."
+      }
+    }
   },
   "connectionDesktopWifiOffline": "Photos and live view come over the camera's own Wi-Fi. This Mac leaves your network to join it, so it has no internet until you disconnect. Then it goes back to your network by itself.",
   "@connectionDesktopWifiOffline": {
@@ -3416,10 +3446,6 @@
   "@pairingFailedUnexpectedBody": {
     "description": "Pairing failure: an unexpected error. Followed by numbered steps."
   },
-  "pairingFindBody": "Turn your GR on and keep it near this Mac.",
-  "@pairingFindBody": {
-    "description": "Under the title of the first pairing step on a Mac, which lists cameras nearby."
-  },
   "pairingFindBodyWithGr2": "Turn on your GR III or GR IV so it appears below, or add a GR II over Wi-Fi.",
   "@pairingFindBodyWithGr2": {
     "description": "Subtitle on step 1 of Add a camera explaining Bluetooth discovery for GR III/IV and Wi-Fi setup for GR II."
@@ -4686,6 +4712,14 @@
   "@wifiSetupCredentialsTitle": {
     "description": "Heading on step 3 of GR II Wi-Fi setup."
   },
+  "wifiSetupDesktopTitle": "Connect to your GR II",
+  "@wifiSetupDesktopTitle": {
+    "description": "Title of the page of the add-a-camera sheet on a Mac that joins a GR II's Wi-Fi."
+  },
+  "wifiSetupDesktopWorksBody": "Browse, download and shoot over Wi-Fi.",
+  "@wifiSetupDesktopWorksBody": {
+    "description": "Under wifiSetupDoneWorksTitle on a Mac, which has no geotagging: what works with a GR II."
+  },
   "wifiSetupDoneTitle": "{cameraName} added",
   "@wifiSetupDoneTitle": {
     "description": "Heading on step 4 after a GR II has been added.",
@@ -4734,9 +4768,15 @@
   "@wifiSetupErrorNotGr2": {
     "description": "Error shown during GR II Wi-Fi setup when another camera model answered /v1/props."
   },
-  "wifiSetupErrorSaveFailed": "Couldn't save the camera on this phone. Check that the phone has free space, then try again.",
+  "wifiSetupErrorSaveFailed": "{device, select, mac{Couldn't save the camera on this Mac. Check that the Mac has free space, then try again.} other{Couldn't save the camera on this phone. Check that the phone has free space, then try again.}}",
   "@wifiSetupErrorSaveFailed": {
-    "description": "Wi-Fi setup error when the camera answered but GR Photo could not write it to the phone's storage."
+    "description": "Wi-Fi setup error when the camera answered but GR Photo could not write it to the phone's storage.",
+    "placeholders": {
+      "device": {
+        "type": "String",
+        "description": "What the app runs on: mac, or phone. Not shown."
+      }
+    }
   },
   "wifiSetupErrorUnreachable": "Joined {ssid}, but no camera answered. Check that the camera is on and any VPN is off.",
   "@wifiSetupErrorUnreachable": {

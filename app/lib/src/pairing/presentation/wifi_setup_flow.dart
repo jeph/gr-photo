@@ -7,6 +7,7 @@ import 'package:grphoto/src/cameras/presentation/camera_identity.dart';
 import 'package:grphoto/src/cameras/presentation/camera_rename.dart';
 import 'package:grphoto/src/pairing/domain/wifi_setup_controller.dart';
 import 'package:grphoto/src/pairing/presentation/pairing_widgets.dart';
+import 'package:grphoto/src/pairing/presentation/wifi_setup_widgets.dart';
 import 'package:grphoto/src/shared/scope.dart';
 import 'package:grphoto/src/shared/theme/tokens.dart';
 import 'package:grphoto/src/shared/widgets/bottom_action.dart';
@@ -17,6 +18,7 @@ import 'package:grphoto/src/shared/widgets/group.dart';
 import 'package:grphoto/src/shared/widgets/number_tile.dart';
 import 'package:grphoto/src/shared/widgets/status_badge.dart';
 import 'package:grphoto/src/shared/widgets/trailing_fit.dart';
+import 'package:grphoto/src/shared/window/desktop_layout.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Wi-Fi setup flow for Ricoh GR II (steps 2–4 of adding a camera, after
@@ -200,19 +202,6 @@ class _WifiInfoHero extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = GrColors.of(context);
-    final l10n = context.l10n;
-    const labelStyle = TextStyle(
-      fontFamily: GrFonts.mono,
-      fontSize: 9,
-      fontWeight: FontWeight.w500,
-      color: Color(0xFF9A9AA0),
-    );
-    const valueStyle = TextStyle(
-      fontFamily: GrFonts.mono,
-      fontSize: 9.5,
-      fontWeight: FontWeight.w500,
-      color: Color(0xFFEDEDED),
-    );
     return Center(
       child: Container(
         width: 250,
@@ -223,77 +212,7 @@ class _WifiInfoHero extends StatelessWidget {
           border: Border.all(color: c.line),
         ),
         alignment: Alignment.center,
-        child: Container(
-          width: 210,
-          height: 120,
-          padding: const EdgeInsets.fromLTRB(12, 10, 12, 8),
-          decoration: BoxDecoration(
-            color: const Color(0xFF0A0A0C),
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: c.line2),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                l10n.upperCase(l10n.wifiSetupCredentialsTitle),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontFamily: GrFonts.mono,
-                  fontSize: 9,
-                  fontWeight: FontWeight.w600,
-                  letterSpacing: l10n.capitalSpacing(.5),
-                  color: const Color(0xFF8C8C92),
-                ),
-              ),
-              Column(
-                spacing: 4,
-                children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 6,
-                      vertical: 3,
-                    ),
-                    decoration: BoxDecoration(
-                      color: c.accent.withValues(alpha: .16),
-                      borderRadius: BorderRadius.circular(4),
-                    ),
-                    child: const Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          'SSID', // not-translated: camera LCD field label
-                          style: labelStyle,
-                        ),
-                        Text(
-                          // not-translated: masked SSID placeholder
-                          'RICOH_••••••',
-                          style: valueStyle,
-                        ),
-                      ],
-                    ),
-                  ),
-                  const Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          'PASS', // not-translated: camera LCD field label
-                          style: labelStyle,
-                        ),
-                        Text('••••••••', style: valueStyle),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 2),
-            ],
-          ),
-        ),
+        child: const WifiInfoScreen(),
       ),
     );
   }
@@ -305,22 +224,6 @@ class _BoldStepRow extends StatelessWidget {
   final int number;
   final String title;
   final String body;
-
-  static final _bold = RegExp('<b>(.*?)</b>');
-
-  List<TextSpan> _spans(TextStyle bold) {
-    final spans = <TextSpan>[];
-    var start = 0;
-    for (final match in _bold.allMatches(body)) {
-      if (match.start > start) {
-        spans.add(TextSpan(text: body.substring(start, match.start)));
-      }
-      spans.add(TextSpan(text: match[1], style: bold));
-      start = match.end;
-    }
-    if (start < body.length) spans.add(TextSpan(text: body.substring(start)));
-    return spans;
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -342,7 +245,8 @@ class _BoldStepRow extends StatelessWidget {
                   const SizedBox(height: 3),
                   Text.rich(
                     TextSpan(
-                      children: _spans(
+                      children: boldSpans(
+                        body,
                         TextStyle(color: c.t1, fontWeight: FontWeight.w600),
                       ),
                     ),
@@ -514,14 +418,14 @@ class _CredentialsPage extends StatelessWidget {
                       ),
                     ),
                   if (error case final error?)
-                    _ErrorBox(
-                      key: Key('wifi-setup-error-${error.reason.name}'),
-                      message: _errorMessage(l10n, error, ssidText),
+                    _errorBox(
+                      name: error.reason.name,
+                      message: wifiSetupErrorText(l10n, error, ssidText),
                     ),
                   if (saveFailed)
-                    _ErrorBox(
-                      key: const Key('wifi-setup-error-saveFailed'),
-                      message: l10n.wifiSetupErrorSaveFailed,
+                    _errorBox(
+                      name: 'saveFailed',
+                      message: l10n.wifiSetupErrorSaveFailed(thisDevice),
                     ),
                 ],
               ),
@@ -556,55 +460,11 @@ class _CredentialsPage extends StatelessWidget {
     );
   }
 
-  static String _errorMessage(
-    AppLocalizations l10n,
-    WifiSetupException err,
-    String ssid,
-  ) => switch (err.reason) {
-    WifiSetupFailure.declined => l10n.wifiSetupErrorDeclined,
-    WifiSetupFailure.vpnSuspected => l10n.wifiSetupErrorVpn,
-    WifiSetupFailure.joinFailed ||
-    WifiSetupFailure.cancelled => l10n.wifiSetupErrorJoinFailed(ssid),
-    WifiSetupFailure.unreachable => l10n.wifiSetupErrorUnreachable(ssid),
-    WifiSetupFailure.notGr2 => l10n.wifiSetupErrorNotGr2,
-    WifiSetupFailure.unsupportedFirmware =>
-      l10n.wifiSetupErrorUnsupportedFirmware(err.firmwareVersion ?? '—'),
-  };
-}
-
-class _ErrorBox extends StatelessWidget {
-  const new({required this.message, super.key});
-
-  final String message;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = GrColors.of(context);
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 18, 16, 0),
-      child: Container(
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          color: c.danger.withValues(alpha: .12),
-          borderRadius: BorderRadius.circular(GrRadii.md),
-          border: Border.all(color: c.danger.withValues(alpha: .34)),
-        ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Icon(Icons.error_outline_rounded, size: 18, color: c.danger),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Text(
-                message,
-                style: TextStyle(fontSize: 13.5, height: 1.4, color: c.t1),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
+  static Widget _errorBox({required String name, required String message}) =>
+      Padding(
+        padding: const EdgeInsets.fromLTRB(16, 18, 16, 0),
+        child: WifiSetupErrorBox(name: name, message: message),
+      );
 }
 
 class _DonePage extends StatelessWidget {

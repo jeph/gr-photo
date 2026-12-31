@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:grphoto/l10n/l10n.dart';
+import 'package:grphoto/src/cameras/presentation/camera_identity.dart';
 import 'package:grphoto/src/home/presentation/welcome_photos.dart';
 import 'package:grphoto/src/pairing/presentation/desktop_pairing_sheet.dart';
 import 'package:grphoto/src/shared/theme/tokens.dart';
@@ -83,6 +84,7 @@ class _Words extends StatelessWidget {
                 _Model(l10n.camerasWelcomeModelGr3),
                 _Model(l10n.camerasWelcomeModelGr3x),
                 _Model(l10n.camerasWelcomeModelGr4),
+                _Model(l10n.camerasWelcomeModelGr2, experimental: true),
               ],
             ),
             const SizedBox(height: 24),
@@ -109,9 +111,10 @@ class _Words extends StatelessWidget {
 }
 
 class _Model extends StatelessWidget {
-  const new(this.name);
+  const new(this.name, {this.experimental = false});
 
   final String name;
+  final bool experimental;
 
   @override
   Widget build(BuildContext context) {
@@ -123,13 +126,20 @@ class _Model extends StatelessWidget {
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: c.line),
       ),
-      child: Text(
-        name,
-        style: TextStyle(
-          fontSize: 12.5,
-          fontWeight: FontWeight.w500,
-          color: c.t2,
-        ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        spacing: 8,
+        children: [
+          Text(
+            name,
+            style: TextStyle(
+              fontSize: 12.5,
+              fontWeight: FontWeight.w500,
+              color: c.t2,
+            ),
+          ),
+          if (experimental) const ExperimentalBadge(small: true),
+        ],
       ),
     );
   }

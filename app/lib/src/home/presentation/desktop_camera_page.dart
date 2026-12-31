@@ -7,6 +7,7 @@ import 'package:grphoto/src/cameras/domain/camera_store.dart';
 import 'package:grphoto/src/cameras/domain/forget_camera.dart';
 import 'package:grphoto/src/cameras/domain/saved_camera.dart';
 import 'package:grphoto/src/cameras/presentation/camera_drawing.dart';
+import 'package:grphoto/src/cameras/presentation/camera_edit_wifi.dart';
 import 'package:grphoto/src/cameras/presentation/camera_forget.dart';
 import 'package:grphoto/src/cameras/presentation/camera_identity.dart';
 import 'package:grphoto/src/cameras/presentation/camera_rename.dart';
@@ -17,6 +18,7 @@ import 'package:grphoto/src/connection/domain/connection_status.dart';
 import 'package:grphoto/src/connection/presentation/camera_pill.dart'
     show batteryIcon, formatBattery;
 import 'package:grphoto/src/connection/presentation/connect_failure_view.dart';
+import 'package:grphoto/src/connection/presentation/leave_wifi_only.dart';
 import 'package:grphoto/src/connection/presentation/link_control.dart';
 import 'package:grphoto/src/connection/presentation/link_label_text.dart';
 import 'package:grphoto/src/connection/presentation/storage_counts.dart';
@@ -127,8 +129,8 @@ class DesktopCameraPage extends StatelessWidget {
     );
     final about = _ThisCamera(
       camera: camera,
-      ssid: current ? connection.ssid : null,
-      passphrase: current ? connection.passphrase : null,
+      connection: connection,
+      current: current,
     );
     if (narrow) {
       return Column(
@@ -206,6 +208,8 @@ class _Hero extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = GrColors.of(context);
+    final l10n = context.l10n;
+    final on = this.on ?? false;
     final drawing = Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
       // Of a height that does not depend on the width, for the two
@@ -229,29 +233,41 @@ class _Hero extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      camera.name,
-                      style: TextStyle(
-                        fontSize: 24,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: -.4,
-                        color: c.t1,
-                      ),
+                    Wrap(
+                      spacing: 10,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        Text(
+                          camera.name,
+                          style: TextStyle(
+                            fontSize: 24,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: -.4,
+                            color: c.t1,
+                          ),
+                        ),
+                        if (camera.isExperimental) const ExperimentalBadge(),
+                      ],
                     ),
                     Text(
-                      camera.identityLine(context.l10n),
+                      [
+                        camera.identityLine(l10n),
+                        if (camera.isWifiOnly) l10n.camerasWifiOnly,
+                      ].join(' · '),
                       key: const Key('camera-identity'),
                       style: GrFonts.monoStyle(context, size: 11.5),
                     ),
                   ],
                 ),
               ),
-              _PowerButton(
-                name: camera.name,
-                on: on ?? false,
-                busy: current && connection.powerChange != null,
-                onPressed: () => unawaited(_switchPower(context)),
-              ),
+              // Only Bluetooth turns a camera on.
+              if (on || !camera.isWifiOnly)
+                _PowerButton(
+                  name: camera.name,
+                  on: on,
+                  busy: current && connection.powerChange != null,
+                  onPressed: () => unawaited(_switchPower(context)),
+                ),
             ],
           ),
         ],
@@ -373,13 +389,26 @@ class _Links extends StatelessWidget {
     return network != null && !network.staysOnline && !network.stillOnCamera;
   }
 
-  LinkControl _wifi(AppLocalizations l10n) {
+  Future<void> _disconnectWifi(BuildContext context) async {
+    if (!await mayLeaveWifiOnlyCamera(context, connection)) return;
+    await connection.disconnectWifi();
+  }
+
+  LinkControl _wifi(BuildContext context) {
+    final l10n = context.l10n;
     final link = current
         ? LinkControl.wifi(l10n, connection)
         : LinkControl(
             l10n.connectionPillNotConnected,
             action: LinkAction.connect,
           );
+    if (link.action == LinkAction.disconnect) {
+      return LinkControl(
+        link.state,
+        action: link.action,
+        run: () => unawaited(_disconnectWifi(context)),
+      );
+    }
     if (link.action != LinkAction.connect) return link;
     final unused = current ? connection.unusedWifiLeft : null;
     return LinkControl(
@@ -396,23 +425,36 @@ class _Links extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final wifi = _wifi(context);
+    final failed = current && connection.failure != null;
     return DesktopCard(
       label: l10n.connectionSheetLink,
       children: [
-        _row(
-          l10n,
-          name: 'bluetooth',
-          icon: Icons.bluetooth_rounded,
-          title: l10n.connectionSheetLinkBluetooth,
-          link: _bluetooth(l10n),
-        ),
+        if (!camera.isWifiOnly)
+          _row(
+            l10n,
+            name: 'bluetooth',
+            icon: Icons.bluetooth_rounded,
+            title: l10n.connectionSheetLinkBluetooth,
+            link: _bluetooth(l10n),
+          ),
         _row(
           l10n,
           name: 'wifi',
           icon: Icons.wifi_rounded,
           title: l10n.connectionSheetLinkWifi,
-          link: _wifi(l10n),
+          link: wifi,
         ),
+        // The failure says it too.
+        if (camera.isWifiOnly &&
+            wifi.action != LinkAction.disconnect &&
+            !failed)
+          DesktopRow(
+            key: const Key('camera-wifi-hint'),
+            icon: Icons.info_outline_rounded,
+            title: l10n.connectionFailureGr2CheckWifiOnTitle,
+            subtitle: l10n.connectionDesktopGr2TurnOn,
+          ),
       ],
     );
   }
@@ -528,7 +570,9 @@ class _Status extends StatelessWidget {
           key: const Key('camera-clock'),
           icon: Icons.schedule_rounded,
           title: l10n.geotagSyncClock,
-          subtitle: l10n.geotagSyncClockSubtitle(thisDevice),
+          subtitle: camera.isWifiOnly
+              ? l10n.geotagSyncClockWifiSubtitle
+              : l10n.geotagSyncClockSubtitle(thisDevice),
           value: camera.syncClock,
           onChanged: (on) =>
               unawaited(geotag.setSyncClock(camera.serial, on: on)),
@@ -553,21 +597,48 @@ class _Reading extends StatelessWidget {
 class _ThisCamera extends StatelessWidget {
   const new({
     required this.camera,
-    required this.ssid,
-    required this.passphrase,
+    required this.connection,
+    required this.current,
   });
 
   final SavedCamera camera;
-
-  /// Null until the camera has said it, as is [passphrase].
-  final String? ssid;
-  final String? passphrase;
+  final ConnectionController connection;
+  final bool current;
 
   Future<void> _forget(BuildContext context) async {
     final forgetCamera = Provided.of<ForgetCamera>(context);
-    if (await confirmForgetCamera(context, camera)) {
-      await forgetCamera(camera.serial);
+    if (!await confirmForgetCamera(context, camera)) return;
+    if (current) {
+      if (!context.mounted) return;
+      if (!await mayLeaveWifiOnlyCamera(context, connection)) return;
     }
+    await forgetCamera(camera.serial);
+  }
+
+  /// The camera's own network: what the user typed, or null until the camera
+  /// has said it.
+  Widget? _network(BuildContext context) {
+    final l10n = context.l10n;
+    if (camera.isWifiOnly) {
+      return DesktopRow(
+        key: const Key('camera-network'),
+        icon: Icons.wifi_password_rounded,
+        title: l10n.camerasDetailsCameraWifi,
+        subtitle: camera.wifiSsid,
+        trailing: [
+          DesktopButton(
+            key: const Key('camera-network-edit'),
+            label: l10n.connectionFailureGr2EditWifi,
+            size: DesktopButtonSize.small,
+            onPressed: () => unawaited(showEditWifiDialog(context, camera)),
+          ),
+        ],
+      );
+    }
+    final ssid = current ? connection.ssid : null;
+    final passphrase = current ? connection.passphrase : null;
+    if (ssid == null || passphrase == null) return null;
+    return _NetworkRow(ssid: ssid, passphrase: passphrase);
   }
 
   @override
@@ -603,11 +674,12 @@ class _ThisCamera extends StatelessWidget {
                 ),
               ],
             ),
-            if ((ssid, passphrase) case (final ssid?, final passphrase?))
-              _NetworkRow(ssid: ssid, passphrase: passphrase),
+            ?_network(context),
             DesktopRow(
               icon: Icons.event_outlined,
-              title: l10n.camerasDetailsPaired,
+              title: camera.isWifiOnly
+                  ? l10n.camerasDetailsAdded
+                  : l10n.camerasDetailsPaired,
               trailing: [
                 Text(formatDate(context, camera.pairedAt), style: value),
               ],
@@ -627,13 +699,14 @@ class _ThisCamera extends StatelessWidget {
             ),
           ],
         ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(2, 8, 2, 0),
-          child: Text(
-            l10n.camerasDetailsUnpairHint(thisDevice),
-            style: TextStyle(fontSize: 12, color: c.t3),
+        if (!camera.isWifiOnly)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(2, 8, 2, 0),
+            child: Text(
+              l10n.camerasDetailsUnpairHint(thisDevice),
+              style: TextStyle(fontSize: 12, color: c.t3),
+            ),
           ),
-        ),
       ],
     );
   }

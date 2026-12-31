@@ -13,6 +13,7 @@ import 'package:grphoto/src/pairing/domain/guarded_pairing_controller.dart';
 import 'package:grphoto/src/pairing/domain/leftover_setting_controller.dart';
 import 'package:grphoto/src/pairing/presentation/desktop_leftover_setting.dart';
 import 'package:grphoto/src/pairing/presentation/desktop_pairing_pages.dart';
+import 'package:grphoto/src/pairing/presentation/desktop_wifi_setup_sheet.dart';
 import 'package:grphoto/src/pairing/presentation/pairing_countdown.dart';
 import 'package:grphoto/src/pairing/presentation/pairing_widgets.dart';
 import 'package:grphoto/src/shared/app_info.dart';
@@ -28,8 +29,8 @@ import 'package:grphoto/src/shared/window/desktop_layout.dart';
 import 'package:grphoto/src/shared/window/desktop_window.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Pairs a new camera on a Mac, in one sheet over the window.
-/// [GuardedPairingController] does the work.
+/// Adds a camera on a Mac, in one sheet over the window: pairs one, or takes
+/// the Wi-Fi details of one without Bluetooth.
 class DesktopPairingSheet extends StatefulWidget {
   const new({super.key});
 
@@ -49,6 +50,28 @@ class DesktopPairingSheet extends StatefulWidget {
 }
 
 class _DesktopPairingSheetState extends State<DesktopPairingSheet> {
+  bool _wifiOnly = false;
+
+  @override
+  Widget build(BuildContext context) => _wifiOnly
+      ? DesktopWifiSetupSheet(onBack: () => setState(() => _wifiOnly = false))
+      : _GuardedPairingSheet(
+          onWifiOnly: () => setState(() => _wifiOnly = true),
+        );
+}
+
+/// [GuardedPairingController] does the work.
+class _GuardedPairingSheet extends StatefulWidget {
+  const new({required this.onWifiOnly});
+
+  /// The user picked a camera that has no Bluetooth to pair over.
+  final VoidCallback onWifiOnly;
+
+  @override
+  State<_GuardedPairingSheet> createState() => _GuardedPairingSheetState();
+}
+
+class _GuardedPairingSheetState extends State<_GuardedPairingSheet> {
   /// How long a page that goes on by itself stays at least, so that a step
   /// over in a moment does not flash by \[design\].
   static const _leastStay = Duration(milliseconds: 700);
@@ -187,18 +210,8 @@ class _DesktopPairingSheetState extends State<DesktopPairingSheet> {
 
   Future<void> _saveName() async {
     final serial = _pairing.savedSerial;
-    final name = _name.text.trim();
-    if (_page != GuardedPairingPage.done || serial == null || name.isEmpty) {
-      return;
-    }
-    if (_cameras.cameras.any((c) => c.serial == serial && c.name != name)) {
-      try {
-        await _cameras.rename(serial, name);
-      } on Object {
-        // The log has it, and the next change writes the name too. It must
-        // not keep the app from quitting.
-      }
-    }
+    if (_page != GuardedPairingPage.done || serial == null) return;
+    await saveTypedCameraName(_cameras, serial: serial, typed: _name.text);
   }
 
   void _close() {
@@ -276,7 +289,7 @@ class _DesktopPairingSheetState extends State<DesktopPairingSheet> {
         return (
           step: 0,
           title: l10n.pairingFindTitle,
-          message: l10n.pairingFindBody,
+          message: l10n.pairingFindBodyWithGr2,
           now: null,
           children: [
             NearbyCameras(
@@ -285,6 +298,8 @@ class _DesktopPairingSheetState extends State<DesktopPairingSheet> {
               onRetry: _pairing.startFinding,
               onSelect: _pairing.select,
             ),
+            // Before the notes, so that it is in view in the lowest window.
+            WifiOnlyCameras(onSelect: widget.onWifiOnly),
             PairingNote(l10n.pairingFindNotListed),
             // No model is known yet: a camera that is not listed advertised
             // nothing.

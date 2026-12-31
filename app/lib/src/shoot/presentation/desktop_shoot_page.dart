@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
+import 'package:gr_camera/gr_camera.dart';
 import 'package:grphoto/l10n/l10n.dart';
 import 'package:grphoto/src/connection/domain/connect_failure.dart';
 import 'package:grphoto/src/connection/domain/connection_controller.dart';
@@ -112,6 +113,7 @@ class _DesktopShootPageState extends State<DesktopShootPage> {
   }
 
   void _connect() {
+    if (!_model.supportsRemote) return _navigation.connect();
     _navigation.show(DesktopPage.shoot);
     _model.joinWifi();
   }
@@ -156,22 +158,24 @@ class _DesktopShootPageState extends State<DesktopShootPage> {
     }
     return DesktopScaffold(
       title: l10n.cameraBarShoot,
-      middle: DesktopSegmented<ShootMode>(
-        segments: [
-          DesktopSegment(
-            ShootMode.remote,
-            label: l10n.shootModeRemote,
-            icon: Icons.bluetooth_rounded,
-          ),
-          DesktopSegment(
-            ShootMode.liveView,
-            label: l10n.shootModeLiveView,
-            icon: Icons.wifi_rounded,
-          ),
-        ],
-        selected: _model.mode,
-        onSelect: _setMode,
-      ),
+      middle: _model.supportsRemote
+          ? DesktopSegmented<ShootMode>(
+              segments: [
+                DesktopSegment(
+                  ShootMode.remote,
+                  label: l10n.shootModeRemote,
+                  icon: Icons.bluetooth_rounded,
+                ),
+                DesktopSegment(
+                  ShootMode.liveView,
+                  label: l10n.shootModeLiveView,
+                  icon: Icons.wifi_rounded,
+                ),
+              ],
+              selected: _model.mode,
+              onSelect: _setMode,
+            )
+          : null,
       actions: [
         if (_model.exposure case final exposure? when !notConnected)
           _ExposureMode(exposureLabel(l10n, exposure)),
@@ -403,27 +407,37 @@ class _LivePanel extends StatelessWidget {
         ),
         DesktopCard(
           children: [
-            DesktopOptionRow<ShootDrive>(
-              key: const Key('shoot-drive'),
-              title: l10n.shootDrive,
-              values: ShootDrive.values,
-              selected: split?.$1,
-              labelOf: (drive) => drive.label(l10n),
-              onSelected: model.canShoot
-                  ? (drive) => unawaited(model.setDrive(drive))
-                  : null,
-            ),
-            DesktopOptionRow<ShootTimer>(
-              key: const Key('shoot-timer'),
-              title: l10n.shootSelfTimer,
-              values: ShootTimer.values,
-              selected: split?.$2,
-              labelOf: (timer) => timer.label(l10n),
-              onSelected: model.canSetTimer
-                  ? (timer) => unawaited(model.setTimer(timer))
-                  : null,
-            ),
-            for (final key in const ['meteringMode', 'effect'])
+            // Bluetooth is what sets both.
+            if (model.supportsRemote) ...[
+              DesktopOptionRow<ShootDrive>(
+                key: const Key('shoot-drive'),
+                title: l10n.shootDrive,
+                values: ShootDrive.values,
+                selected: split?.$1,
+                labelOf: (drive) => drive.label(l10n),
+                onSelected: model.canShoot
+                    ? (drive) => unawaited(model.setDrive(drive))
+                    : null,
+              ),
+              DesktopOptionRow<ShootTimer>(
+                key: const Key('shoot-timer'),
+                title: l10n.shootSelfTimer,
+                values: ShootTimer.values,
+                selected: split?.$2,
+                labelOf: (timer) => timer.label(l10n),
+                onSelected: model.canSetTimer
+                    ? (timer) => unawaited(model.setTimer(timer))
+                    : null,
+              ),
+            ],
+            for (final key in [
+              'meteringMode',
+              'effect',
+              if (model.connection.body.supports(
+                CameraFeature.whiteBalanceParam,
+              ))
+                'WBMode',
+            ])
               _option(context, key),
           ],
         ),

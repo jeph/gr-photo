@@ -23,8 +23,10 @@ class DesktopSheet extends StatelessWidget {
     required this.title,
     super.key,
     this.header,
+    this.badge,
     this.message,
     this.children = const [],
+    this.status,
     this.actions = const [],
     this.width = 560,
     this.centered = false,
@@ -36,9 +38,16 @@ class DesktopSheet extends StatelessWidget {
 
   /// Above the title, such as the steps of a flow.
   final Widget? header;
+
+  /// After [title], and under it where there is no room.
+  final Widget? badge;
   final String? message;
 
   final List<Widget> children;
+
+  /// How far it is or what went wrong: over the buttons, where it is in view
+  /// however low the window is.
+  final Widget? status;
   final List<Widget> actions;
 
   /// 420 for a short question.
@@ -85,6 +94,7 @@ class DesktopSheet extends StatelessWidget {
                       ?header,
                       _Heading(
                         title: title,
+                        badge: badge,
                         message: message,
                         align: centered ? TextAlign.center : TextAlign.start,
                       ),
@@ -93,6 +103,11 @@ class DesktopSheet extends StatelessWidget {
                   ),
                 ),
               ),
+              if (status case final status?)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(28, _gap, 28, 0),
+                  child: status,
+                ),
               if (actions.isEmpty)
                 const SizedBox(height: 22)
               else
@@ -115,9 +130,15 @@ class DesktopSheet extends StatelessWidget {
 }
 
 class _Heading extends StatelessWidget {
-  const new({required this.title, required this.message, required this.align});
+  const new({
+    required this.title,
+    required this.badge,
+    required this.message,
+    required this.align,
+  });
 
   final String title;
+  final Widget? badge;
   final String? message;
   final TextAlign align;
 
@@ -126,19 +147,30 @@ class _Heading extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     spacing: 6,
     children: [
-      Semantics(
-        namesRoute: true,
-        header: true,
-        child: Text(
-          title,
-          textAlign: align,
-          style: const TextStyle(
-            fontSize: 20,
-            fontWeight: FontWeight.w700,
-            letterSpacing: -.3,
-            height: 1.25,
+      Wrap(
+        spacing: 10,
+        runSpacing: 4,
+        alignment: align == TextAlign.center
+            ? WrapAlignment.center
+            : WrapAlignment.start,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          Semantics(
+            namesRoute: true,
+            header: true,
+            child: Text(
+              title,
+              textAlign: align,
+              style: const TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.w700,
+                letterSpacing: -.3,
+                height: 1.25,
+              ),
+            ),
           ),
-        ),
+          ?badge,
+        ],
       ),
       if (message case final message?)
         Text(

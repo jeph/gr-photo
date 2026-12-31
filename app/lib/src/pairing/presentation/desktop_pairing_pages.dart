@@ -1,6 +1,7 @@
 import 'package:gr_camera/gr_camera.dart';
 import 'package:grphoto/l10n/l10n.dart';
 import 'package:grphoto/src/cameras/presentation/camera_drawing.dart';
+import 'package:grphoto/src/cameras/presentation/camera_identity.dart';
 import 'package:grphoto/src/pairing/domain/camera_finder.dart';
 import 'package:grphoto/src/pairing/presentation/pairing_failure.dart';
 import 'package:grphoto/src/pairing/presentation/pairing_widgets.dart';
@@ -11,12 +12,17 @@ import 'package:grphoto/src/shared/widgets/number_tile.dart';
 import 'package:grphoto/src/shared/window/desktop_layout.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The four steps of pairing on a Mac, with the one it is at.
+/// The steps of adding a camera on a Mac, with the one it is at.
 class PairingProgress extends StatelessWidget {
-  const new({required this.step, super.key});
+  const new({required this.step, super.key}) : wifiOnly = false;
+
+  const new wifiOnly({required this.step, super.key}) : wifiOnly = true;
 
   /// From 0.
   final int step;
+
+  /// Adding a camera without Bluetooth, which has steps of its own.
+  final bool wifiOnly;
 
   @override
   Widget build(BuildContext context) {
@@ -24,8 +30,12 @@ class PairingProgress extends StatelessWidget {
     final l10n = context.l10n;
     final names = [
       l10n.pairingDesktopStepFind,
-      l10n.pairingDesktopStepPrepare,
-      l10n.pairingPair,
+      if (wifiOnly)
+        l10n.connectionSheetLinkWifi
+      else ...[
+        l10n.pairingDesktopStepPrepare,
+        l10n.pairingPair,
+      ],
       l10n.pairingDesktopStepFinish,
     ];
     return Semantics(
@@ -242,6 +252,40 @@ class _NearbyRow extends StatelessWidget {
       onPressed: off ? null : onPressed,
     );
     return off ? Opacity(opacity: .6, child: row) : row;
+  }
+}
+
+/// The way to a camera that no scan finds, as it has no Bluetooth.
+class WifiOnlyCameras extends StatelessWidget {
+  const new({required this.onSelect, super.key});
+
+  final VoidCallback onSelect;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = GrColors.of(context);
+    final l10n = context.l10n;
+    return DesktopCard(
+      label: l10n.pairingWifiOnlySection,
+      color: c.s2,
+      children: [
+        DesktopRow(
+          key: const Key('pairing-add-gr2'),
+          leading: const SizedBox(
+            width: _NearbyRow.pictureWidth,
+            child: CameraDrawing(
+              body: CameraBody(model: GrModel.gr2, firmware: null),
+              strokeWidth: 1,
+            ),
+          ),
+          title: l10n.pairingGr2Title,
+          badge: const ExperimentalBadge(),
+          subtitle: l10n.pairingGr2Subtitle,
+          trailing: [Icon(Icons.chevron_right_rounded, size: 20, color: c.t3)],
+          onPressed: onSelect,
+        ),
+      ],
+    );
   }
 }
 

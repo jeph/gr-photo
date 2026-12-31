@@ -80,12 +80,16 @@ class DesktopRow extends StatelessWidget {
     super.key,
     this.icon,
     this.leading,
+    this.badge,
     this.subtitle,
     this.trailing = const [],
     this.onPressed,
   });
 
   final String title;
+
+  /// After [title], and under it where there is no room.
+  final Widget? badge;
   final IconData? icon;
 
   /// In place of [icon], such as a camera's drawing.
@@ -113,13 +117,21 @@ class DesktopRow extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(
-                    title,
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w500,
-                      color: c.t1,
-                    ),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 3,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      Text(
+                        title,
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w500,
+                          color: c.t1,
+                        ),
+                      ),
+                      ?badge,
+                    ],
                   ),
                   if (subtitle case final subtitle?)
                     Text(subtitle, style: TextStyle(fontSize: 12, color: c.t2)),

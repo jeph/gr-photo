@@ -377,7 +377,9 @@ class _DesktopLibraryPageState extends State<DesktopLibraryPage> {
               DesktopConnectionBanner.isNeeded(_connection)
           ? DesktopConnectionBanner(
               connection: _connection,
-              note: l10n.libraryDesktopSavedPreviews,
+              note: _notConnected && _connection.isWifiOnly
+                  ? l10n.connectionDesktopGr2TurnOn
+                  : l10n.libraryDesktopSavedPreviews,
               onConnect: _hasCard ? null : _connect,
               onCancel: _hasCard ? null : _cancelJoining,
             )

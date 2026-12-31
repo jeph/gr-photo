@@ -14,6 +14,7 @@ class GrTextField extends StatefulWidget {
     this.textCapitalization = TextCapitalization.none,
     this.autofocus = false,
     this.obscureText = false,
+    this.readOnly = false,
     this.autocorrect = true,
     this.enableSuggestions = true,
     this.textInputAction,
@@ -30,6 +31,9 @@ class GrTextField extends StatefulWidget {
   final TextCapitalization textCapitalization;
   final bool autofocus;
   final bool obscureText;
+
+  /// Keeps the focus, for the page's keys, but takes no text.
+  final bool readOnly;
   final bool autocorrect;
   final bool enableSuggestions;
   final TextInputAction? textInputAction;
@@ -71,6 +75,7 @@ class _GrTextFieldState extends State<GrTextField> {
         focusNode: _focus,
         autofocus: widget.autofocus,
         obscureText: widget.obscureText,
+        readOnly: widget.readOnly,
         autocorrect: widget.autocorrect,
         enableSuggestions: widget.enableSuggestions,
         textInputAction: widget.textInputAction,

@@ -3,6 +3,7 @@ import 'package:grphoto/src/cameras/domain/camera_presence.dart';
 import 'package:grphoto/src/cameras/domain/camera_store.dart';
 import 'package:grphoto/src/cameras/domain/saved_camera.dart';
 import 'package:grphoto/src/cameras/presentation/camera_drawing.dart';
+import 'package:grphoto/src/cameras/presentation/camera_identity.dart';
 import 'package:grphoto/src/connection/domain/connection_controller.dart';
 import 'package:grphoto/src/connection/presentation/desktop_camera_state.dart';
 import 'package:grphoto/src/navigation/domain/desktop_navigation.dart';
@@ -322,7 +323,11 @@ class _CameraItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = GrColors.of(context);
     final rail = DesktopSidebarMode.of(context).rail;
-    final label = context.l10n.connectionPillSemantics(camera.name, state.text);
+    final l10n = context.l10n;
+    final label = [
+      l10n.connectionPillSemantics(camera.name, state.text),
+      if (camera.isExperimental) l10n.camerasExperimentalBadge,
+    ].join(', ');
     final drawing = SizedBox(
       width: 38,
       child: CameraDrawing(body: camera.body, strokeWidth: .9),
@@ -358,11 +363,19 @@ class _CameraItem extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.start,
     mainAxisSize: MainAxisSize.min,
     children: [
-      Text(
-        camera.name,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: TextStyle(fontWeight: FontWeight.w600, color: c.t1),
+      Wrap(
+        spacing: 6,
+        runSpacing: 2,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          Text(
+            camera.name,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(fontWeight: FontWeight.w600, color: c.t1),
+          ),
+          if (camera.isExperimental) const ExperimentalBadge(small: true),
+        ],
       ),
       Row(
         spacing: 5,

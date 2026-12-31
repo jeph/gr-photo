@@ -53,7 +53,9 @@ class DesktopWifiStatus extends StatelessWidget {
             context,
             icon: Icons.wifi_rounded,
             title: l10n.connectionDesktopStillOnCameraTitle,
-            detail: l10n.connectionDesktopStillOnCameraBody,
+            detail: connection.isWifiOnly
+                ? l10n.connectionDesktopGr2StillOnCamera
+                : l10n.connectionDesktopStillOnCameraBody,
             canDisconnect: false,
           );
         }

@@ -145,7 +145,7 @@ What this section calls **found in code** was read in the `networksetup` and Cor
 - **On Wi-Fi alone the Mac is off its own network while joined**, because its one Wi-Fi radio holds one network at a time. Tell the user before joining. With Ethernet it stays online: see below.
 - When finished, write Wi-Fi off over Bluetooth. macOS then rejoins its own network by itself within seconds (reported).
 - **Administrators** (found in code; observed in a VM). `networksetup` never asks for a password. `-setairportnetwork` and `-setairportpower` run for anyone. Every command that starts with `remove`, among others, is refused with exit status 14 and `** Error: Command requires admin privileges.` for a user who is no administrator, and for everyone on a Mac that requires an administrator password for system-wide settings. Whether macOS asks for one when it associates on such a Mac is unknown.
-- **The current network's name needs Location access**, which GR Photo doesn't ask for on a Mac, so it never knows the name. Nothing depends on it: an unknown name leads to a join, which the camera's `/v1/props` then confirms.
+- **The current network's name needs Location access**, which GR Photo doesn't ask for on a Mac, so it knows only the name of a network it joined itself. Nothing else depends on it: an unknown name leads to a join, which the camera's `/v1/props` then confirms.
 
 ### What GR Photo does on a Mac
 
@@ -161,6 +161,15 @@ What this section calls **found in code** was read in the `networksetup` and Cor
 - **After a crash**, or a quit without Bluetooth, the next start forgets the network again: its name is kept in the app's settings from the join until the network is forgotten and the Mac is off it. If the Mac has an address in the camera's network on Wi-Fi, the start asks `/v1/props` from it and compares the network name, since other networks use the same addresses. When it is the camera, the app says that the Mac is still on it. It never turns the Mac's Wi-Fi off and on: a failure in between would leave the user without Wi-Fi.
 - **Hidden or minimised, it stays connected** (observed in a VM for 45 s, with the simulated camera); only Auto-disconnect ends it, as on Android. While joined the app tells macOS it is in use, so that App Nap does not slow a download or that timer.
 - **Sleep** ends both the Bluetooth and the Wi-Fi link (inferred). After waking, the missing address counts as a loss and the session recovers as after any other. Nothing keeps a Mac from sleeping during a download.
+
+### A GR II
+
+A GR II has no Bluetooth, so the Mac needs no pairing and no Bluetooth setting for it. The user types the network name and password the camera shows, as on a phone; GR Photo joins, checks `/v1/props` and goes on with the connection it has. The app calls it experimental wherever it is added or shown. Design, seen in a VM only where [§8](#8-testing-in-a-virtual-machine) says so:
+
+- **Only the user joins**, with Connect, Try again or by adding it. Opening a page, choosing the camera or starting the app joins nothing. The pages say to turn the camera on and hold Effect, because its Wi-Fi is off each time it is turned on ([GR II connection §3](protocol/gr2-connection.md)).
+- **Turning the camera off is what lets the Mac go.** GR Photo can't turn a GR II's Wi-Fi off, only the camera (`POST /v1/device/finish`). So everything that ends the connection asks first, with Cancel, Leave it on and Turn off: disconnecting, choosing or adding another camera, forgetting it, closing the window and quitting. A camera already lost is not asked about, and one that refuses to turn off keeps the app open and connected, for Leave it on.
+- **Not used for a while** (Auto-disconnect), it is turned off without a question, as the Mac would stay offline on its Wi-Fi. A phone leaves the network and the camera on.
+- **Left on**, the Mac probably stays on its Wi-Fi (inferred), and the app says so after 15 s as for any camera, with what helps here: hold Effect, or turn the camera off.
 
 ### Ethernet and the camera's Wi-Fi together
 
@@ -209,7 +218,7 @@ The main risk is that the setting is undocumented and Apple can remove it in any
 
 The root step works in a VM: one approval sets the override, stays while the user pairs and restores it, also after a cancel, a timeout and an app that is killed, and the launch check finds what a killed root process left (§3).
 
-The app is complete and its flows pass against the virtual camera. What is left needs a real Mac with a camera.
+The app is complete and its flows pass against the virtual camera, and for a GR II against its emulator. What is left needs a real Mac with a camera.
 
 ### What has been seen
 
@@ -300,10 +309,14 @@ What this writes to the camera: its clock and its list of paired devices; the dr
 
 **G. Other Macs, cameras and settings.** As they become available: the camera set to WPA3 and 5 GHz; a GR III or GR IIIx, whose pairing from a Mac nobody has tried; a user who is no administrator and types another one's name; a Mac that requires an administrator password for system-wide settings, both joining and disconnecting; macOS before 27; and a build signed with a Developer ID, whose prompt reads differently. System Integrity Protection was off in the VM, so part B on any normal Mac is its test.
 
+**H. A GR II.** Nobody has connected one to a Mac. Add it with the name and password it shows, then: does the Mac join, and stay on its network? After Turn off, does the Mac go back to its own network by itself, and how soon? After Leave it on, does it stay on the camera's, and does the app say so? Do live view, focus, the shutter and a download work? With Ethernet connected, does the Mac stay online?
+
 Record the answers with the date, body, firmware and macOS version, here and in the [results log](hardware-validation.md#4-results-log).
 
 ## 8. Testing in a virtual machine
 
 A macOS build can be tested in a Tart VM against the virtual camera (`AGENTS.md`, Virtual camera). Pairing with a camera and joining its Wi-Fi need a real Mac: in a macOS 27.2 VM under Tart 2.43.0, the Bluetooth controller is an Apple virtual one that is off and has no address, and the only network ports are Ethernet (observed, 2026-12-26). The VM's address was `192.168.64.x` and the host's on that network `192.168.64.1`, so the camera program on the host listens there (`--bind 192.168.64.1`). GR Photo in the VM reached it, and macOS showed no local network prompt (observed, 2026-12-26). `tool/virtual_camera_test.sh macos` pairs, downloads and recovers from losses this way.
+
+A GR II is tested there with its emulator (`AGENTS.md`, Standalone GR II emulator), `--bind 192.168.64.1` and `httpd.acceptedHosts` set to `null`, and an app built with `--dart-define=GR_DIRECT_HTTP=http://192.168.64.1:<port>`, for which every Wi-Fi join succeeds at once. Observed that way on 2026-12-31 (macOS 27 VM, emulated firmware 3.00): adding it, also with its Wi-Fi off at first; the photo list, a photo and a download; live view, focus lock and a shot; the question on disconnecting, quitting and closing the window, with the emulator off after Turn off and on after Leave it on; no join after a restart; and connecting again. What the Mac's own Wi-Fi does can't be seen there.
 
 What macOS showed about building and testing there (observed, same day): a tar streamed through `tart exec` broke off each time, and Tart's shared folder does not keep symbolic links, which every framework in an app has, so `tool/macos_vm.sh` puts a tar in the shared folder. The app Flutter builds is signed ad hoc and runs in the VM.

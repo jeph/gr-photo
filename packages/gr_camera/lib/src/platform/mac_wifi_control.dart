@@ -77,6 +77,9 @@ final class MacWifiControl implements WifiNetworkControl {
   /// The Mac's address on the camera's network while joined.
   InternetAddress? _joined;
 
+  /// The network of [_joined], kept when that is lost.
+  String? _joinedSsid;
+
   /// The networks joined, or tried, since the last [leave].
   final Set<String> _used = {};
   Future<void> _forgetting = Future.value();
@@ -104,10 +107,10 @@ final class MacWifiControl implements WifiNetworkControl {
   /// none.
   InternetAddress? get cameraAddress => _latest?.cameraAddress;
 
-  /// macOS tells the current network only to apps that may locate the Mac,
-  /// which GR Photo doesn't ask for.
+  /// The network this joined. macOS tells any other only to apps that may
+  /// locate the Mac, which GR Photo doesn't ask for.
   @override
-  Future<String?> currentSsid() async => null;
+  Future<String?> currentSsid() async => _joined == null ? null : _joinedSsid;
 
   @override
   Future<void> join({
@@ -300,6 +303,7 @@ final class MacWifiControl implements WifiNetworkControl {
             if (attempt.isOver) return;
             if (address == null) continue;
             _joined = address;
+            _joinedSsid = attempt.ssid;
             await _network.setActive(active: true);
             return attempt.succeed();
           case JoinAnswer.wifiOff:

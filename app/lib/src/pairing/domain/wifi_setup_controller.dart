@@ -43,8 +43,7 @@ final class WifiSetupController extends ChangeNotifier {
 
   WifiSetupException? get error => _error;
 
-  /// Whether the last attempt reached the camera but could not save it on
-  /// this phone.
+  /// Whether the last attempt reached the camera but could not save it.
   bool get saveFailed => _saveFailed;
 
   /// Set on [WifiSetupPage.done].
@@ -132,7 +131,7 @@ final class WifiSetupController extends ChangeNotifier {
       if (_disposed) return;
       _addedSerial = saved.serial;
       // Adopt the live Wi-Fi connection without prompting the user again.
-      unawaited(_connection.connect());
+      unawaited(_connection.joinWifi());
       _stage = null;
       _page = WifiSetupPage.done;
       notifyListeners();
