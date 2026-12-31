@@ -1,0 +1,1 @@
+• Naprawiono: rozmiar zdjęć z GR II wyglądał, jakby wciąż się wczytywał. Aparat go nie podaje, więc GR Photo pokazuje teraz kreskę.

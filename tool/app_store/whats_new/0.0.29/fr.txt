@@ -1,0 +1,1 @@
+• Correction : la taille des photos d’un GR II semblait toujours en cours de chargement. L’appareil ne l’indique pas, GR Photo affiche donc désormais un tiret.

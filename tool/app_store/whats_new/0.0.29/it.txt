@@ -1,0 +1,1 @@
+• Risolto un problema per cui la dimensione delle foto di una GR II sembrava ancora in caricamento. La fotocamera non la indica, quindi GR Photo ora mostra un trattino.

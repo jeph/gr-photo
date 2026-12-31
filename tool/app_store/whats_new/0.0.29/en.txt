@@ -1,0 +1,1 @@
+• Fixed the size of GR II photos looking as if it was still loading. The camera doesn't report it, so GR Photo now shows a dash.

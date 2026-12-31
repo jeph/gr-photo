@@ -1,0 +1,1 @@
+• Opgelost: de grootte van GR II-foto's leek nog te worden geladen. De camera geeft die niet door, dus GR Photo toont nu een streepje.

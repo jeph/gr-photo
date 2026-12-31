@@ -1,0 +1,1 @@
+• Behoben: Die Größe von GR II-Fotos sah aus, als würde sie noch geladen. Die Kamera gibt sie nicht an, daher zeigt GR Photo jetzt einen Strich.

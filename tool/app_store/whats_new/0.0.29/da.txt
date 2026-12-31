@@ -1,0 +1,1 @@
+• Rettet: størrelsen på GR II-fotos så ud, som om den stadig blev indlæst. Kameraet oplyser den ikke, så GR Photo viser nu en streg.

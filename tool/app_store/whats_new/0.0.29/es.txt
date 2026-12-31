@@ -1,0 +1,1 @@
+• Se ha corregido que el tamaño de las fotos de una GR II pareciera seguir cargándose. La cámara no lo indica, así que GR Photo muestra ahora un guion.

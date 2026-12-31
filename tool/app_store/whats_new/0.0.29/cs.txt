@@ -1,0 +1,1 @@
+• Opraveno: velikost fotek z GR II vypadala, jako by se stále načítala. Fotoaparát ji neudává, takže GR Photo teď zobrazuje pomlčku.

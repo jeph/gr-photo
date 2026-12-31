@@ -1,0 +1,1 @@
+• GR II fotoğraflarının boyutunun hâlâ yükleniyormuş gibi görünmesi sorunu düzeltildi. Kamera boyutu bildirmediği için GR Photo artık bir çizgi gösteriyor.

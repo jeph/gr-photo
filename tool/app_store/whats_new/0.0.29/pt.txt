@@ -1,0 +1,1 @@
+• Corrigido: o tamanho das fotos de uma GR II parecia estar sempre a carregar. A câmara não o indica, por isso o GR Photo mostra agora um travessão.

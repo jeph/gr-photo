@@ -1,0 +1,1 @@
+• Korjattu: GR II:n kuvien koko näytti siltä kuin se olisi yhä latautumassa. Kamera ei ilmoita sitä, joten GR Photo näyttää nyt viivan.

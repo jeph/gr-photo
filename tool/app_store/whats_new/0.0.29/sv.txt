@@ -1,0 +1,1 @@
+• Åtgärdat: storleken på GR II-foton såg ut att fortfarande läsas in. Kameran anger den inte, så GR Photo visar nu ett streck.
