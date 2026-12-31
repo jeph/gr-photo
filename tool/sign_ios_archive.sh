@@ -26,6 +26,9 @@
 #                                            base64-encoded
 set -euo pipefail
 
+# shellcheck source=tool/signing_keychain.sh
+source "$(dirname "${BASH_SOURCE[0]}")/signing_keychain.sh"
+
 if [[ $# -ne 3 ]]; then
   echo "usage: $0 <Runner.xcarchive> <entitlements.plist> <output folder>" >&2
   exit 2
@@ -44,19 +47,9 @@ plist() {
 }
 
 work=$(mktemp -d)
-keychain="$work/signing.keychain-db"
 installed_profiles=()
-# The keychains searched before this script. security prints each one
-# indented and in double quotes.
-searched=()
-while IFS= read -r line; do
-  line=${line#"${line%%[![:space:]]*}"}
-  line=${line#\"}
-  searched+=("${line%\"}")
-done < <(security list-keychains -d user)
 cleanup() {
-  security list-keychains -d user -s ${searched[@]+"${searched[@]}"} >/dev/null 2>&1 || true
-  security delete-keychain "$keychain" >/dev/null 2>&1 || true
+  close_signing_keychain
   rm -f ${installed_profiles[@]+"${installed_profiles[@]}"}
   rm -rf "$work"
 }
@@ -92,18 +85,7 @@ for i in "${!bundles[@]}"; do
   fi
 done
 
-# A keychain of its own, with a password nobody else has, holds the
-# certificate while xcodebuild signs and is deleted afterwards.
-keychain_password=$(openssl rand -hex 32)
-security create-keychain -p "$keychain_password" "$keychain"
-security set-keychain-settings -lut 3600 "$keychain"
-security unlock-keychain -p "$keychain_password" "$keychain"
-security import "$work/certificate.p12" -P "$IOS_DISTRIBUTION_CERTIFICATE_PASSWORD" \
-  -f pkcs12 -k "$keychain" -T /usr/bin/codesign >/dev/null
-security set-key-partition-list -S apple-tool:,apple:,codesign: -s \
-  -k "$keychain_password" "$keychain" >/dev/null
-# xcodebuild looks for the certificate in the keychains the user searches.
-security list-keychains -d user -s "$keychain" ${searched[@]+"${searched[@]}"} >/dev/null
+open_signing_keychain "$work" "$work/certificate.p12" "$IOS_DISTRIBUTION_CERTIFICATE_PASSWORD"
 
 profiles="$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles"
 mkdir -p "$profiles"

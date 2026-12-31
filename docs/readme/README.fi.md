@@ -8,7 +8,7 @@
   <a href="https://github.com/jeph/gr-photo/actions/workflows/release.yml"><img src="https://github.com/jeph/gr-photo/actions/workflows/release.yml/badge.svg" alt="Julkaisun työnkulku"></a>
   <a href="https://github.com/jeph/gr-photo/releases/latest"><img src="https://img.shields.io/github/v/release/jeph/gr-photo" alt="Uusin versio"></a>
   <a href="../../LICENSE"><img src="https://img.shields.io/github/license/jeph/gr-photo" alt="Lisenssi: MIT"></a>
-  <img src="https://img.shields.io/badge/platform-iOS%20%7C%20Android-lightgrey" alt="Alustat: iOS ja Android">
+  <img src="https://img.shields.io/badge/platform-iOS%20%7C%20Android%20%7C%20macOS-lightgrey" alt="Alustat: iOS, Android ja macOS">
 </p>
 
 <p align="center">
@@ -40,11 +40,11 @@
   <a href="README.ja.md">日本語</a>
 </p>
 
-**GR Photo** on Ricoh GR ‑kameroiden (GR III, GR IIIx ja GR IV) kumppanisovellus iOS:lle ja
-Androidille. Sillä selaat ja lataat kamerassa olevia kuvia, käytät puhelinta kaukolaukaisimena
-live-kuvan kera ja pidät Kuvansäätö-tyylisi yhdessä paikassa. Sovellus on tehty nopeaksi ja
-helppokäyttöiseksi, ja se hallitsee kameran väriprofiileja kunnolla: tallenna tyyli, jolla kuva
-otettiin, muokkaa sitä esikatselun avulla ja siirrä se kameran Mukautettu-paikkoihin.
+**GR Photo** on Ricoh GR ‑kameroiden (GR III, GR IIIx ja GR IV) kumppanisovellus iOS:lle,
+Androidille ja macOS:lle. Sillä selaat ja lataat kamerassa olevia kuvia, käytät puhelinta
+kaukolaukaisimena live-kuvan kera ja pidät Kuvansäätö-tyylisi yhdessä paikassa. Sovellus on tehty
+nopeaksi ja helppokäyttöiseksi, ja se hallitsee kameran väriprofiileja kunnolla: tallenna tyyli,
+jolla kuva otettiin, muokkaa sitä esikatselun avulla ja siirrä se kameran Mukautettu-paikkoihin.
 
 GR Photo on itsenäinen projekti, eikä sillä ole yhteyttä Ricohiin. Se viestii kameran kanssa
 protokollalla, joka on selvitetty takaisinmallintamalla Ricohin omia sovelluksia ja kameran
@@ -147,7 +147,7 @@ tieltäsi, ja Kuvansäätö-tyylejä kohdellaan asiana, jota kannattaa hallita.
 - Tyylit edellyttävät GR IV ‑kameraa, jossa on laiteohjelmisto 1.04 tai uudempi, GR IV HDF ‑kameraa
   tai GR IV Monochrome ‑kameraa. GR III:n ja GR IIIx:n laiteohjelmisto ei tarjoa mitään tapaa lukea
   tai kirjoittaa Kuvansäätö-asetuksia puhelimesta.
-- Android 12 tai uudempi taikka iOS 15.5 tai uudempi.
+- Android 12 tai uudempi, iOS 15.5 tai uudempi taikka macOS 14.3 tai uudempi.
 
 GR Photo on nuori. Laitteistolokiin on kirjattu ajoja GR IV HDF ‑kameralla, jossa on laiteohjelmisto
 1.20: parinmuodostus, yhdistäminen, kameran herättäminen, selaus, lataus, live-kuva sekä
@@ -174,6 +174,14 @@ Photolle lupa asentaa sovelluksia.
 iOS:ssä GR Photo asennetaan [App Storesta](https://apps.apple.com/app/id6833800832). Julkaisu tulee
 App Storeen ja Google Playhin tarkastuksen jälkeen, joten se voi ilmestyä sinne päivän tai kaksi
 GitHub-julkaisun jälkeen.
+
+Macissa lataa `gr-photo-v<version>.dmg`
+[uusimmasta julkaisusta](https://github.com/jeph/gr-photo/releases/latest), avaa se ja vedä GR Photo
+Apit-kansioon. Sovellus on allekirjoitettu Developer ID:llä ja Applen oikeaksi todistama, ja se
+toimii sekä Applen sirulla että Intel-prosessorilla varustetuissa Maceissa. Se ei tarkista
+päivityksiä: päivitä lataamalla uusi versio ja korvaamalla sovellus sillä, jolloin kamerasi ja
+asetuksesi säilyvät. macOS kysyy ylläpitäjän salasanaa, kun muodostat parin kameran kanssa.
+Paikkamerkintä vaatii puhelimen.
 
 Lähdekoodista kääntämiseen tarvitaan [Flutter](https://flutter.dev) 3.50 tai uudempi sekä
 käyttövalmis Android SDK tai Xcode.
@@ -329,7 +337,7 @@ Wi-Fi-salasanan.
 Jokainen push `main`-haaraan on julkaisu, jonka tekee
 [`.github/workflows/release.yml`](../../.github/workflows/release.yml). Työnkulku numeroi julkaisun
 0.0.N, yhtä suuremmaksi kuin edellinen, ajaa `tool/check.sh`-skriptin ja kääntää `prod`-version
-Google Playta ja iOS:ää varten sekä `standalone`-version Androidin APK-tiedostoa varten
+Google Playta, iOS:ää ja macOS:ää varten sekä `standalone`-version Androidin APK-tiedostoa varten
 release-tilassa. Androidin APK allekirjoitetaan GR Photon
 julkaisuavaimella ja julkaistaan [julkaisusivulla](https://github.com/jeph/gr-photo/releases)
 SHA-256-tarkistussummansa, käännöksen alkuperätodistuksen ja sen R8-mappingin kanssa, jolla APK:n
@@ -346,13 +354,17 @@ latausavaimella ja julkaistaan Google Playssa kanavalla, jonka `PLAY_TRACK`-muut
 (`production`). Google Play allekirjoittaa sovelluksen käyttäjille samalla
 julkaisuavaimella kuin julkaisusivun APK:n, joten kumpi tahansa asennus päivittää toisen.
 
+Mac-sovellus allekirjoitetaan tiimin Developer ID ‑varmenteella, pakataan levytiedostoon,
+todistetaan oikeaksi Applella ja julkaistaan julkaisusivulla APK:n rinnalla tarkistussummansa ja
+alkuperätodistuksensa kanssa.
+
 Jokainen julkaisu tarvitsee Uutta-tekstinsä (What's New) kaikilla 21 kielellä, yksi tiedosto kieltä
 kohden polussa `tool/app_store/whats_new/0.0.N/<locale>.txt`, nimettynä kuten ARB-tiedostot.
 Työnkulku pysähtyy ennen kuin se kääntää mitään, jos jokin niistä puuttuu tai on tyhjä, joten
 muistiinpanot kirjoitetaan samassa muutoksessa kuin työ, jota ne kuvaavat.
 
 `gh attestation verify gr-photo-v<version>.apk --repo jeph/gr-photo` tarkistaa, että APK on
-käännetty kyseisellä työnkululla tästä repositoriosta.
+käännetty kyseisellä työnkululla tästä repositoriosta, ja tekee saman Macin `.dmg`-tiedostolle.
 
 ```sh
 tool/testflight.sh       # kääntää iOS-sovelluksen prod-version ja lähettää sen TestFlightiin

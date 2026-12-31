@@ -1,9 +1,12 @@
 name: Release
 
 # Every push to main releases GR Photo 0.0.N: the Android app as a signed APK on GitHub release v0.0.N and on Google
-# Play, and the iOS app on TestFlight and, once Apple approves it, on the App Store. N, also the Android versionCode
-# and the iOS build number, is one more than the latest release's. A rerun for a commit that already has a release
+# Play, the Mac app as a notarized disk image on that GitHub release, and the iOS app on TestFlight and, once Apple
+# approves it, on the App Store. N, also the Android versionCode and the build number of the iOS and Mac apps, is one
+# more than the latest release's. A rerun for a commit that already has a release
 # reuses its version. The jobs split the work so that each credential is held by as little as possible:
+#   security       runs tool/check_security.sh, which scans the workflow, the scripts, the history and the packages
+#                  for security problems. Everything else waits for it
 #   version        numbers the release from the tags and checks that tool/app_store/whats_new/0.0.N holds its What's
 #                  New in every language, before anything is built
 #   android-build  runs tool/check.sh and builds the APK and the app bundle, with read-only repository access and no
@@ -14,8 +17,13 @@ name: Release
 #   ios-build      builds the iOS archive, with read-only repository access and no secrets
 #   ios-sign       signs the archive for the App Store with the distribution certificate and the provisioning
 #                  profiles from the `testflight` environment, which only main can deploy to
-#   publish        creates the GitHub release with the APK, the only job allowed to write to the repository. It waits
-#                  for both signed apps, so a version is not released for one platform alone
+#   macos-build    builds the Mac app, with read-only repository access and no secrets
+#   macos-sign     signs the Mac app with the Developer ID certificate from the `testflight` environment and packs it
+#                  in a disk image
+#   macos-notarize has Apple notarize the disk image, with the same API key as testflight. macOS warns about an app
+#                  from the internet that Apple has not notarized, and does not open it
+#   publish        creates the GitHub release with the APK and the disk image, the only job allowed to write to the
+#                  repository. It waits for all signed apps, so a version is not released for some platforms alone
 #   testflight     uploads the signed iOS app to App Store Connect with the API key from the `testflight` environment.
 #                  It waits for the GitHub release, whose tag takes the version: App Store Connect keeping a build
 #                  number the tag never took would make it refuse the next commit's upload
@@ -47,12 +55,16 @@ name: Release
 # The `testflight` environment holds:
 #   secrets    IOS_DISTRIBUTION_CERTIFICATE_P12_BASE64, IOS_DISTRIBUTION_CERTIFICATE_PASSWORD,
 #              IOS_PROVISIONING_PROFILE_BASE64, IOS_LIVE_ACTIVITY_PROVISIONING_PROFILE_BASE64,
+#              MACOS_DEVELOPER_ID_CERTIFICATE_P12_BASE64, MACOS_DEVELOPER_ID_CERTIFICATE_PASSWORD,
 #              APP_STORE_CONNECT_API_KEY_P8, APP_STORE_CONNECT_API_KEY_ID, APP_STORE_CONNECT_API_ISSUER_ID
 # The API key needs the App Manager or Admin role: app-store submits for review, which the Developer role cannot.
 # The two provisioning profiles are the app's (io.jeph.grphoto) and that of its LiveActivity extension
 # (io.jeph.grphoto.LiveActivity), which draws the app's Live Activities and has an App ID of its own. The certificate
 # and the profiles expire a year after they are made; a profile names the certificate, so a new certificate needs
-# new profiles.
+# new profiles. The Mac app has a certificate of its own, of the Developer ID Application type, which only the
+# account's holder can make and which needs no profile. Its PKCS12 file also holds Apple's intermediate certificate
+# (Developer ID Certification Authority), as a runner without it takes the certificate for invalid. Apps signed with it
+# stay valid when it expires, but not when it is revoked.
 
 on:
   push:
@@ -80,10 +92,35 @@ env:
   DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
 
 jobs:
-  version:
-    name: Choose version
+  security:
+    name: Scan for security problems
     # A fork has neither the keys nor the app's place on TestFlight.
     if: github.repository == 'jeph/gr-photo'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # A secret in any commit is public, not only one in the latest.
+          fetch-depth: 0
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: 0.14.0
+          enable-cache: false
+
+      - name: Scan
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: tool/check_security.sh
+
+  version:
+    name: Choose version
+    needs: security
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
@@ -431,6 +468,7 @@ jobs:
           persist-credentials: false
           sparse-checkout: |
             tool/sign_ios_archive.sh
+            tool/signing_keychain.sh
             app/ios/Runner/Runner.entitlements
           sparse-checkout-cone-mode: false
 
@@ -458,9 +496,148 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+  macos-build:
+    name: Build for macOS
+    needs: version
+    runs-on: xcode-27
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    env:
+      VERSION_NAME: ${{ needs.version.outputs.name }}
+      VERSION_CODE: ${{ needs.version.outputs.code }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Flutter
+        run: tool/install_flutter.sh
+
+      # The lockfile's versions and digests, and nothing newer. The second run writes AppLocalizations from the ARB
+      # files, which the build's static checks read.
+      - name: Get packages
+        run: |
+          flutter pub get --enforce-lockfile
+          cd app
+          flutter pub get --enforce-lockfile
+
+      - name: Build
+        working-directory: app
+        run: >-
+          flutter build macos --flavor prod --release
+          --build-name "$VERSION_NAME"
+          --build-number "$VERSION_CODE"
+
+      # The Dart code has to be compiled, for Macs with Apple silicon and with Intel.
+      - name: Verify app
+        run: |
+          app="app/build/macos/Build/Products/Release-prod/GR Photo.app"
+          properties() {
+            /usr/libexec/PlistBuddy -c "Print :$1" "$app/Contents/Info.plist"
+          }
+          test "$(properties CFBundleIdentifier)" = io.jeph.grphoto
+          test "$(properties CFBundleShortVersionString)" = "$VERSION_NAME"
+          test "$(properties CFBundleVersion)" = "$VERSION_CODE"
+          lipo "$app/Contents/MacOS/GR Photo" -verify_arch arm64 x86_64
+          dart="$app/Contents/Frameworks/App.framework"
+          lipo "$dart/App" -verify_arch arm64 x86_64
+          test -d "$dart/Resources/flutter_assets"
+          test ! -e "$dart/Resources/flutter_assets/kernel_blob.bin"
+
+      # A tar file keeps the symbolic links in the app's frameworks, which an artifact's own packing loses.
+      - name: Pack app
+        run: |
+          mkdir dist
+          tar -cf dist/gr-photo-macos.tar -C app/build/macos/Build/Products/Release-prod "GR Photo.app"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: macos-app
+          path: dist/gr-photo-macos.tar
+          if-no-files-found: error
+          retention-days: 7
+
+  macos-sign:
+    name: Sign for macOS
+    needs: [version, macos-build]
+    runs-on: xcode-27
+    timeout-minutes: 30
+    environment: testflight
+    permissions:
+      contents: read
+    env:
+      VERSION_NAME: ${{ needs.version.outputs.name }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            tool/sign_macos_app.sh
+            tool/signing_keychain.sh
+          sparse-checkout-cone-mode: false
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: macos-app
+          path: built
+
+      - name: Sign app
+        env:
+          MACOS_DEVELOPER_ID_CERTIFICATE_P12_BASE64: ${{ secrets.MACOS_DEVELOPER_ID_CERTIFICATE_P12_BASE64 }}
+          MACOS_DEVELOPER_ID_CERTIFICATE_PASSWORD: ${{ secrets.MACOS_DEVELOPER_ID_CERTIFICATE_PASSWORD }}
+        run: |
+          tar -xf built/gr-photo-macos.tar -C built
+          mkdir dist
+          tool/sign_macos_app.sh "built/GR Photo.app" "dist/gr-photo-v$VERSION_NAME.dmg"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: signed-dmg
+          path: dist/gr-photo-v*.dmg
+          if-no-files-found: error
+          retention-days: 7
+
+  macos-notarize:
+    name: Notarize for macOS
+    needs: [version, macos-sign]
+    runs-on: xcode-27
+    # Apple usually takes minutes; the script waits an hour. A rerun submits the image again.
+    timeout-minutes: 75
+    environment: testflight
+    permissions:
+      contents: read
+    env:
+      VERSION_NAME: ${{ needs.version.outputs.name }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: tool/notarize_macos_dmg.sh
+          sparse-checkout-cone-mode: false
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: signed-dmg
+          path: dist
+
+      - name: Notarize
+        env:
+          APP_STORE_CONNECT_API_KEY_P8: ${{ secrets.APP_STORE_CONNECT_API_KEY_P8 }}
+          APP_STORE_CONNECT_API_KEY_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ID }}
+          APP_STORE_CONNECT_API_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_API_ISSUER_ID }}
+        run: tool/notarize_macos_dmg.sh "dist/gr-photo-v$VERSION_NAME.dmg"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: notarized-dmg
+          path: dist/gr-photo-v*.dmg
+          if-no-files-found: error
+          retention-days: 7
+
   publish:
     name: Publish
-    needs: [version, android-sign, ios-sign]
+    needs: [version, android-sign, ios-sign, macos-notarize]
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
@@ -478,16 +655,23 @@ jobs:
 
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
+          name: notarized-dmg
+          path: dist
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
           name: mapping
           path: dist
 
       - name: Write checksums
         working-directory: dist
-        run: sha256sum ./*.apk > SHA256SUMS
+        run: sha256sum ./*.apk ./*.dmg > SHA256SUMS
 
       - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
         with:
-          subject-path: dist/*.apk
+          subject-path: |
+            dist/*.apk
+            dist/*.dmg
 
       - name: Publish release
         env:
@@ -498,7 +682,7 @@ jobs:
             echo "Release v$VERSION_NAME already exists"
             exit 0
           fi
-          gh release create "v$VERSION_NAME" dist/*.apk dist/*-mapping.txt.gz dist/SHA256SUMS \
+          gh release create "v$VERSION_NAME" dist/*.apk dist/*.dmg dist/*-mapping.txt.gz dist/SHA256SUMS \
             --title "GR Photo $VERSION_NAME" \
             --target "$GITHUB_SHA" \
             --generate-notes \

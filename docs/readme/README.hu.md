@@ -8,7 +8,7 @@
   <a href="https://github.com/jeph/gr-photo/actions/workflows/release.yml"><img src="https://github.com/jeph/gr-photo/actions/workflows/release.yml/badge.svg" alt="Kiadási munkafolyamat"></a>
   <a href="https://github.com/jeph/gr-photo/releases/latest"><img src="https://img.shields.io/github/v/release/jeph/gr-photo" alt="Legújabb verzió"></a>
   <a href="../../LICENSE"><img src="https://img.shields.io/github/license/jeph/gr-photo" alt="Licenc: MIT"></a>
-  <img src="https://img.shields.io/badge/platform-iOS%20%7C%20Android-lightgrey" alt="Platformok: iOS és Android">
+  <img src="https://img.shields.io/badge/platform-iOS%20%7C%20Android%20%7C%20macOS-lightgrey" alt="Platformok: iOS, Android és macOS">
 </p>
 
 <p align="center">
@@ -40,8 +40,8 @@
   <a href="README.ja.md">日本語</a>
 </p>
 
-A **GR Photo** a Ricoh GR kamerák (GR III, GR IIIx és GR IV) társalkalmazása iOS és Android
-rendszerre. Böngészheti és letöltheti vele a kamerán lévő fotókat, élőképes távkioldóként
+A **GR Photo** a Ricoh GR kamerák (GR III, GR IIIx és GR IV) társalkalmazása iOS, Android és
+macOS rendszerre. Böngészheti és letöltheti vele a kamerán lévő fotókat, élőképes távkioldóként
 használhatja, és egy helyen tarthatja benne a Képvezérlés stílusait. Úgy készült, hogy gyors és
 könnyen kezelhető legyen, és rendesen kezelje a kamera színprofiljait: elmentheti azt a stílust,
 amellyel egy fotó készült, előnézet mellett szerkesztheti, és betöltheti a kamera egyéni helyeire.
@@ -149,7 +149,7 @@ ne legyen útban, és hogy a Képvezérlés stílusait érdemes legyen benne kez
 - A stílusokhoz GR IV (1.04-es vagy újabb firmware-rel), GR IV HDF vagy GR IV Monochrome
   szükséges. A GR III és a GR IIIx firmware-e nem ad lehetőséget a Képvezérlés beállításainak
   telefonról történő olvasására vagy írására.
-- Android 12 vagy újabb, illetve iOS 15.5 vagy újabb.
+- Android 12 vagy újabb, iOS 15.5 vagy újabb, illetve macOS 14.3 vagy újabb.
 
 A GR Photo fiatal projekt. A hardvernapló 1.20-s firmware-rel futó GR IV HDF kamerával végzett
 próbákat rögzít: párosítás, csatlakozás, a kamera felébresztése, böngészés, letöltés, élőkép, a
@@ -178,6 +178,14 @@ alkalmazások telepítését.
 iOS-en a GR Photo az [App Store-ból](https://apps.apple.com/app/id6833800832) telepíthető. Egy
 kiadás az átvizsgálás után kerül az App Store-ba és a Google Playre, így egy-két nappal a GitHubon
 megjelent kiadás után érkezhet meg oda.
+
+Macen töltse le a `gr-photo-v<version>.dmg` fájlt a
+[legújabb kiadásból](https://github.com/jeph/gr-photo/releases/latest), nyissa meg, és húzza a
+GR Photót az Alkalmazások mappába. Az alkalmazás Developer ID-val van aláírva, az Apple
+hitelesítette, és Apple chipes és Intel processzoros Maceken is fut. Nem keres frissítéseket: a
+frissítéshez töltse le az új verziót, és cserélje le vele az alkalmazást; a kamerái és a beállításai
+megmaradnak. Kamera párosításakor a macOS rendszergazdai jelszót kér. A geocímkézéshez telefon
+szükséges.
 
 A forráskódból történő fordításhoz [Flutter](https://flutter.dev) 3.50 vagy újabb szükséges,
 beállított Android SDK-val vagy Xcode-dal.
@@ -335,8 +343,8 @@ körülbelül 50 MB-ot őriz meg. Tartalmazza a kamera Wi-Fi-jelszavát.
 A `main` ágra érkező minden push egy kiadás, amelyet a
 [`.github/workflows/release.yml`](../../.github/workflows/release.yml) készít el. A munkafolyamat a
 kiadásnak a 0.0.N számot adja, eggyel nagyobbat az előzőnél, lefuttatja a `tool/check.sh` szkriptet,
-és a Google Playre és iOS-re szánt `prod` változatot, valamint az androidos APK-hoz a `standalone`
-változatot kiadási módban fordítja le. Az Android APK-t a GR Photo
+és a Google Playre, iOS-re és macOS-re szánt `prod` változatot, valamint az androidos APK-hoz a
+`standalone` változatot kiadási módban fordítja le. Az Android APK-t a GR Photo
 kiadási kulcsa írja alá, és a [kiadások oldalán](https://github.com/jeph/gr-photo/releases) jelenik
 meg, az SHA-256 ellenőrzőösszegével, a build eredetét igazoló tanúsítással és azzal az
 R8-leképezéssel együtt, amellyel a Kotlin-veremkiírásai olvashatók. Az iOS-alkalmazás az App Store
@@ -353,13 +361,17 @@ alá, és amely a Google Playen a `PLAY_TRACK` változó által megadott sávban
 (`production`). A Google Play a felhasználóknak ugyanazzal a kiadási kulccsal írja alá az
 alkalmazást, mint a kiadások oldalán lévő APK-t, így bármelyik telepítés frissíti a másikat.
 
+A Mac-alkalmazás a csapat Developer ID tanúsítványával van aláírva, lemezképbe van csomagolva, az
+Apple hitelesíti, és a kiadások oldalán jelenik meg az APK mellett, az ellenőrzőösszegével és a
+tanúsításával együtt.
+
 Minden kiadásnak mind a 21 nyelven szüksége van az újdonságaira (What's New), nyelvenként egy
 fájlban a `tool/app_store/whats_new/0.0.N/<locale>.txt` helyen, az ARB-fájlokhoz hasonlóan
 elnevezve. A munkafolyamat még a fordítás előtt leáll, ha valamelyik hiányzik vagy üres, így a
 jegyzetek ugyanabban a változtatásban készülnek, mint a munka, amelyet leírnak.
 
 A `gh attestation verify gr-photo-v<version>.apk --repo jeph/gr-photo` azt ellenőrzi, hogy egy APK-t
-ez a munkafolyamat fordított-e le ebből a tárolóból.
+ez a munkafolyamat fordított-e le ebből a tárolóból, és ugyanígy ellenőrzi a Mac `.dmg` fájlját is.
 
 ```sh
 tool/testflight.sh       # lefordítja a prod iOS-alkalmazást, és feltölti a TestFlightra

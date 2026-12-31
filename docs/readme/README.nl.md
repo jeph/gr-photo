@@ -8,7 +8,7 @@
   <a href="https://github.com/jeph/gr-photo/actions/workflows/release.yml"><img src="https://github.com/jeph/gr-photo/actions/workflows/release.yml/badge.svg" alt="Releaseworkflow"></a>
   <a href="https://github.com/jeph/gr-photo/releases/latest"><img src="https://img.shields.io/github/v/release/jeph/gr-photo" alt="Nieuwste versie"></a>
   <a href="../../LICENSE"><img src="https://img.shields.io/github/license/jeph/gr-photo" alt="Licentie: MIT"></a>
-  <img src="https://img.shields.io/badge/platform-iOS%20%7C%20Android-lightgrey" alt="Platforms: iOS en Android">
+  <img src="https://img.shields.io/badge/platform-iOS%20%7C%20Android%20%7C%20macOS-lightgrey" alt="Platforms: iOS, Android en macOS">
 </p>
 
 <p align="center">
@@ -40,8 +40,8 @@
   <a href="README.ja.md">日本語</a>
 </p>
 
-**GR Photo** is een companion-app voor Ricoh GR-camera's (GR III, GR IIIx en GR IV) op iOS en
-Android. Je bekijkt en downloadt er de foto's op je camera mee, gebruikt de app als
+**GR Photo** is een companion-app voor Ricoh GR-camera's (GR III, GR IIIx en GR IV) op iOS,
+Android en macOS. Je bekijkt en downloadt er de foto's op je camera mee, gebruikt de app als
 afstandsontspanner met live view en bewaart je Beeldregeling-looks op één plek. De app is gemaakt om
 snel en eenvoudig te zijn en om de kleurprofielen van de camera goed te beheren: sla de look op
 waarmee een foto is gemaakt, bewerk hem met een voorvertoning erbij en laad hem in de
@@ -149,7 +149,7 @@ Beeldregeling-looks behandelen als iets wat het beheren waard is.
 - Voor Looks is een GR IV met firmware 1.04 of hoger, een GR IV HDF of een GR IV Monochrome nodig.
   De firmware van de GR III en GR IIIx biedt geen manier om de instellingen van Beeldregeling vanaf
   een telefoon te lezen of te schrijven.
-- Android 12 of nieuwer, of iOS 15.5 of nieuwer.
+- Android 12 of nieuwer, iOS 15.5 of nieuwer, of macOS 14.3 of nieuwer.
 
 GR Photo is nog jong. Het hardwarelogboek bevat tests met een GR IV HDF met firmware 1.20: koppelen,
 verbinden, de camera wekken, bladeren, downloaden, live view en wijzigingen van scherpstelling en
@@ -178,6 +178,14 @@ daarom vraagt.
 Op iOS installeer je GR Photo vanuit de [App Store](https://apps.apple.com/app/id6833800832). Een
 release komt in de App Store en op Google Play zodra hij is beoordeeld, dus hij kan daar een dag of
 twee na de GitHub-release verschijnen.
+
+Op een Mac download je `gr-photo-v<version>.dmg` uit de
+[nieuwste release](https://github.com/jeph/gr-photo/releases/latest), open je het bestand en sleep
+je GR Photo naar de map Apps. De app is ondertekend met een Developer ID en genotariseerd door
+Apple, en werkt op Macs met Apple silicon en met een Intel-processor. De app zoekt niet naar
+updates: om bij te werken download je de nieuwe versie en vervang je de app, met behoud van je
+camera's en instellingen. macOS vraagt om het wachtwoord van een beheerder wanneer je een camera
+koppelt. Voor geotagging heb je een telefoon nodig.
 
 Voor het bouwen vanuit de broncode is [Flutter](https://flutter.dev) 3.50 of nieuwer nodig, met de
 Android SDK of Xcode geïnstalleerd en ingesteld.
@@ -329,9 +337,9 @@ De log bewaart ongeveer 50 MB. Hij bevat het Wi-Fi-wachtwoord van de camera.
 
 Elke push naar `main` is een release, gemaakt door
 [`.github/workflows/release.yml`](../../.github/workflows/release.yml). De workflow nummert de
-release 0.0.N, één hoger dan de vorige, voert `tool/check.sh` uit en bouwt `prod` voor Google Play
-en iOS en `standalone` voor de Android-APK in releasemodus. De Android-APK wordt ondertekend met
-de releasesleutel van GR Photo en
+release 0.0.N, één hoger dan de vorige, voert `tool/check.sh` uit en bouwt `prod` voor Google Play,
+iOS en macOS, en `standalone` voor de Android-APK, in releasemodus. De Android-APK wordt
+ondertekend met de releasesleutel van GR Photo en
 gepubliceerd op de [releasepagina](https://github.com/jeph/gr-photo/releases) met de
 SHA-256-checksum, een attestatie van de herkomst van de build en de R8-mapping waarmee je de
 Kotlin-stacktraces ervan leest. De iOS-app wordt ondertekend voor de App Store en geüpload naar App
@@ -348,13 +356,17 @@ Google Play en uitgebracht op Google Play, in het track dat de variabele `PLAY_T
 (`production`). Google Play ondertekent de app voor gebruikers met dezelfde
 releasesleutel als de APK op de releasepagina, zodat de ene installatie de andere bijwerkt.
 
+De Mac-app wordt ondertekend met het Developer ID-certificaat van het team, in een schijfkopie
+verpakt, door Apple genotariseerd en naast de APK op de releasepagina gepubliceerd, met de checksum
+en attestatie erbij.
+
 Elke release heeft zijn What's New nodig in alle 21 talen, één bestand per taal in
 `tool/app_store/whats_new/0.0.N/<locale>.txt`, met dezelfde namen als de ARB-bestanden. De workflow
 stopt voordat hij iets bouwt als er een ontbreekt of leeg is, dus de notities worden geschreven in
 dezelfde wijziging als het werk dat ze beschrijven.
 
 `gh attestation verify gr-photo-v<version>.apk --repo jeph/gr-photo` controleert of een APK door die
-workflow vanuit deze repository is gebouwd.
+workflow vanuit deze repository is gebouwd, en doet hetzelfde voor de `.dmg` voor de Mac.
 
 ```sh
 tool/testflight.sh       # bouwt de prod-app voor iOS en uploadt die naar TestFlight

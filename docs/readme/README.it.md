@@ -8,7 +8,7 @@
   <a href="https://github.com/jeph/gr-photo/actions/workflows/release.yml"><img src="https://github.com/jeph/gr-photo/actions/workflows/release.yml/badge.svg" alt="Workflow di rilascio"></a>
   <a href="https://github.com/jeph/gr-photo/releases/latest"><img src="https://img.shields.io/github/v/release/jeph/gr-photo" alt="Ultima versione"></a>
   <a href="../../LICENSE"><img src="https://img.shields.io/github/license/jeph/gr-photo" alt="Licenza: MIT"></a>
-  <img src="https://img.shields.io/badge/platform-iOS%20%7C%20Android-lightgrey" alt="Piattaforme: iOS e Android">
+  <img src="https://img.shields.io/badge/platform-iOS%20%7C%20Android%20%7C%20macOS-lightgrey" alt="Piattaforme: iOS, Android e macOS">
 </p>
 
 <p align="center">
@@ -40,10 +40,10 @@
   <a href="README.ja.md">日本語</a>
 </p>
 
-**GR Photo** è un'app complementare per le fotocamere Ricoh GR (GR III, GR IIIx e GR IV) su iOS e
-Android. Sfoglia e scarica le foto presenti sulla fotocamera, funziona da scatto remoto con live
-view e tiene i tuoi stili di Controllo immagine in un unico posto. È pensata per essere veloce e
-facile da usare, e per gestire come si deve i profili colore della fotocamera: salvi lo stile con
+**GR Photo** è un'app complementare per le fotocamere Ricoh GR (GR III, GR IIIx e GR IV) su iOS,
+Android e macOS. Sfoglia e scarica le foto presenti sulla fotocamera, funziona da scatto remoto con
+live view e tiene i tuoi stili di Controllo immagine in un unico posto. È pensata per essere veloce
+e facile da usare, e per gestire come si deve i profili colore della fotocamera: salvi lo stile con
 cui è stata scattata una foto, lo modifichi con l'aiuto di un'anteprima e lo carichi negli slot
 Personalizzata della fotocamera.
 
@@ -148,7 +148,8 @@ trattare gli stili di Controllo immagine come qualcosa che vale la pena gestire.
 - Gli Stili richiedono una GR IV con firmware 1.04 o successivo, una GR IV HDF o una GR IV
   Monochrome. Il firmware di GR III e GR IIIx non offre alcun modo per leggere o scrivere le
   impostazioni di Controllo immagine da un telefono.
-- Android 12 o versioni successive, oppure iOS 15.5 o versioni successive.
+- Android 12 o versioni successive, iOS 15.5 o versioni successive, oppure macOS 14.3 o versioni
+  successive.
 
 GR Photo è un progetto giovane. Il registro delle prove hardware documenta sessioni con una GR IV
 HDF con firmware 1.20: accoppiamento, connessione, riattivazione della fotocamera, navigazione,
@@ -177,6 +178,13 @@ GR Photo a installare app.
 Su iOS, installa GR Photo dall'[App Store](https://apps.apple.com/app/id6833800832). Una versione
 arriva sull'App Store e su Google Play dopo la revisione, quindi può comparire un giorno o due dopo
 la pubblicazione su GitHub.
+
+Su Mac, scarica `gr-photo-v<version>.dmg`
+dall'[ultima versione](https://github.com/jeph/gr-photo/releases/latest), aprilo e trascina GR Photo
+nella cartella Applicazioni. L'app è firmata con un Developer ID e autenticata da Apple, e funziona
+sui Mac con chip Apple e con processore Intel. Non cerca aggiornamenti: per aggiornarla, scarica la
+nuova versione e sostituisci l'app; fotocamere e impostazioni vengono conservate. macOS chiede la
+password di un amministratore quando accoppi una fotocamera. Il geotagging richiede un telefono.
 
 La compilazione dal codice sorgente richiede [Flutter](https://flutter.dev) 3.50 o successivo, con
 Android SDK o Xcode configurati.
@@ -331,8 +339,8 @@ la password del Wi-Fi della fotocamera.
 Ogni push su `main` è una versione, creata da
 [`.github/workflows/release.yml`](../../.github/workflows/release.yml). Il workflow numera la
 versione 0.0.N, uno in più della precedente, esegue `tool/check.sh` e compila `prod` per Google
-Play e iOS e `standalone` per l’APK Android in modalità release. L'APK Android viene firmato con
-la chiave di rilascio di
+Play, iOS e macOS, e `standalone` per l’APK Android, in modalità release. L'APK Android viene
+firmato con la chiave di rilascio di
 GR Photo e pubblicato nella [pagina delle versioni](https://github.com/jeph/gr-photo/releases) con
 il suo checksum SHA-256, un'attestazione di provenienza della build e il mapping R8 che permette di
 leggerne gli stack trace Kotlin. L'app iOS viene firmata per l'App Store e caricata su App Store
@@ -349,13 +357,17 @@ per Google Play separata e pubblicata su Google Play, nel canale indicato dalla 
 di rilascio dell'APK nella pagina delle versioni, quindi ciascuna delle due installazioni aggiorna
 l'altra.
 
+L'app per Mac viene firmata con il certificato Developer ID del team, inserita in un'immagine disco,
+autenticata da Apple e pubblicata nella pagina delle versioni accanto all'APK, con il suo checksum e
+la sua attestazione.
+
 Ogni versione ha bisogno delle sue novità (What's New) in tutte le 21 lingue, un file per lingua in
 `tool/app_store/whats_new/0.0.N/<locale>.txt`, con il nome dei file ARB. Il workflow si ferma prima
 di compilare qualsiasi cosa se uno manca o è vuoto, quindi le note si scrivono nella stessa modifica
 del lavoro che descrivono.
 
 `gh attestation verify gr-photo-v<version>.apk --repo jeph/gr-photo` verifica che un APK sia stato
-compilato da quel workflow a partire da questo repository.
+compilato da quel workflow a partire da questo repository, e fa lo stesso per il `.dmg` per Mac.
 
 ```sh
 tool/testflight.sh       # compila l'app iOS prod e la carica su TestFlight

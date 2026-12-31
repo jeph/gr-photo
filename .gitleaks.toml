@@ -1,0 +1,12 @@
+# What tool/check_security.sh looks for leaked secrets with: gitleaks' own
+# rules, less two kinds of text in this repository that only look like keys.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "RFC 6455's example of a WebSocket nonce, and names of evidence records in research/"
+regexTarget = "secret"
+regexes = [
+  '''^dGhlIHNhbXBsZSBub25jZQ==$''',
+  '''^ev_[0-9a-f]{64}$''',
+]

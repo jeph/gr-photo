@@ -405,7 +405,7 @@ take() {
   local shots="$work/raw/$device/$locale" watcher app
   $site && shots="$work/raw/site/$locale"
   mkdir -p "$shots"
-  rm -f "$shots"/*
+  rm -f "${shots:?}"/*
 
   if [[ "$device" == android ]]; then
     start_emulator "$id" "$locale"

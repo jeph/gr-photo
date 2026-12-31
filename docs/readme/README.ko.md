@@ -8,7 +8,7 @@
   <a href="https://github.com/jeph/gr-photo/actions/workflows/release.yml"><img src="https://github.com/jeph/gr-photo/actions/workflows/release.yml/badge.svg" alt="릴리스 워크플로"></a>
   <a href="https://github.com/jeph/gr-photo/releases/latest"><img src="https://img.shields.io/github/v/release/jeph/gr-photo" alt="최신 릴리스"></a>
   <a href="../../LICENSE"><img src="https://img.shields.io/github/license/jeph/gr-photo" alt="라이선스: MIT"></a>
-  <img src="https://img.shields.io/badge/platform-iOS%20%7C%20Android-lightgrey" alt="플랫폼: iOS 및 Android">
+  <img src="https://img.shields.io/badge/platform-iOS%20%7C%20Android%20%7C%20macOS-lightgrey" alt="플랫폼: iOS, Android 및 macOS">
 </p>
 
 <p align="center">
@@ -40,7 +40,7 @@
   <a href="README.ja.md">日本語</a>
 </p>
 
-**GR Photo**은 Ricoh GR 카메라(GR III, GR IIIx, GR IV)를 위한 iOS 및 Android용 컴패니언 앱입니다.
+**GR Photo**은 Ricoh GR 카메라(GR III, GR IIIx, GR IV)를 위한 iOS, Android 및 macOS용 컴패니언 앱입니다.
 카메라에 있는 사진을 둘러보고 다운로드하고, 라이브 뷰가 있는 리모트 셔터로 쓰고, 화상 컨트롤 룩을
 한곳에 모아 둘 수 있습니다. 빠르고 쓰기 쉽도록, 그리고 카메라의 컬러 프로파일을 제대로 관리할 수
 있도록 만들었습니다. 사진을 촬영할 때 적용된 룩을 저장하고, 미리보기를 보면서 편집하고, 카메라의
@@ -137,7 +137,7 @@ GR Photo는 세 가지를 가장 중요하게 여깁니다. 사진을 빨리 볼
 - Ricoh GR III, GR IIIx 또는 GR IV. HDF 모델과 GR IV Monochrome도 포함됩니다.
 - 룩을 사용하려면 펌웨어 1.04 이상의 GR IV, GR IV HDF 또는 GR IV Monochrome이 필요합니다. GR III와
   GR IIIx의 펌웨어에는 휴대전화에서 화상 컨트롤 설정을 읽거나 쓸 방법이 없습니다.
-- Android 12 이상 또는 iOS 15.5 이상.
+- Android 12 이상, iOS 15.5 이상 또는 macOS 14.3 이상.
 
 GR Photo는 아직 초기 단계입니다. 하드웨어 로그에는 펌웨어 1.20의 GR IV HDF로 실행한 기록이 남아
 있습니다. 페어링, 연결, 카메라 깨우기, 둘러보기, 다운로드, 라이브 뷰, 초점 및 노출 변경입니다.
@@ -163,6 +163,13 @@ Photo가 앱을 설치하도록 허용하세요.
 iOS에서는 [App Store](https://apps.apple.com/app/id6833800832)에서 GR Photo를 설치합니다. 릴리스는
 심사를 거친 뒤 App Store와 Google Play에 올라오므로, GitHub 릴리스보다 하루나 이틀 늦게 도착할 수
 있습니다.
+
+Mac에서는 [최신 릴리스](https://github.com/jeph/gr-photo/releases/latest)의
+`gr-photo-v<version>.dmg`를 내려받아 열고 GR Photo를 응용 프로그램 폴더로 드래그합니다. 앱은
+Developer ID로 서명되고 Apple의 공증을 받았으며, Apple Silicon Mac과 Intel Mac에서 모두 실행됩니다.
+Mac 앱은 업데이트를 확인하지 않습니다. 업데이트하려면 새 버전을 내려받아 기존 앱을 대치하세요.
+카메라와 설정은 그대로 유지됩니다. 카메라를 페어링할 때 macOS가 관리자 암호를 요청합니다. 위치
+태그를 사용하려면 휴대전화가 필요합니다.
 
 소스에서 빌드하려면 [Flutter](https://flutter.dev) 3.50 이상과 Android SDK 또는 Xcode가 설정되어
 있어야 합니다.
@@ -306,7 +313,7 @@ GR Photo는 설정 > 디버그 로그 사용이 켜져 있는 동안 디버그 �
 
 `main`에 푸시할 때마다 릴리스가 만들어지며, 이 작업은
 [`.github/workflows/release.yml`](../../.github/workflows/release.yml)이 맡습니다. 이 워크플로는
-릴리스에 직전보다 하나 큰 0.0.N 번호를 붙이고, `tool/check.sh`를 실행한 뒤, Google Play와 iOS용 `prod`와 Android APK용
+릴리스에 직전보다 하나 큰 0.0.N 번호를 붙이고, `tool/check.sh`를 실행한 뒤, Google Play, iOS 및 macOS용 `prod`와 Android APK용
 `standalone`을
 릴리스 모드로 빌드합니다. Android APK는 GR Photo의 릴리스 키로 서명되어 SHA-256 체크섬, 빌드 출처
 증명(attestation), Kotlin 스택 트레이스를 해독하는 R8 매핑과 함께
@@ -320,12 +327,15 @@ Connect에 업로드됩니다. Apple이 빌드 처리를 마치면 워크플로�
 지정하는 Google Play 트랙(`production`)에 출시됩니다. Google Play는 릴리스 페이지의 APK와
 같은 릴리스 키로 사용자용 앱에 서명하므로, 어느 쪽으로 설치하든 다른 쪽으로 업데이트할 수 있습니다.
 
+Mac 앱은 팀의 Developer ID 인증서로 서명되고 디스크 이미지로 패키징되어 Apple의 공증을 받은 뒤,
+체크섬 및 출처 증명과 함께 릴리스 페이지에 APK와 나란히 게시됩니다.
+
 모든 릴리스에는 21개 언어 전부의 새로운 기능(What's New)이 필요하며, 언어마다 하나씩 ARB 파일과 같은 이름으로
 `tool/app_store/whats_new/0.0.N/<locale>.txt`에 둡니다. 하나라도 없거나 비어 있으면 워크플로는 아무것도 빌드하기 전에 멈추므로, 노트는 그
 노트가 설명하는 작업과 같은 변경에서 작성됩니다.
 
 `gh attestation verify gr-photo-v<version>.apk --repo jeph/gr-photo`은 APK가 이 저장소에서 해당
-워크플로로 빌드되었는지 확인합니다.
+워크플로로 빌드되었는지 확인하며, Mac용 `.dmg`도 같은 방법으로 확인할 수 있습니다.
 
 ```sh
 tool/testflight.sh       # prod iOS 앱을 빌드해 TestFlight에 업로드

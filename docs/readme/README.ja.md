@@ -8,7 +8,7 @@
   <a href="https://github.com/jeph/gr-photo/actions/workflows/release.yml"><img src="https://github.com/jeph/gr-photo/actions/workflows/release.yml/badge.svg" alt="リリースワークフロー"></a>
   <a href="https://github.com/jeph/gr-photo/releases/latest"><img src="https://img.shields.io/github/v/release/jeph/gr-photo" alt="最新リリース"></a>
   <a href="../../LICENSE"><img src="https://img.shields.io/github/license/jeph/gr-photo" alt="ライセンス: MIT"></a>
-  <img src="https://img.shields.io/badge/platform-iOS%20%7C%20Android-lightgrey" alt="対応プラットフォーム: iOSとAndroid">
+  <img src="https://img.shields.io/badge/platform-iOS%20%7C%20Android%20%7C%20macOS-lightgrey" alt="対応プラットフォーム: iOS、Android、macOS">
 </p>
 
 <p align="center">
@@ -40,7 +40,7 @@
   <b>日本語</b>
 </p>
 
-**GR Photo** は、Ricoh GRカメラ（GR III、GR IIIx、GR IV）のためのiOS・Android向けコンパニオンアプリです。カメラ内の写真を閲覧してダウンロードでき、ライブビュー付きのリモートシャッターとして使え、イメージコントロールのルックをひとつの場所にまとめておけます。速く、使いやすく、そしてカメラのカラープロファイルをきちんと管理できるように作られています。写真の撮影時のルックを保存し、プレビューを見ながら編集して、カメラのカスタムスロットに登録できます。
+**GR Photo** は、Ricoh GRカメラ（GR III、GR IIIx、GR IV）のためのiOS・Android・macOS向けコンパニオンアプリです。カメラ内の写真を閲覧してダウンロードでき、ライブビュー付きのリモートシャッターとして使え、イメージコントロールのルックをひとつの場所にまとめておけます。速く、使いやすく、そしてカメラのカラープロファイルをきちんと管理できるように作られています。写真の撮影時のルックを保存し、プレビューを見ながら編集して、カメラのカスタムスロットに登録できます。
 
 GR Photoは独立したプロジェクトであり、Ricohとの提携関係はありません。カメラとの通信には、Ricoh純正アプリとカメラのファームウェアをリバースエンジニアリングして得たプロトコルを使っています。調査結果は[`research/`](../../research/README.md)にまとめてあります。
 
@@ -96,7 +96,7 @@ GR Photoが何より大切にしているのは、写真にすばやくたどり
 
 - Ricoh GR III、GR IIIx、GR IVのいずれか。HDFモデルとGR IV Monochromeを含みます。
 - ルックを使うには、ファームウェア1.04以降のGR IV、GR IV HDF、またはGR IV Monochromeが必要です。GR IIIとGR IIIxのファームウェアには、スマートフォンからイメージコントロールの設定を読み書きする手段がありません。
-- Android 12以降、またはiOS 15.5以降。
+- Android 12以降、iOS 15.5以降、またはmacOS 14.3以降。
 
 GR Photoはまだ新しいアプリです。実機ログに記録されているのは、ファームウェア1.20のGR IV HDFでの動作で、ペアリング、接続、カメラの起動、閲覧、ダウンロード、ライブビュー、ピントと露出の変更を確認しています。GR IIIとGR IIIxへの対応はプロトコルの調査に基づくもので、実機ではまだテストしていません。確認できている内容は[`research/hardware-validation.md`](../../research/hardware-validation.md)をご覧ください。
 
@@ -109,6 +109,8 @@ APKからインストールすることもできます。スマートフォン�
 単体配布版APKは、初期設定では毎日GitHubで更新を確認し、従量制ではないWi-Fiに接続中に自動でダウンロードします。**設定 › このアプリについて › アプリの更新**でそれぞれの機能をオフにしたり、手動で更新を確認してダウンロードしたりできます。「更新をインストール」をタップし、Androidの確認画面でインストールを承認してください。許可を求められたら、GR Photoからのアプリのインストールを許可してください。
 
 iOSでは、[App Store](https://apps.apple.com/app/id6833800832)からGR Photoをインストールします。リリースは審査を経てからApp StoreとGoogle Playに並ぶため、GitHubのリリースより1〜2日遅れて届くことがあります。
+
+Macでは、[最新のリリース](https://github.com/jeph/gr-photo/releases/latest)から`gr-photo-v<version>.dmg`をダウンロードして開き、GR Photoを「アプリケーション」フォルダにドラッグします。アプリはDeveloper IDで署名され、Appleの公証を受けており、Appleシリコン搭載MacとIntel搭載Macのどちらでも動作します。Mac版は更新を確認しません。更新するには、新しいバージョンをダウンロードしてアプリを置き換えてください。カメラと設定はそのまま残ります。カメラをペアリングするときに、macOSから管理者のパスワードを求められます。ジオタグを使うにはスマートフォンが必要です。
 
 ソースからのビルドには[Flutter](https://flutter.dev) 3.50以降と、セットアップ済みのAndroid SDKまたはXcodeが必要です。
 
@@ -206,13 +208,15 @@ GR Photoは、設定 > 「デバッグログを有効にする」がオンの間
 
 ### リリース
 
-`main`へのプッシュはすべてリリースになり、[`.github/workflows/release.yml`](../../.github/workflows/release.yml)がそれを作成します。このワークフローは、リリースに前回より1つ大きい0.0.Nという番号を付け、`tool/check.sh`を実行し、Google PlayとiOS向けの`prod`とAndroidのAPK向けの`standalone`をリリースモードでビルドします。AndroidのAPKはGR Photoのリリース用キーで署名され、SHA-256チェックサム、ビルドの来歴証明（アテステーション）、Kotlinのスタックトレースを読み解くためのR8マッピングとともに[リリースページ](https://github.com/jeph/gr-photo/releases)で公開されます。iOSアプリはApp Store向けに署名され、App Store Connectにアップロードされます。Appleがビルドの処理を終えると、ワークフローはそのビルドをリリースの「新機能」（What's New）とともに新しいApp Storeバージョンに入れて審査に提出し、Appleが承認するとすぐにそのバージョンが公開されます。まだ審査待ちのバージョンは審査から取り下げられ、新しいバージョンに置き換えられます。ビルドは公開のTestFlightグループにも配信され、これにはAppleのベータ版審査が必要です。キーは`main`だけが使えるGitHubの環境（Environment）に保管されており、アプリをビルドするジョブはどのキーも持ちません。
+`main`へのプッシュはすべてリリースになり、[`.github/workflows/release.yml`](../../.github/workflows/release.yml)がそれを作成します。このワークフローは、リリースに前回より1つ大きい0.0.Nという番号を付け、`tool/check.sh`を実行し、Google Play、iOS、macOS向けの`prod`とAndroidのAPK向けの`standalone`をリリースモードでビルドします。AndroidのAPKはGR Photoのリリース用キーで署名され、SHA-256チェックサム、ビルドの来歴証明（アテステーション）、Kotlinのスタックトレースを読み解くためのR8マッピングとともに[リリースページ](https://github.com/jeph/gr-photo/releases)で公開されます。iOSアプリはApp Store向けに署名され、App Store Connectにアップロードされます。Appleがビルドの処理を終えると、ワークフローはそのビルドをリリースの「新機能」（What's New）とともに新しいApp Storeバージョンに入れて審査に提出し、Appleが承認するとすぐにそのバージョンが公開されます。まだ審査待ちのバージョンは審査から取り下げられ、新しいバージョンに置き換えられます。ビルドは公開のTestFlightグループにも配信され、これにはAppleのベータ版審査が必要です。キーは`main`だけが使えるGitHubの環境（Environment）に保管されており、アプリをビルドするジョブはどのキーも持ちません。
 
 各リリースはAndroid App Bundleとしてもビルドされ、別のPlayアップロード用キーで署名されて、`PLAY_TRACK`変数が指定するGoogle Playのトラック（`production`）でリリースされます。Google PlayはリリースページのAPKと同じリリース用キーでユーザー向けのアプリに署名するため、どちらからインストールしても、もう一方で更新できます。
 
+MacアプリはチームのDeveloper ID証明書で署名され、ディスクイメージにまとめられ、Appleの公証を受けたうえで、チェックサムと来歴証明とともに、リリースページでAPKと並べて公開されます。
+
 どのリリースにも21言語すべての「新機能」（What's New）が必要で、言語ごとに1ファイルを、ARBファイルと同じ名前で`tool/app_store/whats_new/0.0.N/<locale>.txt`に置きます。1つでも欠けているか空の場合、ワークフローは何もビルドしないうちに停止するため、ノートはそれが説明する作業と同じ変更の中で書かれます。
 
-`gh attestation verify gr-photo-v<version>.apk --repo jeph/gr-photo`を実行すると、APKがこのリポジトリからそのワークフローでビルドされたものであることを確認できます。
+`gh attestation verify gr-photo-v<version>.apk --repo jeph/gr-photo`を実行すると、APKがこのリポジトリからそのワークフローでビルドされたものであることを確認できます。Mac版の`.dmg`も同じように確認できます。
 
 ```sh
 tool/testflight.sh       # prodのiOSアプリをビルドしてTestFlightにアップロード

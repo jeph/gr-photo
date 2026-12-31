@@ -8,7 +8,7 @@
   <a href="https://github.com/jeph/gr-photo/actions/workflows/release.yml"><img src="https://github.com/jeph/gr-photo/actions/workflows/release.yml/badge.svg" alt="发布工作流"></a>
   <a href="https://github.com/jeph/gr-photo/releases/latest"><img src="https://img.shields.io/github/v/release/jeph/gr-photo" alt="最新版本"></a>
   <a href="../../LICENSE"><img src="https://img.shields.io/github/license/jeph/gr-photo" alt="许可：MIT"></a>
-  <img src="https://img.shields.io/badge/platform-iOS%20%7C%20Android-lightgrey" alt="平台：iOS 和 Android">
+  <img src="https://img.shields.io/badge/platform-iOS%20%7C%20Android%20%7C%20macOS-lightgrey" alt="平台：iOS、Android 和 macOS">
 </p>
 
 <p align="center">
@@ -40,7 +40,7 @@
   <a href="README.ja.md">日本語</a>
 </p>
 
-**GR Photo** 是一款面向 Ricoh GR 相机（GR III、GR IIIx 和 GR IV）的配套应用，支持 iOS 和 Android。它可以浏览并下载相机里的照片，可以当作带实时取景的遥控快门，还能把你的影像控制风格集中收在一处。它力求快速、易用，并把相机的色彩配置真正管理起来：保存拍摄某张照片时所用的风格，对照预览进行编辑，再载入相机的自定义槽位。
+**GR Photo** 是一款面向 Ricoh GR 相机（GR III、GR IIIx 和 GR IV）的配套应用，支持 iOS、Android 和 macOS。它可以浏览并下载相机里的照片，可以当作带实时取景的遥控快门，还能把你的影像控制风格集中收在一处。它力求快速、易用，并把相机的色彩配置真正管理起来：保存拍摄某张照片时所用的风格，对照预览进行编辑，再载入相机的自定义槽位。
 
 GR Photo 是独立项目，与 Ricoh 没有关联。它与相机通信所用的协议，是从 Ricoh 自家的应用和相机固件中逆向分析得来的；相关发现都整理在 [`research/`](../../research/README.md) 中。
 
@@ -96,7 +96,7 @@ GR Photo 最看重三件事：让你尽快看到照片，不给你添麻烦，�
 
 - 一台 Ricoh GR III、GR IIIx 或 GR IV，包括 HDF 机型和 GR IV Monochrome。
 - 风格功能需要 GR IV（固件 1.04 或更高版本）、GR IV HDF 或 GR IV Monochrome。GR III 和 GR IIIx 的固件没有提供从手机读取或写入影像控制设置的途径。
-- Android 12 或更高版本，或者 iOS 15.5 或更高版本。
+- Android 12 或更高版本、iOS 15.5 或更高版本，或者 macOS 14.3 或更高版本。
 
 GR Photo 还很年轻。硬件日志记录了在固件为 1.20 的 GR IV HDF 上进行的测试：配对、连接、唤醒相机、浏览、下载、实时取景、对焦以及更改曝光。对 GR III 和 GR IIIx 的支持来自协议研究，尚未在真机上测试。已观察到的情况参见 [`research/hardware-validation.md`](../../research/hardware-validation.md)。
 
@@ -109,6 +109,8 @@ GR Photo 还很年轻。硬件日志记录了在固件为 1.20 的 GR IV HDF 上
 默认情况下，独立 APK 版每天在 GitHub 上检查更新，并在连接到非按流量计费的 Wi-Fi 时自动下载更新。你可以在**设置 › 关于 › 应用更新**中分别关闭这两项功能，也可以手动检查并下载更新。点按“安装更新”，然后在 Android 中确认安装。如果系统提示，请允许 GR Photo 安装应用。
 
 在 iOS 上，请从 [App Store](https://apps.apple.com/app/id6833800832) 安装 GR Photo。发行版经过审核后才会上架 App Store 和 Google Play，因此可能比 GitHub 发行版晚一两天到达。
+
+在 Mac 上，请从[最新发行版](https://github.com/jeph/gr-photo/releases/latest)下载 `gr-photo-v<version>.dmg`，打开它，然后将 GR Photo 拖到“应用程序”文件夹。该应用使用 Developer ID 签名并经过 Apple 公证，可在搭载 Apple 芯片和 Intel 处理器的 Mac 上运行。它不会检查更新：要更新时，请下载新版本并替换原来的应用，你的相机和设置都会保留。配对相机时，macOS 会要求输入管理员密码。地理标记功能需要使用手机。
 
 从源代码构建需要 [Flutter](https://flutter.dev) 3.50 或更高版本，并配置好 Android SDK 或 Xcode。
 
@@ -206,13 +208,15 @@ flutter test integration_test --dart-define=GR_DEMO=true -d <simulator>
 
 ### 发行版
 
-每次推送到 `main` 都会产生一个发行版，由 [`.github/workflows/release.yml`](../../.github/workflows/release.yml) 完成。它把发行版编号为 0.0.N，比上一个大一，运行 `tool/check.sh`，并以 release 模式构建适用于 Google Play 和 iOS 的 `prod` 版本以及适用于 Android APK 的 `standalone` 版本。Android APK 使用 GR Photo 的发行密钥签名，连同它的 SHA-256 校验和、构建来源证明以及用于解读其 Kotlin 堆栈跟踪的 R8 映射文件一起发布在[发行版页面](https://github.com/jeph/gr-photo/releases)上。iOS 应用针对 App Store 签名并上传到 App Store Connect。Apple 处理完构建后，工作流会把它放进一个新的 App Store 版本，附上该发行版的“新内容”（What's New）并提交审核，Apple 一批准，该版本就会上线。仍在等待审核的版本会被撤出审核，由新版本取代。构建还会发送到公开的 TestFlight 群组，这需要通过 Apple 的 Beta 版审核。密钥保存在只有 `main` 才能使用的 GitHub 环境中，而构建应用的作业不持有其中任何一个。
+每次推送到 `main` 都会产生一个发行版，由 [`.github/workflows/release.yml`](../../.github/workflows/release.yml) 完成。它把发行版编号为 0.0.N，比上一个大一，运行 `tool/check.sh`，并以 release 模式构建适用于 Google Play、iOS 和 macOS 的 `prod` 版本以及适用于 Android APK 的 `standalone` 版本。Android APK 使用 GR Photo 的发行密钥签名，连同它的 SHA-256 校验和、构建来源证明以及用于解读其 Kotlin 堆栈跟踪的 R8 映射文件一起发布在[发行版页面](https://github.com/jeph/gr-photo/releases)上。iOS 应用针对 App Store 签名并上传到 App Store Connect。Apple 处理完构建后，工作流会把它放进一个新的 App Store 版本，附上该发行版的“新内容”（What's New）并提交审核，Apple 一批准，该版本就会上线。仍在等待审核的版本会被撤出审核，由新版本取代。构建还会发送到公开的 TestFlight 群组，这需要通过 Apple 的 Beta 版审核。密钥保存在只有 `main` 才能使用的 GitHub 环境中，而构建应用的作业不持有其中任何一个。
 
 每个发行版还会构建为 Android App Bundle，使用单独的 Play 上传密钥签名，并在 Google Play 上由 `PLAY_TRACK` 变量指定的轨道（track）发布（`production`）。Google Play 会使用与发行版页面上的 APK 相同的发行密钥为用户签名应用，因此任一种安装都可以更新另一种。
 
+Mac 应用使用团队的 Developer ID 证书签名，打包成磁盘映像，经过 Apple 公证，并与 APK 一起发布在发行版页面上，同时附上它的校验和与构建来源证明。
+
 每个发行版都需要全部 21 种语言的“新内容”（What's New），每种语言一个文件，放在 `tool/app_store/whats_new/0.0.N/<locale>.txt`，命名方式与 ARB 文件相同。只要有一个文件缺失或为空，工作流就会在构建任何内容之前停止，因此说明要与它所描述的工作在同一次更改中写好。
 
-`gh attestation verify gr-photo-v<version>.apk --repo jeph/gr-photo` 用于检查某个 APK 是否由该工作流从本仓库构建而成。
+`gh attestation verify gr-photo-v<version>.apk --repo jeph/gr-photo` 用于检查某个 APK 是否由该工作流从本仓库构建而成，也可以用同样的方式检查 Mac 版的 `.dmg`。
 
 ```sh
 tool/testflight.sh       # 构建 prod 版 iOS 应用并上传到 TestFlight

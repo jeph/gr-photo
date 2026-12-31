@@ -1,6 +1,6 @@
 # GR Photo on macOS: pairing, Wi-Fi and distribution
 
-How GR Photo works on macOS, and why. The app is built, with its own layout (`AGENTS.md`, Desktop layout), pairing (§3) and the camera's Wi-Fi (§5), and tried in a virtual machine with a simulated camera. On a real Mac with a camera it has paired, joined the Wi-Fi and shown the photos (2026-12-27, below §7's list); most of the test in §7 is still to do. It is not released. The hard part is pairing, because a Mac that pairs normally can never reconnect to the camera. The design pairs with a macOS debug setting switched on for that one pairing, then puts the Mac back as it was.
+How GR Photo works on macOS, and why. The app is built, with its own layout (`AGENTS.md`, Desktop layout), pairing (§3) and the camera's Wi-Fi (§5), and tried in a virtual machine with a simulated camera. On a real Mac with a camera it has paired, joined the Wi-Fi and shown the photos (2026-12-27, below §7's list); most of the test in §7 is still to do. Releases include it from the first one after 2026-12-30 (§6). The hard part is pairing, because a Mac that pairs normally can never reconnect to the camera. The design pairs with a macOS debug setting switched on for that one pairing, then puts the Mac back as it was.
 
 Status of each statement: **observed** (our own hardware runs, GR IV HDF, fw 1.20, macOS 27, 2026-11-07, in the [results log](hardware-validation.md#4-results-log)), **observed in the VM** (macOS 27.2 under Tart, which has no Bluetooth radio, 2026-12-26; §8), **found in code** (disassembly of that macOS's `bluetoothd`), **reported** (measured by [nimbus-ricoh-grabber](https://github.com/njoubert/nimbus-ricoh-grabber), a macOS app built on these notes, on a GR IV, fw 1.21, macOS 27.2.1; its write-up `docs/spikes/2026-12-25-ble-wifi-spike.md`, read 2026-12-26; not reproduced by us), **design** (our choice), **inferred** or **unknown**. That project is GPL-3.0: use its findings, not its code.
 
@@ -194,11 +194,12 @@ What GR Photo does about it:
 
 **Local network access** is a permission of its own in macOS. A program without it gets "No route to host" (`errno` 65) at once for every address on the local network, the camera's included, while programs run as root are let through (observed in a VM with a command-line tool). GR Photo names the reason in its `Info.plist` and got through in the VM without a question (§8). On a real Mac macOS may ask when the app first talks to the camera, and a refusal would look like a camera that does not answer (inferred).
 
-## 6. Distribution (design)
+## 6. Distribution
 
-- **Homebrew and a direct download, not the Mac App Store.** The prototype had to run outside the App Sandbox to use `networksetup`, and the App Store requires the sandbox. Pairing needs root as well.
-- Sign with a Developer ID certificate and have Apple notarize the build. Notarization does not require the sandbox.
-- Start with our own Homebrew tap; the main cask repository has its own acceptance rules.
+- **A direct download, and Homebrew later, not the Mac App Store** (design). The prototype had to run outside the App Sandbox to use `networksetup`, and the App Store requires the sandbox. Pairing needs root as well.
+- **Signed with a Developer ID and notarized.** Every release puts a disk image on the GitHub releases page: `tool/sign_macos_app.sh` signs, `tool/notarize_macos_dmg.sh` has Apple notarize it. Notarization does not require the sandbox, but it does require the hardened runtime. The app needs none of that runtime's exceptions: the optimised build signed ad hoc with it paired, joined, downloaded and showed live view in a VM with the simulated camera (observed, macOS 27.2, 2026-12-30). Library validation was off there, as an ad hoc signature names no team. The administrator prompt (§3) under the hardened runtime has not been tried.
+- **The credentials.** Apple's notary service takes the App Store Connect key the iOS releases use. Signing needs a Developer ID Application certificate, which only the account's holder can make; signing with a cloud-managed one is said to fail with an App Store Connect key, a known bug (reported, 2025; [Apple's forum](https://developer.apple.com/forums/thread/776036)).
+- Homebrew (design): start with our own Homebrew tap; the main cask repository has its own acceptance rules.
 
 ## 7. Risks and what to settle first
 

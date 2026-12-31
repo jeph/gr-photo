@@ -8,7 +8,7 @@
   <a href="https://github.com/jeph/gr-photo/actions/workflows/release.yml"><img src="https://github.com/jeph/gr-photo/actions/workflows/release.yml/badge.svg" alt="Sürüm iş akışı"></a>
   <a href="https://github.com/jeph/gr-photo/releases/latest"><img src="https://img.shields.io/github/v/release/jeph/gr-photo" alt="En son sürüm"></a>
   <a href="../../LICENSE"><img src="https://img.shields.io/github/license/jeph/gr-photo" alt="Lisans: MIT"></a>
-  <img src="https://img.shields.io/badge/platform-iOS%20%7C%20Android-lightgrey" alt="Platformlar: iOS ve Android">
+  <img src="https://img.shields.io/badge/platform-iOS%20%7C%20Android%20%7C%20macOS-lightgrey" alt="Platformlar: iOS, Android ve macOS">
 </p>
 
 <p align="center">
@@ -40,8 +40,8 @@
   <a href="README.ja.md">日本語</a>
 </p>
 
-**GR Photo**, Ricoh GR kameralar (GR III, GR IIIx ve GR IV) için iOS ve Android’de çalışan bir
-yardımcı uygulamadır. Kameranızdaki fotoğraflara göz atıp onları indirir, canlı görüntülü bir
+**GR Photo**, Ricoh GR kameralar (GR III, GR IIIx ve GR IV) için iOS, Android ve macOS’te çalışan
+bir yardımcı uygulamadır. Kameranızdaki fotoğraflara göz atıp onları indirir, canlı görüntülü bir
 uzaktan deklanşör olarak çalışır ve Görüntü Kontrolü stillerinizi tek bir yerde tutar. Hızlı ve
 kullanımı kolay olacak, kameranın renk profillerini de hakkıyla yönetecek şekilde tasarlanmıştır:
 bir fotoğrafın çekildiği stili kaydedin, bir önizleme eşliğinde düzenleyin ve kameranın Özel
@@ -148,7 +148,7 @@ Görüntü Kontrolü stillerini yönetilmeye değer bir şey olarak görmek.
 - Stiller için yazılım sürümü 1.04 veya sonrası olan bir GR IV, bir GR IV HDF ya da bir GR IV
   Monochrome gerekir. GR III ve GR IIIx yazılımı, Görüntü Kontrolü ayarlarını telefondan okumanın
   veya yazmanın bir yolunu sunmaz.
-- Android 12 veya sonrası ya da iOS 15.5 veya sonrası.
+- Android 12 veya sonrası, iOS 15.5 veya sonrası ya da macOS 14.3 veya sonrası.
 
 GR Photo henüz yeni bir uygulamadır. Donanım günlüğünde, yazılım sürümü 1.20 olan bir GR IV HDF ile
 yapılan denemeler kayıtlıdır: eşleştirme, bağlanma, kamerayı uyandırma, göz atma, indirme, canlı
@@ -175,6 +175,13 @@ izin verin.
 iOS’te GR Photo’yu [App Store](https://apps.apple.com/app/id6833800832)’dan yükleyin. Bir sürüm,
 incelendikten sonra App Store ve Google Play’e ulaşır; bu yüzden oraya GitHub sürümünden bir iki
 gün sonra gelebilir.
+
+Mac’te `gr-photo-v<version>.dmg` dosyasını
+[en son sürümden](https://github.com/jeph/gr-photo/releases/latest) indirin, açın ve GR Photo’yu
+Uygulamalar klasörüne sürükleyin. Uygulama bir Developer ID ile imzalanmış ve Apple tarafından
+onaylanmıştır; hem Apple çipli hem de Intel işlemcili Mac’lerde çalışır. Güncellemeleri denetlemez:
+güncellemek için yeni sürümü indirip uygulamanın yerine koyun; kameralarınız ve ayarlarınız korunur.
+Bir kamerayı eşleştirirken macOS bir yönetici parolası ister. Konum etiketleme için telefon gerekir.
 
 Kaynak koddan derleme için Android SDK’sı veya Xcode kurulu olan [Flutter](https://flutter.dev)
 3.50 veya sonrası gerekir.
@@ -328,8 +335,8 @@ Wi-Fi parolasını içerir.
 `main`’e yapılan her push bir sürümdür ve
 [`.github/workflows/release.yml`](../../.github/workflows/release.yml) tarafından oluşturulur. Bu
 iş akışı sürüme, bir öncekinden bir fazla olacak şekilde 0.0.N numarasını verir, `tool/check.sh`
-betiğini çalıştırır ve Google Play ve iOS için `prod` sürümünü, Android APK’sı için `standalone`
-sürümünü yayın modunda derler. Android APK’sı
+betiğini çalıştırır ve Google Play, iOS ve macOS için `prod` sürümünü, Android APK’sı için
+`standalone` sürümünü yayın modunda derler. Android APK’sı
 GR Photo’nun yayın anahtarıyla imzalanır ve SHA-256 sağlama toplamı, bir derleme kaynağı doğrulaması
 ve Kotlin yığın izlerini okunur kılan R8 eşlemesiyle birlikte
 [sürümler sayfasında](https://github.com/jeph/gr-photo/releases) yayımlanır. iOS uygulaması App
@@ -345,13 +352,17 @@ imzalanır ve Google Play’de `PLAY_TRACK` değişkeninin belirttiği kanalda y
 Google Play uygulamayı kullanıcılar için sürümler sayfasındaki APK ile aynı yayın
 anahtarıyla imzalar; böylece iki kurulumdan biri diğerini günceller.
 
+Mac uygulaması ekibin Developer ID sertifikasıyla imzalanır, bir disk görüntüsüne paketlenir, Apple
+tarafından onaylanır ve sağlama toplamı ile doğrulamasıyla birlikte sürümler sayfasında APK’nın
+yanında yayımlanır.
+
 Her sürümün 21 dilin hepsinde Yenilikler (What's New) metnine ihtiyacı vardır; her dil için ARB
 dosyaları gibi adlandırılmış bir dosya, `tool/app_store/whats_new/0.0.N/<locale>.txt` içinde. Biri
 eksik ya da boşsa iş akışı hiçbir şey derlemeden durur; bu yüzden notlar, anlattıkları çalışmayla
 aynı değişiklikte yazılır.
 
 `gh attestation verify gr-photo-v<version>.apk --repo jeph/gr-photo`, bir APK’nın bu depodan o iş
-akışı tarafından derlendiğini doğrular.
+akışı tarafından derlendiğini doğrular; aynısını Mac’in `.dmg` dosyası için de yapar.
 
 ```sh
 tool/testflight.sh       # prod iOS uygulamasını derler ve TestFlight’a yükler

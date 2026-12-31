@@ -8,7 +8,7 @@
   <a href="https://github.com/jeph/gr-photo/actions/workflows/release.yml"><img src="https://github.com/jeph/gr-photo/actions/workflows/release.yml/badge.svg" alt="Release-Workflow"></a>
   <a href="https://github.com/jeph/gr-photo/releases/latest"><img src="https://img.shields.io/github/v/release/jeph/gr-photo" alt="Neueste Version"></a>
   <a href="../../LICENSE"><img src="https://img.shields.io/github/license/jeph/gr-photo" alt="Lizenz: MIT"></a>
-  <img src="https://img.shields.io/badge/platform-iOS%20%7C%20Android-lightgrey" alt="Plattformen: iOS und Android">
+  <img src="https://img.shields.io/badge/platform-iOS%20%7C%20Android%20%7C%20macOS-lightgrey" alt="Plattformen: iOS, Android und macOS">
 </p>
 
 <p align="center">
@@ -40,12 +40,12 @@
   <a href="README.ja.md">日本語</a>
 </p>
 
-**GR Photo** ist eine Begleit-App für Ricoh-GR-Kameras (GR III, GR IIIx und GR IV) unter iOS und
-Android. Sie zeigt die Fotos auf deiner Kamera an und lädt sie herunter, dient als Fernauslöser mit
-Live-View und sammelt deine Looks für die Bildsteuerung an einem Ort. Sie soll schnell und einfach
-zu bedienen sein und die Farbprofile der Kamera ordentlich verwalten: Speichere den Look, mit dem
-ein Foto aufgenommen wurde, bearbeite ihn mit einer Vorschau und lade ihn in die Individuell-Slots
-der Kamera.
+**GR Photo** ist eine Begleit-App für Ricoh-GR-Kameras (GR III, GR IIIx und GR IV) unter iOS,
+Android und macOS. Sie zeigt die Fotos auf deiner Kamera an und lädt sie herunter, dient als
+Fernauslöser mit Live-View und sammelt deine Looks für die Bildsteuerung an einem Ort. Sie soll
+schnell und einfach zu bedienen sein und die Farbprofile der Kamera ordentlich verwalten: Speichere
+den Look, mit dem ein Foto aufgenommen wurde, bearbeite ihn mit einer Vorschau und lade ihn in die
+Individuell-Slots der Kamera.
 
 GR Photo ist ein unabhängiges Projekt und steht in keiner Verbindung zu Ricoh. Die App spricht mit
 der Kamera über ein Protokoll, das per Reverse Engineering aus Ricohs eigenen Apps und der
@@ -152,7 +152,7 @@ zu stehen und Looks für die Bildsteuerung als etwas zu behandeln, das Verwaltun
 - Looks setzen eine GR IV mit Firmware 1.04 oder neuer, eine GR IV HDF oder eine GR IV Monochrome
   voraus. Die Firmware der GR III und GR IIIx bietet keine Möglichkeit, Einstellungen der
   Bildsteuerung von einem Smartphone aus zu lesen oder zu schreiben.
-- Android 12 oder neuer bzw. iOS 15.5 oder neuer.
+- Android 12 oder neuer, iOS 15.5 oder neuer bzw. macOS 14.3 oder neuer.
 
 GR Photo ist jung. Das Hardware-Protokoll verzeichnet Durchläufe mit einer GR IV HDF mit Firmware
 1.20: Koppeln, Verbinden, Wecken der Kamera, Durchsehen, Herunterladen, Live-View, Fokus- und
@@ -180,6 +180,14 @@ Apps zu installieren.
 Unter iOS installierst du GR Photo aus dem [App Store](https://apps.apple.com/app/id6833800832). Ein
 Release erscheint im App Store und bei Google Play nach der Prüfung, und kann dort daher ein oder
 zwei Tage nach dem GitHub-Release ankommen.
+
+Auf einem Mac lädst du `gr-photo-v<version>.dmg` aus dem
+[neuesten Release](https://github.com/jeph/gr-photo/releases/latest), öffnest die Datei und ziehst
+GR Photo in den Ordner „Programme“. Die App ist mit einer Developer ID signiert und von Apple
+beglaubigt und läuft auf Macs mit Apple Chips und mit Intel-Prozessor. Sie sucht nicht nach Updates:
+Zum Aktualisieren lädst du die neue Version und ersetzt die App; deine Kameras und Einstellungen
+bleiben dabei erhalten. macOS fragt nach dem Passwort eines Admins, wenn du eine Kamera koppelst.
+Für Geotagging brauchst du ein Smartphone.
 
 Für den Build aus dem Quellcode wird [Flutter](https://flutter.dev) 3.50 oder neuer mit
 eingerichtetem Android SDK oder Xcode benötigt.
@@ -335,8 +343,8 @@ Das Protokoll behält etwa 50 MB. Es enthält das WLAN-Passwort der Kamera.
 Jeder Push auf `main` ist ein Release, erstellt von
 [`.github/workflows/release.yml`](../../.github/workflows/release.yml). Der Workflow nummeriert das
 Release mit 0.0.N, eins höher als das letzte, führt `tool/check.sh` aus und baut `prod` für Google
-Play und iOS sowie `standalone` für das Android-APK im Release-Modus. Das Android-APK wird mit dem
-Release-Schlüssel von GR Photo signiert
+Play, iOS und macOS sowie `standalone` für das Android-APK im Release-Modus. Das Android-APK wird
+mit dem Release-Schlüssel von GR Photo signiert
 und auf der [Release-Seite](https://github.com/jeph/gr-photo/releases) veröffentlicht, zusammen mit
 seiner SHA-256-Prüfsumme, einer Attestierung der Build-Herkunft und dem R8-Mapping, mit dem sich
 seine Kotlin-Stacktraces lesen lassen. Die iOS-App wird für den App Store signiert und zu App Store
@@ -353,13 +361,17 @@ nennt (`production`). Google Play signiert die App für die Nutzer mit demselben
 Release-Schlüssel wie das APK auf der Release-Seite, sodass jede der beiden Installationen die
 andere aktualisiert.
 
+Die Mac-App wird mit dem Developer-ID-Zertifikat des Teams signiert, in ein Image verpackt, von
+Apple beglaubigt und neben dem APK auf der Release-Seite veröffentlicht, zusammen mit ihrer
+Prüfsumme und Attestierung.
+
 Jedes Release braucht seine Neuerungen (What's New) in allen 21 Sprachen, eine Datei pro Sprache in
 `tool/app_store/whats_new/0.0.N/<locale>.txt`, benannt wie die ARB-Dateien. Der Workflow bricht ab,
 bevor er irgendetwas baut, wenn eine davon fehlt oder leer ist; die Notizen entstehen also in
 derselben Änderung wie die Arbeit, die sie beschreiben.
 
 `gh attestation verify gr-photo-v<version>.apk --repo jeph/gr-photo` prüft, ob ein APK von diesem
-Workflow aus diesem Repository gebaut wurde.
+Workflow aus diesem Repository gebaut wurde. Mit der `.dmg` für den Mac funktioniert das genauso.
 
 ```sh
 tool/testflight.sh       # baut die prod-iOS-App und lädt sie zu TestFlight hoch

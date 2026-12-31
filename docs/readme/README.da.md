@@ -8,7 +8,7 @@
   <a href="https://github.com/jeph/gr-photo/actions/workflows/release.yml"><img src="https://github.com/jeph/gr-photo/actions/workflows/release.yml/badge.svg" alt="Udgivelsesworkflow"></a>
   <a href="https://github.com/jeph/gr-photo/releases/latest"><img src="https://img.shields.io/github/v/release/jeph/gr-photo" alt="Seneste version"></a>
   <a href="../../LICENSE"><img src="https://img.shields.io/github/license/jeph/gr-photo" alt="Licens: MIT"></a>
-  <img src="https://img.shields.io/badge/platform-iOS%20%7C%20Android-lightgrey" alt="Platforme: iOS og Android">
+  <img src="https://img.shields.io/badge/platform-iOS%20%7C%20Android%20%7C%20macOS-lightgrey" alt="Platforme: iOS, Android og macOS">
 </p>
 
 <p align="center">
@@ -40,11 +40,12 @@
   <a href="README.ja.md">日本語</a>
 </p>
 
-**GR Photo** er en ledsagerapp til Ricoh GR-kameraer (GR III, GR IIIx og GR IV) til iOS og Android.
-Med den kan du gennemse og downloade billederne på dit kamera, bruge telefonen som fjernudløser med
-live view og samle dine looks til Billedkontrol ét sted. Appen er lavet til at være hurtig og nem at
-bruge og til at håndtere kameraets farveprofiler ordentligt: Gem det look, et billede blev taget
-med, rediger det med en forhåndsvisning, og indlæs det i kameraets Tilpasset-pladser.
+**GR Photo** er en ledsagerapp til Ricoh GR-kameraer (GR III, GR IIIx og GR IV) til iOS, Android
+og macOS. Med den kan du gennemse og downloade billederne på dit kamera, bruge telefonen som
+fjernudløser med live view og samle dine looks til Billedkontrol ét sted. Appen er lavet til at være
+hurtig og nem at bruge og til at håndtere kameraets farveprofiler ordentligt: Gem det look, et
+billede blev taget med, rediger det med en forhåndsvisning, og indlæs det i kameraets
+Tilpasset-pladser.
 
 GR Photo er et uafhængigt projekt og er ikke tilknyttet Ricoh. Appen kommunikerer med kameraet via
 en protokol, der er fundet ved reverse engineering af Ricohs egne apps og kameraets firmware;
@@ -145,7 +146,7 @@ og at looks til Billedkontrol er noget, det er værd at holde styr på.
 - Looks kræver et GR IV med firmware 1.04 eller nyere, et GR IV HDF eller et GR IV Monochrome.
   Firmwaren i GR III og GR IIIx giver ingen mulighed for at læse eller skrive indstillingerne for
   Billedkontrol fra en telefon.
-- Android 12 eller nyere, eller iOS 15.5 eller nyere.
+- Android 12 eller nyere, iOS 15.5 eller nyere, eller macOS 14.3 eller nyere.
 
 GR Photo er en ung app. Hardwareloggen dokumenterer kørsler med et GR IV HDF med firmware 1.20:
 parring, forbindelse, vækning af kameraet, gennemsyn, download, live view samt ændring af fokus og
@@ -172,6 +173,13 @@ Giv GR Photo lov til at installere apps, hvis du bliver bedt om det.
 På iOS installerer du GR Photo fra [App Store](https://apps.apple.com/app/id6833800832). En
 udgivelse når App Store og Google Play, når den er gennemgået, så den kan komme dertil en dag eller
 to efter GitHub-udgivelsen.
+
+På en Mac henter du `gr-photo-v<version>.dmg` fra den
+[seneste udgivelse](https://github.com/jeph/gr-photo/releases/latest), åbner filen og trækker
+GR Photo til mappen Apps. Appen er signeret med et Developer ID og notarbekræftet af Apple og kører
+på Mac-computere med Apple Silicon og med Intel. Den søger ikke efter opdateringer: For at opdatere
+henter du den nye version og erstatter appen, og dine kameraer og indstillinger bevares. macOS beder
+om en administrators adgangskode, når du parrer et kamera. Geotagging kræver en telefon.
 
 At bygge fra kildekoden kræver [Flutter](https://flutter.dev) 3.50 eller nyere med Android SDK eller
 Xcode sat op.
@@ -318,8 +326,8 @@ Lines-filer og rydder den. Loggen rummer ca. 50 MB. Den indeholder kameraets Wi-
 
 Hvert push til `main` er en udgivelse, som laves af
 [`.github/workflows/release.yml`](../../.github/workflows/release.yml). Workflowet giver udgivelsen
-nummeret 0.0.N, én højere end den forrige, kører `tool/check.sh` og bygger `prod` til Google Play
-og iOS og `standalone` til Android-APK’en i release-tilstand. Android-APK'en signeres med
+nummeret 0.0.N, én højere end den forrige, kører `tool/check.sh` og bygger `prod` til Google Play,
+iOS og macOS samt `standalone` til Android-APK’en i release-tilstand. Android-APK'en signeres med
 udgivelsesnøglen til GR Photo og offentliggøres
 på [udgivelsessiden](https://github.com/jeph/gr-photo/releases) med sin SHA-256-kontrolsum, en
 attestering af buildets oprindelse og den R8-mapping, der gør dens Kotlin-stack traces læselige.
@@ -335,13 +343,16 @@ Google Play og udgives på Google Play i det spor, som variablen `PLAY_TRACK` an
 Google Play signerer appen til brugerne med den samme udgivelsesnøgle som APK'en på
 udgivelsessiden, så hver af de to installationer kan opdatere den anden.
 
+Mac-appen signeres med teamets Developer ID-certifikat, pakkes i et diskbillede, notarbekræftes af
+Apple og offentliggøres på udgivelsessiden ved siden af APK'en med sin kontrolsum og attestering.
+
 Hver udgivelse skal have sine nyheder (What's New) på alle 21 sprog, én fil pr. sprog i
 `tool/app_store/whats_new/0.0.N/<locale>.txt`, navngivet som ARB-filerne. Workflowet stopper, før
 det bygger noget, hvis en af dem mangler eller er tom, så noterne skrives i samme ændring som det
 arbejde, de beskriver.
 
 `gh attestation verify gr-photo-v<version>.apk --repo jeph/gr-photo` kontrollerer, at en APK er
-bygget af dette workflow fra dette repository.
+bygget af dette workflow fra dette repository, og gør det samme for `.dmg`-filen til Mac.
 
 ```sh
 tool/testflight.sh       # bygger prod-appen til iOS og uploader den til TestFlight

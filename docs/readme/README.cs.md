@@ -8,7 +8,7 @@
   <a href="https://github.com/jeph/gr-photo/actions/workflows/release.yml"><img src="https://github.com/jeph/gr-photo/actions/workflows/release.yml/badge.svg" alt="Workflow vydání"></a>
   <a href="https://github.com/jeph/gr-photo/releases/latest"><img src="https://img.shields.io/github/v/release/jeph/gr-photo" alt="Nejnovější verze"></a>
   <a href="../../LICENSE"><img src="https://img.shields.io/github/license/jeph/gr-photo" alt="Licence: MIT"></a>
-  <img src="https://img.shields.io/badge/platform-iOS%20%7C%20Android-lightgrey" alt="Platformy: iOS a Android">
+  <img src="https://img.shields.io/badge/platform-iOS%20%7C%20Android%20%7C%20macOS-lightgrey" alt="Platformy: iOS, Android a macOS">
 </p>
 
 <p align="center">
@@ -40,8 +40,8 @@
   <a href="README.ja.md">日本語</a>
 </p>
 
-**GR Photo** je doprovodná aplikace k fotoaparátům Ricoh GR (GR III, GR IIIx a GR IV) pro iOS
-a Android. Prohlíží a stahuje fotky z fotoaparátu, slouží jako dálková spoušť s živým náhledem
+**GR Photo** je doprovodná aplikace k fotoaparátům Ricoh GR (GR III, GR IIIx a GR IV) pro iOS,
+Android a macOS. Prohlíží a stahuje fotky z fotoaparátu, slouží jako dálková spoušť s živým náhledem
 a uchovává vaše vzhledy Ovládání obrazu na jednom místě. Je navržena tak, aby byla rychlá, snadno se
 používala a pořádně se starala o barevné profily fotoaparátu: uložte vzhled, se kterým byla fotka
 pořízena, upravte ho s náhledem před očima a načtěte ho do pozic Vlastní ve fotoaparátu.
@@ -146,7 +146,7 @@ Ovládání obrazu jako něco, o co stojí za to se starat.
 - Vzhledy vyžadují GR IV s firmwarem 1.04 nebo novějším, GR IV HDF nebo GR IV Monochrome. Firmware
   modelů GR III a GR IIIx nenabízí žádný způsob, jak nastavení Ovládání obrazu z telefonu číst nebo
   zapisovat.
-- Android 12 nebo novější, případně iOS 15.5 nebo novější.
+- Android 12 nebo novější, iOS 15.5 nebo novější, případně macOS 14.3 nebo novější.
 
 GR Photo je mladý projekt. Protokol testů na hardwaru zaznamenává běhy s GR IV HDF s firmwarem 1.20:
 párování, připojování, probouzení fotoaparátu, procházení, stahování, živý náhled, ostření a změny
@@ -174,6 +174,14 @@ aplikaci GR Photo instalovat aplikace.
 V iOS si GR Photo nainstalujte z [App Storu](https://apps.apple.com/app/id6833800832). Vydání se do
 App Storu i na Google Play dostane po schválení, takže tam může dorazit o den či dva později než
 vydání na GitHubu.
+
+Na Macu si stáhněte `gr-photo-v<version>.dmg` z
+[nejnovějšího vydání](https://github.com/jeph/gr-photo/releases/latest), otevřete jej a přetáhněte
+GR Photo do složky Aplikace. Aplikace je podepsána certifikátem Developer ID a notarizována
+společností Apple a běží na Macích s čipem Apple i s procesorem Intel. Aktualizace nekontroluje:
+chcete-li ji aktualizovat, stáhněte si novou verzi a aplikaci jí nahraďte, vaše fotoaparáty
+i nastavení zůstanou zachovány. Při párování fotoaparátu macOS požádá o heslo správce. Geotagování
+vyžaduje telefon.
 
 K sestavení ze zdrojového kódu je potřeba [Flutter](https://flutter.dev) 3.50 nebo novější
 a nastavené Android SDK nebo Xcode.
@@ -321,8 +329,8 @@ k Wi-Fi fotoaparátu.
 
 Každý push do `main` je vydání, které vytváří
 [`.github/workflows/release.yml`](../../.github/workflows/release.yml). Workflow vydání očísluje
-0.0.N, o jedna více než to poslední, spustí `tool/check.sh` a sestaví `prod` pro Google Play a iOS
-a `standalone` pro APK pro Android
+0.0.N, o jedna více než to poslední, spustí `tool/check.sh` a sestaví `prod` pro Google Play, iOS
+a macOS a také `standalone` pro APK pro Android
 v režimu release. APK pro Android je podepsáno klíčem GR Photo pro vydání a zveřejněno na
 [stránce vydání](https://github.com/jeph/gr-photo/releases) s kontrolním součtem SHA-256, atestací
 původu sestavení a mapováním R8, podle kterého se čtou jeho výpisy zásobníku z Kotlinu. Aplikace pro
@@ -338,13 +346,16 @@ Google Play a vydá na Google Play v kanálu, který určuje proměnná `PLAY_TR
 Google Play aplikaci pro uživatele podepisuje stejným klíčem pro vydání jako APK na
 stránce vydání, takže kterákoli z obou instalací aktualizuje tu druhou.
 
+Aplikace pro Mac je podepsána certifikátem Developer ID týmu, zabalena do obrazu disku, notarizována
+společností Apple a zveřejněna na stránce vydání vedle APK, s kontrolním součtem a atestací.
+
 Každé vydání potřebuje své novinky (What's New) ve všech 21 jazycích, jeden soubor pro každý jazyk v
 `tool/app_store/whats_new/0.0.N/<locale>.txt`, pojmenovaný stejně jako soubory ARB. Když některý
 chybí nebo je prázdný, workflow se zastaví dřív, než cokoli sestaví, takže se poznámky píší ve
 stejné změně jako práce, kterou popisují.
 
 `gh attestation verify gr-photo-v<version>.apk --repo jeph/gr-photo` ověří, že APK sestavil tento
-workflow z tohoto repozitáře.
+workflow z tohoto repozitáře, a stejně ověří i soubor `.dmg` pro Mac.
 
 ```sh
 tool/testflight.sh       # sestaví aplikaci prod pro iOS a nahraje ji do TestFlight

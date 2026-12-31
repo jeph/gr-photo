@@ -8,7 +8,7 @@
   <a href="https://github.com/jeph/gr-photo/actions/workflows/release.yml"><img src="https://github.com/jeph/gr-photo/actions/workflows/release.yml/badge.svg" alt="Arbetsflöde för utgåvor"></a>
   <a href="https://github.com/jeph/gr-photo/releases/latest"><img src="https://img.shields.io/github/v/release/jeph/gr-photo" alt="Senaste versionen"></a>
   <a href="../../LICENSE"><img src="https://img.shields.io/github/license/jeph/gr-photo" alt="Licens: MIT"></a>
-  <img src="https://img.shields.io/badge/platform-iOS%20%7C%20Android-lightgrey" alt="Plattformar: iOS och Android">
+  <img src="https://img.shields.io/badge/platform-iOS%20%7C%20Android%20%7C%20macOS-lightgrey" alt="Plattformar: iOS, Android och macOS">
 </p>
 
 <p align="center">
@@ -40,8 +40,8 @@
   <a href="README.ja.md">日本語</a>
 </p>
 
-**GR Photo** är en följeslagarapp till Ricoh GR-kameror (GR III, GR IIIx och GR IV) för iOS och
-Android. Med den bläddrar du bland och hämtar bilderna på kameran, använder telefonen som
+**GR Photo** är en följeslagarapp till Ricoh GR-kameror (GR III, GR IIIx och GR IV) för iOS,
+Android och macOS. Med den bläddrar du bland och hämtar bilderna på kameran, använder telefonen som
 fjärrutlösare med livevisning och samlar dina stilar för Bildkontroll på ett ställe. Appen är byggd
 för att vara snabb och lätt att använda, och för att hantera kamerans färgprofiler ordentligt: spara
 stilen som en bild togs med, redigera den mot en förhandsvisning och lägg in den i kamerans
@@ -145,7 +145,7 @@ att stilar för Bildkontroll är något värt att hålla ordning på.
 - Stilar kräver en GR IV med firmware 1.04 eller senare, en GR IV HDF eller en GR IV Monochrome.
   Firmware för GR III och GR IIIx ger ingen möjlighet att läsa eller skriva inställningar för
   Bildkontroll från en telefon.
-- Android 12 eller senare, eller iOS 15.5 eller senare.
+- Android 12 eller senare, iOS 15.5 eller senare, eller macOS 14.3 eller senare.
 
 GR Photo är ungt. Hårdvaruloggen innehåller körningar med en GR IV HDF med firmware 1.20:
 parkoppling, anslutning, väckning av kameran, bläddring, hämtning, livevisning samt ändringar av
@@ -173,6 +173,13 @@ att göra det.
 På iOS installerar du GR Photo från [App Store](https://apps.apple.com/app/id6833800832). En utgåva
 når App Store och Google Play efter granskning, så den kan komma dit en dag eller två efter
 GitHub-utgåvan.
+
+På en Mac laddar du ned `gr-photo-v<version>.dmg` från den
+[senaste utgåvan](https://github.com/jeph/gr-photo/releases/latest), öppnar filen och drar GR Photo
+till mappen Appar. Appen är signerad med ett Developer ID och attesterad av Apple, och fungerar på
+Mac-datorer med Apple Silicon och med Intel. Den söker inte efter uppdateringar: för att uppdatera
+laddar du ned den nya versionen och ersätter appen, och dina kameror och inställningar behålls.
+macOS ber om en administratörs lösenord när du parkopplar en kamera. Geotaggning kräver en telefon.
 
 För att bygga från källkoden behövs [Flutter](https://flutter.dev) 3.50 eller senare med Android SDK
 eller Xcode installerat.
@@ -320,8 +327,8 @@ den. Loggen rymmer ungefär 50 MB. Den innehåller kamerans Wi-Fi-lösenord.
 
 Varje push till `main` är en utgåva, som görs av
 [`.github/workflows/release.yml`](../../.github/workflows/release.yml). Arbetsflödet ger utgåvan
-numret 0.0.N, ett högre än den förra, kör `tool/check.sh` och bygger `prod` för Google Play och
-iOS samt `standalone` för Android-APK:n i
+numret 0.0.N, ett högre än den förra, kör `tool/check.sh` och bygger `prod` för Google Play,
+iOS och macOS samt `standalone` för Android-APK:n i
 release-läge. Android-APK:n signeras med releasenyckeln för GR Photo och publiceras på
 [sidan med utgåvor](https://github.com/jeph/gr-photo/releases) med sin SHA-256-kontrollsumma, ett
 intyg om byggets ursprung och den R8-mappning som gör dess stackspår i Kotlin läsbara. iOS-appen
@@ -337,13 +344,16 @@ Google Play och släpps på Google Play i det spår som variabeln `PLAY_TRACK` a
 Google Play signerar appen för användarna med samma releasenyckel som APK:n på
 sidan med utgåvor, så den ena installationen uppdaterar den andra.
 
+Mac-appen signeras med teamets Developer ID-certifikat, packas i en skivavbild, attesteras av Apple
+och publiceras på sidan med utgåvor bredvid APK:n, med sin kontrollsumma och sitt intyg.
+
 Varje utgåva behöver sina nyheter (What's New) på alla 21 språk, en fil per språk i
 `tool/app_store/whats_new/0.0.N/<locale>.txt`, namngiven som ARB-filerna. Arbetsflödet stoppar innan
 det bygger något om en saknas eller är tom, så anteckningarna skrivs i samma ändring som arbetet de
 beskriver.
 
 `gh attestation verify gr-photo-v<version>.apk --repo jeph/gr-photo` kontrollerar att en APK har
-byggts av det arbetsflödet från det här repot.
+byggts av det arbetsflödet från det här repot, och gör samma sak för `.dmg`-filen för Mac.
 
 ```sh
 tool/testflight.sh       # bygger iOS-appen i prod-utförande och laddar upp den till TestFlight
