@@ -185,12 +185,10 @@ What GR Photo does about it:
 - **Connect from the Mac's own address on the camera's network.** HTTP, the change WebSocket and live view all do (`GrHttpClient`'s `sourceAddress`). Android binds the whole process to the camera's network instead, which macOS has no equivalent for. Observed in a VM with two interfaces that both had an address in `192.168.0.0/24` and a route to `192.168.0.1`: Dart's `Socket.connect` and `HttpClient` went out on the first interface when nothing was said, and on the interface that has the source address when one was given. So binding needs no native code.
 - **Check that the answer comes from the camera**: compare the serial number in `/v1/props` with the paired camera's before using anything else. An address in `192.168.0.x` does not prove the Mac is on the camera's network.
 - **Say whether the Mac stays online.** `GrCameraEnvironment.computerNetwork` tells whether a connection other than Wi-Fi has a usable route, and whether one uses the camera's addresses, and changes as cables come and go (observed in a VM by turning Ethernet off and on and adding an interface in `192.168.0.x`). It asks `NWPathMonitor` for a path without Wi-Fi and without VPNs: a Mac always has some `utun` interfaces with a router (observed in a VM), which say nothing about being online. A usable route is not the internet: Ethernet to a router that is offline itself counts as online too. While joined, the sidebar says either that the Mac is offline until it disconnects, or that it is still online over another connection (design; what kind of connection is not known, so it isn't named).
-- **Ask before the Mac goes offline** (design). Without such a route, a join the app starts by itself waits for a question in the page: the Library opening, live view, coming back to either. The camera is not woken meanwhile.
-  - With such a route nothing is asked: at worst the Mac loses a Wi-Fi network that did reach the internet, until it disconnects. A Mac still on a camera's Wi-Fi is not asked either, as it is offline already. Before `computerNetwork` has its first value the app asks.
-  - Connect for the camera's Wi-Fi, on the camera's page or beside "Not connected to the camera's Wi-Fi", and Try again are the answer themselves.
-  - After Join Wi-Fi nothing asks again until the user or auto-disconnect leaves the Wi-Fi or the Bluetooth session ends: getting a lost Wi-Fi back, or a camera switched off and on, joins by itself.
-  - Not now leaves the photos seen before, under a banner that says so and has Connect. Nothing joins by itself until the user opens a page again. A page that needs no Wi-Fi withdraws the question.
-  - "Don't ask again" counts with Join Wi-Fi only: with Not now it would mean joining without a question from then on.
+- **Only the user joins** (design). The Mac leaves the network it is used on for the camera's, so the app links Bluetooth by itself but joins the Wi-Fi only when Connect is pressed, also with another connection that keeps the Mac online. Until 2026-12-30 it joined by itself in that case and asked in the others.
+  - The Library, and Shoot in live view, say "Not connected to the camera's Wi-Fi" with Connect, and without photos to show also what joining does to the internet. The camera is not woken meanwhile. Connect pressed while Bluetooth is being linked joins once it is.
+  - Opening a page or choosing it again, a camera switched off and on, a window shown again and a new start join nothing.
+  - A Wi-Fi lost in use is still got back by the session, which gives up after a few attempts, or sooner when Bluetooth is gone as well. That ends with Connect again, also while the window is hidden.
 - **Say why a join failed** where it is known: Wi-Fi off, no Wi-Fi, or another connection with an address in `192.168.0.x`, which may not be the reason but is worth ruling out first.
 - **Quitting during a download asks first** (design), as it leaves the camera's Wi-Fi. The queue is kept for the next run.
 
@@ -270,7 +268,7 @@ What this writes to the camera: its clock and its list of paired devices; the dr
 8. Accept the code in macOS's window, then OK on the camera. The steps must reach "Connecting to … again", which is the proof that the pairing lasts, and then say that the camera is paired. The log must say `restored` before that connection. `proofFailed` means that the reconnect is the problem and not the pairing.
 9. Check the setting with `defaults read` again, as in step 7, and that the other devices still work.
 
-**D. Bluetooth only.** Close the Library's question with Not now.
+**D. Bluetooth only.** Leave Connect in the Library alone: the Mac must stay on its own network.
 
 10. The camera's page shows Bluetooth as connected, the battery and the shots left.
 11. Quit the app and open it again: it must link by itself.
@@ -281,19 +279,19 @@ What this writes to the camera: its clock and its list of paired devices; the dr
 
 **E. The camera's Wi-Fi.** The Mac goes offline from here until it disconnects.
 
-16. Open the Library, read the question and choose Join Wi-Fi. How long does it take, does macOS ask for anything (a password, local network access), and what does each `networksetup.done` line say? A `Could not find network` or two before the join are expected.
+16. Open the Library and press Connect. How long does it take, does macOS ask for anything (a password, local network access), and what does each `networksetup.done` line say? A `Could not find network` or two before the join are expected.
 17. The photos are listed with previews; open a RAW, a JPEG and a movie. Download one of each, then several at once, and open them in the Finder.
 18. Shoot › Live view: the picture, focusing by a click, changing an exposure value, a picture. Set the value back.
 19. Choose Disconnect Wi-Fi in the sidebar. How long until the Mac is back on its own network by itself? The camera must be gone from the known networks in System Settings › Wi-Fi and from Passwords. What does `deletePasswords.done` say for `user`, which can't be tested in a VM? Does macOS leave the network already when it is removed, before the camera's Wi-Fi goes off? The log must not say `stillOnCamera: true` afterwards.
-20. Join again and quit the app with ⌘Q: the log must have `exit.disconnect`, and the Mac must return to its own network. The same with the window's close button: the log must have `windowClose.disconnect`, the app must stay in the Dock, and a click there must bring the window back and link the camera.
+20. Join again and quit the app with ⌘Q: the log must have `exit.disconnect`, and the Mac must return to its own network. The same with the window's close button: the log must have `windowClose.disconnect`, the app must stay in the Dock, and a click there must bring the window back and link the camera over Bluetooth only.
 
 **F. What goes wrong in use.** Only once A to E work.
 
-21. Switch the camera off while the Library is open, and carry it out of reach and back. The app must notice, say so, and carry on.
+21. Switch the camera off while the Library is open and on again, and carry it out of reach and back. The app must notice, say so, and join again only with Connect.
 22. Force the app to quit while it is on the camera's Wi-Fi, and start it again. It must say that the Mac is still on a camera's Wi-Fi, and connecting and disconnecting again must bring the Mac back. The same with Bluetooth turned off before quitting.
 23. Close the lid during a download and open it a minute later: is the loss noticed, and does the download carry on?
 24. Refuse local network access in System Settings › Privacy & Security and join: what does the app show?
-25. With Ethernet connected: nothing is asked, the sidebar says that the Mac stays online, and it does, with Ethernet above Wi-Fi in the service order and below it. Again with a network whose router is `192.168.0.1`.
+25. With Ethernet connected: the page beside Connect says that the Mac stays online, nothing joins without it, the sidebar says that the Mac stays online, and it does, with Ethernet above Wi-Fi in the service order and below it. Again with a network whose router is `192.168.0.1`.
 26. With a common VPN on: does the camera's traffic get through?
 27. Force the app to quit at the page about Execute Pairing: the setting must be put back within seconds, and nothing may be offered at the next start.
 

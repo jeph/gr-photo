@@ -13,6 +13,7 @@ import 'package:gr_protocol/gr_protocol.dart'
         BleScanRate,
         BleTransport;
 import 'package:grphoto/src/cameras/domain/saved_camera.dart';
+import 'package:grphoto/src/connection/domain/camera_tab.dart';
 import 'package:grphoto/src/connection/domain/connection_status.dart';
 import 'package:grphoto/src/connection/domain/unused_wifi.dart';
 import 'package:grphoto/src/connection/presentation/connect_failure_view.dart';
@@ -61,6 +62,29 @@ Future<TestApp> _open(
   }))!;
   await app.pumpDesktop(tester, size: size);
   return app;
+}
+
+/// Presses Connect on the page, above its photos or without any.
+Future<void> _joinWifi(WidgetTester tester) => tapWhenReady(
+  tester,
+  find
+      .byWidgetPredicate(
+        (w) =>
+            w.key == const Key('page-connect') ||
+            w.key == const Key('banner-connect'),
+      )
+      .hitTestable(),
+);
+
+/// Shows every page; one that overflows fails the test.
+Future<void> _eachPage(WidgetTester tester, TestApp app) async {
+  final navigation = app.models.desktopNavigation;
+  for (final page in DesktopPage.values) {
+    page == DesktopPage.camera
+        ? unawaited(navigation.showCamera(_first))
+        : navigation.show(page);
+    await pumpRounds(tester, 15);
+  }
 }
 
 Future<void> _click(WidgetTester tester, String key) =>
@@ -119,10 +143,10 @@ void main() {
     await app.dispose();
   }, variant: onMac);
 
-  testWidgets('the Library joins the Wi-Fi of a camera seen nearby, says '
-      'above its photos when the camera is gone, and tries again when it is '
-      'chosen again', (tester) async {
+  testWidgets('the Library says above its photos when the camera is gone, and '
+      'links it again when it is chosen again', (tester) async {
     final app = await _open(tester);
+    await _joinWifi(tester);
     await _until(tester, app, ConnectionStatus.connected);
     await pumpUntilFound(tester, find.byType(DesktopShotCell));
     expect(_state(tester, _first), 'Wi-Fi, 82%');
@@ -147,13 +171,14 @@ void main() {
     app.camera.inRange = true;
     await pumpRounds(tester, 20);
     await _click(tester, 'sidebar-library');
-    await _until(tester, app, ConnectionStatus.connected);
+    await _until(tester, app, ConnectionStatus.bluetooth);
     await app.dispose();
   }, variant: onMac);
 
   testWidgets('the Library says its Wi-Fi was left for lack of use, and '
       'Connect joins it again', (tester) async {
     final app = await _open(tester);
+    await _joinWifi(tester);
     await _until(tester, app, ConnectionStatus.connected);
     await pumpUntilFound(tester, find.byType(DesktopShotCell));
 
@@ -182,7 +207,7 @@ void main() {
         'needs', (tester) async {
       final app = await _open(tester, connectWhenNearby: false);
       await _click(tester, 'sidebar-${page.name}');
-      await _until(tester, app, status);
+      await _until(tester, app, ConnectionStatus.bluetooth);
       unawaited(app.models.connection.disconnect());
       await _until(tester, app, ConnectionStatus.offline);
       await pumpRounds(tester, 5);
@@ -209,6 +234,7 @@ void main() {
       before: (app) => app.models.settings.shootMode = ShootMode.liveView,
     );
     await _click(tester, 'sidebar-shoot');
+    await _joinWifi(tester);
     await _until(tester, app, ConnectionStatus.connected);
     unawaited(
       app.models.connection.leaveUnusedWifi(
@@ -231,6 +257,7 @@ void main() {
   testWidgets('the scan for the other camera pauses while something uses the '
       "camera's Wi-Fi", (tester) async {
     final app = await _open(tester, before: _addSecond);
+    await _joinWifi(tester);
     await _until(tester, app, ConnectionStatus.connected);
     await pumpUntil(tester, () => app.ble.scanning == 1, reason: 'the scan');
 
@@ -282,6 +309,7 @@ void main() {
 
   testWidgets('Settings leaves a Wi-Fi that is up alone', (tester) async {
     final app = await _open(tester);
+    await _joinWifi(tester);
     await _until(tester, app, ConnectionStatus.connected);
 
     await _click(tester, 'sidebar-settings');
@@ -299,6 +327,7 @@ void main() {
 
   testWidgets('Settings does not stop a Wi-Fi being joined', (tester) async {
     final app = await _open(tester);
+    await _joinWifi(tester);
     final connection = app.models.connection;
     await pumpUntil(
       tester,
@@ -363,7 +392,7 @@ void main() {
     expect(app.ble.scans, 0);
 
     comeBackOnScreen(tester);
-    await _until(tester, app, ConnectionStatus.connected);
+    await _until(tester, app, ConnectionStatus.bluetooth);
     await app.dispose();
   }, variant: onMac);
 
@@ -579,18 +608,22 @@ void main() {
     await app.dispose();
   }, variant: onMac);
 
-  testWidgets('a camera linked while something covers the page is asked for '
-      'what the page needs once that is gone', (tester) async {
+  testWidgets('a camera linked while something covers the page is kept on for '
+      'the page once that is gone', (tester) async {
     final app = await _open(tester, connectWhenNearby: false);
     await _click(tester, 'sidebar-add-camera');
     await pumpUntilFound(tester, find.byKey(const Key('pair-add-$_first')));
     unawaited(app.models.connection.connect());
     await _until(tester, app, ConnectionStatus.bluetooth);
     await pumpRounds(tester, 20);
-    expect(app.models.connection.status, ConnectionStatus.bluetooth);
+    expect(app.models.connection.tab, isNull);
 
     tester.state<NavigatorState>(find.byType(Navigator).first).pop();
-    await _until(tester, app, ConnectionStatus.connected);
+    await pumpUntil(
+      tester,
+      () => app.models.connection.tab == CameraTab.library,
+      reason: 'the Library to need the camera',
+    );
     await app.dispose();
   }, variant: onMac);
 
@@ -732,19 +765,15 @@ void main() {
         size: const Size(960, 640),
         before: (app) => app.models.settings.languageTag = language,
       );
+      await _eachPage(tester, app);
+      app.models.desktopNavigation.show(DesktopPage.library);
+      await _joinWifi(tester);
       await _until(tester, app, ConnectionStatus.connected);
-      final navigation = app.models.desktopNavigation;
       app.models.settings.sidebarCollapsed = true;
       // Just wide enough for the button that expands the sidebar.
       for (final width in [960.0, 1041.0]) {
         setWindowSize(tester, Size(width, 640));
-        for (final page in DesktopPage.values) {
-          page == DesktopPage.camera
-              ? navigation.showCamera(_first)
-              : navigation.show(page);
-          // An overflow fails the test.
-          await pumpRounds(tester, 15);
-        }
+        await _eachPage(tester, app);
       }
       await app.dispose();
     }, variant: onMac);

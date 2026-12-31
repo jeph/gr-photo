@@ -68,6 +68,7 @@ Future<TestApp> _open(
     ),
   ))!;
   await app.pumpDesktop(tester, size: size);
+  app.models.desktopNavigation.connect();
   final model = app.models.library.model;
   await pumpUntil(tester, () => model.shots != null, reason: 'listing');
   for (final s in model.shots!) {
@@ -338,7 +339,7 @@ void main() {
         child: DesktopLibraryPage(),
       ),
     );
-    unawaited(app.models.connection.connectTo('1234567'));
+    app.models.desktopNavigation.connect();
     await pumpUntilFound(tester, _cell(3));
     await _click(tester, _cell(3));
     await _press(tester, _left);
@@ -1063,8 +1064,16 @@ void main() {
     // The photos read before stay.
     expect(_cell(1), findsOneWidget);
     refresh()!();
+    await pumpUntil(
+      tester,
+      () => app.models.connection.status == ConnectionStatus.bluetooth,
+      reason: 'linked',
+    );
+    await pumpRounds(tester, 20);
+    expect(app.camera.wlanOn, isFalse);
+    expect(_key('banner-connect'), findsOneWidget);
+    app.models.desktopNavigation.connect();
     await pumpUntil(tester, () => model.connected, reason: 'connected');
-    expect(_key('banner-connect'), findsNothing);
 
     await tester.tap(_key('sidebar-looks'));
     await pumpRounds(tester, 2);
@@ -1084,6 +1093,7 @@ void main() {
       ),
     ))!;
     await app.pumpDesktop(tester);
+    await tapWhenReady(tester, _key('page-connect'));
     await pumpUntilFound(tester, _key('library-joining'));
     await pumpUntilFound(tester, find.text('Connected via Bluetooth'));
     await tester.tap(_key('library-joining-cancel'));
@@ -1102,6 +1112,7 @@ void main() {
     ))!;
     app.camera.listingFails = true;
     await app.pumpDesktop(tester);
+    await tapWhenReady(tester, _key('page-connect'));
     await pumpUntilFound(tester, _key('library-failed'));
     await tester.tap(find.text('Try again'));
     await pumpUntilFound(tester, _key('library-failed'));

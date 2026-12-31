@@ -43,7 +43,7 @@ void main() {
       await _settingLeftOn(tester, camera);
       await _cancelPairing(tester, camera);
       await _pair(tester, camera);
-      await _libraryAsksToJoin(tester);
+      await _joinForLibrary(tester);
       await _download(tester);
       await _viewer(tester);
       await _shootWithRemote(tester, camera);
@@ -78,6 +78,7 @@ Future<void> _waitForState(
   timeout: timeout,
 );
 
+final _onBluetooth = RegExp(r'Bluetooth, \d+%$');
 final _onWifi = RegExp(r'Wi-Fi, \d+%$');
 
 /// From the welcome screen until the Bluetooth setting is on; macOS's prompt
@@ -136,10 +137,11 @@ Future<void> _pair(WidgetTester tester, VirtualCameraControl camera) async {
   await tapWhenShown(tester, const Key('pairing-done-button'));
 }
 
-/// The window opens on the Library, which asks before the camera's Wi-Fi takes
-/// the Mac offline. The steps after this one join again without a question.
-Future<void> _libraryAsksToJoin(WidgetTester tester) async {
-  await tapWhenShown(tester, const Key('wifi-question-join'));
+/// The window opens on the Library, which joins the camera's Wi-Fi only once
+/// Connect is pressed.
+Future<void> _joinForLibrary(WidgetTester tester) async {
+  await _waitForState(tester, _onBluetooth);
+  await tapWhenShown(tester, const Key('page-connect'));
   await _waitForState(tester, _onWifi);
   await pumpUntil(
     tester,
@@ -380,7 +382,8 @@ Future<void> _newShot(WidgetTester tester, VirtualCameraControl camera) async {
   );
 }
 
-/// Turned off, the camera is left off; turned on, its Wi-Fi is joined.
+/// Turned off, the camera is left off; turned on, its Wi-Fi is joined only with
+/// Connect.
 Future<void> _cameraOffAndOn(
   WidgetTester tester,
   VirtualCameraControl camera,
@@ -388,11 +391,12 @@ Future<void> _cameraOffAndOn(
   await camera.act('power-off');
   await _waitForState(tester, 'Camera off');
   await camera.act('power-on');
+  await _waitForState(tester, _onBluetooth);
+  await tapWhenShown(tester, const Key('banner-connect'));
   await _waitForState(tester, _onWifi);
 }
 
-/// Ethernet is plugged in. The next step is a new connection, which would ask
-/// again without it.
+/// Ethernet is plugged in.
 Future<void> _staysOnline(
   WidgetTester tester,
   VirtualCameraControl camera,
@@ -406,8 +410,8 @@ Future<void> _staysOnline(
   );
 }
 
-/// Out of range the Library stays open; back in range, choosing it again
-/// connects.
+/// Out of range the Library stays open; back in range, choosing it again links
+/// the camera, and Connect joins its Wi-Fi.
 Future<void> _outOfRangeAndBack(
   WidgetTester tester,
   VirtualCameraControl camera,
@@ -422,6 +426,8 @@ Future<void> _outOfRangeAndBack(
   expect(library, findsOneWidget);
   await camera.act('range', {'on': true});
   await tapWhenShown(tester, const Key('sidebar-library'));
+  await _waitForState(tester, _onBluetooth);
+  await tapWhenShown(tester, const Key('banner-connect'));
   await _waitForState(tester, _onWifi);
   expect(library, findsOneWidget);
   expect(_cells, findsWidgets);
@@ -429,7 +435,7 @@ Future<void> _outOfRangeAndBack(
 
 /// The window closes, also from full screen, and lets go of the camera, which
 /// stays alone while the app runs on. The app opened once more, as a click in
-/// the Dock does, has its window back and connects by itself.
+/// the Dock does, has its window back and links it by itself, over Bluetooth.
 Future<void> _closeAndOpenAgain(
   WidgetTester tester,
   VirtualCameraControl camera,
@@ -482,7 +488,11 @@ Future<void> _closeAndOpenAgain(
     );
     // Asks the camera: the page shows what it said before the window closed
     // until its first frame.
-    await waitForCamera(tester, camera, 'wifiJoined', true);
+    await waitForCamera(tester, camera, 'bluetoothLinks', 1);
+    await _waitForState(tester, _onBluetooth);
+    await tester.pump(const Duration(seconds: 5));
+    expect((await camera.state())['wifiOn'], isFalse);
+    await tapWhenShown(tester, const Key('banner-connect'));
     await _waitForState(tester, _onWifi);
     expect(find.byType(DesktopLibraryPage).hitTestable(), findsOneWidget);
     expect(window.fullScreen.value, isFalse);
@@ -497,11 +507,11 @@ Future<void> _cameraPage(
 ) async {
   await tapWhenShown(tester, const Key('sidebar-camera-1234567'));
   await tapWhenShown(tester, const Key('camera-wifi-disconnect'));
-  await _waitForState(tester, RegExp(r'Bluetooth, \d+%$'));
+  await _waitForState(tester, _onBluetooth);
   await tapWhenShown(tester, const Key('camera-wifi-connect'));
   await _waitForState(tester, _onWifi);
   await tapWhenShown(tester, const Key('camera-wifi-disconnect'));
-  await _waitForState(tester, RegExp(r'Bluetooth, \d+%$'));
+  await _waitForState(tester, _onBluetooth);
 
   final power = find.byKey(const Key('camera-power'));
   // Off, the camera is linked again all the same: the button says which.
@@ -513,7 +523,7 @@ Future<void> _cameraPage(
       timeout: const Duration(seconds: 90),
       reason: 'the button to say $next',
     );
-    await _waitForState(tester, RegExp(r'Bluetooth, \d+%$'));
+    await _waitForState(tester, _onBluetooth);
   }
 
   await tapWhenShown(tester, const Key('camera-bluetooth-disconnect'));
@@ -528,7 +538,7 @@ Future<void> _cameraPage(
   );
   await camera.act('range', {'on': true});
   await tapWhenShown(tester, retry);
-  await _waitForState(tester, RegExp(r'Bluetooth, \d+%$'));
+  await _waitForState(tester, _onBluetooth);
 }
 
 /// The Finder opens the folder the shots were saved to. Last, as it comes in

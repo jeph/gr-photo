@@ -44,10 +44,12 @@ Future<TestApp> _openShoot(
   await app.pumpDesktop(tester);
   await tapWhenReady(tester, find.byKey(const Key('sidebar-shoot')));
   await pumpUntilFound(tester, _page);
+  if (mode == ShootMode.liveView) await tapWhenReady(tester, _connect);
   return app;
 }
 
 final Finder _page = find.byType(DesktopShootPage).hitTestable();
+final Finder _connect = find.byKey(const Key('page-connect')).hitTestable();
 final Finder _shutter = find.byKey(const Key('shoot-shutter'));
 final Finder _picture = find.byKey(const Key('live-picture'));
 
@@ -549,6 +551,7 @@ void main() {
         ),
       ))!;
       await app.pumpDesktop(tester);
+      await tapWhenReady(tester, _connect);
       await pumpUntilFound(tester, find.text('Connected via Bluetooth'));
       await tester.tap(find.byKey(const Key('sidebar-shoot')));
       await pumpUntilFound(tester, _page);

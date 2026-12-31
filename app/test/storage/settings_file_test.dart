@@ -24,7 +24,6 @@ const Map<String, Object?> _all = {
   'galleryHeight': 310.5,
   'shotDetailsShown': false,
   'sidebarCollapsed': true,
-  'askBeforeOffline': false,
 };
 
 /// What is written when a setting is changed and the others never were.
@@ -95,7 +94,6 @@ void _expectDefaults(SettingsController settings) {
   expect(settings.galleryHeight, 240);
   expect(settings.shotDetailsShown, isTrue);
   expect(settings.sidebarCollapsed, isFalse);
-  expect(settings.askBeforeOffline, isTrue);
 }
 
 void main() {
@@ -124,7 +122,6 @@ void main() {
     expect(settings.galleryHeight, 310.5);
     expect(settings.shotDetailsShown, isFalse);
     expect(settings.sidebarCollapsed, isTrue);
-    expect(settings.askBeforeOffline, isFalse);
 
     settings.theme = AppTheme.paper;
     await settings.flush();
@@ -155,8 +152,7 @@ void main() {
       ..libraryView = LibraryView.gallery
       ..galleryHeight = 310.5
       ..shotDetailsShown = false
-      ..sidebarCollapsed = true
-      ..askBeforeOffline = false;
+      ..sidebarCollapsed = true;
     await settings.flush();
     expect(await saved(), _all);
 
@@ -177,7 +173,6 @@ void main() {
       'galleryHeight': 310.5,
       'shotDetailsShown': false,
       'sidebarCollapsed': true,
-      'askBeforeOffline': false,
     });
   });
 
@@ -215,8 +210,8 @@ void main() {
       'galleryHeight': 'high',
       'shotDetailsShown': 1,
       'sidebarCollapsed': 'yes',
-      'askBeforeOffline': 'never',
-      // Written by a version before the first release.
+      // Written by versions before the first release, also on a Mac.
+      'askBeforeOffline': false,
       'backgroundGeotagging': true,
     });
     final app = await files.start();

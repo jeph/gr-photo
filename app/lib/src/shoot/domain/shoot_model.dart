@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:gr_camera/gr_camera.dart';
 import 'package:grphoto/src/connection/domain/camera_error_code.dart';
 import 'package:grphoto/src/connection/domain/connection_controller.dart';
+import 'package:grphoto/src/connection/domain/connection_status.dart';
 import 'package:grphoto/src/connection/domain/idle_disconnect.dart';
 import 'package:grphoto/src/settings/domain/settings.dart';
 import 'package:grphoto/src/shoot/domain/live_view_controller.dart';
@@ -100,6 +101,9 @@ final class ShootModel extends ChangeNotifier {
   bool _disposed = false;
   int _wakeRun = 0;
 
+  /// [joinWifi] waits for the camera to be linked and on.
+  bool _joinAsked = false;
+
   ShootPower _power = ShootPower.idle;
   ShootPowerFailure? _powerFailure;
 
@@ -190,6 +194,13 @@ final class ShootModel extends ChangeNotifier {
     _power = ShootPower.idle;
     _powerFailure = null;
     _sync();
+  }
+
+  /// Joins the camera's Wi-Fi for live view because the user asks for it: once
+  /// the camera is linked and on, unless that fails or live view is left first.
+  void joinWifi() {
+    _joinAsked = mode == ShootMode.liveView;
+    _updateLiveView();
   }
 
   /// Releases the shutter, or cancels a running self-timer. On Wi-Fi-only
@@ -303,6 +314,7 @@ final class ShootModel extends ChangeNotifier {
       if (_disposed || run != _wakeRun) return;
       _power = ShootPower.failed;
       _powerFailure = ShootPowerFailure.of(e);
+      _joinAsked = false;
       notifyListeners();
       return;
     }
@@ -323,11 +335,20 @@ final class ShootModel extends ChangeNotifier {
   /// \[design\]: the tab still counts as showing then, and the camera would go
   /// on sending a picture nobody sees for as long as the app's process runs.
   void _updateLiveView() {
+    final showing =
+        _visible && connection.foreground && mode == ShootMode.liveView;
     liveView.wanted =
-        _visible &&
-        connection.foreground &&
-        mode == ShootMode.liveView &&
-        (!supportsRemote || _power == ShootPower.ready);
+        showing && (!supportsRemote || _power == ShootPower.ready);
+    final gone = switch (connection.status) {
+      ConnectionStatus.offline || ConnectionStatus.failed => true,
+      ConnectionStatus.connecting ||
+      ConnectionStatus.bluetooth ||
+      ConnectionStatus.connected => false,
+    };
+    if (!showing || gone) _joinAsked = false;
+    if (!_joinAsked || !liveView.wanted) return;
+    _joinAsked = false;
+    liveView.retryJoin();
   }
 
   @override

@@ -16,9 +16,8 @@ enum ConnectFailureKind {
   /// The camera's Wi-Fi could not be joined or verified, or it was lost.
   wifi,
 
-  /// The user declined GR Photo's explanation or question
-  /// (`ConnectionController.offlineQuestion`), or the OS prompt. Only the
-  /// user asking again continues.
+  /// The user declined GR Photo's explanation or the OS prompt. Only the user
+  /// asking again continues.
   wifiDeclined,
 
   /// The phone joined the camera's Wi-Fi, but Android would not let GR Photo

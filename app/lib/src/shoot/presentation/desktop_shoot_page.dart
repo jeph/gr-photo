@@ -9,7 +9,6 @@ import 'package:grphoto/src/connection/domain/connection_status.dart';
 import 'package:grphoto/src/connection/presentation/camera_pill.dart'
     show formatBattery;
 import 'package:grphoto/src/connection/presentation/desktop_not_connected.dart';
-import 'package:grphoto/src/connection/presentation/desktop_wifi_question.dart';
 import 'package:grphoto/src/connection/presentation/storage_counts.dart';
 import 'package:grphoto/src/library/domain/shot.dart';
 import 'package:grphoto/src/library/presentation/library_context.dart';
@@ -114,8 +113,7 @@ class _DesktopShootPageState extends State<DesktopShootPage> {
 
   void _connect() {
     _navigation.show(DesktopPage.shoot);
-    // Live view asks for the Wi-Fi by itself once a visit.
-    _model.liveView.retryJoin();
+    _model.joinWifi();
   }
 
   void _leaveControl() {
@@ -143,12 +141,9 @@ class _DesktopShootPageState extends State<DesktopShootPage> {
   Widget _page(BuildContext context) {
     final l10n = context.l10n;
     final live = _model.mode == ShootMode.liveView;
-    final asking = _connection.offlineQuestion;
-    final notConnected = asking || _notConnected;
+    final notConnected = _notConnected;
     final Widget body;
-    if (asking) {
-      body = const DesktopWifiQuestion();
-    } else if (notConnected) {
+    if (notConnected) {
       body = Center(
         child: SingleChildScrollView(
           child: DesktopNotConnected(onConnect: _connect),

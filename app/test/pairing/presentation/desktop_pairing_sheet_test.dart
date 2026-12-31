@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:gr_camera/gr_camera.dart';
 import 'package:gr_fake_camera/gr_fake_camera.dart';
 import 'package:gr_protocol/gr_protocol.dart' show BleAdapterState;
+import 'package:grphoto/src/connection/domain/camera_tab.dart';
 import 'package:grphoto/src/connection/domain/connection_status.dart';
 import 'package:grphoto/src/library/presentation/desktop_library_page.dart';
 import 'package:grphoto/src/navigation/domain/desktop_navigation.dart';
@@ -114,12 +115,14 @@ void main() {
     await _click(tester, 'pairing-done-button');
     await pumpUntil(
       tester,
-      () => app.models.connection.status == ConnectionStatus.connected,
-      reason: 'the Library to join the Wi-Fi',
+      () => app.models.connection.tab == CameraTab.library,
+      reason: 'the Library to need the camera',
     );
     expect(app.models.cameras.current!.name, 'Street');
+    await pumpRounds(tester, 15);
     expect(find.byKey(const Key('pairing-done')), findsNothing);
     expect(find.byType(DesktopLibraryPage), findsOneWidget);
+    expect(app.camera.wlanOn, isFalse);
     await app.dispose();
   }, variant: onMac);
 

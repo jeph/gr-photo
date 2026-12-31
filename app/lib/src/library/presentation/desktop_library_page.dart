@@ -10,7 +10,6 @@ import 'package:grphoto/src/connection/domain/connection_status.dart';
 import 'package:grphoto/src/connection/presentation/connect_steps.dart';
 import 'package:grphoto/src/connection/presentation/desktop_connection_banner.dart';
 import 'package:grphoto/src/connection/presentation/desktop_not_connected.dart';
-import 'package:grphoto/src/connection/presentation/desktop_wifi_question.dart';
 import 'package:grphoto/src/library/domain/library_model.dart';
 import 'package:grphoto/src/library/domain/shot.dart';
 import 'package:grphoto/src/library/domain/shot_selection.dart';
@@ -85,8 +84,8 @@ class _DesktopLibraryPageState extends State<DesktopLibraryPage> {
   /// This is the window's page and nothing covers it.
   bool _shown = false;
 
-  /// A card over the photos tells of a failed connection or asks about the
-  /// camera's Wi-Fi. It stays while the camera is tried again from it.
+  /// A card over the photos tells of a failed connection. It stays while the
+  /// camera's Wi-Fi is tried again from it.
   bool _cardUp = false;
 
   /// The user closed that card, to look at the photos without the camera.
@@ -180,12 +179,8 @@ class _DesktopLibraryPageState extends State<DesktopLibraryPage> {
   /// Without the camera because the user chose that, no card is in the way:
   /// Connect is in the banner.
   void _followConnection() {
-    if (_connection.offlineQuestion) {
-      _cardUp = true;
-      _cardClosed = false;
-      return;
-    }
-    if (_connection.status == ConnectionStatus.connecting) return;
+    final connecting = _connection.status == ConnectionStatus.connecting;
+    if (connecting && !_notConnected) return;
     final failure = _connection.failure;
     _cardUp =
         failure != null &&
@@ -274,7 +269,7 @@ class _DesktopLibraryPageState extends State<DesktopLibraryPage> {
   bool get _hasCard => _cardUp && !_cardClosed;
 
   void _escape() {
-    if (_hasCard && !_connection.offlineQuestion) {
+    if (_hasCard) {
       _closeCard();
     } else if (_comparing) {
       _closeCompare();
@@ -548,7 +543,6 @@ class _DesktopLibraryPageState extends State<DesktopLibraryPage> {
     final model = _library.model;
     final serial = model.serial;
     if (filtered == null || serial == null) {
-      if (_connection.offlineQuestion) return const DesktopWifiQuestion();
       // The cached listing is there in a moment.
       if (model.loadingCache) return const SizedBox.shrink();
       if (_notConnected) {
@@ -639,34 +633,29 @@ class _DesktopLibraryPageState extends State<DesktopLibraryPage> {
   );
 
   /// Over the photos kept, which stay where they are behind it.
-  Widget _card(BuildContext context) {
-    if (_connection.offlineQuestion) {
-      return const _OverPhotos(child: DesktopWifiQuestion());
-    }
-    return _OverPhotos(
-      onClose: _closeCard,
-      child: SingleChildScrollView(
-        child: AnimatedSize(
-          duration: const Duration(milliseconds: 160),
-          curve: Curves.easeOut,
-          child: _notConnected
-              ? DesktopNotConnected(onConnect: _connect)
-              : Padding(
-                  key: const Key('library-joining'),
-                  padding: const EdgeInsets.all(20),
-                  child: DesktopCard(
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.all(24),
-                        child: _joining(context),
-                      ),
-                    ],
-                  ),
+  Widget _card(BuildContext context) => _OverPhotos(
+    onClose: _closeCard,
+    child: SingleChildScrollView(
+      child: AnimatedSize(
+        duration: const Duration(milliseconds: 160),
+        curve: Curves.easeOut,
+        child: _notConnected
+            ? DesktopNotConnected(onConnect: _connect)
+            : Padding(
+                key: const Key('library-joining'),
+                padding: const EdgeInsets.all(20),
+                child: DesktopCard(
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.all(24),
+                      child: _joining(context),
+                    ),
+                  ],
                 ),
-        ),
+              ),
       ),
-    );
-  }
+    ),
+  );
 
   /// For a right click on [clicked]: to enlarge that one, to choose it or leave
   /// it out, and to download it, or the shots chosen when it is one of them.
@@ -736,17 +725,15 @@ class _DesktopLibraryPageState extends State<DesktopLibraryPage> {
 }
 
 /// A card in the middle of the photos, which are blurred behind it. A click
-/// beside it closes it as its button does, unless it must be answered
-/// ([onClose] null).
+/// beside it closes it as its button does.
 class _OverPhotos extends StatelessWidget {
-  const new({required this.child, this.onClose});
+  const new({required this.child, required this.onClose});
 
   final Widget child;
-  final VoidCallback? onClose;
+  final VoidCallback onClose;
 
   @override
   Widget build(BuildContext context) {
-    final onClose = this.onClose;
     return BlockSemantics(
       child: Stack(
         fit: StackFit.expand,
@@ -771,18 +758,17 @@ class _OverPhotos extends StatelessWidget {
               child: Stack(
                 children: [
                   child,
-                  if (onClose != null)
-                    PositionedDirectional(
-                      top: 30,
-                      end: 30,
-                      child: DesktopIconButton(
-                        key: const Key('library-card-close'),
-                        icon: Icons.close_rounded,
-                        tooltip: MaterialLocalizations.of(context)
-                            .closeButtonTooltip,
-                        onPressed: onClose,
-                      ),
+                  PositionedDirectional(
+                    top: 30,
+                    end: 30,
+                    child: DesktopIconButton(
+                      key: const Key('library-card-close'),
+                      icon: Icons.close_rounded,
+                      tooltip: MaterialLocalizations.of(context)
+                          .closeButtonTooltip,
+                      onPressed: onClose,
                     ),
+                  ),
                 ],
               ),
             ),

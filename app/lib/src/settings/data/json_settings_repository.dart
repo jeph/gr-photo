@@ -32,7 +32,6 @@ final class JsonSettingsRepository implements SettingsRepository {
   static const _shotDetailsShownKey = 'shotDetailsShown';
   static const _shotDetailsWidthKey = 'shotDetailsWidth';
   static const _sidebarCollapsedKey = 'sidebarCollapsed';
-  static const _askBeforeOfflineKey = 'askBeforeOffline';
 
   @override
   Future<Settings> load() async {
@@ -46,7 +45,6 @@ final class JsonSettingsRepository implements SettingsRepository {
     final shotDetailsShown = json[_shotDetailsShownKey];
     final shotDetailsWidth = json[_shotDetailsWidthKey];
     final sidebarCollapsed = json[_sidebarCollapsedKey];
-    final askBeforeOffline = json[_askBeforeOfflineKey];
     return const Settings().copyWith(
       theme: AppTheme.values.asNameMap()[json[_themeKey]],
       autoDisconnect: AutoDisconnect.values
@@ -75,7 +73,6 @@ final class JsonSettingsRepository implements SettingsRepository {
           ? shotDetailsWidth.toDouble()
           : null,
       sidebarCollapsed: sidebarCollapsed is bool ? sidebarCollapsed : null,
-      askBeforeOffline: askBeforeOffline is bool ? askBeforeOffline : null,
     );
   }
 
@@ -105,7 +102,6 @@ final class JsonSettingsRepository implements SettingsRepository {
       _shotDetailsShownKey: ?settings.shotDetailsShown,
       _shotDetailsWidthKey: ?settings.shotDetailsWidth,
       _sidebarCollapsedKey: ?settings.sidebarCollapsed,
-      _askBeforeOfflineKey: ?settings.askBeforeOffline,
     };
     return _file.save(() => snapshot);
   }

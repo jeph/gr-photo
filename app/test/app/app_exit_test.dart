@@ -62,7 +62,7 @@ void main() {
     ))!;
     await app.pumpDesktop(tester);
     final connection = app.models.connection;
-    unawaited(connection.openCamera(CameraTab.library));
+    unawaited(connection.openCamera(CameraTab.library, byUser: true));
     await pumpUntil(
       tester,
       () => connection.status == ConnectionStatus.connected,
@@ -187,6 +187,7 @@ void main() {
       () => app.camera.linkCount > 0,
       reason: 'the camera linked again',
     );
+    expect(app.camera.wlanOn, isFalse);
 
     // Closed again before the link is complete.
     window.closeRequests.add();
@@ -197,7 +198,7 @@ void main() {
     window.closed.value = false;
     await pumpUntil(
       tester,
-      () => app.models.connection.status == ConnectionStatus.connected,
+      () => app.models.connection.status == ConnectionStatus.bluetooth,
       reason: 'the camera connected again',
     );
     // Quitting waits for what closing began.

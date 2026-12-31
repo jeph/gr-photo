@@ -84,7 +84,6 @@ final class Settings {
     this.shotDetailsShown,
     this.shotDetailsWidth,
     this.sidebarCollapsed,
-    this.askBeforeOffline,
   });
 
   final AppTheme theme;
@@ -101,7 +100,6 @@ final class Settings {
   final bool? shotDetailsShown;
   final double? shotDetailsWidth;
   final bool? sidebarCollapsed;
-  final bool? askBeforeOffline;
 
   /// Settings that can be null are functions, so that they can be set to
   /// null.
@@ -120,7 +118,6 @@ final class Settings {
     bool? shotDetailsShown,
     double? shotDetailsWidth,
     bool? sidebarCollapsed,
-    bool? askBeforeOffline,
   }) => Settings(
     theme: theme ?? this.theme,
     autoDisconnect: autoDisconnect ?? this.autoDisconnect,
@@ -136,7 +133,6 @@ final class Settings {
     shotDetailsShown: shotDetailsShown ?? this.shotDetailsShown,
     shotDetailsWidth: shotDetailsWidth ?? this.shotDetailsWidth,
     sidebarCollapsed: sidebarCollapsed ?? this.sidebarCollapsed,
-    askBeforeOffline: askBeforeOffline ?? this.askBeforeOffline,
   );
 }
 
@@ -215,10 +211,6 @@ final class SettingsController extends ChangeNotifier {
   /// in a narrow window anyway.
   bool get sidebarCollapsed => _settings.sidebarCollapsed ?? false;
 
-  /// Ask before joining the camera's Wi-Fi takes a computer offline
-  /// (`ConnectionController.offlineQuestion`).
-  bool get askBeforeOffline => _settings.askBeforeOffline ?? true;
-
   set theme(AppTheme v) => _update(_settings.copyWith(theme: v));
   set autoDisconnect(AutoDisconnect v) =>
       _update(_settings.copyWith(autoDisconnect: v));
@@ -254,8 +246,6 @@ final class SettingsController extends ChangeNotifier {
       _update(_settings.copyWith(shotDetailsWidth: v));
   set sidebarCollapsed(bool v) =>
       _update(_settings.copyWith(sidebarCollapsed: v));
-  set askBeforeOffline(bool v) =>
-      _update(_settings.copyWith(askBeforeOffline: v));
 
   /// Applies [changed] at once and saves every setting; a failed write goes
   /// to the debug log, and the next change writes every setting again.

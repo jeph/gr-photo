@@ -1,6 +1,6 @@
 # GR Photo privacy policy
 
-Last updated: 29 December 2026
+Last updated: 30 December 2026
 
 GR Photo is an app for Ricoh GR cameras. It pairs with your camera over Bluetooth (or connects directly over Wi-Fi for a GR II), connects to the camera's own Wi-Fi network, and lets you browse and download your photos and videos and shoot remotely. If you turn geotagging on, it also uses your phone's location to add the place to your photos (see Your location below). GR Photo has no accounts, no analytics, no advertising and no crash reporting. It sends nothing to the developer. The only thing it fetches from the internet is the map of where a photo was taken, from OpenFreeMap (see The map below); the standalone Android APK also gets its own updates from GitHub. This policy speaks of your phone; what is different on a Mac is under GR Photo on a Mac.
 
@@ -109,7 +109,7 @@ GR Photo does not use your phone's camera, microphone or contacts, and it uses y
 On a Mac, GR Photo keeps the same things on your Mac as on a phone, with these differences.
 
 - It does not use your location and has no geotagging, so it keeps no location history. It does not check for updates. The map of where a photo was taken, beside a photo in the Library, is the only thing it fetches from the internet: it works as described under The map, over the connection your Mac has, and only for photos the camera saved a location with.
-- It also keeps these settings: how the Library shows your photos and how large, whether the details beside them are shown and how wide they are, whether the sidebar is collapsed, and whether GR Photo asks before joining the camera's Wi-Fi takes your Mac offline.
+- It also keeps these settings: how the Library shows your photos and how large, whether the details beside them are shown and how wide they are, and whether the sidebar is collapsed.
 - Downloads are saved as files in a folder called GR Photo in your Pictures folder, or in the folder you choose in Settings, and not in Photos.
 - GR Photo keeps its settings, paired cameras, looks, record of downloads, the parts of the map it fetched and debug log in the Application Support folder of your user account's Library, a few notes for itself in its preferences there, and copies of what your cameras sent in the Caches folder there. Other apps you run on your Mac can read these files. Time Machine and other backups of your Mac can include them, apart from the caches, which Time Machine leaves out. That includes the debug log; clear it first if you don't want that.
 - When you pair a camera, macOS asks for an administrator's password. macOS checks it, and GR Photo never sees it. With that approval GR Photo turns on a Bluetooth setting of macOS that covers the whole Mac, called OverrideInitiatorKeys, pairs the camera, and puts the setting back as it was. This restarts Bluetooth twice. Until the setting is back, GR Photo keeps a note that it turned it on, with the value it had before, so that it can offer to finish if it was interrupted.

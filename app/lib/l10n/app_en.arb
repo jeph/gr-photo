@@ -464,18 +464,6 @@
   "@connectionDesktopDisconnectWifi": {
     "description": "Mac: link in the sidebar, under \"Connected to the camera's Wi-Fi\", that leaves that Wi-Fi."
   },
-  "connectionDesktopDontAskAgain": "Don't ask again",
-  "@connectionDesktopDontAskAgain": {
-    "description": "Checkbox under the question whether to join the camera's Wi-Fi on a Mac."
-  },
-  "connectionDesktopMac": "This Mac",
-  "@connectionDesktopMac": {
-    "description": "Under a picture of a laptop, between its network and the camera. Shown on a Mac only."
-  },
-  "connectionDesktopNoInternet": "No internet meanwhile",
-  "@connectionDesktopNoInternet": {
-    "description": "Under a crossed-out globe in the picture of the Mac leaving its network for the camera's Wi-Fi: there is no internet while it is joined."
-  },
   "connectionDesktopNotOnWifi": "Not connected to the camera's Wi-Fi",
   "@connectionDesktopNotOnWifi": {
     "description": "Mac: on a page that needs the camera's Wi-Fi while only Bluetooth is connected, beside a Connect button."
@@ -491,14 +479,6 @@
   "connectionDesktopOnline": "Still online over another connection",
   "@connectionDesktopOnline": {
     "description": "In the sidebar under \"Connected to the camera's Wi-Fi\", when Ethernet or another connection keeps the Mac online."
-  },
-  "connectionDesktopQuestionOffline": "Photos and live view come over the camera's own Wi-Fi. This Mac leaves your network to join it, so it has no internet until you disconnect. Then it goes back to your network by itself.",
-  "@connectionDesktopQuestionOffline": {
-    "description": "Under the question whether to join the camera's Wi-Fi, when joining takes the Mac offline."
-  },
-  "connectionDesktopQuestionOnline": "Photos and live view come over the camera's own Wi-Fi. This Mac stays online over its other connection.",
-  "@connectionDesktopQuestionOnline": {
-    "description": "Under the question whether to join the camera's Wi-Fi, when Ethernet or another connection keeps the Mac online."
   },
   "connectionDesktopShotsLeft": "{count, plural, one{{count} shot left} other{{count} shots left}}",
   "@connectionDesktopShotsLeft": {
@@ -525,10 +505,6 @@
       }
     }
   },
-  "connectionDesktopStaysOnline": "Internet stays on",
-  "@connectionDesktopStaysOnline": {
-    "description": "Under a network icon in the picture of the Mac joining the camera's Wi-Fi while another connection keeps it online."
-  },
   "connectionDesktopStillOnCameraBody": "Connect to the camera and disconnect its Wi-Fi again, choose another network in the Wi-Fi menu, or turn the camera off.",
   "@connectionDesktopStillOnCameraBody": {
     "description": "What to do when the Mac is still on the Wi-Fi of a camera the app has left. The Wi-Fi menu is the one in the Mac's menu bar."
@@ -536,6 +512,14 @@
   "connectionDesktopStillOnCameraTitle": "Still on a camera's Wi-Fi",
   "@connectionDesktopStillOnCameraTitle": {
     "description": "In the sidebar, when the Mac is still on the Wi-Fi of a camera the app has left."
+  },
+  "connectionDesktopWifiOffline": "Photos and live view come over the camera's own Wi-Fi. This Mac leaves your network to join it, so it has no internet until you disconnect. Then it goes back to your network by itself.",
+  "@connectionDesktopWifiOffline": {
+    "description": "Mac: under connectionDesktopNotOnWifi beside a Connect button, when joining the camera's Wi-Fi takes the Mac offline."
+  },
+  "connectionDesktopWifiOnline": "Photos and live view come over the camera's own Wi-Fi. This Mac stays online over its other connection.",
+  "@connectionDesktopWifiOnline": {
+    "description": "Mac: under connectionDesktopNotOnWifi beside a Connect button, when Ethernet or another connection keeps the Mac online."
   },
   "connectionDesktopWifiStart": "The camera takes about 15 seconds to start it",
   "@connectionDesktopWifiStart": {
@@ -3824,14 +3808,6 @@
   "settingsAppearance": "Appearance",
   "@settingsAppearance": {
     "description": "Settings section heading: theme."
-  },
-  "settingsAskBeforeOffline": "Ask before joining the camera's Wi-Fi",
-  "@settingsAskBeforeOffline": {
-    "description": "Setting on a Mac: whether to ask before joining the camera's Wi-Fi."
-  },
-  "settingsAskBeforeOfflineSubtitle": "Only when it would take this Mac offline",
-  "@settingsAskBeforeOfflineSubtitle": {
-    "description": "Under the setting that asks before joining the camera's Wi-Fi: it doesn't ask when another connection keeps the Mac online."
   },
   "settingsAutoDisconnect": "Auto-disconnect",
   "@settingsAutoDisconnect": {

@@ -87,10 +87,7 @@ final class AppModels {
       environment: services.camera,
       cameras: cameras,
       askBeforeWifiJoin: services.askBeforeWifiJoin,
-      askBeforeOffline: () =>
-          usesDesktopLayout &&
-          settings.askBeforeOffline &&
-          _wouldGoOffline(services.camera.computerNetwork.value),
+      joinsWifiByItself: !usesDesktopLayout,
       redialDelays: services.redialDelays,
     );
     final idle = IdleDisconnect(
@@ -153,11 +150,6 @@ final class AppModels {
     await geotag.start();
     return models;
   }
-
-  /// Null is a Mac that hasn't said yet: most have no other connection. One
-  /// still on a camera's Wi-Fi is offline already.
-  static bool _wouldGoOffline(ComputerNetwork? network) =>
-      network == null || !(network.staysOnline || network.stillOnCamera);
 
   static LibraryContext _library({
     required Directory cacheDir,

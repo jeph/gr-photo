@@ -43,8 +43,6 @@ void main() {
     expect(settings.theme, AppTheme.cyanotype);
     await tapWhenReady(tester, _switchOf('setting-connect-nearby'));
     expect(settings.connectWhenNearby, isTrue);
-    await tapWhenReady(tester, _switchOf('setting-ask-before-offline'));
-    expect(settings.askBeforeOffline, isFalse);
     await _click(tester, 'setting-auto-disconnect');
     await tapWhenReady(tester, find.text('Never'));
     expect(settings.autoDisconnect, AutoDisconnect.never);

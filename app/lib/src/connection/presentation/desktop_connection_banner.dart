@@ -33,8 +33,7 @@ class DesktopConnectionBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = GrColors.of(context);
     final l10n = context.l10n;
-    final waits =
-        connection.needsConnect(wifi: true) || connection.offlineQuestion;
+    final waits = connection.needsConnect(wifi: true);
     final text = waits
         ? l10n.connectionDesktopNotOnWifi
         : connection.reconnecting
