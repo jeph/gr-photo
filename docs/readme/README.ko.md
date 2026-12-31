@@ -148,6 +148,8 @@ GR III와 GR IIIx 지원은 프로토콜 조사를 바탕으로 한 것이며 �
 
 ## 설치
 
+### Android
+
 Android에서는 [Google Play](https://play.google.com/store/apps/details?id=io.jeph.grphoto)에서 GR
 Photo를 설치합니다.
 
@@ -161,9 +163,15 @@ APK는 같은 릴리스 키로 서명되므로, 어느 쪽으로 설치하든 �
 업데이트**에서 두 기능을 각각 끄거나 직접 업데이트를 확인하고 다운로드할 수 있습니다. 업데이트 설치를 누르고 Android에서 설치를 확인하세요. 권한 요청이 표시되면 GR
 Photo가 앱을 설치하도록 허용하세요.
 
+### iOS
+
 iOS에서는 [App Store](https://apps.apple.com/app/id6833800832)에서 GR Photo를 설치합니다. 릴리스는
 심사를 거친 뒤 App Store와 Google Play에 올라오므로, GitHub 릴리스보다 하루나 이틀 늦게 도착할 수
 있습니다.
+
+### Mac(베타)
+
+Mac용 GR Photo는 베타 버전이라 아직 매끄럽지 않은 부분이 있을 수 있습니다. [작동하지 않는 점을 알려 주세요](https://github.com/jeph/gr-photo/issues).
 
 Mac에서는 [Homebrew](https://brew.sh)로 GR Photo를 설치합니다.
 
@@ -175,6 +183,8 @@ brew install --cask jeph/tap/gr-photo
 Photo를 응용 프로그램 폴더로 드래그합니다. 앱은 Developer ID로 서명되고 Apple의 공증을 받았으며, Apple Silicon Mac과 Intel Mac에서 모두
 실행됩니다. Mac 앱은 하루에 한 번 GitHub를 확인해 새 버전을 자동으로 내려받고 앱을 종료할 때 설치합니다. 카메라와 설정은 그대로 유지됩니다. **설정 › 정보**에서
 이 기능을 끄거나 바로 확인할 수 있습니다. 카메라를 페어링할 때 macOS가 관리자 암호를 요청합니다. 위치 태그를 사용하려면 휴대전화가 필요합니다.
+
+### 소스에서 빌드하기
 
 소스에서 빌드하려면 [Flutter](https://flutter.dev) 3.50 이상과 Android SDK 또는 Xcode가 설정되어
 있어야 합니다.

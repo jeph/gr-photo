@@ -156,6 +156,8 @@ testována nebyla. Co bylo pozorováno, najdete v souboru
 
 ## Instalace
 
+### Android
+
 V Androidu si GR Photo nainstalujte z
 [Google Play](https://play.google.com/store/apps/details?id=io.jeph.grphoto).
 
@@ -171,9 +173,16 @@ můžete každou z těchto funkcí vypnout nebo aktualizaci ručně vyhledat a s
 Nainstalovat aktualizaci a potvrďte instalaci v Androidu. Pokud vás k tomu Android vyzve, povolte
 aplikaci GR Photo instalovat aplikace.
 
+### iOS
+
 V iOS si GR Photo nainstalujte z [App Storu](https://apps.apple.com/app/id6833800832). Vydání se do
 App Storu i na Google Play dostane po schválení, takže tam může dorazit o den či dva později než
 vydání na GitHubu.
+
+### Mac (beta)
+
+GR Photo pro Mac je v betaverzi: počítejte s nedostatky a [nahlaste, co
+nefunguje](https://github.com/jeph/gr-photo/issues).
 
 Na Macu nainstalujte GR Photo pomocí [Homebrew](https://brew.sh):
 
@@ -188,6 +197,8 @@ běží na Macích s čipem Apple i s procesorem Intel. Jednou denně hledá na 
 ji stáhne a nainstaluje, když aplikaci ukončíte; vaše fotoaparáty i nastavení zůstanou zachovány.
 Přepínače i tlačítko pro okamžitou kontrolu najdete v části **Nastavení › O aplikaci**. Při párování
 fotoaparátu macOS požádá o heslo správce. Geotagování vyžaduje telefon.
+
+### Sestavení ze zdrojového kódu
 
 K sestavení ze zdrojového kódu je potřeba [Flutter](https://flutter.dev) 3.50 nebo novější
 a nastavené Android SDK nebo Xcode.

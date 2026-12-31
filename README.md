@@ -146,6 +146,8 @@ and GR IIIx support comes from the protocol research and has not been tested on 
 
 ## Installation
 
+### Android
+
 On Android, install GR Photo from
 [Google Play](https://play.google.com/store/apps/details?id=io.jeph.grphoto).
 
@@ -160,9 +162,16 @@ unmetered Wi-Fi. In **Settings › About › App updates**, you can turn off eit
 updates or download one manually. Tap Install update and confirm in Android. If prompted, allow GR
 Photo to install apps.
 
+### iOS
+
 On iOS, install GR Photo from the [App Store](https://apps.apple.com/app/id6833800832). A release
 reaches the App Store and Google Play once reviewed, so it can arrive there a day or two after the
 GitHub release.
+
+### Mac (beta)
+
+GR Photo for the Mac is in beta: expect rough edges, and [report what doesn't
+work](https://github.com/jeph/gr-photo/issues).
 
 On a Mac, install GR Photo with [Homebrew](https://brew.sh):
 
@@ -177,6 +186,8 @@ with Apple silicon and with Intel. It checks GitHub once a day, downloads a new 
 and installs it when you quit, which keeps your cameras and settings. **Settings › About** has the
 switches for that and a button to check at once. macOS asks for an administrator's password when you
 pair a camera. Geotagging needs a phone.
+
+### Building from source
 
 Building from source needs [Flutter](https://flutter.dev) 3.50 or newer with the Android SDK or
 Xcode set up.

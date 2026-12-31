@@ -158,6 +158,8 @@ ve henüz bir kamerada test edilmemiştir. Nelerin gözlemlendiğini görmek iç
 
 ## Kurulum
 
+### Android
+
 Android’de GR Photo’yu
 [Google Play](https://play.google.com/store/apps/details?id=io.jeph.grphoto)’den yükleyin.
 
@@ -172,9 +174,16 @@ seçeneği ayrı ayrı kapatabilir veya güncellemeleri elle denetleyip indirebi
 yükle”ye dokunun ve Android’de yüklemeyi onaylayın. İstenirse GR Photo’nun uygulama yüklemesine
 izin verin.
 
+### iOS
+
 iOS’te GR Photo’yu [App Store](https://apps.apple.com/app/id6833800832)’dan yükleyin. Bir sürüm,
 incelendikten sonra App Store ve Google Play’e ulaşır; bu yüzden oraya GitHub sürümünden bir iki
 gün sonra gelebilir.
+
+### Mac (beta)
+
+Mac için GR Photo beta aşamasındadır: pürüzler olabilir. [Çalışmayanları
+bildirin](https://github.com/jeph/gr-photo/issues).
 
 Mac’te GR Photo’yu [Homebrew](https://brew.sh) ile yükleyin:
 
@@ -189,6 +198,8 @@ hem Apple çipli hem de Intel işlemcili Mac’lerde çalışır. Günde bir kez
 onu kendiliğinden indirir ve uygulamadan çıktığınızda yükler; kameralarınız ve ayarlarınız korunur.
 Bunu kapatmak veya hemen denetlemek için **Ayarlar › Hakkında** bölümüne bakın. Bir kamerayı
 eşleştirirken macOS bir yönetici parolası ister. Konum etiketleme için telefon gerekir.
+
+### Kaynak koddan derleme
 
 Kaynak koddan derleme için Android SDK’sı veya Xcode kurulu olan [Flutter](https://flutter.dev)
 3.50 veya sonrası gerekir.

@@ -156,6 +156,8 @@ nad protokołem i nie została jeszcze sprawdzona na aparacie. To, co zaobserwow
 
 ## Instalacja
 
+### Android
+
 Na Androidzie zainstaluj GR Photo z
 [Google Play](https://play.google.com/store/apps/details?id=io.jeph.grphoto).
 
@@ -171,9 +173,16 @@ aplikacji** możesz wyłączyć każdą z tych funkcji osobno lub ręcznie wyszu
 aktualizacje. Stuknij Zainstaluj aktualizację i potwierdź instalację w Androidzie. Jeśli system o
 to poprosi, zezwól GR Photo na instalowanie aplikacji.
 
+### iOS
+
 Na iOS zainstaluj GR Photo z [App Store](https://apps.apple.com/app/id6833800832). Wydanie trafia do
 App Store i Google Play po weryfikacji, więc może się tam pojawić dzień lub dwa po wydaniu na
 GitHubie.
+
+### Mac (beta)
+
+GR Photo na Maca jest w wersji beta: mogą zdarzać się błędy. [Zgłoś, co nie
+działa](https://github.com/jeph/gr-photo/issues).
 
 Na Macu zainstaluj GR Photo za pomocą [Homebrew](https://brew.sh):
 
@@ -188,6 +197,8 @@ działa na Macach z układem scalonym Apple i z procesorem Intel. Raz dziennie s
 serwisie GitHub, sama ją pobiera i instaluje, gdy zakończysz aplikację, a twoje aparaty i ustawienia
 zostają zachowane. W **Ustawienia › Informacje** możesz to wyłączyć lub sprawdzić od razu. Podczas
 parowania aparatu macOS prosi o hasło administratora. Geotagowanie wymaga telefonu.
+
+### Kompilacja ze źródeł
 
 Do zbudowania ze źródeł potrzebny jest [Flutter](https://flutter.dev) 3.50 lub nowszy ze
 skonfigurowanym Android SDK albo Xcode.

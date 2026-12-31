@@ -160,6 +160,8 @@ waargenomen.
 
 ## Installatie
 
+### Android
+
 Op Android installeer je GR Photo via
 [Google Play](https://play.google.com/store/apps/details?id=io.jeph.grphoto).
 
@@ -175,9 +177,16 @@ afzonderlijk uitschakelen of zelf updates zoeken en downloaden. Tik op Update in
 bevestig de installatie in Android. Geef GR Photo toestemming om apps te installeren als Android
 daarom vraagt.
 
+### iOS
+
 Op iOS installeer je GR Photo vanuit de [App Store](https://apps.apple.com/app/id6833800832). Een
 release komt in de App Store en op Google Play zodra hij is beoordeeld, dus hij kan daar een dag of
 twee na de GitHub-release verschijnen.
+
+### Mac (bèta)
+
+GR Photo voor de Mac is een bètaversie: nog niet alles loopt even soepel. [Meld wat niet
+werkt](https://github.com/jeph/gr-photo/issues).
 
 Op een Mac installeer je GR Photo met [Homebrew](https://brew.sh):
 
@@ -193,6 +202,8 @@ downloadt een nieuwe versie zelf en installeert die wanneer je de app stopt, met
 camera's en instellingen. Onder **Instellingen › Over** zet je dat uit of zoek je meteen. macOS
 vraagt om het wachtwoord van een beheerder wanneer je een camera koppelt. Voor geotagging heb je een
 telefoon nodig.
+
+### Bouwen vanuit de broncode
 
 Voor het bouwen vanuit de broncode is [Flutter](https://flutter.dev) 3.50 of nieuwer nodig, met de
 Android SDK of Xcode geïnstalleerd en ingesteld.

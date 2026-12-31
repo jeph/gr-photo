@@ -157,6 +157,8 @@ sitä ole vielä testattu kameralla. Tehdyt havainnot löytyvät tiedostosta
 
 ## Asennus
 
+### Android
+
 Androidissa GR Photo asennetaan
 [Google Playsta](https://play.google.com/store/apps/details?id=io.jeph.grphoto).
 
@@ -171,9 +173,16 @@ Sovelluspäivitykset** voit poistaa kumman tahansa toiminnon käytöstä tai tar
 päivitykset itse. Napauta Asenna päivitys ja vahvista asennus Androidissa. Anna pyydettäessä GR
 Photolle lupa asentaa sovelluksia.
 
+### iOS
+
 iOS:ssä GR Photo asennetaan [App Storesta](https://apps.apple.com/app/id6833800832). Julkaisu tulee
 App Storeen ja Google Playhin tarkastuksen jälkeen, joten se voi ilmestyä sinne päivän tai kaksi
 GitHub-julkaisun jälkeen.
+
+### Mac (beeta)
+
+GR Photon Mac-versio on beetavaiheessa: siinä voi olla puutteita. [Ilmoita, mikä ei
+toimi](https://github.com/jeph/gr-photo/issues).
 
 Asenna GR Photo Maciin [Homebrew](https://brew.sh)-paketinhallinnalla:
 
@@ -189,6 +198,8 @@ GitHubista kerran päivässä, lataa sen itse ja asentaa sen, kun lopetat sovell
 asetuksesi säilyvät. Kohdassa **Asetukset › Tietoja** voit poistaa tämän käytöstä tai tarkistaa
 heti. macOS kysyy ylläpitäjän salasanaa, kun muodostat parin kameran kanssa. Paikkamerkintä vaatii
 puhelimen.
+
+### Kääntäminen lähdekoodista
 
 Lähdekoodista kääntämiseen tarvitaan [Flutter](https://flutter.dev) 3.50 tai uudempi sekä
 käyttövalmis Android SDK tai Xcode.

@@ -102,13 +102,21 @@ GR Photoはまだ新しいアプリです。実機ログに記録されている
 
 ## インストール
 
+### Android
+
 Androidでは、[Google Play](https://play.google.com/store/apps/details?id=io.jeph.grphoto)からGR Photoをインストールします。
 
 APKからインストールすることもできます。スマートフォンで[最新のリリース](https://github.com/jeph/gr-photo/releases/latest)から`gr-photo-v<version>.apk`をダウンロードして開きます。Androidから、ブラウザーからのアプリのインストールを許可するよう一度だけ求められます。Google PlayとAPKは同じリリース用キーで署名されているため、どちらからでも上書きでインストールでき、カメラと設定はそのまま残ります。
 
 単体配布版APKは、初期設定では毎日GitHubで更新を確認し、従量制ではないWi-Fiに接続中に自動でダウンロードします。**設定 › このアプリについて › アプリの更新**でそれぞれの機能をオフにしたり、手動で更新を確認してダウンロードしたりできます。「更新をインストール」をタップし、Androidの確認画面でインストールを承認してください。許可を求められたら、GR Photoからのアプリのインストールを許可してください。
 
+### iOS
+
 iOSでは、[App Store](https://apps.apple.com/app/id6833800832)からGR Photoをインストールします。リリースは審査を経てからApp StoreとGoogle Playに並ぶため、GitHubのリリースより1〜2日遅れて届くことがあります。
+
+### Mac（ベータ版）
+
+Mac版のGR Photoはベータ版です。まだ不完全なところがあるかもしれません。[うまく動かない点をお知らせください](https://github.com/jeph/gr-photo/issues)。
 
 Macでは、[Homebrew](https://brew.sh)でGR Photoをインストールします。
 
@@ -117,6 +125,8 @@ brew install --cask jeph/tap/gr-photo
 ```
 
 または、[最新のリリース](https://github.com/jeph/gr-photo/releases/latest)から`gr-photo-v<version>.dmg`をダウンロードして開き、GR Photoを「アプリケーション」フォルダにドラッグします。アプリはDeveloper IDで署名され、Appleの公証を受けており、Appleシリコン搭載MacとIntel搭載Macのどちらでも動作します。Mac版は1日1回GitHubを確認し、新しいバージョンを自動でダウンロードして、アプリの終了時にインストールします。カメラと設定はそのまま残ります。**設定 › このアプリについて**でオフにしたり、すぐに確認したりできます。カメラをペアリングするときに、macOSから管理者のパスワードを求められます。ジオタグを使うにはスマートフォンが必要です。
+
+### ソースからのビルド
 
 ソースからのビルドには[Flutter](https://flutter.dev) 3.50以降と、セットアップ済みのAndroid SDKまたはXcodeが必要です。
 

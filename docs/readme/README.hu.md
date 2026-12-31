@@ -159,6 +159,8 @@ származik, kamerán még nem teszteltük. A megfigyelt eredményeket lásd itt:
 
 ## Telepítés
 
+### Android
+
 Androidon a GR Photo a
 [Google Playről](https://play.google.com/store/apps/details?id=io.jeph.grphoto) telepíthető.
 
@@ -175,9 +177,16 @@ kereshet és letölthet frissítéseket. Koppintson a Frissítés telepítése g
 telepítést az Android rendszerben. Ha a rendszer kéri, engedélyezze a GR Photo számára az
 alkalmazások telepítését.
 
+### iOS
+
 iOS-en a GR Photo az [App Store-ból](https://apps.apple.com/app/id6833800832) telepíthető. Egy
 kiadás az átvizsgálás után kerül az App Store-ba és a Google Playre, így egy-két nappal a GitHubon
 megjelent kiadás után érkezhet meg oda.
+
+### Mac (béta)
+
+A GR Photo Mac-változata béta: előfordulhatnak hibák. [Jelezze, ha valami nem
+működik](https://github.com/jeph/gr-photo/issues).
 
 Macen a GR Photo a [Homebrew](https://brew.sh) segítségével telepíthető:
 
@@ -192,6 +201,8 @@ chipes és Intel processzoros Maceken is fut. Naponta egyszer új verziót keres
 letölti, és kilépéskor telepíti; a kamerái és a beállításai megmaradnak. Kikapcsolni és azonnal
 keresni itt lehet: **Beállítások › Névjegy**. Kamera párosításakor a macOS rendszergazdai jelszót
 kér. A geocímkézéshez telefon szükséges.
+
+### Fordítás forráskódból
 
 A forráskódból történő fordításhoz [Flutter](https://flutter.dev) 3.50 vagy újabb szükséges,
 beállított Android SDK-val vagy Xcode-dal.

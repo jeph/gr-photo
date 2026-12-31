@@ -1,0 +1,58 @@
+---
+// The Mac app's download, drawn to stand beside the store badges. Not Apple's "Download on the Mac App Store" badge,
+// as the app isn't there, nor its logo, which only Apple's own badges may show.
+import type { Messages } from "../i18n/messages.ts";
+
+interface Props {
+  t: Messages;
+}
+
+const { t } = Astro.props;
+---
+
+<a class="mac" href="https://github.com/jeph/gr-photo/releases/latest">
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <rect x="4.5" y="5" width="15" height="10.5" rx="1.6"></rect>
+    <path d="M2.5 18.5h19"></path>
+  </svg>
+  {t.mac}
+  <span>{t.macBeta}</span>
+</a>
+
+<style>
+  /* Black with a grey edge in every theme, as the store badges are. */
+  .mac {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    height: 48px;
+    padding: 0 13px 0 12px;
+    border: 1px solid #a6a6a6;
+    border-radius: 7px;
+    background: #000;
+    color: #fff;
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+  }
+
+  svg {
+    width: 27px;
+    height: 27px;
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-width: 1.7;
+  }
+
+  span {
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: #fff;
+    color: #000;
+    font-size: 12px;
+    letter-spacing: 0;
+  }
+</style>

@@ -102,13 +102,21 @@ GR Photo 還很年輕。硬體記錄中收錄的是以韌體 1.20 的 GR IV HDF 
 
 ## 安裝
 
+### Android
+
 在 Android 上，請從 [Google Play](https://play.google.com/store/apps/details?id=io.jeph.grphoto) 安裝 GR Photo。
 
 你也可以透過 APK 安裝：用手機從[最新發行版本](https://github.com/jeph/gr-photo/releases/latest)下載 `gr-photo-v<version>.apk` 並打開它。Android 會請你允許一次從瀏覽器安裝 App。Google Play 與 APK 都以同一把發行金鑰簽署，因此兩者可以直接互相覆蓋安裝，同時保留你的相機和設定。
 
 依照預設，獨立 APK 版每天都會到 GitHub 檢查更新，並在連上不按流量計費的 Wi-Fi 時自動下載更新。你可以在**設定 › 關於 › 應用程式更新**中分別關閉這兩項功能，也可以手動檢查並下載更新。點一下「安裝更新」，然後在 Android 中確認安裝。如果系統提示，請允許 GR Photo 安裝 App。
 
+### iOS
+
 在 iOS 上，請從 [App Store](https://apps.apple.com/app/id6833800832) 安裝 GR Photo。發行版本須經審查後才會上架 App Store 與 Google Play，因此可能比 GitHub 發行版本晚一兩天推出。
+
+### Mac（測試版）
+
+GR Photo 的 Mac 版仍是測試版，可能還有不完善之處，[歡迎回報無法正常使用的地方](https://github.com/jeph/gr-photo/issues)。
 
 在 Mac 上，使用 [Homebrew](https://brew.sh) 安裝 GR Photo：
 
@@ -117,6 +125,8 @@ brew install --cask jeph/tap/gr-photo
 ```
 
 也可以從[最新發行版本](https://github.com/jeph/gr-photo/releases/latest)下載 `gr-photo-v<version>.dmg`，打開它，然後將 GR Photo 拖到「應用程式」檔案夾。這個 App 以 Developer ID 簽署並經過 Apple 公證，可在配備 Apple 晶片和 Intel 處理器的 Mac 上執行。它每天在 GitHub 上尋找一次新版本，自動下載，並在你結束 App 時安裝，你的相機和設定都會保留。你可以在**設定 › 關於**中關閉此功能或立即檢查。配對相機時，macOS 會要求輸入管理者密碼。地理標記功能需要使用手機。
+
+### 從原始碼建置
 
 從原始碼建置需要 [Flutter](https://flutter.dev) 3.50 或更新版本，並已設定好 Android SDK 或 Xcode。
 

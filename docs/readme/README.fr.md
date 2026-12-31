@@ -168,6 +168,8 @@ photo. Voir [`research/hardware-validation.md`](../../research/hardware-validati
 
 ## Installation
 
+### Android
+
 Sur Android, installez GR Photo depuis
 [Google Play](https://play.google.com/store/apps/details?id=io.jeph.grphoto).
 
@@ -183,9 +185,16 @@ l’application**, vous pouvez désactiver chaque option séparément ou recherc
 mises à jour manuellement. Touchez Installer la mise à jour et confirmez dans Android. Si Android
 vous le demande, autorisez GR Photo à installer des applications.
 
+### iOS
+
 Sur iOS, installez GR Photo depuis l'[App Store](https://apps.apple.com/app/id6833800832). Une
 version arrive sur l'App Store et sur Google Play après examen : elle peut donc y paraître un jour
 ou deux après la version sur GitHub.
+
+### Mac (bêta)
+
+GR Photo pour Mac est en bêta : attendez-vous à quelques défauts, et [signalez ce qui ne fonctionne
+pas](https://github.com/jeph/gr-photo/issues).
 
 Sur Mac, installez GR Photo avec [Homebrew](https://brew.sh) :
 
@@ -201,6 +210,8 @@ une fois par jour, télécharge elle-même la nouvelle version et l'installe lor
 vos appareils photo et vos réglages sont conservés. **Réglages › À propos** permet de désactiver
 cela ou de vérifier tout de suite. macOS demande le mot de passe d'un administrateur lorsque vous
 jumelez un appareil photo. La géolocalisation nécessite un téléphone.
+
+### Compiler depuis les sources
 
 La compilation à partir des sources nécessite [Flutter](https://flutter.dev) 3.50 ou ultérieur,
 avec le SDK Android ou Xcode configuré.

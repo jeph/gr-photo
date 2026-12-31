@@ -3,6 +3,7 @@
 import { readFileSync } from "node:fs";
 import type { GetStaticPaths } from "astro";
 import IconSelect from "../../components/IconSelect.astro";
+import MacBadge from "../../components/MacBadge.astro";
 import Screen from "../../components/Screen.astro";
 import Base from "../../layouts/Base.astro";
 import { LOCALES, pagePath, type Locale } from "../../i18n/locales.ts";
@@ -127,6 +128,7 @@ const reasons = [
       <a href={googlePlay}>
         <img src={googlePlayBadge} alt={t.googlePlay} width={googlePlayBadgeWidth} height="48" />
       </a>
+      <MacBadge t={t} />
     </div>
     <a class="github" href={repository}>
       <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -176,6 +178,7 @@ const reasons = [
         <a href={googlePlay}>
           <img src={googlePlayBadge} alt={t.googlePlay} width={googlePlayBadgeWidth} height="48" />
         </a>
+        <MacBadge t={t} />
       </div>
       <a class="github" href={repository}>
         <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -248,7 +251,7 @@ const reasons = [
     text-wrap: pretty;
   }
 
-  /* Apple's and Google Play's badges, 48 pixels high. */
+  /* The badges, each 48 pixels high. */
   .ctas {
     display: flex;
     flex-wrap: wrap;
